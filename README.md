@@ -19,24 +19,44 @@ translated from your copy while it builds.
 ## You need
 
 - Windows 10 or 11 (64-bit) and a graphics card with OpenGL 4.1
-- about 15 GB of free space, and Python 3.11 or newer for the disc setup
+- about 25 GB of free space
 - an image of **your own** disc: Ratchet: Deadlocked, North America, SCUS-97465
+- [Python](https://www.python.org/downloads/) 3.11 or newer, with "Add python.exe to PATH" ticked
+- [Git](https://git-scm.com/downloads/win)
+- [Visual Studio](https://visualstudio.microsoft.com/downloads/) (Community is free) with "Desktop development with C++"
+- [LLVM](https://github.com/llvm/llvm-project/releases) (Clang), the `win64.exe` installer
 
 No disc files are included.
 
-## What is here, and building it
+## Build and play
+
+1. Get the source into a folder with a short path, such as `C:\deadlocked`:
+   `git clone https://github.com/irishblower69-cpu/deadlocked-beta-1.3 C:\deadlocked`
+2. Drop your `.iso` on `Set up my disc.cmd` and wait for "Done".
+3. Run `Build.cmd` and wait for "Done". It downloads the open-source libraries it needs. The first build is long: 27 minutes on
+   our PC (16 threads), after about 5 minutes for the disc.
+4. Run `Play Deadlocked.cmd`.
+
+Warnings that `games/rac1`, `rac2` or `rac3` "could not be checked out" are normal: the other games are not part of this repository.
+
+If the build stops, its last lines say why. A missing tool is named there; after a fix, run `Build.cmd` again and it carries on.
+
+The folders `data`, `decomp-ours\baserom`, `OpenRAC-merged\assets` and `OpenRAC-merged\port\build` hold game data from your disc once
+you have done this. Do not share or upload them.
+
+## What is here
 
 | Folder or file | What it is |
 |---|---|
+| `Set up my disc.cmd`, `setup_disc.py` | take what the build and the game need from your disc image |
+| `Build.cmd`, `Play Deadlocked.cmd` | build the game; play it |
 | `OpenRAC-merged/` | the engine: OpenRAC with our changes merged in |
 | `decomp-ours/` | our decompiled C, prepared for the engine (`config`, `include`, `src`, `tools`) |
-| `build-ours.sh`, `nb.sh` | configure and build; continue a build |
-| `prepare-ours.py`, `plain-prototypes.py`, `fit-c.py`, `fit-signatures.py` | make `decomp-ours` from the decompilation |
-| `play-merged.sh`, `sweep-merged.sh` | hidden test runs of one or more levels |
+| `build-ours.sh`, `nb.sh` | the same build from Git Bash; list all of a build's errors |
+| `prepare-ours.py`, `plain-prototypes.py`, `fit-c.py`, `fit-signatures.py` | make `decomp-ours` from the decompilation (developers) |
+| `play-merged.sh`, `sweep-merged.sh` | hidden test runs of one or more levels (developers) |
 
-The build needs Visual Studio with C++, LLVM/Clang, Python and Git Bash, and the program and levels of your own disc in
-`decomp-ours/baserom`: `OpenRAC-merged/port/README.md` says how to get them. The other games' decompilations, which OpenRAC
-keeps as submodules, are not included.
+The other games' decompilations, which OpenRAC keeps as submodules, are not included.
 
 ## Source and licenses
 
