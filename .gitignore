@@ -1,0 +1,10 @@
+# Everything made from your own disc, and everything built: never upload it
+/data/
+/decomp-ours/baserom/
+/cards-merged/
+/runs/
+/shots/
+/logs/*
+!/logs/README.md
+*.iso
+__pycache__/
