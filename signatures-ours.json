@@ -1,0 +1,25 @@
+{
+ "signatures": {
+  "func_L00_005BCE30": "float (float)",
+  "func_L00_005C9850": "int (int, int, int)",
+  "func_01EE4AA0": "int (int, int, int, int)",
+  "func_01EC90E0": "int (int, int)",
+  "func_01ED2488": "int (int, int)",
+  "func_00457220": "int (int, int)",
+  "func_L00_00539E30": "unsigned long long (int, int, int, int)",
+  "func_L01_00446848": "int (__int128, __int128, int, int, float, float, float, float, float, float)",
+  "func_L00_0056F648": "int (__int128, int, int, int, int, int, int, int, float, float, float, float, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, __int128)",
+  "func_L00_0061BE30": "int (int, int, int, int, int, int, float, float, float, int)",
+  "func_00491FC8": "int (int, int, int, int, int, int, int, int, int, float)",
+  "func_01EBDA08": "int (int, int)",
+  "func_L00_00560B50": "int (int, int, int, int, int)",
+  "func_L00_00556ED8": "int (int, int, int)",
+  "func_L05_004658B8": "int (int)"
+ },
+ "allow": {
+  "func_0040B300": "not reviewed yet: reads 8 integer argument registers, its C signature takes fewer",
+  "func_L00_00550B08": "not reviewed yet: reads 8 integer argument registers, its C signature takes fewer",
+  "func_L15_004D6CF0": "its matched C takes one pointer and one float; the other registers belong to its calls with variable arguments",
+  "func_L41_00444890": "$f0 is only left over at the end: the function is void to its callers"
+ }
+}
