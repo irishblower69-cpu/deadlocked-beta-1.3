@@ -30,7 +30,7 @@ extern f32 D_003BDA70[][5];
 extern f32 D_003BD3C8[][9];
 
 /* Stores v divided by float 2 of the difficulty entry and multiplied by the first float of the next entry. */
-static inline void func_L01_006B2358_scale(f32 *dst, f32 v)
+static inline void scale_by_difficulty(f32 *dst, f32 v)
 {
     f32 from = D_003BD3C8[D_0021DF64][2];
     f32 to = D_003BD3C8[D_0021DF64][9];
@@ -39,7 +39,7 @@ static inline void func_L01_006B2358_scale(f32 *dst, f32 v)
 }
 
 /* Clamps a level index to the last table row. */
-static inline s32 func_L01_006B2358_row(s32 n)
+static inline s32 last_row_at_most(s32 n)
 {
     return n < 10 ? n : 9;
 }
@@ -66,7 +66,7 @@ void func_L01_006ACE20(Obj *obj, f32 a, f32 b, f32 c)
         }
         s->f4 = (s32)s->f0;
     }
-    s->f4 = (s32)((f32)s->f4 * D_003BDA70[func_L01_006B2358_row(D_0021EBE4)][D_0021DF64]);
+    s->f4 = (s32)((f32)s->f4 * D_003BDA70[last_row_at_most(D_0021EBE4)][D_0021DF64]);
     if (s->f8 >= 2) {
         obj->f318 = (f32)s->f8;
     } else {
@@ -83,9 +83,9 @@ void func_L01_006ACE20(Obj *obj, f32 a, f32 b, f32 c)
             obj->f318 *= D_003BAA60[(D_0021DE10 - 1) % 20];
         }
     }
-    func_L01_006B2358_scale(&obj->f318, obj->f318);
-    func_L01_006B2358_scale(&obj->f31C, obj->f31C);
-    func_L01_006B2358_scale(&obj->f338, 1.0f);
+    scale_by_difficulty(&obj->f318, obj->f318);
+    scale_by_difficulty(&obj->f31C, obj->f31C);
+    scale_by_difficulty(&obj->f338, 1.0f);
     if (func_0045CB50() != 0) {
         obj->f338 *= D_003BAA60[(D_0021DE10 - 1) % 20];
     }
