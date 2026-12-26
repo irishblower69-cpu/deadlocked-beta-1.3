@@ -2286,6 +2286,13 @@ class Unit:
         d = self.decls.get(ref["referencedDecl"]["id"])
         sym = symbol_of(d) if d is not None else ref["referencedDecl"].get("name", "")
         sym = self.program.aliases.get((self.unit, sym), sym)
+        # hostgen.json "calls_as" by level goes before the names below: Deadlocked's func_00544548 in
+        # func_L04_003FEB40 is level 4's "set the state", and the executable has a function of that
+        # name too, which the levels carry as func_L00_006FB938 (kind_renames).
+        said = LEVEL_NAME.match(self.fn.code) if self.fn is not None else None
+        said = said and getattr(self.program, "calls_as", {}).get(f"L{int(said.group(1)):02d}", {}).get(sym)
+        if said and (self.unit, sym) not in self.program.statics:
+            sym = said
         if (self.unit, sym) not in self.program.statics:
             sym = self._own_level_name(sym)
         if program_level_unit(self.unit) and sym in self.program.kind_renames and \

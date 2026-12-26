@@ -1354,11 +1354,12 @@ struct FormedScan {
     gaddr result = 0;     // the `k`th address of the family formed; 0 for none
     gaddr other = 0;      // a function's address the code forms that is none of the places
     bool called = false;  // the code calls one of the places
+    bool formed_fallback = false;
 };
 
 // Returns what the caller's code forms, following each register's lui and the addiu or ori that
 // completes it, in order.
-FormedScan scan_formed(const FoldedQuery& q, int overlay) {
+FormedScan scan_formed(const FoldedQuery& q, int overlay, gaddr fallback) {
     // The upper halves the code's lui instructions put in each register, as it reads in order.
     std::array<std::uint32_t, 32> high{};
     std::array<bool, 32> known{};
@@ -1409,6 +1410,9 @@ FormedScan scan_formed(const FoldedQuery& q, int overlay) {
             scan.result = formed;
         }
 
+        // The code forms the fallback itself: it is this copy's own function.
+        scan.formed_fallback = scan.formed_fallback || formed == fallback;
+
         // The first address of another function the code forms, for folded_address's warning.
         if (!family && scan.other == 0 && find(formed) != nullptr) {
             scan.other = formed;
@@ -1421,7 +1425,7 @@ FormedScan scan_formed(const FoldedQuery& q, int overlay) {
 // Returns what scan_formed finds the caller's code forms; `fallback` when it forms none of the
 // places, with a warning when it forms another function's address instead.
 gaddr formed_or_fallback(const FoldedQuery& q, int overlay, gaddr fallback) {
-    const FormedScan scan = scan_formed(q, overlay);
+    const FormedScan scan = scan_formed(q, overlay, fallback);
 
     // The code forms one of the places.
     if (scan.result != 0) {
@@ -1431,8 +1435,9 @@ gaddr formed_or_fallback(const FoldedQuery& q, int overlay, gaddr fallback) {
     // The copy forms no address of the family but another function's: it takes a function of
     // its own (Gaspar's lava draw was one), which the fallback is not. A place for
     // split_places.tsv. (A C that calls through the address, where the code has a jal to one of
-    // them, gets a copy of the same function: nothing to say.)
-    if (scan.other != 0 && !scan.called) {
+    // them, gets a copy of the same function: nothing to say. Nor when the code forms the
+    // fallback: that is the function it takes.)
+    if (scan.other != 0 && !scan.called && !scan.formed_fallback) {
         warn(
             "the copy at {:#010x} (overlay {}) takes {:#010x}, not one its C names; it gets "
             "{:#010x}",

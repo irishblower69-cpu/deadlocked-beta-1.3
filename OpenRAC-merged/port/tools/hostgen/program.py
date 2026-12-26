@@ -462,6 +462,7 @@ class Program:
             return tables
         tables = {}
         spare = []
+        entered: list[tuple[str, tuple[int, int]]] = []
         for sym, f in sorted(self.functions.items()):
             if prototype(f, self.typedefs) is None:
                 continue
@@ -476,14 +477,16 @@ class Program:
             for overlay, addr in self.code_places(sym):
                 tables.setdefault(overlay, []).append((addr, sym))
                 # hostgen.json "entries": a function whose C starts this many bytes into its
-                # catalogue place answers calls through that address too.
+                # catalogue place answers calls through that address too, where no other function
+                # is: in Deadlocked's levels func_L00_006140B0 is 8 bytes, and the address after it
+                # is another function's, which a call through it ran func_L00_006140B0 for.
                 offset = getattr(self, "entries", {}).get(sym)
                 if offset:
-                    tables[overlay].append((addr + offset, sym))
+                    entered.append((sym, (overlay, addr + offset)))
         # Executable copies of level functions (their level data is paired with the executable's at
         # run time, openrac_relocate_level_data) and those other places, where no function is.
         taken = {(overlay, addr) for overlay, entries in tables.items() for addr, _ in entries}
-        more = [(sym, (-1, addr)) for sym, addrs in sorted(self.boot_places.items()) for addr in addrs]
+        more = entered + [(sym, (-1, addr)) for sym, addrs in sorted(self.boot_places.items()) for addr in addrs]
         # A stub's places go to the spelling with C (Program.canonical): func_L00_005E77D0, the levels'
         # copy of func_00473A88 whose C is func_L01_00591BD8, has a place in every level, and a moby's
         # call through level 13's (0x00556808) found no function and crashed.
@@ -1260,6 +1263,15 @@ def tail_callee(program: Program, f: Function) -> Function | None:
     """The function a definition's closing call (Function.tail) reaches, as its unit names it: a
     static of the unit, the unit's level's own copy, else the program's function; None if none."""
     sym = program.aliases.get((f.unit, f.tail), f.tail)
+    # hostgen.json "calls_as", as lower.py _callee_symbol reads it: the call goes to that function, so
+    # its result is that one's (Deadlocked's score_set_time closes with func_L00_00620B78, void, not
+    # with the int func_L00_00654088 its C names).
+    calls_as = getattr(program, "calls_as", {})
+    if calls_as and (f.unit, sym) not in program.statics:
+        own = re.match(r"func_L(\d\d)_", f.symbol)
+        said = calls_as.get(f.symbol, {}).get(sym) or (calls_as.get(f"L{own.group(1)}", {}).get(sym) if own else None)
+        if said is not None:
+            return program.functions.get(program.canonical(said))
     sym = program.level_copy_named(f.unit, sym) or sym
     sym = program.level_short_name(f.unit, sym, f.symbol)
     # A level unit's bare name of a front-end function is the level's copy (kind_renames), when that
@@ -1673,6 +1685,11 @@ def _misnamed_call_copy(program: Program, caller: str, callee: str):
     call can be no other."""
     listed = program.call_copy_callees.get(caller) if getattr(program, "call_copy_callees", None) else None
     if not listed or any(name == callee for name, _ in listed):
+        return None
+    if any(callee in names.values() for names in getattr(program, "calls_as", {}).values()):
+        # hostgen.json "calls_as" already says what this callee is in the levels: no misnamed one.
+        # Deadlocked's orbs (func_L02_004C3650) set their state with func_L01_00591BD8; taken for
+        # the table's one jal, an orb without health counted the vehicles and never blew up.
         return None
     levels = {o for o, _ in program.code_places(caller)}
     callee_places = program.code_places(callee)

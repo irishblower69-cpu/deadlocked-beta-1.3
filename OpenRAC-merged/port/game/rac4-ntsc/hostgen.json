@@ -34,14 +34,21 @@
   "level_short_names": "^func_(?P<addr>[0-9A-F]{8})$",
   "calls_as": {
     "L02": {"func_00544188": "func_L01_00591BD8"},
+    "L04": {"func_00544548": "func_L01_00591BD8"},
     "L05": {"func_00568B98": "func_L01_00591BD8"},
     "L06": {"func_0053C1C8": "func_L01_00591BD8"},
     "L07": {"func_0052DA28": "func_L01_00591BD8"},
     "L08": {"func_00545408": "func_L01_00591BD8"},
+    "L10": {"func_005501C8": "func_L01_00591BD8"},
     "L11": {"func_0053D128": "func_L01_00591BD8"},
+    "L13": {"func_00556808": "func_L01_00591BD8"},
     "L14": {"func_0054F548": "func_L01_00591BD8"},
     "L15": {"func_00560F28": "func_L01_00591BD8"},
-    "L41": {"func_00502250": "func_L01_00591BD8"}
+    "L41": {"func_00502250": "func_L01_00591BD8"},
+    "score_set_time": {"func_L00_006587F8": "func_L00_00620B78", "func_L00_006231E8": "func_L00_00620B78",
+                       "func_L00_00654088": "func_L00_00620B78"},
+    "score_set_points": {"func_L00_00658710": "func_L00_006208F8", "func_L00_00622220": "func_L00_006208F8",
+                      "func_L00_00652E40": "func_L00_006208F8"}
   },
   "sources": [
     "src"

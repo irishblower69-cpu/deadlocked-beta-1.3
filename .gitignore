@@ -16,5 +16,7 @@ __pycache__/
 /mods/pcsx2-textures/
 /mods/menu-background.*
 /saves-backup/
+/scans/
+/scan-labels.txt
 /mods/button-packs/
 /OpenRAC-merged/port/game/common/pictures/menu-background.*

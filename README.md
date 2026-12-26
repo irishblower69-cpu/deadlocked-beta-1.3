@@ -16,6 +16,15 @@ New since 1.2: the decompiled C is now complete. Every function of the North Ame
 bytes. Where the PC build cannot run that C yet (mostly vector-unit assembly), it still runs the disc's own instructions,
 translated from your copy while it builds.
 
+Updated December 26, 2026:
+
+- Fixed: vehicles did no damage, health pickups did not heal, and health orbs in Catacrom Four could not be destroyed.
+  Several other calls to the wrong copy of a function were put right.
+- Press ~ for the menu. Its Mods tab switches the code mods on and off while you play; `mods/README.txt` has the rest.
+- The play scanner, one of those mods, writes down which functions run while you play. When you close the game a report opens with
+  the log's errors, slow moments, and leads for what functions do. It writes text only and keeps at most 200 MB.
+- `Play Deadlocked.cmd` backs up your saves each time.
+
 ## You need
 
 - Windows 10 or 11 (64-bit) and a graphics card with OpenGL 4.1
@@ -52,6 +61,8 @@ you have done this. Do not share or upload them.
 | `Build.cmd`, `Play Deadlocked.cmd` | build the game; play it |
 | `OpenRAC-merged/` | the engine: OpenRAC with our changes merged in |
 | `decomp-ours/` | our decompiled C, prepared for the engine (`config`, `include`, `src`, `tools`) |
+| `mods/`, `mods_src/`, `Build code mods.cmd`, `Add a mod.cmd` | code mods with their source, and your own mods |
+| `scan-report.py`, `Scan report.cmd` | the play scanner's report |
 | `build-ours.sh`, `nb.sh` | the same build from Git Bash; list all of a build's errors |
 | `prepare-ours.py`, `plain-prototypes.py`, `fit-c.py`, `fit-signatures.py` | make `decomp-ours` from the decompilation (developers) |
 | `play-merged.sh`, `sweep-merged.sh` | hidden test runs of one or more levels (developers) |

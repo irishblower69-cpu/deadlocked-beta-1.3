@@ -2740,6 +2740,25 @@ class Places(unittest.TestCase):
         # A static inline helper (no places in the catalogue) is also not another level's call copy.
         self.assertIsNone(call_copy(program, "func_L01_004CDC38", "resolve"))
 
+    def test_a_misnamed_call_copy_is_never_a_calls_as_function(self):
+        # Deadlocked's func_L02_004C3650 (an orb is hit) counts the vehicles with the function the
+        # table lists and sets the orb's state with func_L01_00591BD8, which hostgen.json's
+        # "calls_as" names: taken for the table's one jal, the orb never blew up.
+        import re
+        from program import Program, call_copy, read_call_copies
+        program = Program()
+        program.code_names = [re.compile(r"^func_(?:L(?P<overlay>\d\d)_)?(?P<addr>[0-9A-Fa-f]{8})$")]
+        program.places = {"func_L02_004C3650": [(2, 0x004C3650), (8, 0x004D1B68)]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "calls.tsv"
+            path.write_text("func_L02_004C3650\tfunc_L01_006652B8\t2\t004C3650\t696\t0065CAD8\t00000000\t74\n"
+                            "func_L02_004C3650\tfunc_L08_0065FA40\t8\t004D1B68\t696\t0065FA40\t00000000\t74\n")
+            read_call_copies(path, program)
+        self.assertIsNotNone(call_copy(program, "func_L02_004C3650", "func_L01_00591BD8"))
+        program.calls_as = {"L02": {"func_00544188": "func_L01_00591BD8"}}
+        self.assertIsNone(call_copy(program, "func_L02_004C3650", "func_L01_00591BD8"))
+        self.assertIsNotNone(call_copy(program, "func_L02_004C3650", "func_L01_006652B8"))
+
     def test_a_translated_copys_call_keeps_the_float_its_callee_returns(self):
         # Up Your Arsenal's func_L01_00516220, the levels' copies of a front-end function in
         # assembly, returns the float its copy's own call returns (call_copies.tsv): read as an
@@ -4124,6 +4143,19 @@ class Places(unittest.TestCase):
             for addr in ("0x0024A080u", "0x0024A0A0u", "0x00262970u", "0x00262990u"):
                 self.assertIn(f"{{{addr}, (openrac_host_fn)func_L06_0024A080", text)
 
+    def test_an_entry_leaves_another_functions_address_alone(self):
+        # Deadlocked's func_L00_006140B0: 8 bytes in its levels, with another function right after.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.generate(Path(tmp),
+                "int func_L00_006140B0(char *p) { return p[0]; }\nint func_L06_004F4F20(void) { return 1; }\n",
+                "func_L00_006140B0\tshared\t8\tfp\t2\t00:006140B0,06:004F4F18\n"
+                "func_L06_004F4F20\tlevel\t8\tfp2\t1\t06:004F4F20\n",
+                {"entries": {"func_L00_006140B0": "0x8"}})
+            text = (out / "functions.c").read_text()
+            self.assertIn("{0x006140B8u, (openrac_host_fn)func_L00_006140B0", text)
+            self.assertEqual(text.count("{0x004F4F20u, (openrac_host_fn)"), 1)
+            self.assertIn("{0x004F4F20u, (openrac_host_fn)func_L06_004F4F20", text)
+
     def test_calls_as_takes_a_levels_own_variant(self):
         # hostgen.json "calls_as": the C says one name, the level's jal goes to another.
         with tempfile.TemporaryDirectory() as tmp:
@@ -4136,6 +4168,36 @@ class Places(unittest.TestCase):
                 {"calls_as": {"func_L04_002E04A8": {"func_L00_002B6BC8": "func_L04_002DCE78"}}})
             text = "".join(f.read_text() for f in out.rglob("*.c"))
             self.assertIn("func_L04_002DCE78();", text)
+
+    def test_a_closing_call_by_calls_as_passes_that_functions_result_on(self):
+        # Deadlocked's score_set_time: void, closing with a call its C names as an int function,
+        # which "calls_as" sends to a void one. It returned that void as an int.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.generate(Path(tmp),
+                "int func_L00_00654088(int a) { return a; }\nvoid func_L00_00620B78(int a) {}\n"
+                "static void set_time(int v) { func_L00_00654088(v); }\n"
+                "void func_L06_00665A58(void) { set_time(3); }\n",
+                "func_L00_00654088\tshared\t8\tfp\t2\t00:00654088,06:00580348\n"
+                "func_L00_00620B78\tshared\t8\tfp2\t2\t00:00620B78,06:00582610\n"
+                "func_L06_00665A58\tlevel\t8\tfp3\t1\t06:00665A58\n",
+                {"calls_as": {"set_time": {"func_L00_00654088": "func_L00_00620B78"}}})
+            text = "".join(f.read_text() for f in out.rglob("a.c"))
+            self.assertIn("func_L00_00620B78(", text)
+            self.assertNotIn("return (int)(func_L00_00620B78", text)
+
+    def test_calls_as_by_level_goes_before_the_executables_name(self):
+        # Deadlocked's func_L04_003FEB40: its func_00544548 is level 4's own function at that
+        # address, though the executable has one there too, with copies in the levels.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.generate(Path(tmp),
+                "void func_00544548(void) {}\nvoid func_L01_00591BD8(void) {}\n"
+                "void func_L04_003FEB40(void) { func_00544548(); }\n",
+                "func_00544548\tmain\t8\tfp\t1\t04:0066A2E8\n"
+                "func_L01_00591BD8\tshared\t8\tfp2\t2\t01:00591BD8,04:00544548\n"
+                "func_L04_003FEB40\tlevel\t8\tfp3\t1\t04:003FEB40\n",
+                {"calls_as": {"L04": {"func_00544548": "func_L01_00591BD8"}}})
+            text = "".join(f.read_text() for f in out.rglob("a.c"))
+            self.assertIn("func_L01_00591BD8();", text.split("void func_L04_003FEB40(void)")[1])
 
     def test_caller_aliases_of_a_wrapped_level_function_call_the_port(self):
         # hostgen.json "caller_aliases": rac3's main loop declares the level's list swap with its

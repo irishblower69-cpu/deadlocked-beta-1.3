@@ -27,6 +27,14 @@ Code mods (.dll)
   A mod can run code each tick, when a level loads and while Ratchet is in a level, read and write the
   game's memory, and call the game's functions by name. It cannot replace a game function yet.
 
+Play scanner (play_scanner.dll)
+  Press ~, open the Mods tab and turn on "Play scanner". Turn it off when you like: each time on is one scan.
+  F9 marks a moment worth looking at. It only reads the game.
+  When you close the game, a report opens: the log's errors, crashes, slow moments, and leads for function names.
+  It writes text only, no pictures. Scans and reports are in the scans folder: the oldest go when all of them pass 200 MB.
+  scans\error-log.txt keeps the errors of every scan in one small file.
+  "Scan report.cmd" makes the newest report again.
+
 Button pictures
   If "Choose buttons.cmd" is beside this folder, run it and pick Xbox, PS5 or the sharper PS2 buttons. Used from the next start.
 
