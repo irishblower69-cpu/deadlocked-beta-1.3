@@ -1815,6 +1815,8 @@ class Translator:
                 raise AsmUnsupported(f"a call to {sym}, which takes {c or 'a record'}")
         if sig.variadic:
             out += [f"(openrac_u64){self.R(r)}" for r in ARG_REGS[ni:]]
+            f = self.program.functions.get(sym)
+            out += [f"openrac_ee_ld((openrac_u32)r29 + {8 * k}u)" for k in range(f.arg_stack if f is not None else 0)]
         return out
 
     def _invoke(self, call: str, ret: str | None) -> list[str]:

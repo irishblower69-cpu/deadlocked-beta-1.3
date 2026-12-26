@@ -118,6 +118,8 @@ class Function:
     # a variadic definition whose C reaches its variable arguments through __builtin_next_arg (uses_arg_area):
     # the EE's save area of argument doublewords, which its callers fill on the host (lower.py)
     arg_area: bool = False
+    # and how many doublewords of its callers' stack arguments that area goes on with (stack_area)
+    arg_stack: int = 0
     calls: tuple = ()           # the functions its definition calls by name (direct_calls)
     # the names its definition uses that only the decompilation's build values (derived.DERIVED_NAME: a matched
     # function's `ref_L00_003ABEC0_00`), called, taken or read, its unit's static helpers' included (derived_uses)
@@ -923,6 +925,22 @@ def uses_arg_area(decl: dict) -> bool:
     return False
 
 
+STACK_AREA = 16  # doublewords; the most a call passes is 11 (Deadlocked's func_L15_004D68D0)
+
+
+def stack_area(decl: dict) -> int:
+    """How many doublewords of stack arguments a definition's argument save area needs behind the registers':
+    STACK_AREA for one that walks all of its arguments by __builtin_args_info, as many as its caller says
+    (Deadlocked's func_L01_004A70D8 picks one of up to ten); 0 for the others."""
+    stack = [decl]
+    while stack:
+        n = stack.pop()
+        if n.get("kind") == "DeclRefExpr" and (n.get("referencedDecl") or {}).get("name") == "__builtin_args_info":
+            return STACK_AREA
+        stack.extend(n.get("inner", ()))
+    return 0
+
+
 def returned_calls(decl: dict, by_id: dict) -> tuple:
     """The functions (symbols) whose result a definition's `return` statements hand back as it is: the value is a
     direct call's result, through parentheses and conversions that are no instruction on the EE (between 32-bit
@@ -1451,7 +1469,8 @@ def index_unit(program: Program, unit: str, ast: dict) -> list[str]:
                     # A static function from a header is translated in every unit that has it.
                     pass
                 program.statics[(unit, sym)] = Function(sym, sig, unit, static=True, tail=tail,
-                                                         arg_area=sig.variadic and uses_arg_area(decl))
+                                                         arg_area=sig.variadic and uses_arg_area(decl),
+                                                         arg_stack=stack_area(decl) if sig.variadic else 0)
                 continue
             f = program.functions.get(sym)
             if f is not None and f.unit is not None and f.unit != unit:
@@ -1462,6 +1481,7 @@ def index_unit(program: Program, unit: str, ast: dict) -> list[str]:
                                               forwards=forwarded_params(decl, by_id),
                                               returns=returned_calls(decl, by_id),
                                               arg_area=sig.variadic and uses_arg_area(decl),
+                                              arg_stack=stack_area(decl) if sig.variadic else 0,
                                               calls=direct_calls(decl, by_id),
                                               derived=derived_uses(decl, statics),
                                               vu0_asm=vu0_assembly(decl, statics),
@@ -1816,6 +1836,7 @@ def merge(into: Program, part: Program) -> list[str]:
             declared = have.declared + f.declared
             into.functions[sym] = Function(sym, f.sig, f.unit, asm=have.asm, declared=declared, tail=f.tail,
                                            forwards=f.forwards, returns=f.returns, arg_area=f.arg_area,
+                                           arg_stack=f.arg_stack,
                                            calls=f.calls, derived=f.derived, vu0_asm=f.vu0_asm,
                                            vu0_via=f.vu0_via)
         else:

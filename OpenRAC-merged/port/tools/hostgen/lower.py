@@ -945,7 +945,7 @@ class Unit:
                 # The EE's argument save area (_next_arg): the doublewords its callers pass (_area_args).
                 if not names:
                     raise Unsupported("__builtin_next_arg with no named parameter")
-                slots = self._area_slots(fn.sig)
+                slots = self._area_slots(fn.sig) + self._area_stack()
                 area = f"(frame_ + (gaddr)offsetof(struct openrac_frame_{fn.name}, {fn.arg_area}))"
                 prologue.append(
                     f"    {{ __builtin_va_list ap_; __builtin_va_start(ap_, {names[-1]}); "
@@ -3896,6 +3896,8 @@ class Unit:
             return "0"
         if sym == "__builtin_next_arg":
             return self._next_arg(result_t)
+        if sym == "__builtin_args_info":
+            return self._args_info(args)
         f = self.program.lookup(self.unit, sym)
         if sym in ("memcpy", "memmove", "memset") and (f is None or (f.unit is None and sym not in self.program.host)):
             # The C library's, which the game declares by name without defining it (its own copies
@@ -4090,7 +4092,7 @@ class Unit:
             f = self.program.lookup(self.unit, sym)
             if (f is not None and getattr(f, "arg_area", False) and f.unit is not None and sym not in self.program.host
                     and sym not in self.program.wrap):
-                out += self._area_args(sym, rest, ARG_SLOTS - ni)
+                out += self._area_args(sym, rest, ARG_SLOTS - ni + f.arg_stack)
             else:
                 out += [self.rv(a) for a in rest]
         return out
@@ -4129,10 +4131,29 @@ class Unit:
             raise Unsupported("__builtin_next_arg with every argument register named")
         if fn.arg_area is None:
             fn.arg_area = f"openrac_arg_area_{len(fn.frame)}"
-            fn.frame.append((fn.arg_area, ctype.Arr(ctype.Base("unsigned long long"), slots)))
+            fn.frame.append((fn.arg_area, ctype.Arr(ctype.Base("unsigned long long"), slots + self._area_stack())))
         end = (f"(frame_ + (gaddr)offsetof(struct openrac_frame_{fn.name}, {fn.arg_area}) + "
                f"(gaddr){slots * 8})")
         return self._cast_to(end, result_t) if self.cls(result_t) != "ptr" else f"(gaddr){end}"
+
+    def _args_info(self, args: list) -> str:
+        """__builtin_args_info(2) in a variadic definition: how many integer argument registers its named
+        parameters take, which the C steps back from __builtin_next_arg by (Deadlocked's func_L01_004A70D8:
+        `next - (8 - __builtin_args_info(2)) * 8` is the first unnamed one). The other numbers are not known."""
+        fn = self.fn
+        if fn is None or not fn.sig.variadic:
+            raise Unsupported("__builtin_args_info outside a variadic function")
+        which = args[0] if len(args) == 1 else {}
+        while which.get("kind") in ("ImplicitCastExpr", "CStyleCastExpr", "ParenExpr") and which.get("inner"):
+            which = which["inner"][0]
+        if which.get("kind") != "IntegerLiteral" or which.get("value") != "2":
+            raise Unsupported("__builtin_args_info of anything but 2")
+        return str(ARG_SLOTS - self._area_slots(fn.sig))
+
+    def _area_stack(self) -> int:
+        """The doublewords of stack arguments behind the registers' in this function's save area."""
+        f = self.program.lookup(self.unit, self.fn.code)
+        return f.arg_stack if f is not None else 0
 
     def _area_slots(self, sig) -> int:
         """How many argument registers ($a0-$t3) a variadic function's named parameters leave: the

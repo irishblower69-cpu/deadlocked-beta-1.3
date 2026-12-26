@@ -814,7 +814,7 @@ def thunk_text(sym: str, f: Function, typedefs: dict, k: int) -> str | None:
                 args.append(f"({c})i[{ni}]" if ni < 8 else f"({c}){_stack_arg(ni)}")
                 ni += 1
         if sig.variadic:
-            args += [f"i[{n}]" for n in range(ni, 8)]
+            args += [f"i[{n}]" for n in range(ni, 8)] + [_stack_arg(n) for n in range(8, 8 + f.arg_stack)]
     call = f"{cname(sym)}({', '.join(args)})"
     if ret == "void":
         body = f"{call}; return 0;"

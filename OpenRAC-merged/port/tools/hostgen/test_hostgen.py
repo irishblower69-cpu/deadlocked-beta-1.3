@@ -979,6 +979,29 @@ class Translate(unittest.TestCase):
         """})
         self.assertEqual(out, ["15"])
 
+    def test_the_argument_save_area_by_the_count_of_named_arguments(self):
+        # Deadlocked's func_L01_004A70D8 picks one of its unnamed arguments: it finds the first by
+        # __builtin_args_info(2), the integer registers the named ones take.
+        out = self.run_program({"a.c": """
+            int pick(unsigned char *last, int n, ...) {
+                char *ap = (char *)__builtin_next_arg(n) - (8 - __builtin_args_info(2)) * 8;
+                int v = *last, r;
+                do { ap += 8; r = *(int *)(ap - 8); v--; } while (v != -1);
+                return r;
+            }
+            int test_main(void) {
+                unsigned char last[3];
+                last[0] = 0; last[1] = 1; last[2] = 5;
+                test_print(pick(last, 2, 0x2A39, 0x2A3A));
+                test_print(pick(last + 1, 2, 0x2A39, 0x2A3A));
+                test_print(pick(last + 2, 6, 1, 2, 3, 4, 5, -6));
+                last[2] = 9;
+                test_print(pick(last + 2, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, -10));
+                return 0;
+            }
+        """})
+        self.assertEqual(out, ["10809", "10810", "-6", "-10"])
+
     def test_the_argument_save_area_is_forwarded(self):
         # Going Commando's text popups (func_L01_00324550) and its GIF packet helper
         # (func_L08_00389B68): a variadic function passes `__builtin_next_arg(last) - N` on, the
