@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <filesystem>
 #include <cstdint>
 #include <memory>
 #include <span>
@@ -252,6 +253,11 @@ void dismiss(std::string_view id);
 
 // GL objects and the ImGui context, before the window's context goes.
 void release();
+
+// The player's own picture behind the desktop's menu (PNG or JPEG), in place of the one built into
+// the game (game/common/pictures/), read when the menu first opens. Defined in
+// debug/menu_window.cpp.
+void menu_background(const std::filesystem::path& path);
 
 // ---- The game's own Video pages (options_menu.h, page_rows) ----
 //

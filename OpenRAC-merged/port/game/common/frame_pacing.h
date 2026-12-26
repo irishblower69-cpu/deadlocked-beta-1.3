@@ -35,6 +35,15 @@ inline bool frames_between_ticks(double rate_hz, double tick_hz) {
     return rate_hz <= 0.0 || tick_hz <= 0.0 || std::abs(rate_hz / tick_hz - 1.0) > 0.01;
 }
 
+// Returns whether a display refreshing every `refresh_interval` seconds shows one refresh for each
+// tick of `tick_period` seconds (within 1 %: a 59.94 Hz display for a 60 Hz game). A swap that waits
+// for such a display's refresh does not slow the game, though no frame is drawn between ticks.
+// False while either is unknown (0).
+inline bool one_refresh_a_tick(double refresh_interval, double tick_period) {
+    return refresh_interval > 0.0 && tick_period > 0.0
+           && std::abs(tick_period / refresh_interval - 1.0) <= 0.01;
+}
+
 // Returns when the next frame is due, one `step` after the last deadline.
 // Schedule from the frame's start, not from a potentially asynchronous present
 // return. The caller can defer a tick's picture until this deadline instead of

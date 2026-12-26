@@ -1,30 +1,44 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The menu on a desktop (debug/overlay.h): the menu key (` by default, the controller's R4) slides
-// a bar of tabs down from the window's top, in the launcher's desktop header's look (no bar of its
-// own: the logo and round tabs over the dimmed game), and under it a window with the open tab's
-// entries (menu_catalog.h) on cards, drawn by debug/menu_ui.h as the touch screen's drawer draws
-// them, and beside them what the entry under the pointer or the focus does. The game waits while
+// The menu on a desktop (debug/overlay.h), a DreadZone console: the menu key (` by default, the
+// controller's R4) slides a column of tabs in from the window's left. Beside it a panel holds the
+// open tab's entries (menu_catalog.h) on plates, drawn by debug/menu_ui.h as the touch screen's
+// drawer draws them. The right stays open for the background picture (menu_background), with what
+// the entry under the pointer or the focus does on a small panel at its foot. The game waits while
 // it is open.
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cfloat>
+#include <filesystem>
 #include <cmath>
 #include <format>
 #include <imgui.h>
 #include <imgui_internal.h>  // ShadeVertsLinearColorGradientKeepAlpha
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <SDL3/SDL.h>
+#include <stb_image.h>
 
 #include "common/build_info.h"
 #include "debug/menu_ui.h"
-#include "debug/tab_strip.h"
+#include "frontend.h"
 #include "openrac/game_host.h"
 #include "renderer/ui/backdrop_blur.h"
+#include "renderer/ui/photo_prints.h"
+
+// The menu's background as bytes (cmake/Games.cmake, openrac_menu_pictures, from
+// game/common/pictures/); its size is 0 in a build without it.
+// NOLINTBEGIN(readability-identifier-naming): CMake-generated symbols, frozen names (Games.cmake)
+extern const unsigned char openrac_menu_background[];
+extern const unsigned int openrac_menu_background_size;
+
+// NOLINTEND(readability-identifier-naming)
 
 namespace openrac::frontend::debug_overlay {
 
@@ -69,114 +83,165 @@ std::vector<BarTab> bar_tabs() {
     return tabs;
 }
 
-// A tab on the bar, a button of its own: the launcher's control fill, the accent's text, lighter
-// under the pointer, no edge; the open one is the accent's pill under it (drawn by the bar,
-// sliding from tab to tab), its name in the bar's dark ink. `width` comes from the bar's layout
-// (lay_out_tabs), and so does `text_scale`, below 1 when the labels shrink to fit. True when
-// clicked.
-bool bar_tab(const char* name, bool open, float width, float height, float text_scale) {
-    ImFont* font = menu_fonts.bar;
+// The background picture: where it is read from, and its size once it is on the GPU.
+struct Background {
+    std::filesystem::path path;  // The player's own; empty: the one built into the game.
+    bool none = false;           // No picture can be read: the blurred game is the background.
+    int width = 0;
+    int height = 0;
+};
 
-    ImGui::PushFont(font);
-    const ImVec2 size(width, height);
-    const ImVec2 a = ImGui::GetCursorScreenPos();
-    const bool pressed = ImGui::InvisibleButton(name, size);
-    ImDrawList* list = ImGui::GetWindowDrawList();
+// The menu's background, set by menu_background before the first frame.
+Background& background() {
+    static Background picture;
 
-    const float hover =
-        tween(item_part("hover"), ImGui::IsItemHovered() && !open ? 1.0f : 0.0f, kFast);
-    const float on = tween(item_part("on"), open ? 1.0f : 0.0f, kMedium);
+    return picture;
+}
 
-    // The button's own fill fades out as the open tab's pill comes under it.
-    if (on < 1.0f) {
-        const ImVec2 b(a.x + size.x, a.y + size.y);
+// The background's texture, read the first time; 0 when no picture can be read, which is then not
+// tried again.
+unsigned background_texture() {
+    namespace prints = renderer::ui::photo_prints;
+    Background& picture = background();
 
-        list->AddRectFilled(
-            a,
-            b,
-            ui_colors::fade(ui_colors::mix(ui().panel, ui().control_card, hover), 1.0f - on),
-            dp(6.0f)
+    // None that can be read.
+    if (picture.none) {
+        return 0;
+    }
+
+    unsigned texture = prints::get(prints::kMenuBackground);
+
+    // On the GPU already.
+    if (texture != 0) {
+        return texture;
+    }
+
+    int channels = 0;
+    stbi_uc* pixels = nullptr;
+
+    // The player's own picture first.
+    if (!picture.path.empty()) {
+        const std::u8string name = picture.path.u8string();
+
+        pixels = stbi_load(
+            reinterpret_cast<const char*>(name.c_str()),
+            &picture.width,
+            &picture.height,
+            &channels,
+            4
         );
     }
 
-    const float text = font->FontSize * text_scale;
+    // Without one, or with one that is not a picture: the game's.
+    if (pixels == nullptr && openrac_menu_background_size > 0) {
+        pixels = stbi_load_from_memory(
+            openrac_menu_background,
+            static_cast<int>(openrac_menu_background_size),
+            &picture.width,
+            &picture.height,
+            &channels,
+            4
+        );
+    }
+
+    // At most 8192 a side, which every GPU takes.
+    if (pixels != nullptr && picture.width <= 8192 && picture.height <= 8192) {
+        const std::size_t bytes =
+            static_cast<std::size_t>(picture.width) * static_cast<std::size_t>(picture.height) * 4;
+
+        run_graphics([&] {
+            texture = prints::put(
+                prints::kMenuBackground,
+                picture.width,
+                picture.height,
+                std::span<const std::uint8_t>(pixels, bytes)
+            );
+        });
+    }
+
+    stbi_image_free(pixels);
+
+    // Unreadable: the menu goes on without it.
+    if (texture == 0) {
+        picture.none = true;
+    }
+
+    return texture;
+}
+
+// A tab or a button of the menu's column over `size` at the cursor: `number` small before its
+// name (none when empty), cut corners, the open one filled with the accent. `held` fills it from
+// the left, 0 to 1; `ink` is its text's colour while it is not open. True when clicked.
+struct RailLook {
+    std::string number;
+    ImU32 ink = 0;
+    bool open = false;
+    float held = 0.0f;
+};
+
+bool rail_button(const char* name, ImVec2 size, const RailLook& look) {
+    const ImVec2 a = ImGui::GetCursorScreenPos();
+    const bool pressed = ImGui::InvisibleButton(name, size);
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    const float hover =
+        tween(item_part("hover"), ImGui::IsItemHovered() && !look.open ? 1.0f : 0.0f, kFast);
+    const float on = tween(item_part("on"), look.open ? 1.0f : 0.0f, kMedium);
+    const float cut = dp(10.0f);
+    // The open one, and the one under the pointer, stand out to the right.
+    const ImVec2 b(a.x + size.x - dp(10.0f) * (1.0f - std::max(on, hover * 0.5f)), a.y + size.y);
+
+    cut_fill(
+        list,
+        a,
+        b,
+        ui_colors::mix(
+            ui_colors::fade(ui_colors::mix(ui().panel, ui().control_card_hi, hover), 0.82f),
+            ui().amber,
+            on
+        ),
+        cut
+    );
+    cut_frame(list, a, b, ui_colors::mix(ui().line, ui().gold, on), cut, 1.0f);
+
+    // Held on the controller: filling up to the moment it acts.
+    if (look.held > 0.0f) {
+        list->PushClipRect(a, ImVec2(a.x + (b.x - a.x) * look.held, b.y), true);
+        cut_fill(list, a, b, ui_colors::fade(look.ink, 0.45f), cut);
+        list->PopClipRect();
+    }
+
+    const float middle = a.y + size.y * 0.5f;
+    float x = a.x + dp(18.0f);
+    ImFont* small = menu_fonts.small;
+
+    // The number, dimmer than the name.
+    if (!look.number.empty()) {
+        const float high = small->FontSize;
+
+        list->AddText(
+            small,
+            high,
+            ImVec2(x, std::round(middle - high * 0.5f)),
+            ui_colors::mix(ui().dim, ui().bar_label, on),
+            look.number.c_str()
+        );
+        x += dp(28.0f);
+    }
+
+    // The name in capitals, smaller when the column is too narrow for it.
+    ImFont* font = menu_fonts.head;
+    const std::string shown = capitals(name);
+    const float room = b.x - x - dp(12.0f);
+    const float full = font->CalcTextSizeA(font->FontSize, FLT_MAX, 0.0f, shown.c_str()).x;
+    const float text = font->FontSize * std::min(0.9f, room / std::max(full, 1.0f));
 
     list->AddText(
         font,
         text,
-        centred_text(font, text, name, ImVec2(a.x + size.x * 0.5f, a.y + size.y * 0.5f)),
-        ui_colors::mix(ui().amber, ui().bar_ink, on),
-        name
+        ImVec2(std::round(x), std::round(middle - text * 0.5f)),
+        ui_colors::mix(ui_colors::mix(look.ink, ui().text, hover), ui().bar_ink, on),
+        shown.c_str()
     );
-    ImGui::PopFont();
-
-    return pressed;
-}
-
-// How a bar chip is lit beyond the pointer: the controller's hold, and L1/R1's pick.
-struct ChipState {
-    float held = 0.0f;    // How far a hold on the controller has filled it, 0 to 1.
-    bool picked = false;  // True when L1/R1 reached it.
-};
-
-// A chip on the bar's right: a bar button (the launcher's control fill), no border, 6 px corners,
-// its text; true when clicked.
-bool bar_chip(const char* label, ImU32 ink, bool light, float height, ChipState state = {}) {
-    ImGui::PushFont(menu_fonts.bar);
-    const ImVec2 text = ImGui::CalcTextSize(label);
-    // 14 dp of room on each side of the text.
-    const ImVec2 size(text.x + dp(28.0f), height);
-    const ImVec2 a = ImGui::GetCursorScreenPos();
-    const bool pressed = ImGui::InvisibleButton(label, size);
-    const ImVec2 b(a.x + size.x, a.y + size.y);
-    ImDrawList* list = ImGui::GetWindowDrawList();
-    const float hover = tween(item_part("hover"), ImGui::IsItemHovered() ? 1.0f : 0.0f, kFast);
-    const float round = dp(6.0f);
-
-    // A light chip is white, tinted gold under the pointer.
-    if (light) {
-        list->AddRectFilled(a, b, ui_colors::mix(IM_COL32_WHITE, ui().gold, 0.25f * hover), round);
-    } else {
-        // A bar button: the control fill, lighter under the pointer, no edge.
-        list->AddRectFilled(a, b, ui_colors::mix(ui().panel, ui().control_card, hover), round);
-    }
-
-    // A chip held on the controller fills from its left.
-    if (state.held > 0.0f) {
-        // Held on the controller: filling up to the moment it acts.
-        list->PushClipRect(a, ImVec2(a.x + size.x * state.held, b.y), true);
-        list->AddRectFilled(a, b, ui_colors::fade(ink, 0.35f), round);
-        list->PopClipRect();
-    }
-
-    // Reached with L1/R1: a ring of the accent around it, as the open tab has its pill.
-    const float ring = tween(item_part("picked"), state.picked ? 1.0f : 0.0f, kFast);
-
-    // A ring faded out all the way is not drawn.
-    if (ring > 0.0f) {
-        const float out = dp(3.0f);
-
-        list->AddRect(
-            ImVec2(a.x - out, a.y - out),
-            ImVec2(b.x + out, b.y + out),
-            ui_colors::fade(ui().amber, ring),
-            round + out,
-            ImDrawFlags_None,
-            dp(2.0f)
-        );
-    }
-
-    list->AddText(
-        centred_text(
-            menu_fonts.bar,
-            menu_fonts.bar->FontSize,
-            label,
-            ImVec2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f)
-        ),
-        ink,
-        label
-    );
-    ImGui::PopFont();
 
     return pressed;
 }
@@ -209,22 +274,20 @@ ImU32 fade_in(ImU32 c, float in) {
     return ui_colors::fade(c, 0.2f + 0.8f * in);
 }
 
-// Draws the help pane's ground over [a, b]: a darker fill, faint stripes in its top left corner,
-// and a hairline down its left edge.
+// Draws the help panel's ground over [a, b]: a dark plate with cut corners, warning stripes along
+// its top and a lit corner.
 void help_ground(ImDrawList* list, ImVec2 a, ImVec2 b) {
-    const float round = dp(12.0f);
+    const float cut = dp(18.0f);
 
-    list->AddRectFilled(
-        a, b, ui_colors::fade(ui().ink_deep, 0.55f), round, ImDrawFlags_RoundCornersRight
-    );
-    faint_stripes(
+    cut_fill(list, a, b, ui_colors::fade(ui().ink_deep, 0.84f), cut);
+    cut_frame(list, a, b, ui().line_strong, cut, 1.0f);
+    list->AddLine(ImVec2(b.x, b.y - cut), ImVec2(b.x - cut, b.y), ui().amber, dp(3.0f));
+    hazard_strip(
         list,
-        ImVec2(a.x, a.y + 1.0f),
-        ImVec2(std::min(b.x - 1.0f, a.x + dp(300.0f)), a.y + dp(170.0f)),
-        ui().amber,
-        0.05f
+        ImVec2(a.x + dp(26.0f), a.y + dp(10.0f)),
+        ImVec2(b.x - dp(20.0f), a.y + dp(17.0f)),
+        ui_colors::fade(ui().brand, 0.8f)
     );
-    list->AddLine(ImVec2(a.x, a.y), ImVec2(a.x, b.y), ui().line);
 }
 
 // Returns how far the help of the entry under the pointer has risen into place, 0 to 1, after this
@@ -303,13 +366,12 @@ void entry_help(ImDrawList* list, ImVec2 at, float wrap, float in) {
     );
 }
 
-// The right side of the window: what the entry under the pointer or the focus is and does, on a
-// darker ground with stripes, barely there, in its top left corner.
+// The help panel over [a, b]: what the entry under the pointer or the focus is and does.
 void help_pane(ImVec2 a, ImVec2 b, bool mod_tab, int chip) {
     ImDrawList* list = ImGui::GetWindowDrawList();
 
     help_ground(list, a, b);
-    const float pad = dp(30.0f);
+    const float pad = dp(26.0f);
     const float in = help_rise();
 
     // The help starts 34 dp down, rising the last 8 dp as it fades in.
@@ -325,7 +387,7 @@ void help_pane(ImVec2 a, ImVec2 b, bool mod_tab, int chip) {
     } else {
         // No entry under the pointer: a mod's tab says what its items are, any other tab how to see
         // help.
-        const char* line = mod_tab ? "A mod's own menu: its items do what the mod says they do."
+        const char* line = mod_tab ? "Switches work at once, while you play, and are remembered."
                                    : "Point at an option, or move to it with the arrow keys or a "
                                      "controller, to see what it does here.";
         text_block(menu_fonts.body, ImVec2(a.x + pad, y), fade_in(ui().dim, in), line, wrap);
@@ -359,7 +421,7 @@ void tab_title(const std::string& name, int index, int count) {
     ImGui::Dummy(ImVec2(0.0f, dp(22.0f)));
     const std::string place = std::format("{:02} / {:02}", index + 1, count);
 
-    kicker(list, ImVec2(at.x + dp(4.0f), at.y + dp(22.0f)), ui().amber, place);
+    kicker(list, ImVec2(at.x + dp(4.0f), at.y + dp(22.0f)), ui().amber, "DreadZone console   " + place);
     ImFont* title = menu_fonts.title;
 
     list->AddText(
@@ -367,19 +429,28 @@ void tab_title(const std::string& name, int index, int count) {
         title->FontSize,
         ImVec2(at.x + dp(2.0f), at.y + dp(22.0f) + menu_fonts.small->FontSize + dp(6.0f)),
         ui().text,
-        name.c_str()
+        capitals(name).c_str()
     );
-    ImGui::Dummy(ImVec2(0.0f, menu_fonts.small->FontSize + dp(6.0f) + title->FontSize));
+    // Warning stripes under the title.
+    const float under = at.y + dp(22.0f) + menu_fonts.small->FontSize + dp(12.0f) + title->FontSize;
+
+    hazard_strip(
+        list,
+        ImVec2(at.x + dp(2.0f), under),
+        ImVec2(at.x + ImGui::GetContentRegionAvail().x, under + dp(6.0f)),
+        ui().brand
+    );
+    ImGui::Dummy(ImVec2(0.0f, menu_fonts.small->FontSize + dp(18.0f) + title->FontSize));
 }
 
-// Where the game comes from, at the screen's foot on the right while the menu is open: OpenRAC's
+// Where the game comes from, at the screen's foot on the right while the menu is open: the engine's
 // version and commit, the game and its disc.
 void version_corner(const ImGuiViewport* viewport, float shown) {
     ImDrawList* list = ImGui::GetForegroundDrawList();
     ImFont* font = menu_fonts.small;
 
     const std::string first =
-        std::format("OpenRAC {}  ·  {}", build_info::version(), build_info::commit());
+        std::format("Engine {}  ·  {}", build_info::version(), build_info::commit());
     const std::string second = std::format("{}  ·  {}", openrac_game.title, openrac_game.serial);
     const float pad = dp(18.0f);
     // Two lines at 1.45 times the small font, 18 dp in from the corner.
@@ -565,6 +636,40 @@ void game_backdrop(const ImGuiViewport* viewport, const Shown& shown, float ease
     ImDrawList* back = ImGui::GetBackgroundDrawList();
     const ImVec2 a = viewport->Pos;
     const ImVec2 b(a.x + viewport->Size.x, a.y + viewport->Size.y);
+
+    // The background picture, over black: as high as the window, moved right so that its middle
+    // stands in the open side of the menu.
+    if (const unsigned picture = background_texture(); picture != 0) {
+        const float shape =
+            static_cast<float>(background().width) / static_cast<float>(background().height);
+        // At least 72 % of the window's width, for a tall window.
+        const float width = std::max(viewport->Size.y * shape, viewport->Size.x * 0.72f);
+        const float height = width / shape;
+        const float x = a.x + viewport->Size.x * 0.76f - width * 0.6f + dp(40.0f) * (1.0f - ease);
+        const float y = a.y + (viewport->Size.y - height) * 0.5f;
+        const ImU32 black = ui_colors::fade(ui_colors::rgba(0, 0, 0), ease);
+
+        back->AddRectFilled(a, b, black);
+        back->AddImage(
+            static_cast<ImTextureID>(picture),
+            ImVec2(x, y),
+            ImVec2(x + width, y + height),
+            ImVec2(0.0f, 0.0f),
+            ImVec2(1.0f, 1.0f),
+            ui_colors::fade(IM_COL32_WHITE, ease)
+        );
+        // Its left edge fades into the black, and so does the foot under the hints.
+        const ImU32 clear = ui_colors::fade(black, 0.0f);
+
+        back->AddRectFilledMultiColor(
+            ImVec2(x, a.y), ImVec2(x + width * 0.35f, b.y), black, clear, clear, black
+        );
+        back->AddRectFilledMultiColor(
+            ImVec2(a.x, b.y - dp(150.0f)), b, clear, clear, black, black
+        );
+        return;
+    }
+
     const float scale = static_cast<float>(shown.window_height) / viewport->Size.y;
     // Darker at the foot and the sides, so the menu stands out of it. Laid over in the blur's
     // own pass, with its noise: drawn here as gradients, they banded in stripes.
@@ -610,6 +715,10 @@ void game_backdrop(const ImGuiViewport* viewport, const Shown& shown, float ease
 
     back->AddRectFilledMultiColor(a, ImVec2(a.x + side, b.y), edge, none, none, edge);
     back->AddRectFilledMultiColor(ImVec2(b.x - side, a.y), b, none, edge, edge, none);
+}
+
+void menu_background(const std::filesystem::path& path) {
+    background().path = path;
 }
 
 namespace {
@@ -702,195 +811,226 @@ int menu_presses() {
     return switch_by;
 }
 
-// The widths of what the bar holds, in its font: the two buttons and each tab's label.
-struct BarWidths {
-    float quit = 0.0f;          // Quit game's button.
-    float resume = 0.0f;        // Resume's button.
-    std::vector<float> labels;  // Each tab's label.
+// The title's letters, drawn as plates: each a few convex pieces on a grid 10 wide and 14 high,
+// with its corners cut. Only the letters of RATCHET DEADLOCKED.
+struct Plate {
+    char letter;
+    int points;  // 4 or 5
+    std::array<ImVec2, 5> at;
 };
 
-// Returns the widths of the bar's buttons and of the labels of its first `tab_count` tabs.
-BarWidths bar_widths(const std::vector<BarTab>& tabs, int tab_count) {
-    BarWidths widths;
-
-    // At the right: Quit and Resume, both bar buttons; the tabs take the room up to them.
-    ImGui::PushFont(menu_fonts.bar);
-    widths.quit = ImGui::CalcTextSize(menu::entry(menu::Id::Quit).label).x + dp(28.0f);
-    widths.resume = ImGui::CalcTextSize("Resume").x + dp(28.0f);
-
-    widths.labels.reserve(static_cast<std::size_t>(tab_count));
-
-    // Each tab's label width, for the layout.
-    for (int i = 0; i < tab_count; ++i) {
-        widths.labels.push_back(
-            ImGui::CalcTextSize(tabs[static_cast<std::size_t>(i)].name.c_str()).x
-        );
-    }
-
-    ImGui::PopFont();
-
-    return widths;
-}
-
-// Where the bar's row of tabs is: its left end, its top and its height.
-struct StripPlace {
-    float x = 0.0f;       // The strip's left end.
-    float y = 0.0f;       // The tabs' top.
-    float height = 0.0f;  // The tabs' height.
+constexpr Plate kPlates[] = {
+    {'A', 4, {{{0, 3}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'A', 4, {{{2, 0}, {8, 0}, {8, 3}, {2, 3}}}},
+    {'A', 4, {{{7, 0}, {10, 3}, {10, 14}, {7, 14}}}},
+    {'A', 4, {{{2, 7}, {8, 7}, {8, 9.6f}, {2, 9.6f}}}},
+    {'C', 4, {{{0, 3}, {3, 0}, {3, 14}, {0, 11}}}},
+    {'C', 4, {{{2.6f, 0}, {10, 0}, {9, 3}, {2.6f, 3}}}},
+    {'C', 4, {{{2.6f, 11}, {9, 11}, {10, 14}, {2.6f, 14}}}},
+    {'D', 4, {{{0, 0}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'D', 4, {{{2, 0}, {7.4f, 0}, {7.4f, 3}, {2, 3}}}},
+    {'D', 4, {{{2, 11}, {7.4f, 11}, {7.4f, 14}, {2, 14}}}},
+    {'D', 4, {{{7, 0}, {10, 3}, {10, 11}, {7, 14}}}},
+    {'E', 4, {{{0, 0}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'E', 4, {{{2, 0}, {10, 0}, {9, 3}, {2, 3}}}},
+    {'E', 4, {{{4, 5.6f}, {9, 5.6f}, {8, 8.4f}, {4, 8.4f}}}},
+    {'E', 4, {{{2, 11}, {9, 11}, {10, 14}, {2, 14}}}},
+    {'H', 4, {{{0, 0}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'H', 4, {{{7, 0}, {10, 0}, {10, 14}, {7, 14}}}},
+    {'H', 4, {{{2, 5.6f}, {8, 5.6f}, {8, 8.4f}, {2, 8.4f}}}},
+    {'K', 4, {{{0, 0}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'K', 5, {{{4, 4.8f}, {6.8f, 0}, {10, 0}, {6, 6.8f}, {4, 6.8f}}}},
+    {'K', 5, {{{4, 7.4f}, {6, 7.4f}, {10, 14}, {6.8f, 14}, {4, 9.4f}}}},
+    {'L', 4, {{{0, 0}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'L', 4, {{{2, 11}, {9, 11}, {10, 14}, {2, 14}}}},
+    {'O', 4, {{{0, 3}, {3, 0}, {3, 14}, {0, 11}}}},
+    {'O', 4, {{{2.6f, 0}, {7.4f, 0}, {7.4f, 3}, {2.6f, 3}}}},
+    {'O', 4, {{{2.6f, 11}, {7.4f, 11}, {7.4f, 14}, {2.6f, 14}}}},
+    {'O', 4, {{{7, 0}, {10, 3}, {10, 11}, {7, 14}}}},
+    {'R', 4, {{{0, 0}, {3, 0}, {3, 14}, {0, 14}}}},
+    {'R', 4, {{{2, 0}, {7.4f, 0}, {7.4f, 3}, {2, 3}}}},
+    {'R', 4, {{{7, 0}, {10, 3}, {10, 5.6f}, {7, 8.4f}}}},
+    {'R', 4, {{{2, 5.6f}, {7.4f, 5.6f}, {7.4f, 8.4f}, {2, 8.4f}}}},
+    {'R', 4, {{{4, 8.2f}, {7.2f, 8.2f}, {10, 14}, {6.8f, 14}}}},
+    {'T', 4, {{{0, 0}, {10, 0}, {9, 3}, {1, 3}}}},
+    {'T', 4, {{{3.5f, 2.6f}, {6.5f, 2.6f}, {6.5f, 14}, {3.5f, 12}}}},
 };
 
-// Draws the bar's first `tab_count` tabs laid out as `strip` at `place`, with the open tab's pill
-// in the accent sliding from tab to tab. A click opens a tab.
-void bar_strip(
-    ImDrawList* list,
-    const std::vector<BarTab>& tabs,
-    int tab_count,
-    const TabStrip& strip,
-    StripPlace place
+// How the title's lettering is spaced, in the grid's units: a letter and its gap, and its slant.
+constexpr float kPlateStep = 11.6f;
+constexpr float kPlateHigh = 14.0f;
+constexpr float kPlateSlant = 0.2f;
+
+// Draws `word` in plates from its top left `at`, each unit `unit` pixels, from `top` at the letters'
+// top to `foot` at their foot.
+void plate_word(
+    ImDrawList* list, ImVec2 at, float unit, std::string_view word, ImU32 top, ImU32 foot
 ) {
-    const float strip_x = place.x;
-    const float tab_y = place.y;
-    const float tab_h = place.height;
-    // On a button's page the pill stays on the last tab.
-    const int pill_tab = s.menu_tab < tab_count ? s.menu_tab : s.menu_motion.last_tab;
+    const int first = list->VtxBuffer.Size;
 
-    // The open tab's pill in the accent, sliding from tab to tab.
-    list->ChannelsSplit(2);
-    list->ChannelsSetCurrent(1);
+    // Each letter's pieces.
+    for (std::size_t i = 0; i < word.size(); ++i) {
+        const float left = static_cast<float>(i) * kPlateStep;
 
-    // Each tab at its place in the strip.
-    for (int i = 0; i < tab_count; ++i) {
-        const std::size_t k = static_cast<std::size_t>(i);
+        for (const Plate& plate : kPlates) {
+            // Another letter's.
+            if (plate.letter != word[i]) {
+                continue;
+            }
 
-        ImGui::SetCursorScreenPos(ImVec2(strip_x + strip.x[k], tab_y));
+            // Its corners, leaning to the right.
+            for (int p = 0; p < plate.points; ++p) {
+                const ImVec2 q = plate.at[static_cast<std::size_t>(p)];
 
-        // A click opens that tab and focuses its rows.
-        if (bar_tab(tabs[k].name.c_str(), i == s.menu_tab, strip.w[k], tab_h, strip.text_scale)) {
-            s.menu_tab = i;
-            s.menu_hover = -1;
-            s.menu_focus = true;
+                list->PathLineTo(ImVec2(
+                    at.x + (left + q.x + (kPlateHigh - q.y) * kPlateSlant) * unit, at.y + q.y * unit
+                ));
+            }
+
+            list->PathFillConvex(IM_COL32_WHITE);
         }
     }
 
-    list->ChannelsSetCurrent(0);
-    // On Quit's or Resume's page the pill stays on the last tab and fades there, not sliding
-    // off to the bar's start.
-    const std::size_t lit = static_cast<std::size_t>(std::clamp(pill_tab, 0, tab_count - 1));
-    const float px = tween(ImGui::GetID("pill x"), strip.x[lit], kMedium);
-    const float pw = tween(ImGui::GetID("pill w"), strip.w[lit], kMedium);
+    // The colour of each corner by its height, with the alpha of the smoothed edge.
+    for (int v = first; v < list->VtxBuffer.Size; ++v) {
+        ImDrawVert& vert = list->VtxBuffer[v];
+        const float down = (vert.pos.y - at.y) / (kPlateHigh * unit);
+        const float alpha = static_cast<float>(vert.col >> IM_COL32_A_SHIFT) / 255.0f;
 
-    // The pill fades out on a button's page.
-    const float pill_alpha =
-        tween(ImGui::GetID("pill alpha"), s.menu_tab < tab_count ? 1.0f : 0.0f, kFast);
-    list->AddRectFilled(
-        ImVec2(strip_x + px, tab_y),
-        ImVec2(strip_x + px + pw, tab_y + tab_h),
-        ui_colors::fade(ui().amber, pill_alpha),
-        dp(6.0f)
+        vert.col = ui_colors::fade(ui_colors::mix(top, foot, down), alpha);
+    }
+}
+
+// Draws the game's title from `at`, `width` wide: RATCHET over a larger DEADLOCKED. Returns its
+// height.
+float draw_title(ImDrawList* list, ImVec2 at, float width) {
+    constexpr std::string_view kSmall = "RATCHET";
+    constexpr std::string_view kLarge = "DEADLOCKED";
+    // DEADLOCKED fills the width, its slant included; RATCHET is a little over half as high.
+    const float across = static_cast<float>(kLarge.size()) * kPlateStep - (kPlateStep - 10.0f)
+                         + kPlateHigh * kPlateSlant;
+    const float large = std::min(width / across, dp(2.3f));
+    const float small = large * 0.62f;
+    const float second = at.y + kPlateHigh * small + dp(7.0f);
+    const ImVec2 shade(dp(1.5f), dp(2.0f));
+    const ImU32 dark = ui_colors::mix(ui().ink_deep, ui().brand, 0.3f);
+
+    plate_word(list, at, small, kSmall, ui().text, ui().dim);
+    // Stripes fill the line after RATCHET.
+    const float after = at.x + (static_cast<float>(kSmall.size()) * kPlateStep + 3.0f) * small;
+
+    hazard_strip(
+        list,
+        ImVec2(after, at.y + kPlateHigh * small * 0.3f),
+        ImVec2(at.x + width, at.y + kPlateHigh * small * 0.7f),
+        ui().brand
     );
-    list->ChannelsMerge();
+    // DEADLOCKED over its own dark shade.
+    plate_word(list, ImVec2(at.x + shade.x, second + shade.y), large, kLarge, dark, dark);
+    plate_word(list, ImVec2(at.x, second), large, kLarge, ui().gold, ui().brand);
+
+    return second + kPlateHigh * large - at.y;
 }
 
-// Draws the bar's Quit game and Resume buttons from `at`, `tab_h` high; Quit's page is the tab
-// after the first `tab_count`.
-void bar_buttons(ImVec2 at, float tab_h, int tab_count) {
-    ImGui::SetCursorScreenPos(at);
-    // Quit opens its page, which asks first.
-    const int quit_at = tab_count;
+// Where the menu's column is, and what is right of it.
+struct Rail {
+    float right = 0.0f;  // Its right edge on the screen, at rest.
+    float top = 0.0f;    // The panels' top.
+    float foot = 0.0f;   // The panels' foot, clear of the hints and the version below.
+};
 
-    // A click opens Quit's page; the fill shows the controller's hold.
-    if (bar_chip(
-            menu::entry(menu::Id::Quit).label,
-            ui().err,
-            false,
-            tab_h,
-            {.held = s.menu_motion.quit_hold / kQuitHold, .picked = s.menu_tab == quit_at}
-        )) {
-        s.menu_tab = quit_at;
-        s.menu_hover = -1;
-        s.menu_focus = true;
-    }
-
-    ImGui::SameLine(0.0f, dp(8.0f));
-
-    // A bar button with gold text, as Quit game beside it.
-    if (bar_chip("Resume", ui().amber, false, tab_h, {.picked = s.menu_tab == quit_at + 1})) {
-        set_menu(false);
-    }
-}
-
-// Draws what the bar holds, its top left at `bar_a` and `bar` high: the logo, the first
-// `tab_count` tabs and the two buttons.
-void bar_contents(ImVec2 bar_a, float bar, const std::vector<BarTab>& tabs, int tab_count) {
-    ImDrawList* list = ImGui::GetWindowDrawList();
+// Draws the menu's column, `ease` of the way in from the window's left as it opens: the game's title, the
+// first `tab_count` tabs one under the other, and at its foot Resume and Quit game, in a window of
+// its own that takes no focus.
+Rail draw_rail(float ease, const std::vector<BarTab>& tabs, int tab_count) {
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    const float margin = dp(28.0f);
+    const float width = std::min(dp(250.0f), viewport->Size.x * 0.24f);
+    Rail rail;
 
-    // Without the logo in the atlas, 120 dp is kept for it.
-    const float logo_w = s.logo_rect >= 0
-                             ? ImGui::GetIO().Fonts->GetCustomRectByIndex(s.logo_rect)->Width
-                             : dp(120.0f);
-    const float tab_h = dp(32.0f);
-    const float tab_y = bar_a.y + (bar - tab_h) * 0.5f;
-    const BarWidths widths = bar_widths(tabs, tab_count);
-    const float right = bar_a.x + viewport->Size.x - dp(18.0f);
-    const float quit_x = right - widths.resume - dp(8.0f) - widths.quit;
-    // In a narrow window the logo gives its room to the tabs.
-    const float gap = dp(6.0f);
-    const float with_logo = bar_a.x + dp(18.0f) + logo_w + dp(22.0f);
-
-    const TabStrip beside_logo = lay_out_tabs(
-        widths.labels, quit_x - dp(16.0f) - with_logo, gap, dp(16.0f), dp(28.0f), false
+    rail.right = viewport->Pos.x + margin + width;
+    rail.top = viewport->Pos.y + dp(28.0f);
+    rail.foot = std::floor(
+        viewport->Pos.y + viewport->Size.y - dp(18.0f) - dp(20.0f)
+        - std::max(key_cap_height(), menu_fonts.small->FontSize * 1.45f * 2.0f)
     );
-    const bool logo = beside_logo.text_scale >= 1.0f;
+    const float height = std::max(rail.foot - rail.top, dp(60.0f));
+    const ImVec2 at(viewport->Pos.x + margin - (margin + width) * (1.0f - ease), rail.top);
 
-    // The logo shows only when the tabs fit beside it at full size.
-    if (logo) {
-        // The logo as on the launcher's desktop header: its mark in the accent, its name in
-        // the text's colour.
-        draw_logo(list, ImVec2(bar_a.x + dp(18.0f), bar_a.y + bar * 0.5f), ui().amber, ui().text);
-    }
-
-    const float strip_x = logo ? with_logo : bar_a.x + dp(18.0f);
-    const float room = std::max(quit_x - dp(16.0f) - strip_x, 1.0f);
-    // Too many tabs for the room even without the logo: their labels shrink, so every tab
-    // stays whole and readable before Quit game.
-    const TabStrip strip = lay_out_tabs(widths.labels, room, gap, dp(16.0f), dp(28.0f), false);
-
-    bar_strip(list, tabs, tab_count, strip, {.x = strip_x, .y = tab_y, .height = tab_h});
-    bar_buttons(ImVec2(quit_x, tab_y), tab_h, tab_count);
-}
-
-// Draws the menu's bar, `ease` of the way down from above the window as it opens: the logo, the
-// first `tab_count` tabs and the two buttons, in a window of its own that takes no focus. Returns
-// the bar's height.
-float draw_bar(float ease, const std::vector<BarTab>& tabs, int tab_count) {
-    const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    // The bar is 56 dp high and slides down from above the window as it opens.
-    const float bar = dp(56.0f);
-    const ImVec2 bar_a(viewport->Pos.x, viewport->Pos.y - bar * (1.0f - ease));
-
-    ImGui::SetNextWindowPos(bar_a);
-    ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, bar));
+    ImGui::SetNextWindowPos(at);
+    ImGui::SetNextWindowSize(ImVec2(std::ceil(width) + 1.0f, height + 1.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(dp(18.0f), 0.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(dp(4.0f), 0.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0));
 
-    // The bar: logo, tabs and the two buttons, in a window of its own that takes no focus.
+    // The column: a window of its own that takes no focus.
     if (ImGui::Begin(
             "OpenRAC menu bar",
             nullptr,
             kFixed | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing
         )) {
-        bar_contents(bar_a, bar, tabs, tab_count);
+        ImDrawList* list = ImGui::GetWindowDrawList();
+
+        const float title = draw_title(list, ImVec2(at.x, at.y + dp(2.0f)), width - dp(4.0f));
+
+        // The tabs and the two buttons share the height left, each at most 44 dp high.
+        const float first = at.y + dp(2.0f) + title + dp(20.0f);
+        const float gap = dp(6.0f);
+        const float apart = dp(16.0f);  // between the tabs and the buttons
+        const float room = at.y + height - first - apart;
+        const float step = std::min(room / static_cast<float>(tab_count + 2), dp(50.0f));
+        const ImVec2 size(width, std::max(step - gap, dp(12.0f)));
+
+        // The tabs from the top; a click opens one and focuses its rows.
+        for (int i = 0; i < tab_count; ++i) {
+            ImGui::SetCursorScreenPos(ImVec2(at.x, first + step * static_cast<float>(i)));
+            const RailLook look{
+                .number = std::format("{:02}", i + 1), .ink = ui().soft, .open = i == s.menu_tab
+            };
+
+            // The name is the button's.
+            if (rail_button(tabs[static_cast<std::size_t>(i)].name.c_str(), size, look)) {
+                s.menu_tab = i;
+                s.menu_hover = -1;
+                s.menu_focus = true;
+            }
+        }
+
+        // The buttons at the foot. Quit opens its page, which asks first; its fill is the
+        // controller's hold.
+        ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + height - step * 2.0f + gap));
+
+        // Back to the game.
+        if (rail_button(
+                "Resume", size, {.number = {}, .ink = ui().amber, .open = s.menu_tab == tab_count + 1}
+            )) {
+            set_menu(false);
+        }
+
+        ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + height - step + gap));
+
+        // Quit's page.
+        if (rail_button(
+                menu::entry(menu::Id::Quit).label,
+                size,
+                {.number = {},
+                 .ink = ui().err,
+                 .open = s.menu_tab == tab_count,
+                 .held = s.menu_motion.quit_hold / kQuitHold}
+            )) {
+            s.menu_tab = tab_count;
+            s.menu_hover = -1;
+            s.menu_focus = true;
+        }
     }
 
     ImGui::End();
     ImGui::PopStyleColor();
     ImGui::PopStyleVar(4);
 
-    return bar;
+    return rail;
 }
 
 // Returns how far the open tab's page has turned in, 0 to 1, after this frame's step. A tab picked
@@ -1022,22 +1162,9 @@ void page_rows(const BarTab& tab, int tab_total) {
     }
 }
 
-// Returns the window's ground colour at height `y`, as panel_fill draws it for a window from `top`
-// and `height` high.
-ImU32 window_ground(float y, float top, float height) {
-    const float t = std::clamp((y - top) / height, 0.0f, 1.0f);
-    const float lit = std::clamp(1.0f - (y - top) / dp(160.0f), 0.0f, 1.0f);
-
-    return ui_colors::mix(
-        ui_colors::mix(ui_colors::mix(ui().panel, ui().panel_hi, 0.6f), ui().ink_deep, t),
-        ui_colors::mix(ui().panel_hi, ui().amber, 0.08f),
-        lit * lit
-    );
-}
-
 // Fades the rows at [rows_a, rows_b] into the window's ground at their top and foot, while there
-// are more rows that way; the window is from `top`, `height` high.
-void rows_edge_fades(ImVec2 rows_a, ImVec2 rows_b, float top, float height) {
+// are more rows that way.
+void rows_edge_fades(ImVec2 rows_a, ImVec2 rows_b) {
     // Rows under the window's edges fade into its ground rather than being cut, while
     // there is more of them that way.
     ImDrawList* rows_list = ImGui::GetWindowDrawList();
@@ -1050,7 +1177,7 @@ void rows_edge_fades(ImVec2 rows_a, ImVec2 rows_b, float top, float height) {
 
     // Rows scrolled above the top fade in under it.
     if (ImGui::GetScrollY() > 0.5f) {
-        const ImU32 c = window_ground(top_y, top, height);
+        const ImU32 c = ui().panel;
         const ImU32 none = ui_colors::fade(c, 0.0f);
 
         rows_list->AddRectFilledMultiColor(
@@ -1060,7 +1187,7 @@ void rows_edge_fades(ImVec2 rows_a, ImVec2 rows_b, float top, float height) {
 
     // More rows under the foot fade out over it.
     if (ImGui::GetScrollY() < ImGui::GetScrollMaxY() - 0.5f) {
-        const ImU32 c = window_ground(foot_y, top, height);
+        const ImU32 c = ui().panel;
         const ImU32 none = ui_colors::fade(c, 0.0f);
 
         rows_list->AddRectFilledMultiColor(
@@ -1077,7 +1204,7 @@ struct WindowBox {
 };
 
 // Draws the inside of the menu's window `box`, faded in by `ease`: its panel, the open tab's rows
-// `tab`, one of `tab_total`, in a scrolled child on the left, and the help pane on the right.
+// `tab`, one of `tab_total`, in a scrolled child.
 void window_contents(const WindowBox& box, float ease, const BarTab& tab, int tab_total) {
     const ImVec2 at = box.at;
     const float width = box.width;
@@ -1085,21 +1212,21 @@ void window_contents(const WindowBox& box, float ease, const BarTab& tab, int ta
     ImDrawList* list = ImGui::GetWindowDrawList();
     const ImVec2 b(at.x + width, at.y + height);
 
-    // The launcher's panel, no border and no shadow (a shadow ringed it over the blur).
-    // The launcher's panel, lit a little from above: the theme's coal with a glow of the
-    // game's colour along its top (--glow), as the launcher's page under its bar.
-    panel_fill(
-        list,
-        at,
-        b,
-        ui_colors::mix(ui().panel, ui().panel_hi, 0.6f),
-        ui().ink_deep,
-        panel_glow(),
-        dp(160.0f),
-        dp(12.0f)
-    );
-    // The rows take 62 % of the width, the help pane the rest.
-    const float rows_w = std::floor(width * 0.62f);
+    // A dark plate, a little of the background through it, with cut corners, a thin edge, brackets
+    // at the two square corners and the cut ones lit.
+    const float cut = dp(22.0f);
+    const float arm = dp(26.0f);
+    const float thick = dp(3.0f);
+
+    cut_fill(list, at, b, ui_colors::fade(ui().panel, 0.9f), cut);
+    cut_frame(list, at, b, ui().line_strong, cut, 1.0f);
+    list->AddLine(ImVec2(at.x, at.y + cut), ImVec2(at.x + cut, at.y), ui().amber, thick);
+    list->AddLine(ImVec2(b.x, b.y - cut), ImVec2(b.x - cut, b.y), ui().amber, thick);
+    list->AddRectFilled(ImVec2(b.x - arm, at.y), ImVec2(b.x, at.y + thick), ui().brand);
+    list->AddRectFilled(ImVec2(b.x - thick, at.y), ImVec2(b.x, at.y + arm), ui().brand);
+    list->AddRectFilled(ImVec2(at.x, b.y - thick), ImVec2(at.x + arm, b.y), ui().brand);
+    list->AddRectFilled(ImVec2(at.x, b.y - arm), ImVec2(at.x + thick, b.y), ui().brand);
+    const float rows_w = width;
     MenuMotion& m = s.menu_motion;
     const float page = page_turn();
     // The rows stop short of the window's top and foot, so none reach its rounded corners.
@@ -1124,41 +1251,36 @@ void window_contents(const WindowBox& box, float ease, const BarTab& tab, int ta
         ImGui::Dummy(ImVec2(0.0f, dp(20.0f)));
         s.menu_focus_first = false;
         s.menu_focus = false;
-        rows_edge_fades(rows_at, ImVec2(rows_at.x + rows_w, rows_at.y + rows_h), at.y, height);
+        rows_edge_fades(rows_at, ImVec2(rows_at.x + rows_w, rows_at.y + rows_h));
     }
 
     ImGui::EndChild();
     ImGui::PopStyleVar(2);
-    help_pane(ImVec2(at.x + rows_w, at.y), b, tab.mod >= 0, tab.chip);
 }
 
-// Draws the menu's window under the bar, `bar` high, faded in by `ease`: the open tab `tab`, one
-// of `tab_total`. A window too short for a row or two is not drawn.
-void draw_window(float bar, float ease, const BarTab& tab, int tab_total) {
+// Draws the menu's window right of its column `rail`, faded in by `ease`: the open tab `tab`, one
+// of `tab_total`, and the help panel in the right corner. A window too short for a row or two is
+// not drawn.
+void draw_window(const Rail& rail, float ease, const BarTab& tab, int tab_total) {
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    const float margin = dp(32.0f);
-    // At most 1060 dp wide, with 32 dp of margin; 24 dp under the bar.
-    const float width = std::min(viewport->Size.x - margin * 2.0f, dp(1060.0f));
-    const float top = viewport->Pos.y + bar + dp(24.0f);
-
-    // Its foot clear of the hints and the version in the corners below, with a gap.
-    const float foot = dp(18.0f)
-                       + std::max(key_cap_height(), menu_fonts.small->FontSize * 1.45f * 2.0f)
-                       + dp(20.0f);
-    // At most 700 dp high.
-    const float height =
-        std::min(viewport->Pos.y + viewport->Size.y - top - std::max(margin, foot), dp(700.0f));
+    const float gap = dp(18.0f);
+    const float left = rail.right + gap;
+    const float room = viewport->Pos.x + viewport->Size.x - dp(28.0f) - left;
+    // The help panel takes 38 % of the room, 270 to 460 dp; with less than 640 dp there is none.
+    const float help_w =
+        room < dp(640.0f) ? 0.0f : std::clamp(room * 0.38f, dp(270.0f), dp(460.0f));
+    // The rows take the rest, at most 820 dp, so that a wide screen shows more of the picture.
+    const float width = std::min(room - (help_w > 0.0f ? help_w + gap : 0.0f), dp(820.0f));
+    const float top = rail.top;
+    const float height = std::floor(rail.foot - top);
 
     // A window too short for a row or two is not drawn.
     if (height < dp(120.0f)) {
         return;
     }
 
-    // In from a little above, as the launcher's pages come.
-    // It comes 12 dp from above as it opens.
-    const ImVec2 at(
-        viewport->Pos.x + (viewport->Size.x - width) * 0.5f, top - dp(12.0f) * (1.0f - ease)
-    );
+    // It comes 24 dp from the left as it opens.
+    const ImVec2 at(left - dp(24.0f) * (1.0f - ease), top);
     ImGui::SetNextWindowPos(at);
     ImGui::SetNextWindowSize(ImVec2(width, height));
     ImGui::SetNextWindowBgAlpha(0.0f);
@@ -1169,7 +1291,7 @@ void draw_window(float bar, float ease, const BarTab& tab, int tab_total) {
     }
 
     ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ease);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, dp(12.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
@@ -1180,7 +1302,7 @@ void draw_window(float bar, float ease, const BarTab& tab, int tab_total) {
     ImGui::PushStyleColor(ImGuiCol_NavCursor, ImVec4(0, 0, 0, 0));  // the rows draw their own
     ImGui::PushFont(menu_fonts.body);
 
-    // The window: the open tab's rows on the left, the help pane on the right.
+    // The window: the open tab's rows.
     if (ImGui::Begin(
             "OpenRAC menu",
             nullptr,
@@ -1190,6 +1312,31 @@ void draw_window(float bar, float ease, const BarTab& tab, int tab_total) {
     }
 
     ImGui::End();
+
+    // The help panel in the right corner, at most 300 dp high, in a window that takes no presses.
+    if (help_w > 0.0f) {
+        const float help_h = std::floor(std::min(height, dp(300.0f)));
+        const float right = viewport->Pos.x + viewport->Size.x - dp(28.0f);
+        const ImVec2 help_at(right - help_w + dp(24.0f) * (1.0f - ease), rail.foot - help_h);
+
+        ImGui::SetNextWindowPos(help_at);
+        ImGui::SetNextWindowSize(ImVec2(std::ceil(help_w) + 1.0f, help_h + 1.0f));
+        ImGui::SetNextWindowBgAlpha(0.0f);
+
+        // Its own window, for the fade and the clip.
+        if (ImGui::Begin(
+                "OpenRAC menu help",
+                nullptr,
+                kFixed | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing
+            )) {
+            help_pane(
+                help_at, ImVec2(help_at.x + help_w, help_at.y + help_h), tab.mod >= 0, tab.chip
+            );
+        }
+
+        ImGui::End();
+    }
+
     ImGui::PopFont();
     ImGui::PopStyleColor(4);
     ImGui::PopStyleVar(6);
@@ -1236,7 +1383,7 @@ void menu_window(const Shown& shown) {
     open_asked_tab(tabs);
     settle_tab(static_cast<int>(tabs.size()), tab_count);
     const int switch_by = menu_presses();
-    const float bar = draw_bar(ease, tabs, tab_count);
+    const Rail rail = draw_rail(ease, tabs, tab_count);
 
     // A tab step wraps round the bar, its buttons included, and focuses the new page.
     if (switch_by != 0) {
@@ -1248,7 +1395,7 @@ void menu_window(const Shown& shown) {
 
     const BarTab& tab = tabs[static_cast<std::size_t>(s.menu_tab)];
 
-    draw_window(bar, ease, tab, static_cast<int>(tabs.size()));
+    draw_window(rail, ease, tab, static_cast<int>(tabs.size()));
 }
 
 void open_chat_controls() {

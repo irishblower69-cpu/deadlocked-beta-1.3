@@ -57,6 +57,7 @@
 #include "common/profiler.h"
 #include "common/stats.h"
 #include "common/system_info.h"
+#include "dll_mods.h"
 #include "mods.h"
 #include "openrac/test_menu_host.h"
 #include "openrac/ee.h"
@@ -349,6 +350,7 @@ int openrac_game_direct_start = 0;
 void (*openrac_game_on_frame)(unsigned frame) = nullptr;
 int (*openrac_game_bolts)(void) = nullptr;
 int (*openrac_game_presence)(char* out, int size) = nullptr;
+uint32_t (*openrac_game_player)(void) = nullptr;
 int (*openrac_game_skip_buttons)(void) = nullptr;
 void (*openrac_game_skip)(void) = nullptr;
 int (*openrac_game_flight)(void) = nullptr;
@@ -561,6 +563,51 @@ void apply_early_mod_input() {
     }
 }
 #endif
+
+// The .dll mods' switches (dll_mods.h) in the menu's Mods tab: item N + 1 is mod N.
+void show_dll_mods() {
+    std::vector<mods::DeveloperMenuItem> items;
+
+    for (const dll_mods::Switch& mod : dll_mods::switches()) {
+        mods::DeveloperMenuItem item;
+
+        item.label = mod.name;
+        item.group = mod.group;
+        item.action = static_cast<std::uint32_t>(items.size()) + 1;
+        item.kind = mods::MenuItemKind::Switch;
+        item.value = mod.on ? 1 : 0;
+        items.push_back(std::move(item));
+    }
+    // A group's switches together, the groups by name; each keeps its action, so its mod.
+    std::stable_sort(items.begin(), items.end(), [](const auto& a, const auto& b) {
+        return a.group < b.group;
+    });
+
+    if (!items.empty()) {
+        mods::set_program_menu("Mods", std::move(items));
+    }
+}
+
+// Each tick: the menu's switches to the mods, and a mod that crashed to its switch, locked.
+void sync_dll_mods() {
+    const std::vector<dll_mods::Switch> switches = dll_mods::switches();
+
+    for (std::size_t i = 0; i < switches.size(); ++i) {
+        mods::DeveloperMenuItem* item =
+            mods::program_menu_item(static_cast<std::uint32_t>(i) + 1);
+
+        if (item == nullptr) {
+            continue;
+        }
+        if (!switches[i].crashed) {
+            dll_mods::set_on(i, item->value != 0);
+        } else if (!item->locked) {
+            item->label += " (crashed)";
+            item->value = 0;
+            item->locked = true;
+        }
+    }
+}
 
 // The native mods the launcher's list has on (mods.h, docs/port/MODS.md), bound to this disc's hook
 // points (hostgen's hooks.c), once the game's functions are registered and before it runs; the
@@ -859,6 +906,37 @@ void load_mods() {
     log::header(std::format("mods      {}", mods::load(host)));
     // Mods unload at exit, after the game's main has returned.
     std::atexit([] { mods::unload(); });
+
+    // The menu's background picture lies in the .dll mods' folder.
+    for (const char* name : {"menu-background.png", "menu-background.jpg"}) {
+        std::error_code error;
+
+        // The first one there is it.
+        if (!g_options.dll_mods.empty() && fs::is_regular_file(g_options.dll_mods / name, error)) {
+            frontend::debug_overlay::menu_background(g_options.dll_mods / name);
+            break;
+        }
+    }
+
+    // The single-file .dll mods, off with --no-mods as every other.
+    if (!g_options.dll_mods.empty() && !g_options.no_mods) {
+        dll_mods::Game game;
+
+        game.ram = openrac_guest_base;
+        game.ram_size = openrac_guest_ram_size;
+        game.loaded_level = openrac_game_loaded_overlay;
+        // Asked each tick: the game's program sets it after the mods load.
+        game.player = [] {
+            return openrac_game_player != nullptr ? openrac_game_player() : std::uint32_t{0};
+        };
+        game.function = [](const char* name) {
+            return reinterpret_cast<void*>(openrac_guest_function_named(name));
+        };
+        game.sync = sync_dll_mods;
+        log::header(std::format("dll mods  {}", dll_mods::load(g_options.dll_mods, game)));
+        show_dll_mods();
+        std::atexit([] { dll_mods::unload(); });
+    }
 }
 
 }  // namespace

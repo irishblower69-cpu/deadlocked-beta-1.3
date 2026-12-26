@@ -213,6 +213,12 @@ void apply_settings() {
         g->swap_asked = wanted_swap();
         run_graphics([] { g->swap = g->window->set_swap_interval(g->swap_asked); });
         pacing.last_swap = {};
+        // The start's line names the first swap only; this one says what play really does.
+        log::info(
+            "vsync: the swap {}",
+            g->swap == platform::SwapInterval::Immediate ? "does not wait for the display"
+                                                         : "waits for the display"
+        );
     }
 
     g->window->set_low_latency(s.low_latency_frames);

@@ -32,6 +32,7 @@
 #include "common/log.h"
 #include "common/precise_wait.h"
 #include "common/stats.h"
+#include "dll_mods.h"
 #include "mods.h"
 #include "openrac/game_host.h"
 #include "openrac/guest.h"
@@ -587,6 +588,7 @@ void frame_work() {
     sample_state();
     crash_test();
     mods::frame();
+    dll_mods::frame_end();
     moby_states::tick();
     control::tick();
     say_level_and_bolts();
@@ -1009,6 +1011,7 @@ int end_game_tick() {
 
     // An uncapped run goes to the next tick at once, with the frame's parity as the field.
     if (run_debug_switches(now, entered, tick_work)) {
+        dll_mods::frame_start();
         return static_cast<int>(g_frame & 1);
     }
 
@@ -1024,6 +1027,7 @@ int end_game_tick() {
     crash::breadcrumb(
         crash::BreadcrumbThread::Main, "game tick resumed", g_frame, crash::BreadcrumbValue::Tick
     );
+    dll_mods::frame_start();
 
     return static_cast<int>(g_frame & 1);
 }

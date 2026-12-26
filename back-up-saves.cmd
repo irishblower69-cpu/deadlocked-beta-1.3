@@ -1,0 +1,5 @@
+@echo off
+rem Copies your saves (cards-merged) to saves-backup\DATE_TIME when they changed since the newest copy. Keeps the newest 30.
+rem Play Deadlocked.cmd runs this before the game starts. To go back: close the game and copy a folder's contents over cards-merged.
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $h='%~dp0'; $s=$h+'cards-merged'; $b=$h+'saves-backup'; if(-not (Test-Path $s)){exit}; $f=@(Get-ChildItem $s -Recurse -File); if($f.Count -eq 0){exit}; $sum={param($d) (@(Get-ChildItem $d -Recurse -File | Sort-Object Name | ForEach-Object {$_.Name+(Get-FileHash $_.FullName).Hash}) -join '|')}; $old=@(Get-ChildItem $b -Directory -ErrorAction SilentlyContinue | Where-Object {$_.Name -match '^\d{4}-\d\d-\d\d_\d{6}$'} | Sort-Object Name); if($old.Count -and (& $sum $old[-1].FullName) -eq (& $sum $s)){'Saves: backed up already'; exit}; $t=$b+'\'+(Get-Date -Format 'yyyy-MM-dd_HHmmss'); New-Item -ItemType Directory -Force $b | Out-Null; Copy-Item $s $t -Recurse; 'Saves: backed up to '+$t; if($old.Count -ge 30){$old | Select-Object -First ($old.Count-29) | Remove-Item -Recurse -Force}"
+exit /b 0

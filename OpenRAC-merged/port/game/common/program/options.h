@@ -41,6 +41,7 @@ struct Options {
     fs::path mod_data;  // the native mods' own folders (openrac_api.data_dir); likewise
     fs::path games_root;  // the installed games' folders (openrac_api.game_data_dir); games_root_of
     fs::path plugins;  // the native mods' list (mods.h): <data>/plugins/plugins.json unless given
+    fs::path dll_mods;  // the folder of single-file .dll mods (dll_mods.h); empty: none
     fs::path probes;   // the player's probe bakes, a level_NN folder each (enhanced rendering)
     bool no_mods = false;     // purist mode: no native mod is loaded (docs/port/MODS.md)
     bool expect_map = false;  // --map: the launcher requires map support, including on older builds

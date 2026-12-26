@@ -852,6 +852,20 @@ static int plausible(float v) {
     return v > 0.0f && v <= 1000.0f;
 }
 
+/* openrac_game_player: the player's block starts 0x2E20 before his health. None while the health there
+ * is no health, or the most he can have is not (a level still loading). */
+uint32_t rac4_player_block(void) {
+    const int level = openrac_guest_overlay();
+    const gaddr at = level >= 1 ? health_of(level) : 0;
+    float health, most;
+    if (at == 0) {
+        return 0;
+    }
+    memcpy(&health, G(at), sizeof health);
+    memcpy(&most, G(at + HEALTH_TO_MAX), sizeof most);
+    return plausible(health) && most >= 1.0f && most <= 1000.0f ? at - 0x2E20u : 0;
+}
+
 static void god_mode(int overlay) {
     static int logged = -2;
     const gaddr at = health_of(overlay);

@@ -697,7 +697,8 @@ function(openrac_add_game config)
       target_sources(${target} PRIVATE "${intro_c}" "${OPENRAC_GAME_DIR}/common/intro.cpp")
       # The in-game menu's typefaces (debug/menu_ui.cpp).
       openrac_menu_fonts(fonts_c)
-      target_sources(${target} PRIVATE "${fonts_c}")
+      openrac_menu_pictures(menu_pictures_c)
+      target_sources(${target} PRIVATE "${fonts_c}" "${menu_pictures_c}")
       # The on-screen pad's action sets and icons (frontend/touch_controls.cpp).
       openrac_touch_files(touch_c)
       target_sources(${target} PRIVATE "${touch_c}")
@@ -857,6 +858,28 @@ function(openrac_menu_fonts out)
                           "extern const unsigned int openrac_font_${name}_size = ${size}u;\n")
   endforeach()
   file(CONFIGURE OUTPUT "${c}" CONTENT "${content}")
+  set(${out} "${c}" PARENT_SCOPE)
+endfunction()
+
+# The in-game menu's background as a C++ array (openrac_menu_background, openrac_menu_background_size),
+# from game/common/pictures/ (its README.md says where it comes from); empty when the file is not there.
+function(openrac_menu_pictures out)
+  set(c "${CMAKE_BINARY_DIR}/generated/openrac_menu_pictures.cpp")
+  set(file "${OPENRAC_GAME_DIR}/common/pictures/menu-background.jpg")
+  set(bytes "0")
+  set(size 0)
+  if(EXISTS "${file}")
+    set_property(DIRECTORY "${PROJECT_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+    file(READ "${file}" hex HEX)
+    string(LENGTH "${hex}" n)
+    math(EXPR size "${n} / 2")
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+  endif()
+  file(CONFIGURE OUTPUT "${c}" CONTENT
+"/* Generated from ${file} by cmake/Games.cmake. */
+extern const unsigned char openrac_menu_background[] = {${bytes}};
+extern const unsigned int openrac_menu_background_size = ${size}u;
+")
   set(${out} "${c}" PARENT_SCOPE)
 endfunction()
 

@@ -141,6 +141,7 @@ static int hero(float position[3], float rotation[3], int32_t* state) {
     return 1;
 }
 
+uint32_t rac4_player_block(void);            /* host/test_menu.c */
 void rac4_test_menu_install(void);           /* host/test_menu.c: OPENRAC_TEST_MENU=1 */
 void rac4_test_menu_front_end_probe(void);    /* host/test_menu.c */
 void rac4_test_menu_leaving_front_end(void);  /* host/test_menu.c */
@@ -148,6 +149,7 @@ void rac4_test_menu_program_loaded(void);     /* host/test_menu.c */
 
 void rac4_install_front_end(void) {
     openrac_game_front_end = &front_end;
+    openrac_game_player = rac4_player_block;
     rac4_test_menu_install();
     openrac_game_flight = loading_flight;
     openrac_game_hero = hero;

@@ -15,7 +15,7 @@ using namespace openrac::ui_colors;
 void test_reads_the_launchers_colours() {
     const Colors own;
 
-    CHECK(own.panel == rgba(0x24, 0x22, 0x1e));
+    CHECK(own.panel == rgba(0x0f, 0x0e, 0x0f));
     const Colors nord = parse("panel=#3b4252,line=#d8dee938,amber=#FFD23F");
 
     CHECK(nord.panel == rgba(0x3b, 0x42, 0x52));

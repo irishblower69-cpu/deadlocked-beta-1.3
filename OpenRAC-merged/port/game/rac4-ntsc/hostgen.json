@@ -47,6 +47,7 @@
     "src"
   ],
   "skip": [
+    "src/overlays/shared/L01_004EC680.c",
     "src/game/00417038.c",
     "src/game/0041D388.c",
     "src/game/00492B90.c",

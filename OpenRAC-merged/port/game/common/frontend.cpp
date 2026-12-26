@@ -247,12 +247,19 @@ bool one_frame_a_tick() {
 // ticks. With one frame a tick (the "Original" frame rate, a rate as fast as the tick's;
 // OPENRAC_UNCAPPED, OPENRAC_NO_BLEND) nothing waits for the display: the tick paces the frames,
 // and 50 of them a second each held for a refresh of a 60 or 120 Hz display would hold the tick
-// up with them.
+// up with them. Except on a display that refreshes once a tick (Deadlocked's 60 ticks on a 60 Hz
+// one): there the wait costs the tick nothing, and without it vsync never took effect at all.
 platform::SwapInterval wanted_swap() {
     const settings::Settings& s = settings::get();
 
+    // One frame a tick may still wait for its refresh where there is one refresh a tick.
+    const bool can_wait =
+        interpolating()
+        || (!one_frame_a_tick()
+            && frame_pacing::one_refresh_a_tick(pacing.interval, pacing.period.count()));
+
     // The tick paces these frames, or the player turned vsync off: no swap waits.
-    if (!interpolating() || s.vsync == settings::VSync::Off) {
+    if (!can_wait || s.vsync == settings::VSync::Off) {
         return platform::SwapInterval::Immediate;
     }
 

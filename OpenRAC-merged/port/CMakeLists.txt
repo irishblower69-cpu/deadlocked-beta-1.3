@@ -398,6 +398,7 @@ add_library(openrac_mods STATIC
   game/common/mod_api/touch.cpp
   game/common/mod_api/visuals.cpp
   game/common/mod_api/world.cpp
+  game/common/dll_mods.cpp
   game/common/mod_library.cpp
   game/common/mod_manifest.cpp
   game/common/mod_play.cpp
@@ -441,6 +442,20 @@ foreach(which a b old current)
   add_dependencies(mod_loader_test mod_loader_test_${which})
 endforeach()
 set_tests_properties(mod_loader PROPERTIES ENVIRONMENT "OPENRAC_IDENTITY_KEY=0123456789abcdef0123456789abcdef")
+
+# The single-file .dll mods (game/common/dll_mods.h) with good, crashing and refused libraries.
+if(WIN32)
+  openrac_add_test(dll_mods LIBS openrac_mods)
+  target_compile_definitions(dll_mods_test PRIVATE "OPENRAC_TEST_DLL_MODS=\"${CMAKE_CURRENT_BINARY_DIR}/dll_mods_test\"")
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/dll_mods_test/text.dll" "not a library")
+  foreach(kind RANGE 8)
+    add_library(dll_mods_test_${kind} MODULE tests/dll_mods_test_mod.c)
+    target_include_directories(dll_mods_test_${kind} PRIVATE "${PROJECT_SOURCE_DIR}/../sdk/include")
+    target_compile_definitions(dll_mods_test_${kind} PRIVATE KIND=${kind})
+    set_target_properties(dll_mods_test_${kind} PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/dll_mods_test")
+    add_dependencies(dll_mods_test dll_mods_test_${kind})
+  endforeach()
+endif()
 
 # Script mods (docs/port/MODS.md, section 11): the real loader and Luau with a game of the test's own,
 # its binding generated from tests/script_binding_test.json, beside the native test mod.

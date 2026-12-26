@@ -44,6 +44,10 @@ unsigned put(int slot, int width, int height, std::span<const std::uint8_t> rgba
     return texture;
 }
 
+unsigned get(int slot) {
+    return slot >= 0 && slot < kSlots ? textures()[static_cast<std::size_t>(slot)] : 0;
+}
+
 void release() {
     // Each slot's texture, once made.
     for (GLuint& texture : textures()) {

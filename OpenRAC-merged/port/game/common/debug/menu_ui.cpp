@@ -27,6 +27,8 @@ extern const unsigned char openrac_font_inter_semibold[];
 extern const unsigned int openrac_font_inter_semibold_size;
 extern const unsigned char openrac_font_inter_medium[];
 extern const unsigned int openrac_font_inter_medium_size;
+extern const unsigned char openrac_font_orbitron[];
+extern const unsigned int openrac_font_orbitron_size;
 
 // NOLINTEND(readability-identifier-naming)
 
@@ -119,15 +121,12 @@ void add_menu_fonts(bool touch) {
     menu_fonts.strong =
         add_font(openrac_font_inter_semibold, openrac_font_inter_semibold_size, body);
     menu_fonts.bar = add_font(openrac_font_inter_medium, openrac_font_inter_medium_size, body);
+    // The headings and the open tab's title in Orbitron, a wide face.
     menu_fonts.head = add_font(
-        openrac_font_inter_semibold,
-        openrac_font_inter_semibold_size,
-        std::round(17.0f * s.ui_scale)
+        openrac_font_orbitron, openrac_font_orbitron_size, std::round(16.0f * s.ui_scale)
     );
     menu_fonts.title = add_font(
-        openrac_font_inter_semibold,
-        openrac_font_inter_semibold_size,
-        std::round(30.0f * s.ui_scale)
+        openrac_font_orbitron, openrac_font_orbitron_size, std::round(30.0f * s.ui_scale)
     );
     menu_fonts.small = add_font(
         openrac_font_inter_semibold,
@@ -195,6 +194,68 @@ void draw_logo(ImDrawList* list, ImVec2 left_middle, ImU32 mark, ImU32 name) {
     );
 }
 
+namespace {
+
+// The path of a box with its top left and bottom right corners cut, for a fill or an outline.
+void cut_path(ImDrawList* list, ImVec2 a, ImVec2 b, float cut) {
+    const float c = std::min(cut, std::min(b.x - a.x, b.y - a.y) * 0.5f);
+
+    list->PathLineTo(ImVec2(a.x + c, a.y));
+    list->PathLineTo(ImVec2(b.x, a.y));
+    list->PathLineTo(ImVec2(b.x, b.y - c));
+    list->PathLineTo(ImVec2(b.x - c, b.y));
+    list->PathLineTo(ImVec2(a.x, b.y));
+    list->PathLineTo(ImVec2(a.x, a.y + c));
+}
+
+}  // namespace
+
+void cut_fill(ImDrawList* list, ImVec2 a, ImVec2 b, ImU32 ink, float cut) {
+    cut_path(list, a, b, cut);
+    list->PathFillConvex(ink);
+}
+
+void cut_frame(ImDrawList* list, ImVec2 a, ImVec2 b, ImU32 ink, float cut, float thick) {
+    // On the pixels' centres, so a thin line stays sharp, and inside the last whole pixel, which a
+    // window's clip keeps.
+    cut_path(
+        list,
+        ImVec2(std::floor(a.x) + 0.5f, std::floor(a.y) + 0.5f),
+        ImVec2(std::floor(b.x) - 0.5f, std::floor(b.y) - 0.5f),
+        cut
+    );
+    list->PathStroke(ink, ImDrawFlags_Closed, thick);
+}
+
+void hazard_strip(ImDrawList* list, ImVec2 a, ImVec2 b, ImU32 ink) {
+    const float h = b.y - a.y;
+    const float band = h * 1.1f;
+
+    // Each stripe leans as far as it is high.
+    for (float x = a.x; x + band + h <= b.x; x += band * 2.0f) {
+        const float left = 1.0f - (x - a.x) / std::max(b.x - a.x, 1.0f);
+
+        list->AddQuadFilled(
+            ImVec2(x + h, a.y),
+            ImVec2(x + h + band, a.y),
+            ImVec2(x + band, b.y),
+            ImVec2(x, b.y),
+            ui_colors::fade(ink, left)
+        );
+    }
+}
+
+std::string capitals(std::string_view text) {
+    std::string out(text);
+
+    // The letters a to z only: the rest of UTF-8 stays as it is.
+    for (char& c : out) {
+        c = c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
+    }
+
+    return out;
+}
+
 void focus_ring(ImDrawList* list, ImVec2 a, ImVec2 b, float round) {
     // The ring shows only while a gamepad or the keyboard moves the focus (ImGui's NavVisible).
     const bool focused = ImGui::IsItemFocused() && ImGui::GetIO().NavVisible;
@@ -202,7 +263,7 @@ void focus_ring(ImDrawList* list, ImVec2 a, ImVec2 b, float round) {
 
     // A ring faded out all the way is not drawn.
     if (shown > 0.0f) {
-        list->AddRect(a, b, ui_colors::fade(ui().amber, shown), round, 0, dp(2.0f));
+        cut_frame(list, a, b, ui_colors::fade(ui().amber, shown), round * 1.4f, dp(1.5f));
     }
 }
 
@@ -364,20 +425,24 @@ ImU32 panel_glow() {
 }
 
 void primary_fill(ImDrawList* list, ImVec2 a, ImVec2 b, float round, float held) {
-    // The launcher's main button: a flat fill of the accent, no edge, no stripes; darker while held.
-    list->AddRectFilled(a, b, ui_colors::mix(ui().amber, ui().ink_deep, 0.18f * held), round);
+    // The main button: a flat fill of the accent with cut corners; darker while held.
+    cut_fill(list, a, b, ui_colors::mix(ui().amber, ui().ink_deep, 0.18f * held), round * 1.6f);
 }
 
 void arrow(ImDrawList* list, ImVec2 tip, float dx, float dy, ImU32 ink) {
-    // An arm 5 dp long, drawn 2 dp wide.
-    const float arm = dp(5.0f);
+    // A solid triangle 7 dp long, its point at `tip`.
+    const float arm = dp(7.0f);
+    const float half = dp(5.0f);
     const ImVec2 back(tip.x - dx * arm, tip.y - dy * arm);
+    ImVec2 one(back.x - dy * half, back.y - dx * half);
+    ImVec2 two(back.x + dy * half, back.y + dx * half);
 
-    const ImVec2 points[3] =
-        {ImVec2(back.x - dy * arm, back.y - dx * arm),
-         tip,
-         ImVec2(back.x + dy * arm, back.y + dx * arm)};
-    list->AddPolyline(points, 3, ink, ImDrawFlags_None, dp(2.0f));
+    // The same way round for each direction, which the smoothed edge needs.
+    if ((one.x - tip.x) * (two.y - tip.y) - (one.y - tip.y) * (two.x - tip.x) < 0.0f) {
+        std::swap(one, two);
+    }
+
+    list->AddTriangleFilled(tip, one, two, ink);
 }
 
 namespace {
@@ -589,7 +654,8 @@ float key_cap(ImDrawList* list, float x, float middle, const std::string& key, f
 
     // Filled as the launcher's pad glyphs and buttons (never black): the lighter control fill,
     // which still shows on a card. 4 px corners, no border.
-    list->AddRectFilled(a, b, ui_colors::fade(ui().control_card_hi, alpha), dp(4.0f));
+    cut_fill(list, a, b, ui_colors::fade(ui().control_card_hi, alpha), dp(5.0f));
+    cut_frame(list, a, b, ui_colors::fade(ui().line_strong, alpha), dp(5.0f), 1.0f);
     const CapText t = cap_text(key);
     ImVec2 at = centred_text(t.font, t.size, key, centre);
 
@@ -626,8 +692,17 @@ void card_end() {
     const ImVec2 end(s.card.top.x + s.card.width, ImGui::GetCursorScreenPos().y);
 
     list->ChannelsSetCurrent(0);
-    // A card is a flat fill with no frame, 12 px corners (no stripes on big surfaces).
-    list->AddRectFilled(s.card.top, end, ui().panel_hi, dp(12.0f));
+    // A card is a dark plate with cut corners, a thin edge, and its cut corner lit.
+    const float cut = dp(12.0f);
+
+    cut_fill(list, s.card.top, end, ui_colors::fade(ui().panel_hi, 0.88f), cut);
+    cut_frame(list, s.card.top, end, ui().line, cut, 1.0f);
+    list->AddLine(
+        ImVec2(s.card.top.x, s.card.top.y + cut),
+        ImVec2(s.card.top.x + cut, s.card.top.y),
+        ui().amber,
+        dp(2.0f)
+    );
     list->ChannelsMerge();
 }
 
@@ -643,12 +718,31 @@ void menu_heading(const char* title) {
     const ImVec2 at = ImGui::GetCursorScreenPos();
     ImDrawList* list = ImGui::GetWindowDrawList();
 
-    list->AddText(font, size, ImVec2(at.x + dp(4.0f), at.y), ui().gold, title);
+    // Two slanted marks, then the title in capitals.
+    const std::string name = capitals(title);
+    const float mark_h = size * 0.72f;
+    const float marks = dp(24.0f);
+
+    // Each mark leans to the right.
+    for (int i = 0; i < 2; ++i) {
+        const float x = at.x + dp(2.0f) + dp(8.0f) * static_cast<float>(i);
+        const float y = at.y + size * 0.14f;
+
+        list->AddQuadFilled(
+            ImVec2(x + dp(5.0f), y),
+            ImVec2(x + dp(9.0f), y),
+            ImVec2(x + dp(4.0f), y + mark_h),
+            ImVec2(x, y + mark_h),
+            i == 0 ? ui().brand : ui().amber
+        );
+    }
+
+    list->AddText(font, size, ImVec2(at.x + marks, at.y), ui().gold, name.c_str());
     // A hairline after it to the card's edge, fading out, as the launcher's section rules.
     const float end = at.x + ImGui::GetContentRegionAvail().x;
 
     const float from =
-        at.x + dp(4.0f) + font->CalcTextSizeA(size, FLT_MAX, 0.0f, title).x + dp(14.0f);
+        at.x + marks + font->CalcTextSizeA(size, FLT_MAX, 0.0f, name.c_str()).x + dp(14.0f);
 
     // A gap shorter than 24 dp would show a stray mark; no hairline then.
     if (end - from > dp(24.0f)) {
@@ -736,11 +830,12 @@ float row_highlight(const RowBox& row) {
     const bool over = !drawer_possible() && ImGui::IsItemHovered();
     const float hover = tween(item_part("hover"), over ? 1.0f : 0.0f, kFast);
 
-    // A press or the pointer lights the row; the pointer at half strength.
+    // A press or the pointer lights the row from its left, fading out to the right.
     if (held > 0.0f || hover > 0.0f) {
-        list->AddRectFilled(
-            a, b, ui_colors::fade(pressed_fill(), std::max(held, hover * 0.5f)), dp(6.0f)
-        );
+        const ImU32 near = ui_colors::fade(ui().brand, 0.42f * std::max(held, hover * 0.7f));
+        const ImU32 far = ui_colors::fade(ui().brand, 0.0f);
+
+        list->AddRectFilledMultiColor(a, b, near, far, far, near);
     }
 
     focus_ring(list, a, b, dp(6.0f));
@@ -749,15 +844,14 @@ float row_highlight(const RowBox& row) {
     const bool lit = over || (ImGui::IsItemFocused() && ImGui::GetIO().NavVisible);
     const float mark = tween(item_part("mark"), lit ? 1.0f : 0.0f, kFast);
 
-    // The bar grows from the row's middle to 44 % of its height, 3 dp wide and 7 dp in.
+    // The bar grows from the row's middle to the lit area's height, 4 dp wide, at its left edge.
     if (mark > 0.0f) {
-        const float half = height * 0.22f * mark;
+        const float half = (height * 0.5f - dp(3.0f)) * mark;
 
         list->AddRectFilled(
-            ImVec2(at.x + dp(7.0f), at.y + height * 0.5f - half),
-            ImVec2(at.x + dp(10.0f), at.y + height * 0.5f + half),
-            ui_colors::fade(ui().amber, mark),
-            dp(2.0f)
+            ImVec2(a.x, at.y + height * 0.5f - half),
+            ImVec2(a.x + dp(4.0f), at.y + height * 0.5f + half),
+            ui_colors::fade(ui().amber, mark)
         );
     }
 
@@ -880,30 +974,52 @@ bool menu_row(const char* label, ImU32 ink) {
 
 bool menu_switch(const char* label, bool on, bool enabled, const RowExtra* extra) {
     ImGui::BeginDisabled(!enabled);
-    // menu_row calls this lambda on the menu's thread to draw the switch: a 46 by 26 dp track and
-    // its knob.
+    // menu_row calls this lambda on the menu's thread to draw the switch: a 66 by 24 dp slanted
+    // track, its lit half sliding between OFF and ON.
     const bool pressed = menu_row(
         label,
         enabled ? ui().text : ui().dim,
         [on, enabled](ImDrawList* list, ImVec2 right) {
             const float k = tween(item_part("switch"), on ? 1.0f : 0.0f, kMedium);
-            const float h = dp(26.0f);
-            const ImVec2 a(right.x - dp(46.0f), right.y - h * 0.5f);
-            const ImVec2 b(right.x, right.y + h * 0.5f);
+            const float h = dp(24.0f);
+            const float w = dp(66.0f);
+            const float lean = dp(8.0f);
+            const float top = std::round(right.y - h * 0.5f);
+            const float left = right.x - w;
+            // A slanted box `from` to `to` across the track, `in` pixels inside its edges.
+            const auto slant = [&](float from, float to, float in, ImU32 ink) {
+                list->AddQuadFilled(
+                    ImVec2(left + from + lean + in, top + in),
+                    ImVec2(left + to - in, top + in),
+                    ImVec2(left + to - lean - in, top + h - in),
+                    ImVec2(left + from + in, top + h - in),
+                    ink
+                );
+            };
+            const float half = (w + lean) * 0.5f;
+            const float at_x = (w - half) * k;
             const ImU32 active = enabled ? ui().brand : ui().line_strong;
-            list->AddRectFilled(a, b, ui_colors::mix(ui().ink_deep, active, k), h * 0.5f);
-            list->AddRect(a, b, ui_colors::mix(ui().line_strong, active, k), h * 0.5f);
-            const float knob = h * 0.5f - dp(4.0f);
-            const float from = a.x + h * 0.5f;
-            const float to = b.x - h * 0.5f;
-            list->AddCircleFilled(
-                ImVec2(from + (to - from) * k, right.y),
-                knob,
-                enabled ? ui_colors::mix(ui().dim, ui().text, k) : ui().dim
+
+            slant(0.0f, w, 0.0f, ui_colors::mix(ui().line_strong, active, k * 0.6f));
+            slant(0.0f, w, dp(1.2f), ui_colors::mix(ui().ink_deep, active, k * 0.22f));
+            slant(at_x, at_x + half, dp(3.0f), ui_colors::mix(ui().control_card_hi, active, k));
+            ImFont* font = menu_fonts.small;
+
+            list->AddText(
+                font,
+                font->FontSize,
+                centred_text(
+                    font,
+                    font->FontSize,
+                    on ? "ON" : "OFF",
+                    ImVec2(left + at_x + half * 0.5f, top + h * 0.5f)
+                ),
+                enabled ? ui_colors::mix(ui().soft, ui().bar_ink, k) : ui().dim,
+                on ? "ON" : "OFF"
             );
         },
-        // A row with an extra keeps 46 dp for the switch, so its bar ends before it.
-        extra != nullptr ? dp(46.0f) : 0.0f,
+        // A row with an extra keeps 66 dp for the switch, so its bar ends before it.
+        extra != nullptr ? dp(66.0f) : 0.0f,
         nullptr,
         extra
     );
@@ -985,6 +1101,12 @@ int menu_choice(
         arrow(list, ImVec2(left, right.y), -1.0f, 0.0f, enabled && can_lower ? ui().amber : off);
         arrow(list, ImVec2(right.x, right.y), 1.0f, 0.0f, enabled && can_raise ? ui().amber : off);
         ImFont* font = ImGui::GetFont();
+        // The value stands in a dark slot between the arrows.
+        const ImVec2 slot_a(left + dp(14.0f), right.y - dp(13.0f));
+        const ImVec2 slot_b(right.x - dp(14.0f), right.y + dp(13.0f));
+
+        cut_fill(list, slot_a, slot_b, ui_colors::fade(ui().ink_deep, 0.85f), dp(6.0f));
+        cut_frame(list, slot_a, slot_b, ui().line, dp(6.0f), 1.0f);
         list->AddText(
             centred_text(font, ImGui::GetFontSize(), value, ImVec2(left + column * 0.5f, right.y)),
             enabled ? ui().gold : ui().dim,
@@ -1180,13 +1302,36 @@ int slider_row(
                                / static_cast<float>(slider.maximum - slider.minimum);
         const ImVec2 start(track_left, right.y);
         const ImVec2 knob(std::lerp(track_left, track_right, fraction), right.y);
-        list->AddLine(start, ImVec2(track_right, right.y), ui().line_strong, dp(3.0f));
-        list->AddLine(start, knob, accent, dp(3.0f));
+        // The track is a row of slanted cells, lit up to the value.
+        constexpr int kCells = 14;
+        const float cell = (track_right - track_left) / kCells;
+        const float high = dp(5.0f);
+
+        // Each cell, in the accent up to the knob and from orange to gold along the way.
+        for (int i = 0; i < kCells; ++i) {
+            const float x = start.x + cell * static_cast<float>(i);
+            const float at_cell = (static_cast<float>(i) + 0.5f) / kCells;
+            const ImU32 lit = enabled ? ui_colors::mix(ui().brand, ui().gold, at_cell * 0.7f) : accent;
+
+            list->AddQuadFilled(
+                ImVec2(x + dp(2.0f), right.y - high),
+                ImVec2(x + cell, right.y - high),
+                ImVec2(x + cell - dp(2.0f), right.y + high),
+                ImVec2(x, right.y + high),
+                at_cell <= fraction ? lit : ui().line
+            );
+        }
         // The knob grows while a finger holds it, so that it shows beside the finger what moves.
         const bool held = s.slider_held && ImGui::IsItemActive();
         const float big = tween(item_part("knob"), held ? 1.0f : 0.0f, kFast);
-        const float radius = track.touch ? dp(7.0f) : dp(5.0f);
-        list->AddCircleFilled(knob, radius + dp(4.0f) * big, accent);
+        // The knob is an upright bar over the cells.
+        const float wide = (track.touch ? dp(4.0f) : dp(2.0f)) + dp(3.0f) * big;
+
+        list->AddRectFilled(
+            ImVec2(knob.x - wide, knob.y - dp(9.0f)),
+            ImVec2(knob.x + wide, knob.y + dp(9.0f)),
+            enabled ? ui().text : accent
+        );
         list->AddText(
             centred_text(
                 ImGui::GetFont(),
@@ -1289,7 +1434,16 @@ void draw_sub_tab(ImVec2 a, ImVec2 b, const char* name, bool current) {
     );
     const ImU32 rest = ui_colors::mix(control_fill(), pressed_fill(), hover);
 
-    list->AddRectFilled(a, b, ui_colors::mix(rest, on_fill, on), round);
+    cut_fill(list, a, b, ui_colors::mix(rest, on_fill, on), round * 1.6f);
+
+    // The picked one is underlined in the accent.
+    if (on > 0.0f) {
+        list->AddRectFilled(
+            ImVec2(a.x, b.y - dp(3.0f)),
+            ImVec2(a.x + (b.x - a.x - round * 1.6f) * on, b.y),
+            ui().amber
+        );
+    }
     focus_ring(
         list,
         ImVec2(a.x - dp(3.0f), a.y - dp(3.0f)),

@@ -55,6 +55,15 @@ float ease_out(float t);
 // Moves `at` (0 shut, 1 open) one frame towards open over kMedium, or towards shut over 0.2 s.
 float slide(float at, bool open);
 
+// The box [a, b] with its top left and bottom right corners cut off `cut` deep, filled with `ink`.
+void cut_fill(ImDrawList* list, ImVec2 a, ImVec2 b, ImU32 ink, float cut);
+// The same box's outline, `thick` wide.
+void cut_frame(ImDrawList* list, ImVec2 a, ImVec2 b, ImU32 ink, float cut, float thick);
+// Slanted warning stripes over [a, b], as high as the box, fading out to the right.
+void hazard_strip(ImDrawList* list, ImVec2 a, ImVec2 b, ImU32 ink);
+// `text` in capitals (ASCII letters only).
+std::string capitals(std::string_view text);
+
 // The menu's typefaces (the launcher's and openrac.dev's Inter), added to ImGui's
 // atlas beside the overlay's own font; each is ImGui's default font when its file could not be
 // read. Set by add_menu_fonts.

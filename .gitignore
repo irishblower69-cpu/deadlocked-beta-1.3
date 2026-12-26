@@ -8,3 +8,13 @@
 !/logs/README.md
 *.iso
 __pycache__/
+/mods/packs/
+/mods/in-game/
+/mods/*.dll
+/mods_src/build/
+/mods/on-off.txt
+/mods/pcsx2-textures/
+/mods/menu-background.*
+/saves-backup/
+/mods/button-packs/
+/OpenRAC-merged/port/game/common/pictures/menu-background.*

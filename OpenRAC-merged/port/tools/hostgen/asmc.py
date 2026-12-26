@@ -2277,6 +2277,10 @@ class Translator:
             return "return f0;"
         if ret == "gaddr":
             return "return (gaddr)r2;"
+        if ret in QUAD:
+            # Both halves of $v0. `(__int128)r2` alone kept x and y: C callers saw z = 0, so Deadlocked's Landstalker
+            # (func_L01_004EB050, its muzzle) aimed from far below the ground and shot at its own feet.
+            return f"return ({ret})(((unsigned __int128){self.H(2)} << 64) | (openrac_u64){self.R(2)});"
         if ret in INT_TYPES or ret in WIDE:
             return f"return ({ret})r2;"
         if ret == "double":

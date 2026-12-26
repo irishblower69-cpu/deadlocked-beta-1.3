@@ -16,6 +16,7 @@ namespace {
 using openrac::frontend::frame_pacing::frames_between_ticks;
 using openrac::frontend::frame_pacing::limit;
 using openrac::frontend::frame_pacing::next_due;
+using openrac::frontend::frame_pacing::one_refresh_a_tick;
 
 // The cap follows the player's setting, the display's refresh and vsync.
 void test_limit_from_setting_and_refresh() {
@@ -113,6 +114,18 @@ void test_next_due() {
     );
 }
 
+// A swap may wait for a display with one refresh a tick, and for no other when no frame is drawn
+// between ticks: 50 ticks held for a 60 Hz display's refreshes would slow the game.
+void test_one_refresh_a_tick() {
+    CHECK(one_refresh_a_tick(1.0 / 60.0, 1.0 / 60.0));
+    CHECK(one_refresh_a_tick(1.0 / 59.94, 1.0 / 60.0));
+    CHECK(!one_refresh_a_tick(1.0 / 60.0, 1.0 / 50.0));
+    CHECK(!one_refresh_a_tick(1.0 / 120.0, 1.0 / 60.0));
+    CHECK(!one_refresh_a_tick(1.0 / 30.0, 1.0 / 60.0));
+    CHECK(!one_refresh_a_tick(0.0, 1.0 / 60.0));
+    CHECK(!one_refresh_a_tick(1.0 / 60.0, 0.0));
+}
+
 }  // namespace
 
 int main() {
@@ -120,6 +133,7 @@ int main() {
     test_frames_between_ticks();
     test_quick_presents_reach_the_cap();
     test_next_due();
+    test_one_refresh_a_tick();
 
     return openrac::test::result();
 }

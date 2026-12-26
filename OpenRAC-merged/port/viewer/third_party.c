@@ -15,6 +15,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
 #define STBI_ONLY_GIF
+#define STBI_ONLY_JPEG /* the menu's background (debug/menu_window.cpp) */
 #include <stb_image.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION

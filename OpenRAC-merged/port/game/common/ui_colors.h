@@ -26,30 +26,30 @@ constexpr Color rgba(std::uint8_t r, std::uint8_t g, std::uint8_t b, std::uint8_
 // app.css's tokens the menu (the drawer, the desktop's bar and window) draws with, under their
 // names there. A game's accent (the launcher's palettes.json) sets the bar's and the accent's.
 struct Colors {
-    Color ink = rgba(0x19, 0x19, 0x19);         // --ink: the page, under a picked sub tab's tint
-    Color ink_deep = rgba(0x12, 0x12, 0x12);    // --ink-deep: under everything; a switch's track
-    Color panel = rgba(0x24, 0x22, 0x1e);       // --panel: the drawer
-    Color panel_hi = rgba(0x2c, 0x2a, 0x26);    // --panel-hi: its cards
-    Color brand = rgba(0xd6, 0xa0, 0x20);       // --brand: small labels
-    Color bar_top = rgba(0xe5, 0xa0, 0x13);     // --bar-top, --bar-bottom: the bar's
-    Color bar_bottom = rgba(0xcd, 0x83, 0x00);  //   gradient (the menu draws none now)
-    Color bar_ink = rgba(0x1b, 0x12, 0x06);     // --bar-ink-deep: text on gold
-    Color bar_label = rgba(0x2a, 0x18, 0x00);   // --bar-ink: dark text on the gold
-    Color bar_stripe = rgba(0xc9, 0x92, 0x22);  // --bar-stripe, --bar-stripe-alt: the menu
-    Color bar_stripe_alt = rgba(0xbd, 0x86, 0x19);  //   bar's two golds (debug/menu_window.cpp)
-    Color amber = rgba(0xf5, 0xc0, 0x40);  // --amber: the focus, a main button, a switch that is on
-    Color gold = rgba(0xff, 0xe0, 0x8f);   // --gold: values, headings
-    Color text = rgba(0xe6, 0xe6, 0xeb);   // --text
-    Color soft = rgba(0xb4, 0xb4, 0xbf);   // --soft: what is said under or beside
-    Color dim = rgba(0x8b, 0x8b, 0x98);    // --dim: a switch's knob when off, small print
-    Color line = rgba(255, 255, 255, 23);  // --line: hairlines between rows
-    Color line_strong = rgba(255, 255, 255, 41);  // --line-strong
-    Color err = rgba(0xff, 0x8a, 0x7a);           // --err: Quit
+    Color ink = rgba(0x14, 0x11, 0x0f);         // --ink: the page, under a picked sub tab's tint
+    Color ink_deep = rgba(0x06, 0x06, 0x07);    // --ink-deep: under everything; a switch's track
+    Color panel = rgba(0x0f, 0x0e, 0x0f);       // --panel: the drawer
+    Color panel_hi = rgba(0x1a, 0x18, 0x19);    // --panel-hi: its cards
+    Color brand = rgba(0xff, 0x6a, 0x12);       // --brand: small labels
+    Color bar_top = rgba(0xff, 0x9a, 0x24);     // --bar-top, --bar-bottom: the bar's
+    Color bar_bottom = rgba(0xe2, 0x52, 0x08);  //   gradient (the menu draws none now)
+    Color bar_ink = rgba(0x17, 0x09, 0x00);     // --bar-ink-deep: text on gold
+    Color bar_label = rgba(0x2a, 0x12, 0x00);   // --bar-ink: dark text on the gold
+    Color bar_stripe = rgba(0xff, 0x8a, 0x1c);  // --bar-stripe, --bar-stripe-alt: the menu
+    Color bar_stripe_alt = rgba(0xd8, 0x5c, 0x0a);  //   bar's two golds (debug/menu_window.cpp)
+    Color amber = rgba(0xff, 0x96, 0x22);  // --amber: the focus, a main button, a switch that is on
+    Color gold = rgba(0xff, 0xcf, 0x8a);   // --gold: values, headings
+    Color text = rgba(0xf3, 0xed, 0xe7);   // --text
+    Color soft = rgba(0xbd, 0xb3, 0xaa);   // --soft: what is said under or beside
+    Color dim = rgba(0x8c, 0x82, 0x7a);    // --dim: a switch's knob when off, small print
+    Color line = rgba(0xff, 0x96, 0x22, 30);  // --line: hairlines between rows
+    Color line_strong = rgba(0xff, 0x96, 0x22, 84);  // --line-strong
+    Color err = rgba(0xff, 0x52, 0x36);           // --err: Quit
     // Control fills (launcher/docs/STYLE.md): no border; the menu's controls sit on a panel.
-    Color control_card = rgba(0x2e, 0x2c, 0x28);     // --control-card
-    Color control_card_hi = rgba(0x36, 0x34, 0x30);  // --control-card-hi: under the pointer
+    Color control_card = rgba(0x27, 0x22, 0x22);     // --control-card
+    Color control_card_hi = rgba(0x38, 0x2f, 0x2b);  // --control-card-hi: under the pointer
     // --glow: the light along the menu window's top, the game's colour (palettes.json accents).
-    Color glow = rgba(0xf5, 0xc0, 0x40);
+    Color glow = rgba(0xff, 0x5a, 0x10);
 };
 
 // `text` read over the defaults: NAME=#RRGGBB or NAME=#RRGGBBAA pairs, comma-separated, each NAME

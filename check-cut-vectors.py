@@ -47,6 +47,13 @@ for sub in('overlays','game','core','net','frontbin','loader'):
                         bad.setdefault(str(p.relative_to(G)),set()).add(f'{f} arg{k}')
             pre=t[max(0,m.start()-40):m.start()]
             if re.search(r'\((%s)\)\(+$'%Q,pre) and '128' not in ret: bad.setdefault(str(p.relative_to(G)),set()).add(f'{f} result ({ret})')
+# The same through a call by address (a level function called from code all levels share): no prototype, the type is in the cast
+addr={}
+for u in sorted(units):
+    p=G/u
+    if not p.is_file(): continue
+    for m in re.finditer(r'\((?:u128|vu0_q|openrac_u?ti|__int128)\)\(+(?:\((?:u128|vu0_q|openrac_u?ti|__int128)\))?\(*GFN\((\w[\w ]*?) \(\*\)\([^)]*\), *(?:openrac_call_in_copy\([^)]*?0x([0-9A-F]+)u\))?',p.read_text('utf8','replace')):
+        if '128' not in m[1]: addr.setdefault(u,set()).add(f'the function at 0x{m[2] or "?"} returns')
 S=R/'decomp-ours/src'; quad={l.split('\t')[0]:l.split('\t')[1] for l in open(R/'OpenRAC-merged/port/game/rac4-ntsc/tables/quad_functions.tsv').read().splitlines() if l and l[0]!='#'}
 real=[]
 for k,v in sorted(bad.items()):
@@ -61,4 +68,5 @@ for k,v in sorted(bad.items()):
         if any((x.split() or [''])[0] in T and '*' not in x for x in a.split(',')): why.append(n+' takes')
     own=[f for f in re.findall(r'^(?!extern|static)[^\n;=]*?\b(func_\w+)\([^;]*?\)\s*\{',t,re.M)]
     if why: real.append(str(src.relative_to(S.parent)).replace('\\','/')); print(real[-1],why,'OWN',[(o,quad.get(o)) for o in own])
+for u,w in sorted(addr.items()): real.append('src/'+u); print(real[-1],sorted(w))
 print(len(real),'files cut a 128-bit value: add them to skip in hostgen.json (and their quad_functions row if they take one themselves)' if real else 'files: OK'); sys.exit(bool(real))

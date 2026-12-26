@@ -3372,6 +3372,29 @@ const std::vector<DeveloperMenu>& developer_menus() {
     return g_developer_menus;
 }
 
+namespace {
+
+// The owner the menu gives back for the program's own tab: no mod, only an address of its own.
+openrac_mod* program_menu_owner() {
+    static openrac_mod owner;
+
+    owner.id = "openrac";
+    return &owner;
+}
+
+}  // namespace
+
+void set_program_menu(std::string title, std::vector<DeveloperMenuItem> items) {
+    openrac_mod* owner = program_menu_owner();
+
+    std::erase_if(g_developer_menus, [owner](const DeveloperMenu& menu) { return menu.mod == owner; });
+    g_developer_menus.push_back({owner, std::move(title), std::move(items), {}});
+}
+
+DeveloperMenuItem* program_menu_item(std::uint32_t action) {
+    return developer_menu_item(program_menu_owner(), action);
+}
+
 void queue_developer_menu_action(openrac_mod* mod, std::uint32_t action) {
     // Action 0 is no action: a mod's ids are nonzero.
     if (mod == nullptr || action == 0) {

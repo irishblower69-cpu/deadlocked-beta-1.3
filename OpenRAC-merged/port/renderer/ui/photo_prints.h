@@ -14,11 +14,16 @@
 namespace openrac::renderer::ui::photo_prints {
 
 // The numbered slots, one per print the preview and gallery show.
-inline constexpr int kSlots = 3;
+inline constexpr int kSlots = 4;
+// The slot of the desktop menu's background picture (debug/menu_window.cpp).
+inline constexpr int kMenuBackground = 3;
 
 // Puts an RGBA picture, its top row first, in `slot` (0 to kSlots - 1), with mipmaps so it
 // shrinks smoothly. Its texture, whose first row is the picture's top; 0 when it is empty.
 unsigned put(int slot, int width, int height, std::span<const std::uint8_t> rgba);
+
+// The texture now in `slot`; 0 when it is empty or freed.
+unsigned get(int slot);
 
 // Frees the slots' textures (the context is current).
 void release();

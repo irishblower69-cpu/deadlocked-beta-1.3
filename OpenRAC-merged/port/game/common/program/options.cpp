@@ -35,7 +35,7 @@ namespace {
         "[--check-levels] [--interface-run FILE] "
         "[--interface-export DIR [--interface-runs FILE]... [--only font,interface,effects]] "
         "[--settings FILE] [--controls DIR] "
-        "[--plugins FILE] [--probes DIR] [--no-mods] [--debug-overlay] [--debug-dump FILE] "
+        "[--plugins FILE] [--dll-mods DIR] [--probes DIR] [--no-mods] [--debug-overlay] [--debug-dump FILE] "
         "[--moby-states FILE [--moby-states-ticks N]] [--control]",
         program_name(),
         openrac_game.game
@@ -287,6 +287,8 @@ bool read_path_option(Options& o, const std::string& a, Cursor& at) {
         o.controls = at.value(a);
     } else if (a == "--plugins") {
         o.plugins = at.value(a);
+    } else if (a == "--dll-mods") {
+        o.dll_mods = at.value(a);
     } else if (a == "--probes") {
         o.probes = at.value(a);
     } else if (a == "--levels") {

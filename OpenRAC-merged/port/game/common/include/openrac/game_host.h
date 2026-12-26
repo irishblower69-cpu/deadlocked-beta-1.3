@@ -379,6 +379,9 @@ extern int (*openrac_game_bolts)(void);
  * once a frame and logged on a change for the launcher's Discord presence, so it holds no name,
  * room code or address. */
 extern int (*openrac_game_presence)(char* out, int size);
+/* The game address of the player's block in the level loaded, 0 while there is no player; null for a
+ * game that does not say. For the .dll mods (dll_mods.h). */
+extern uint32_t (*openrac_game_player)(void);
 
 /* The buttons a pressed Start also presses while Skip cutscenes is on (settings skip_cutscenes), when
  * a game installs it: what the game's own skip of the scene playing now takes, as the window's pad

@@ -378,6 +378,16 @@ std::uint32_t state_address(int level) {
     return s_found;
 }
 
+// Whether Ratchet drives a vehicle or mans a turret.
+bool riding() {
+    const std::uint32_t state_at = state_address(openrac_guest_overlay());
+    if (state_at == 0) {
+        return false;
+    }
+    const std::int32_t state = s_mod->memory().read<std::int32_t>(state_at);
+    return state == kStateVehicle || state == kStateTurret;
+}
+
 // The camera (or vehicle, or turret) turned by (dx, dy) pixels of motion (the mouse's at
 // kFollowMouseScale, the gyro's already in DirectLook's pixels) itself, where the mouse can:
 // which axes it took (1 the turn, 2 the tilt; 3 both, even for no motion), the rest left to the
@@ -664,7 +674,10 @@ void step(const openrac_input* in, const kbm::PadState& pad) {
     s_wasd_dirs = {};
     s_pulses.clear();
 
-    const bool ring = (held & kbm::bit(Action::QuickSelect)) != 0;
+    // No ring while Ratchet drives or mans a turret: there the ring's pointer (the mouse) would be the
+    // left stick, and the Landstalker walked sideways with the aim while a key bound to both Quick
+    // Select and the wrench (its mortars) was held. Triangle itself still goes to the game.
+    const bool ring = (held & kbm::bit(Action::QuickSelect)) != 0 && !riding();
     if (ring && !s_ring_open) {
         s_ring.reset();
     }

@@ -309,6 +309,11 @@ void queue_developer_menu_action(openrac_mod* mod, std::uint32_t action);
 // for a press. A value the item cannot have is ignored.
 void set_developer_menu_value(openrac_mod* mod, std::uint32_t action, int value);
 
+// A tab of the program's own among them (the .dll mods' switches, dll_mods.h). Replaces the last one.
+void set_program_menu(std::string title, std::vector<DeveloperMenuItem> items);
+// Its item of that action, null for none.
+DeveloperMenuItem* program_menu_item(std::uint32_t action);
+
 // How many mods are loaded.
 int loaded_count();
 // Whether the mod `id` is loaded (on, and its load went through).
