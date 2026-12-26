@@ -51,6 +51,7 @@
 #define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
 #endif
 
+#include "openrac/coop.h"
 #include "openrac/game_host.h"
 #include "openrac/game_lib.h"
 #include "openrac/host_env.h"
@@ -1756,6 +1757,14 @@ static int listing_count, listing_next;
 
 /* Writes `t` as local time in the card's 8-byte date form. */
 static void stamp(uint8_t out[8], time_t t) {
+    /* Online co-op: each PC writes its copy of the save at a moment (and in a time zone) of its own,
+     * and the listing is in the game's memory, so both are given one date, 1 January 2005. */
+    if (openrac_coop_on()) {
+        static const uint8_t same[8] = {0, 0, 0, 0, 1, 1, 2005 & 0xFF, 2005 >> 8};
+        memcpy(out, same, sizeof same);
+        return;
+    }
+
     struct tm local;
 #if defined(_WIN32)
     localtime_s(&local, &t);

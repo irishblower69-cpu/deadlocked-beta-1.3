@@ -68,7 +68,26 @@ public:
         return lists;
     }
 
+    // A list was sent: until the game says otherwise it may be its picture's last.
+    void sent() { m_goes_on = false; }
+
+    // The list just sent is not its picture's last (openrac_game_picture_goes_on).
+    void goes_on() { m_goes_on = true; }
+
+    // At the blank, after take: when the list sent last is not the picture's last, the rest of the
+    // picture is in the buffer sent first, so that one becomes `last` and is drawn after the others.
+    void put_rest_last(std::uint32_t& last, std::vector<std::uint32_t>& lists) {
+        if (m_goes_on && !lists.empty()) {
+            lists.push_back(last);
+            last = lists.front();
+            lists.erase(lists.begin());
+        }
+
+        m_goes_on = false;
+    }
+
 private:
+    bool m_goes_on = false;  // The list sent last is not its picture's last.
     std::vector<std::uint32_t> m_lists;  // In the order sent, as the sends came.
     bool m_spans = false;                // The game said this picture spans its sends.
 };

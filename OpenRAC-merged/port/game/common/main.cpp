@@ -84,6 +84,8 @@
 #include "game/common/profile.h"
 #include "mod_menu.h"
 #include "options_menu.h"
+#include "openrac/coop.h"
+#include "program/coop.h"
 #include "platform/bindings.h"
 #include "platform/input.h"
 #include "platform/launcher_session.h"
@@ -1195,6 +1197,26 @@ void load_executable(const fs::path& exe) {
     );
 }
 
+// Online co-op (program/coop.h), when the command line asks for it: finds the other player before the
+// game starts. Two copies stay the same only with the same settings of what reaches the game's memory.
+void start_coop() {
+    if (g_options.coop_host == 0 && g_options.coop_join.empty()) {
+        return;
+    }
+
+    std::string why;
+    g_options.dll_mods.clear();
+    g_options.no_mods = false;
+    g_options.mods.clear();
+    g_options.skip_movies = true;
+
+    if (!coop::connect({g_options.coop_host, g_options.coop_join, g_options.coop_code, g_options.cards}, why)) {
+        log::fatalf("online co-op: {}", why);
+    }
+
+    std::atexit(coop::close);
+}
+
 // Hands the game its folders: the disc's files at `iso`, the memory cards (made here) and the
 // campaign's mods.
 void set_game_folders(const fs::path& iso) {
@@ -1350,6 +1372,11 @@ void start_sound() {
         log::info(
             "OPENRAC_AUDIO_TICKED: no sound device; the sounds advance with the game's ticks"
         );
+    } else if (openrac_coop_on()) {
+        // Sounds advance with the ticks, the same in both copies, and are heard all the same.
+        openrac_stream_read_at_once(1);
+        open_ticked_sound();
+        std::atexit(close_sound);
     } else {
         open_sound();
         std::atexit(close_sound);
@@ -1593,6 +1620,7 @@ int main(int argc, char** argv) {
     note_run(iso);
     create_guest_memory();
     load_executable(exe);
+    start_coop();
     set_game_folders(iso);
     // The mods load before the window only for a mod that makes the Vulkan device.
 #ifdef OPENRAC_FRONTEND

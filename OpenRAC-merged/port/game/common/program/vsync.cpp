@@ -39,6 +39,7 @@
 #include "openrac/memory.h"
 #include "openrac/sound_engine.h"
 #include "program/control.h"
+#include "program/coop.h"
 #include "program/moby_states.h"
 #include "program/presence_line.h"
 #include "program/program.h"
@@ -441,6 +442,7 @@ TickPicture take_picture() {
     // (program/picture_lists.h).
     p.chain = g_chain;
     p.earlier = g_picture_lists.take(p.chain);
+    g_picture_lists.put_rest_last(p.chain, p.earlier);
 #ifdef OPENRAC_FRONTEND
     p.draws = g_reports_draws ? g_draws : ~0u;
     capture_picture(p);
@@ -537,7 +539,7 @@ void say_level_and_bolts() {
             log::info("now playing level {}", level);
             // For a play-test's report: where in the log a level began, and its name.
             log::info(
-                "level {} entered ({}) at frame {}", level, openrac_game_level_name(level), g_frame
+                "level {} entered ({}) at frame {}", level, openrac_game_level_name(level) != nullptr ? openrac_game_level_name(level) : "no name", g_frame
             );
         }
     }
@@ -1011,6 +1013,7 @@ int end_game_tick() {
 
     // An uncapped run goes to the next tick at once, with the frame's parity as the field.
     if (run_debug_switches(now, entered, tick_work)) {
+        coop::tick();
         dll_mods::frame_start();
         return static_cast<int>(g_frame & 1);
     }
@@ -1023,6 +1026,7 @@ int end_game_tick() {
 #ifdef OPENRAC_FRONTEND
     after_wait();
 #endif
+    coop::tick();  // online co-op: both players' pads for the next tick
     g_tick_resumed = std::chrono::steady_clock::now();
     crash::breadcrumb(
         crash::BreadcrumbThread::Main, "game tick resumed", g_frame, crash::BreadcrumbValue::Tick

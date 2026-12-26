@@ -9,6 +9,7 @@
  * each followed by its register address where the structure is a GIF
  * packet), so code that changes one field directly still works. The port
  * decodes them; it never sends them anywhere. */
+#include "openrac/coop.h"
 #include "openrac/game_host.h"
 #include "openrac/game_lib.h"
 
@@ -310,6 +311,7 @@ int openrac_lib_sceGsExecStoreImage(gaddr transfer, gaddr destination) {
     image.height = h;
     image.pixels = destination;
     openrac_game_store_image(&image);
+    openrac_coop_picture_read(destination, (uint32_t)bytes);
 
     return 0;
 }

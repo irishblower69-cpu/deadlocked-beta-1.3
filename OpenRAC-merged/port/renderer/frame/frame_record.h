@@ -52,6 +52,8 @@ enum class FrameOp : std::uint8_t {
                    // stretches what crosses the middle, bit 1 parts it at value >> 2 instead
     Wide,          // `index` 1: what follows covers the whole target, as a fade does; 0 ends it
     PictureBand,   // `index` 1: a full-width scissor stays the picture's with "HUD: Edges"; 0 ends
+    Area,          // `index` 1: the 2D that follows is not shown; 2: what follows inside rect is
+                   // stretched over the whole target (online co-op's own view); 0 ends it
     LastFrame,     // the frame the window last drew with its world in, over the whole target
     ViewBegin,     // the world that follows is split-screen view `index`'s, into rect
     ViewEnd,       // the open view ends (FrameRecording::views has its camera)
@@ -313,6 +315,10 @@ public:
     // records nothing. Other buffers remain eligible for late/resent submission. The game calls
     // this only at its actual list reset/swap, before recording any commands of the new build.
     void begin_list(std::uint32_t root);
+
+    // The build in progress goes on in the buffer at `root`: a picture of several lists (a split
+    // screen's views, one list each) is one recording, found by the last list sent.
+    void continue_list(std::uint32_t root);
 
     // Appends an effect and its command to the same recording, including at the command limit.
     void push_screen_effect(const ScreenEffect& effect);

@@ -8,6 +8,7 @@
 #include "openrac/guest.h"
 #include "openrac/game_host.h"
 #include "openrac/game_lib.h"
+#include "openrac/picture.h"
 
 /* The DMA wait mask and the last VIF0 chain: the front end's (main.elf) at 0x002206E8/0x002206EC,
  * a level's where level 0's copy keeps them (0x0021FFDC/0x0021FFE0), paired with the loaded level. */
@@ -60,6 +61,7 @@ int func_L00_00678CD0(int address) {
  * waits on bit 0 of 0x2206E8. Native sends are synchronous; after the retail
  * VIF1 interrupt handler has run, retire the paired VIF0 wait as well. */
 void rac4_program_probe(void); /* program.c */
+int rac4_more_views(void);     /* render.c */
 
 int func_00139DA0(gaddr channel, gaddr chain) {
     if (channel == 0x10008000u) {
@@ -75,7 +77,13 @@ int func_00139DA0(gaddr channel, gaddr chain) {
             const gaddr b1 = GREF(gaddr, bufs + 4u);
             const gaddr next_buf = (chain == b0) ? b1 : b0;
             if (next_buf != 0 && next_buf < 0x02000000u) {
-                openrac_frame_list_begin(next_buf);
+                /* A split screen sends each view in a list of its own: one picture, one recording. */
+                if (rac4_more_views()) {
+                    openrac_game_picture_goes_on();
+                    openrac_frame_list_continue(next_buf);
+                } else {
+                    openrac_frame_list_begin(next_buf);
+                }
             }
         }
         /* func_004E7708 sets bits 0-4 of the wait mask for the chain it sends; the retail VIF1

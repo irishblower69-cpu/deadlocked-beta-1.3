@@ -15,6 +15,7 @@
 #include "debug/overlay.h"
 #include "frontend/shortcuts.h"
 #include "mods.h"
+#include "program/coop.h"
 #include "renderer/math.h"
 
 namespace openrac::frontend::debug_overlay {
@@ -201,6 +202,13 @@ void status_notifications() {
         notify({.id = "status.mod", .title = line, .tone = Tone::Info, .seconds = 0.0});
     } else {
         dismiss("status.mod");
+    }
+
+    // Online co-op: the friend left, or the two games came apart.
+    if (const std::string line = program::coop::notice(); !line.empty()) {
+        notify({.id = "status.coop", .title = line, .tone = Tone::Info, .seconds = 0.0});
+    } else {
+        dismiss("status.coop");
     }
 
     mod_cards();

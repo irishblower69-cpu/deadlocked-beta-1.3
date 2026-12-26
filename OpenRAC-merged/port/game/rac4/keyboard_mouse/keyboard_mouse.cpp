@@ -16,6 +16,7 @@
 #include <string>
 
 #include "game/common/keyboard_mouse/core.hpp"
+#include "openrac/coop.h"
 #include "openrac/game_host.h"
 #include "openrac/keys.h"
 #include "openrac/mod.hpp"
@@ -400,6 +401,10 @@ int direct_turn(float dx, float dy) {
         state_at != 0 ? s_mod->memory().read<std::int32_t>(state_at) : std::int32_t{-1};
     int taken = 0;
     std::string now;
+    // Online co-op sends only the pad: a camera turned here alone would make the two games differ.
+    if (openrac_coop_on() != 0) {
+        return 0;
+    }
     if (state == kStateVehicle || state == kStateTurret) {
         std::string what;
         const char* why = ridden_turn_why(dx, dy, state_at, state, taken, what);

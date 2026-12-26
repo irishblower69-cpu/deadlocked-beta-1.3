@@ -597,6 +597,13 @@ private:
     void draw_frame_snapshot();
     // What was drawn since the last marker out to its side, and the next stretch's width.
     void hud_side(int side, bool stretch, int split);
+    // Ends the open area (FrameOp::Area): what it drew is left out or stretched. Then opens `next`.
+    void area(const FrameCommand* next);
+    // Starts a draw of state `s` unless the last one can take it.
+    void begin_draw(const DirectState& s);
+    std::uint32_t m_area = 0;           // the open area's index, 0 for none
+    std::array<float, 4> m_area_rect{};  // its rectangle, in shares of the picture
+    std::size_t m_area_draw = 0;        // the first draw that is the area's
     int m_hud_side = 0;                  // how far out the open side goes, 0 for none
     bool m_hud_stretch = false;          // kHudStretch was set
     int m_hud_split = -1;                // the split line in the chip's pixels, -1 for none

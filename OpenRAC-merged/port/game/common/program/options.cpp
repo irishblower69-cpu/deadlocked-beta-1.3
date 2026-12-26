@@ -326,6 +326,17 @@ bool read_run_option(Options& o, MobyStatesAsked& moby_states, const std::string
         o.frames = std::stol(at.value(a));
     } else if (a == "--level") {
         openrac_game_start_level = std::stoi(at.value(a));
+    } else if (a == "--coop-host") {
+        o.coop_host = std::atoi(at.value(a).c_str());
+
+        // A port number is 1 to 65535.
+        if (o.coop_host < 1 || o.coop_host > 65535) {
+            usage("--coop-host needs a UDP port, 1 to 65535");
+        }
+    } else if (a == "--coop-join") {
+        o.coop_join = at.value(a);
+    } else if (a == "--coop-code") {
+        o.coop_code = at.value(a);
     } else if (a == "--moby-states") {
         moby_states.out = at.value(a);
     } else if (a == "--moby-states-ticks") {

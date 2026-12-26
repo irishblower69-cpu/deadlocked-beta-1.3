@@ -239,6 +239,8 @@ const char* frame_op_name(FrameOp op) {
             return "Wide";
         case FrameOp::PictureBand:
             return "PictureBand";
+        case FrameOp::Area:
+            return "Area";
         case FrameOp::LastFrame:
             return "LastFrame";
         case FrameOp::ViewBegin:
@@ -480,6 +482,25 @@ void FrameRecorder::begin_list(std::uint32_t root) {
     m_open.list_root = root;
     m_open.list_generation = ++m_list_generation;
     m_open_dirty = false;
+}
+
+void FrameRecorder::continue_list(std::uint32_t root) {
+    // With no owned build open there is nothing to go on with.
+    if (!m_owns_lists || m_open.list_generation == 0) {
+        begin_list(root);
+        return;
+    }
+
+    ++m_capture_revision;
+
+    // What was built in this buffer before is gone, as in begin_list.
+    for (FrameRecording& recording : m_kept) {
+        if (recording.list_root == root) {
+            recording.clear();
+        }
+    }
+
+    m_open.list_root = root;
 }
 
 void FrameRecorder::set_screen(float width, float height) {

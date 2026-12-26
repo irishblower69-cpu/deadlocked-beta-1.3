@@ -231,6 +231,8 @@ void GifInterpreter::clear() {
     m_flat_sprites.clear();
     m_draws.clear();
     m_remaps.clear();
+    m_area = 0;
+    m_area_draw = 0;
     m_hud_side = 0;
     m_hud_stretch = false;
     m_hud_split = -1;
@@ -1334,6 +1336,71 @@ std::vector<HudPart> placed_items(
 
 }  // namespace
 
+void GifInterpreter::begin_draw(const DirectState& s) {
+    // An area's draws are its own: none is added to a draw from before it.
+    if (m_draws.size() <= m_area_draw || !(m_draws.back().state == s) || m_draws.back().vertexless()) {
+        m_draws.push_back({s, static_cast<std::uint32_t>(m_vertices.size()), 0});
+    }
+}
+
+void GifInterpreter::area(const FrameCommand* next) {
+    const auto [left, top, right, bottom] = m_area_rect;
+
+    for (std::size_t i = m_area_draw; m_area != 0 && i < m_draws.size(); ++i) {
+        DirectDraw& d = m_draws[i];
+
+        // Off-screen panels are drawn as they were; so is what already covers the whole target.
+        if (d.state.target != 0) {
+            continue;
+        }
+        if (m_area == 1) {
+            d.count = 0;
+            d.mobys = 0;
+            d.snapshot = 0;
+            d.screen = {};
+            continue;
+        }
+
+        // From the picture's -1..1 (y up) to the rectangle's own.
+        const auto x = [&](float v) { return ((v + 1.0f) * 0.5f - left) / (right - left) * 2.0f - 1.0f; };
+        const auto y = [&](float v) { return 1.0f - ((1.0f - v) * 0.5f - top) / (bottom - top) * 2.0f; };
+
+        for (std::uint32_t v = d.first; v < d.first + d.count && v < m_vertices.size(); ++v) {
+            m_vertices[v].x = x(m_vertices[v].x);
+            m_vertices[v].y = y(m_vertices[v].y);
+        }
+
+        const auto edge = [](std::uint32_t v, float from, float to, int size, bool end) {
+            const float whole = static_cast<float>(size);
+            const float at = ((static_cast<float>(v) + (end ? 1.0f : 0.0f)) / whole - from) / (to - from);
+
+            return static_cast<std::uint32_t>(
+                std::max(0.0f, std::round(std::clamp(at, 0.0f, 1.0f) * whole) - (end ? 1.0f : 0.0f))
+            );
+        };
+        PixelRect& s = d.state.scissor;
+
+        s.x0 = edge(s.x0, left, right, m_config.screen_width, false);
+        s.x1 = edge(s.x1, left, right, m_config.screen_width, true);
+        s.y0 = edge(s.y0, top, bottom, m_config.screen_height, false);
+        s.y1 = edge(s.y1, top, bottom, m_config.screen_height, true);
+        d.state.whole = true;
+    }
+
+    m_area = next != nullptr ? next->index : 0;
+    m_area_draw = m_draws.size();
+    // Without a rectangle, or with an empty one, nothing is stretched.
+    if (m_area == 2 && next != nullptr) {
+        m_area_rect = {
+            next->rect[0] / next->screen_width, next->rect[1] / next->screen_height,
+            next->rect[2] / next->screen_width, next->rect[3] / next->screen_height
+        };
+        if (next->whole || m_area_rect[2] <= m_area_rect[0] || m_area_rect[3] <= m_area_rect[1]) {
+            m_area = 0;
+        }
+    }
+}
+
 void GifInterpreter::hud_side(int side, bool stretch, int split) {
     // A HUD side open since an earlier marker is moved out now.
     if (m_hud_side != 0) {
@@ -1917,6 +1984,7 @@ void GifInterpreter::place_hud(float shift) {
 void GifInterpreter::finish_commands() {
     run_splices(SIZE_MAX - m_splice_base);
     place_items();
+    area(nullptr);
     m_recording = nullptr;
     m_splices = {};
     m_next_splice = 0;
@@ -1932,7 +2000,16 @@ void GifInterpreter::run_command(const FrameCommand& c) {
             // Split screen: that player's picture goes here, over what the game drew in the view
             // before its world and under what it draws after (set_view_pictures).
             if (c.view < r.views.size()) {
+                // The world's picture has its own place already: no area takes it.
+                FrameCommand open;
+
+                open.index = m_area;
+                open.whole = m_area != 2;
+                open.rect = m_area_rect;
+                open.screen_width = open.screen_height = 1.0f;
+                area(nullptr);
                 view_world(r.views[c.view]);
+                area(&open);
             }
 
             break;
@@ -1955,6 +2032,9 @@ void GifInterpreter::run_command(const FrameCommand& c) {
             break;
         case FrameOp::PictureBand:
             m_picture = c.index != 0;
+            break;
+        case FrameOp::Area:
+            area(&c);
             break;
         case FrameOp::LastFrame:
             draw_frame_snapshot();
@@ -2178,9 +2258,7 @@ void GifInterpreter::native_rect(const FrameCommand& c, const DirectState& given
     s.whole = c.wide;
 
     // A new draw starts unless the last one has the same state and vertices to add to.
-    if (m_draws.empty() || !(m_draws.back().state == s) || m_draws.back().vertexless()) {
-        m_draws.push_back({s, static_cast<std::uint32_t>(m_vertices.size()), 0});
-    }
+    begin_draw(s);
 
     float xs[2] = {0.0f, tw};
     float ys[2] = {0.0f, th};
@@ -2326,9 +2404,7 @@ void GifInterpreter::native_item(const UiItem& item, std::span<const UiImage> im
     }
 
     // A new draw starts unless the last one has the same state and vertices to add to.
-    if (m_draws.empty() || !(m_draws.back().state == s) || m_draws.back().vertexless()) {
-        m_draws.push_back({s, static_cast<std::uint32_t>(m_vertices.size()), 0});
-    }
+    begin_draw(s);
 
     append_item(item, corners, target);
 }
@@ -3258,9 +3334,7 @@ void GifInterpreter::ensure_draw() {
     }
 
     // A new draw starts unless the last one has the same state and vertices to add to.
-    if (m_draws.empty() || !(m_draws.back().state == m_state) || m_draws.back().vertexless()) {
-        m_draws.push_back({m_state, static_cast<std::uint32_t>(m_vertices.size()), 0});
-    }
+    begin_draw(m_state);
 }
 
 DirectState GifInterpreter::draw_state() {

@@ -74,6 +74,35 @@ void test_picture_ends_after_the_most_lists() {
     CHECK(!lists.send_within(101));
 }
 
+// Deadlocked's split screen under a message: the blank comes with player 1's list sent and player
+// 2's, in the buffer sent before it, still to be sent.
+void test_blank_before_the_last_list() {
+    PictureLists lists;
+    std::uint32_t last = 2;
+
+    lists.span_sends();
+    lists.sent();
+    CHECK(lists.send_within(1));
+    lists.sent();
+    lists.goes_on();
+
+    std::vector<std::uint32_t> before = lists.take(last);
+    lists.put_rest_last(last, before);
+    CHECK(last == 1);
+    CHECK((before == std::vector<std::uint32_t>{2}));
+
+    // A picture whose last list was sent keeps its order.
+    last = 2;
+    lists.span_sends();
+    CHECK(lists.send_within(1));
+    lists.goes_on();
+    lists.sent();
+    before = lists.take(last);
+    lists.put_rest_last(last, before);
+    CHECK(last == 2);
+    CHECK((before == std::vector<std::uint32_t>{1}));
+}
+
 }  // namespace
 
 // Runs the tests in order.
@@ -82,6 +111,7 @@ int main() {
     test_split_screen_frame_draws_every_list();
     test_lists_in_the_order_last_sent();
     test_picture_ends_after_the_most_lists();
+    test_blank_before_the_last_list();
 
     return openrac::test::result();
 }

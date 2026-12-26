@@ -147,6 +147,7 @@ enum class Id : std::uint8_t {
     TouchCameraSpeed,
     TouchMoveControls,
     ControlsReset,
+    OnlineCoop,
     MultiplayerChat,
     // Developer
     DebugOverlay,

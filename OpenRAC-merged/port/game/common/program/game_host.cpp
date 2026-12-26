@@ -24,6 +24,7 @@
 // openrac_game_crash ends the program even then.
 
 #include "openrac/game_host.h"
+#include "openrac/picture.h"
 
 #include <algorithm>
 #include <array>
@@ -331,6 +332,7 @@ void openrac_game_dma_send(gaddr channel, gaddr tag) {
             // the middle of a frame) is not one.
             g_chain = tag;
             g_vsync_since_kick = false;
+            g_picture_lists.sent();
         }
 
         log::debug("frame {}: DMA chain at {:#010x} to channel {:#010x}", g_frame, tag, channel);
@@ -339,6 +341,10 @@ void openrac_game_dma_send(gaddr channel, gaddr tag) {
 
 void openrac_game_picture_spans_sends(void) {
     c_boundary::call("openrac_game_picture_spans_sends", [] { g_picture_lists.span_sends(); });
+}
+
+void openrac_game_picture_goes_on(void) {
+    c_boundary::call("openrac_game_picture_goes_on", [] { g_picture_lists.goes_on(); });
 }
 
 void openrac_game_set_display(const openrac_game_display* d) {
@@ -1246,6 +1252,11 @@ void openrac_frame_end(void) {
     OPENRAC_RECORD("openrac_frame_end", end());
 }
 
+void openrac_frame_list_continue(gaddr root) {
+    OPENRAC_RECORD("openrac_frame_list_continue", list_continue(openrac_frame_ram_cursor(root)));
+    (void)root;
+}
+
 void openrac_frame_list_begin(gaddr root) {
     OPENRAC_RECORD("openrac_frame_list_begin", list_begin(openrac_frame_ram_cursor(root)));
     (void)root;
@@ -1565,6 +1576,12 @@ void openrac_frame_picture_band(int on) {
         placement(renderer::FrameOp::PictureBand, on != 0 ? 1u : 0u, 0)
     );
     (void)on;
+}
+
+void openrac_frame_area(int how, const float* rect) {
+    OPENRAC_RECORD("openrac_frame_area", area(static_cast<std::uint32_t>(how), rect));
+    (void)how;
+    (void)rect;
 }
 
 void openrac_frame_last_frame(void) {

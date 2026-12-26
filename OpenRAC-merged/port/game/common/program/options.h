@@ -42,6 +42,9 @@ struct Options {
     fs::path games_root;  // the installed games' folders (openrac_api.game_data_dir); games_root_of
     fs::path plugins;  // the native mods' list (mods.h): <data>/plugins/plugins.json unless given
     fs::path dll_mods;  // the folder of single-file .dll mods (dll_mods.h); empty: none
+    int coop_host = 0;       // --coop-host PORT: online co-op, waiting for a friend (program/coop.h)
+    std::string coop_join;   // --coop-join ADDRESS[:PORT]: online co-op, joining a friend
+    std::string coop_code;   // --coop-code CODE: the host's join code
     fs::path probes;   // the player's probe bakes, a level_NN folder each (enhanced rendering)
     bool no_mods = false;     // purist mode: no native mod is loaded (docs/port/MODS.md)
     bool expect_map = false;  // --map: the launcher requires map support, including on older builds

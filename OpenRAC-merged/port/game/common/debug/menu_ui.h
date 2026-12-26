@@ -293,6 +293,11 @@ bool draw_controls_tab(std::uint8_t where);
 
 // The multiplayer panel is shared by the desktop menu and mobile drawer.
 void chat_panel(bool controls);
+// The Co-op tab's rows, and what a frame does for it with the menu shut too (menu_coop.cpp).
+void coop_panel();
+void coop_menu_frame();
+// Picks the desktop menu's tab (menu_window.cpp).
+void open_menu_tab(menu::Tab tab);
 void open_chat_controls();
 void drawer_chat_controls();
 

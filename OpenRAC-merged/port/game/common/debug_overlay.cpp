@@ -48,6 +48,7 @@
 #include "openrac/game_host.h"
 #include "platform/shortcut_keys.h"
 #include "program/control.h"
+#include "program/coop.h"
 #include "program/file_places.h"
 #include "renderer/frame/colour_transfer.h"
 #include "renderer/gl/gl.h"
@@ -1793,6 +1794,8 @@ void scripted_at(std::uint64_t tick_number) {
         set_menu(true);
     }
 
+    coop_menu_frame();
+
     // OPENRAC_PAUSE_AT pauses the game at its tick, once.
     if (s.pause_at >= 0 && tick_number == static_cast<std::uint64_t>(s.pause_at)) {
         s.paused = true;
@@ -2134,7 +2137,8 @@ bool needs_present(SDL_Window* window, const ImDrawData* prepared) {
     }
 
     const bool badge = s.paused || s.stretch != 1.0 || notifications_pending()
-                       || !mods::play_notice().empty() || mods::mod_cards_pending();
+                       || !mods::play_notice().empty() || !program::coop::notice().empty()
+                       || mods::mod_cards_pending();
     const bool wanted =
         visible() || picker_enabled() || badge || menu || capture || photo_mode_busy();
 

@@ -169,6 +169,13 @@ void list_begin(gaddr root) {
     }
 }
 
+void list_continue(gaddr root) {
+    // With no window open there is no recording to add to.
+    if (g) {
+        g->recorder.continue_list(root);
+    }
+}
+
 void anchor(gaddr list_cursor) {
     // With no window open there is no recording to add to.
     if (g) {
@@ -567,6 +574,18 @@ void placement(renderer::FrameOp op, std::uint32_t index, std::uint64_t value) {
         c.op = op;
         c.index = index;
         c.value = value;
+        g->recorder.push(c);
+    }
+}
+
+void area(std::uint32_t how, const float* rect) {
+    // With no window open there is no recording to add to; a stretch needs its rectangle.
+    if (g && (how != 2 || rect != nullptr)) {
+        renderer::FrameCommand c;
+
+        c.op = renderer::FrameOp::Area;
+        c.index = how;
+        set_rect(c, rect);
         g->recorder.push(c);
     }
 }

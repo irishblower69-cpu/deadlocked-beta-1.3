@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "openrac/coop.h"
 #include "openrac/game_host.h"
 #include "openrac/game_lib.h"
 #include "openrac/guest.h"
@@ -45,6 +46,9 @@ static int opened(int port, int slot) {
 static int connected(int port, int slot) {
     uint16_t buttons;
     uint8_t analog[4];
+    if (openrac_coop_on()) {
+        return opened(port, slot); /* both players, on both PCs */
+    }
     return opened(port, slot) && openrac_game_pad(port, &buttons, analog);
 }
 
@@ -86,7 +90,9 @@ int func_0013BA20(int port, int slot, int data) { /* scePadRead */
     unsigned char* out = G((gaddr)data);
     memset(out, 0, 32);
     out[1] = pads[port].analog ? (pads[port].pressure ? 0x79 : 0x73) : 0x41;
-    openrac_lib_scePad2Read(port, (gaddr)data + 2u);
+    if (!openrac_coop_pad(port, out + 2)) {
+        openrac_lib_scePad2Read(port, (gaddr)data + 2u);
+    }
     if (!pads[port].analog) {
         memset(out + 4, 0, 16);
     } else if (!pads[port].pressure) {
@@ -176,6 +182,12 @@ int func_0013BF40(int port, int slot, int values) { /* scePadSetActDirect */
         } else if (pads[port].align[i] == ACT_LARGE) {
             large = data[i];
         }
+    }
+    if (openrac_coop_on()) {
+        if (port == openrac_coop_local_port()) {
+            openrac_game_set_motors(0, small, large); /* this PC's player holds its first pad */
+        }
+        return 1;
     }
     openrac_game_set_motors(port, small, large);
     return 1;

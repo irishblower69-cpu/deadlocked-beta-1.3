@@ -12,5 +12,8 @@ namespace openrac::build_info {
 const char* version();
 // "f3df7852" with "-dirty" when the checkout had changes; "unknown" outside a git checkout.
 const char* commit();
+// A hash of the sources that decide how Deadlocked plays: two copies in one online co-op game must
+// have the same. A checkout's commit would not do: two repositories can hold the same sources.
+const char* game_sources();
 
 }  // namespace openrac::build_info

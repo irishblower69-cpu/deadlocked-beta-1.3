@@ -87,6 +87,9 @@ void openrac_frame_end(void);
  * This is not a tick boundary or a DMA send. Native commands still require reached anchors.
  * Producers that never call this retain the transitional tag-only matching behavior. */
 void openrac_frame_list_begin(gaddr root);
+/* The buffer at `root` goes on with the picture the last one started (openrac_game_picture_spans_sends):
+ * the commands of both are one recording, that of the picture's last list. */
+void openrac_frame_list_continue(gaddr root);
 /* The game's 2D screen the coordinates of the commands that follow are in (512 x 448 until set):
  * a game whose 2D is drawn on another size (NTSC's 512 x 416) says so once, and its rectangles,
  * scissors and views are taken as they are. Kept across recordings. */
@@ -300,6 +303,11 @@ void openrac_frame_wide(int on);
 /* `on`: a scissor of the screen's whole width stays the picture's, even with "HUD: Edges" (a menu
  * parks its hidden panels past the screen's sides); 0 ends it. */
 void openrac_frame_picture_band(int on);
+/* What to do with the 2D the game draws from here on: nothing (SHOWN), leave it out (HIDDEN), or
+ * stretch what is inside `rect` (the 2D screen's pixels: x0, y0, x1, y1) over the whole target.
+ * Online co-op shows one player's part of the split screen so. Off-screen targets are not touched. */
+enum { OPENRAC_AREA_SHOWN = 0, OPENRAC_AREA_HIDDEN = 1, OPENRAC_AREA_STRETCHED = 2 };
+void openrac_frame_area(int how, const float* rect);
 /* The frame the window last drew with its world in (kept when the game read its frame back,
  * openrac_game_store_image), over the whole target. */
 void openrac_frame_last_frame(void);

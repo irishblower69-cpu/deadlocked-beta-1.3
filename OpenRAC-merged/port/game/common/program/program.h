@@ -143,6 +143,8 @@ void close_sound();
 // REPORT: whether a device that cannot be opened is logged (the first try is; the retries,
 // every few seconds on a machine without sound, are not).
 void open_sound(bool report = true);
+// Online co-op: a device fed by audio_tick.
+void open_ticked_sound();
 
 // Once a frame: a device that stalled is opened again, and one that could not be opened is tried
 // again every few seconds (a phone's audio can be busy with a call or another app at the start).

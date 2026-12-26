@@ -7,12 +7,16 @@
  */
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "game_protos.h"
+#include "openrac/coop.h"
 #include "openrac/frame.h"
 #include "openrac/game_host.h"
 #include "openrac/guest.h"
+#include "openrac/picture.h"
 
 /* Level 0's globals, relocated to whichever level is currently loaded. */
 #define L00(a) OPENRAC_LDATA(0, (gaddr)(a))
@@ -42,26 +46,213 @@ static void anchor_levels(void) {
     openrac_frame_anchor(at < 0x02000000u ? at : 0);
 }
 
+/* ---- Split screen ----
+ * With two players or more the level draws one view after the other (func_L00_00595F48), each with its
+ * camera and scissor, D_0021E6A8 views less one and D_0021DD9C the one it draws. */
+#define SPLIT_VIEWS  0x0021E6A8u /* the views less one */
+#define DRAWN_VIEW   0x0021DD9Cu
+#define VIEW_SCISSOR 0x240u /* left, right, top, bottom, the last pixels */
+
+#define SCREEN_W 512.0f
+#define SCREEN_H 416.0f
+
+static unsigned s_tick;
+
+/* Online each PC shows its own player's view on the whole screen; OPENRAC_COOP_SPLIT=1 keeps it where
+ * the split screen has it. */
+static int own_view_full(void) {
+    static int split = -1;
+    if (split < 0) {
+        const char* v = getenv("OPENRAC_COOP_SPLIT");
+        split = v != NULL && v[0] == '1';
+    }
+    return openrac_coop_on() && !split && (int)GREF(int32_t, L00(SPLIT_VIEWS)) == 1;
+}
+
+/* The world's layers go to the frame with the camera of the view. A view on the whole screen is as
+ * wide as the game has it and as high as the whole screen is for that width; the game's own number is
+ * put back, as both copies online must hold the same. */
+static void record_world(unsigned layers) {
+    const gaddr context = L00(VIEW_CONTEXT);
+    const float high = GREF(float, context + 0xB4u);
+    const float w = (float)(GREF(int32_t, context + VIEW_SCISSOR + 4u) + 1 - GREF(int32_t, context + VIEW_SCISSOR));
+    const float h = (float)(GREF(int32_t, context + VIEW_SCISSOR + 12u) + 1
+                            - GREF(int32_t, context + VIEW_SCISSOR + 8u));
+
+    if (own_view_full() && w > 0.0f && h > 0.0f) {
+        GREF(float, context + 0xB4u) = high * (SCREEN_H / h) / (SCREEN_W / w);
+    }
+    openrac_frame_world(layers);
+    GREF(float, context + 0xB4u) = high;
+}
+
+/* Before anything of a view is recorded: starts the view when it is another than the last. Returns 0
+ * for one this PC does not show (online co-op: the other player's). */
+static int view_shown(void) {
+    static unsigned at_tick = ~0u;
+    static int open = -1;
+    const int more = (int)GREF(int32_t, L00(SPLIT_VIEWS));
+    const int view = GREF(int32_t, DRAWN_VIEW);
+
+    if (openrac_guest_overlay() <= 0 || more < 1 || more > 3 || view < 0 || view > more) {
+        open = -1;
+        return 1;
+    }
+    /* Said for every view, shown here or not: it decides where the game's tick ends, which has to be
+     * the same in both copies online. */
+    openrac_game_picture_spans_sends();
+    if (openrac_coop_on() && view != openrac_coop_local_port()) {
+        return 0;
+    }
+    if (open != view || at_tick != s_tick) {
+        const gaddr s = L00(VIEW_CONTEXT) + VIEW_SCISSOR;
+        openrac_frame_viewport rect = {
+            (float)GREF(int32_t, s), (float)GREF(int32_t, s + 8u),
+            (float)(GREF(int32_t, s + 4u) + 1), (float)(GREF(int32_t, s + 12u) + 1),
+        };
+        static int said;
+        if (said < 8) {
+            ++said;
+            fprintf(stderr, "[info] rac4: view %d of %d at %g %g to %g %g, tangents %g %g\n", view, more + 1,
+                    rect.x0, rect.y0, rect.x1, rect.y1, GREF(float, L00(VIEW_CONTEXT) + 0xB0u),
+                    GREF(float, L00(VIEW_CONTEXT) + 0xB4u));
+        }
+        open = view;
+        at_tick = s_tick;
+        if (own_view_full()) {
+            rect.x0 = rect.y0 = 0.0f;
+            rect.x1 = SCREEN_W;
+            rect.y1 = SCREEN_H;
+        }
+        openrac_frame_screen(SCREEN_W, SCREEN_H);
+        openrac_frame_view_begin(view, &rect);
+    }
+    return 1;
+}
+
+/* Online each PC shows its own player's part of the split screen, over the whole window: what the game
+ * draws in the other's part is left out, and so are the panels and the line between the two. Only the
+ * picture: the game runs the same code on both PCs. */
+static int s_own_area;
+
+static void own_area(int how) {
+    const gaddr s = L00(VIEW_CONTEXT) + VIEW_SCISSOR;
+    const float rect[4] = {(float)GREF(int32_t, s), (float)GREF(int32_t, s + 8u),
+                           (float)(GREF(int32_t, s + 4u) + 1), (float)(GREF(int32_t, s + 12u) + 1)};
+    anchor_levels();
+    openrac_frame_screen(SCREEN_W, SCREEN_H);
+    openrac_frame_area(how, rect);
+}
+
+/* A view of the split screen was drawn and the panels after the last were not: the list sent now is
+ * not the picture's last. */
+static int s_more_views;
+
+int rac4_more_views(void) {
+    return s_more_views;
+}
+
+/* Draws one view (its scissor is set). */
+void func_L00_005AECE8__game(int view);
+void func_L00_005AECE8(int view) {
+    s_more_views = (int)GREF(int32_t, L00(SPLIT_VIEWS)) >= 1;
+    if (!own_view_full()) {
+        func_L00_005AECE8__game(view);
+        return;
+    }
+    s_own_area = view == openrac_coop_local_port() ? OPENRAC_AREA_STRETCHED : OPENRAC_AREA_HIDDEN;
+    own_area(s_own_area);
+    func_L00_005AECE8__game(view);
+    own_area(OPENRAC_AREA_SHOWN);
+    s_own_area = 0;
+}
+
+/* The glow and the other passes over a view's finished picture, from 00692B60 to 00692C40 (the boot
+ * program's func_004FB860 and func_004FB940): they read the split screen's buffers, which the port does
+ * not have, and came out as blocks of noise. Left out online. */
+int func_L00_00692B60__game(void);
+int func_L00_00692B60(void) {
+    if (s_own_area != 0) {
+        own_area(OPENRAC_AREA_HIDDEN);
+    }
+    return func_L00_00692B60__game();
+}
+
+int func_L00_00692C40__game(void);
+int func_L00_00692C40(void) {
+    const int result = func_L00_00692C40__game();
+    if (s_own_area != 0) {
+        own_area(s_own_area);
+    }
+    return result;
+}
+
+/* The number of views less one, kept back while the panels beside them are left out. */
+static int s_views_kept;
+
+static void give_views_back(void) {
+    if (s_views_kept != 0) {
+        GREF(int32_t, L00(SPLIT_VIEWS)) = s_views_kept;
+        s_views_kept = 0;
+    }
+}
+
+/* The menus and messages of one player's view, or the ones over both (4), which the game draws right
+ * after the panels: they see the real number of views. */
+void func_00496A78__game(int player);
+void func_00496A78(int player) {
+    give_views_back();
+    func_00496A78__game(player);
+}
+
+/* The two panels beside the views and the line between them, then the messages over both. An own view
+ * on the whole screen has no panels: the game's code is told of one view until it gets to the messages.
+ * Not by an area: all of it is one block of the display list, which has no place inside for a mark.
+ * Both PCs do the same, so their memory stays the same. */
+int func_L00_005940A0__game(void);
+int func_L00_005940A0(void) {
+    s_more_views = 0;
+    if (own_view_full()) {
+        s_views_kept = (int)GREF(int32_t, L00(SPLIT_VIEWS));
+        GREF(int32_t, L00(SPLIT_VIEWS)) = 0;
+    }
+    const int result = func_L00_005940A0__game();
+    give_views_back();
+    return result;
+}
+
 /* DrawTfrag (L00:0x0066E638): terrain pass and world anchor in the display list. */
 int func_L00_0066E638(void) {
+    if (!view_shown()) {
+        return 0;
+    }
     openrac_game_draw(OPENRAC_DRAW_TERRAIN);
     anchor_levels();
-    openrac_frame_world(OPENRAC_DRAW_TERRAIN);
+    record_world(OPENRAC_DRAW_TERRAIN);
     return 0;
 }
 
 /* DrawTies (L00:0x006703A0). */
 void func_L00_006703A0(void) {
+    if (!view_shown()) {
+        return;
+    }
     openrac_game_draw(OPENRAC_DRAW_TIES);
 }
 
 /* DrawShrubs (L00:0x00666EF8). */
 void func_L00_00666EF8(void) {
+    if (!view_shown()) {
+        return;
+    }
     openrac_game_draw(OPENRAC_DRAW_SHRUBS);
 }
 
 /* SkyDrawShell (L00:0x00669BC8). */
 int func_L00_00669BC8(int shell) {
+    if (!view_shown()) {
+        return 0;
+    }
     openrac_game_world_view();
     const gaddr mat = L00(SKY_MATRIX);
     float m[16] = {
@@ -161,6 +352,9 @@ static void mark_drawn_mobys(gaddr first, int count) {
 int func_L00_005E4618(int a0, int a1, int a2, int a3) {
     (void)a3;
     mark_drawn_mobys((gaddr)a0, a2);
+    if (!view_shown()) {
+        return a1;
+    }
     anchor_levels();
     if (a2 < 0) {
         openrac_frame_world_mobys();
@@ -352,6 +546,14 @@ static unsigned g_loading_frame = 0;
 
 static void count_frames(unsigned frame) {
     g_frame = frame + 1;
+    s_tick = frame + 1;
+    if (openrac_coop_on()) {
+        /* A player's own setting in the game's memory: online both copies have the same, wide. */
+        GREF(uint8_t, GAME_WIDESCREEN) = 1;
+        openrac_game_picture_4_3(0);
+        openrac_game_full_width_world_view();
+        return;
+    }
     /* The player's choice is the port's (game_widescreen, 16:9 by default), not the save card's:
      * the byte taking another value at boot or in the frames after a card read (a save's settings
      * arriving, made before or by another player) is put back; any other change is the player's

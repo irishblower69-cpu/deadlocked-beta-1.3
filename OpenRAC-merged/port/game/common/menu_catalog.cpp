@@ -258,6 +258,8 @@ constexpr Entry kEntries[] = {
      "twice: the first asks."},
 
     // ---- Multiplayer ----
+    {Id::OnlineCoop, Tab::Multiplayer, "Online co-op", kPanel, kA, "Online co-op",
+     "Host a co-op game for a friend, or join one with their address and join code."},
     {Id::MultiplayerChat, Tab::Multiplayer, "Voice, chat, pings and player cards", kPanel, kA, "Multiplayer",
      "Choose voice, chat and player card settings. Mute pings for each player in the room."},
 
@@ -320,7 +322,7 @@ constexpr Entry kEntries[] = {
 
 // Each tab's name on the bar, in Tab's order.
 constexpr std::array<const char*, kTabs> kTabNames =
-    {"Graphics", "Enhanced", "Game", "Controls", "Multiplayer", "Developer", "Storage", "Program"};
+    {"Graphics", "Enhanced", "Game", "Controls", "Co-op", "Developer", "Storage", "Program"};
 
 // The entries by Id, checked as the program is compiled: each Id once, in order.
 constexpr bool in_order() {

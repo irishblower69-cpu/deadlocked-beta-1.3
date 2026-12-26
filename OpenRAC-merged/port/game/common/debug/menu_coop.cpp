@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The menu's Co-op tab: hosts or joins an online co-op game (program/coop_start.h). The game's own menus
+// open it too, through openrac_coop_menu.
+
+#include <SDL3/SDL.h>
+#include <imgui.h>
+
+#include <array>
+#include <atomic>
+#include <string>
+
+#include "debug/menu_ui.h"
+#include "debug/overlay.h"
+#include "openrac/coop.h"
+#include "program/coop_start.h"
+
+namespace openrac::frontend::debug_overlay {
+
+namespace {
+
+namespace start = program::coop_start;
+
+// What the game's own menu asked for (openrac_coop_menu), until the next frame.
+std::atomic<int> g_asked{0};
+
+std::array<char, 80> g_address{};
+std::array<char, 16> g_code{};
+
+void field(const char* label, const char* hint, char* text, std::size_t size) {
+    menu_note(label);
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+    ImGui::PushID(label);
+    ImGui::InputTextWithHint("##field", hint, text, size);
+    ImGui::PopID();
+    ImGui::Dummy(ImVec2(0.0f, dp(6.0f)));
+}
+
+// Connected: this copy closes and leaves the screen to the co-op game, menu open or not.
+void close_when_connected() {
+    static bool closing = false;
+    if (!closing && start::poll().stage == start::Stage::Connected) {
+        closing = true;
+        SDL_Event quit;
+        SDL_zero(quit);
+        quit.type = SDL_EVENT_QUIT;
+        SDL_PushEvent(&quit);
+    }
+}
+
+std::string plain(const std::string& address) {
+    return address.substr(0, address.find(' '));
+}
+
+void waiting_rows(const start::Status& now) {
+    if (now.hosting) {
+        menu_note(("Join code:  " + now.code).c_str(), ui().amber);
+        for (const std::string& address : start::addresses()) {
+            menu_note(("Your address:  " + address).c_str(), ui().text);
+        }
+        menu_note("Send your friend the code and an address. They pick JOIN ONLINE CO-OP and type both in. "
+                  "Playing over the internet: use Tailscale on both PCs, or forward UDP port 27465 to this PC and "
+                  "give them your public address.");
+        if (!start::addresses().empty() && menu_button("Copy code and address")) {
+            ImGui::SetClipboardText(("Join my Deadlocked co-op game. Address: " + plain(start::addresses().front())
+                                     + "  Join code: " + now.code).c_str());
+        }
+        ImGui::Dummy(ImVec2(0.0f, dp(8.0f)));
+    }
+    menu_note(now.stage == start::Stage::Connected ? "Connected. The co-op game is opening." : now.line.c_str(),
+              ui().text);
+    if (now.stage == start::Stage::Waiting && menu_button("Cancel")) {
+        start::cancel();
+    }
+}
+
+}  // namespace
+
+void coop_panel() {
+    if (openrac_coop_on() != 0) {
+        menu_note(openrac_coop_local_port() == 0 ? "You are playing online as player 1, the host."
+                                                 : "You are playing online as player 2.");
+        return;
+    }
+
+    close_when_connected();  // the menu pauses the game, and coop_menu_frame with it
+    const start::Status now = start::poll();
+    if (now.stage == start::Stage::Waiting || now.stage == start::Stage::Connected) {
+        waiting_rows(now);
+        return;
+    }
+    if (now.stage == start::Stage::Failed) {
+        menu_note(("It did not work: " + now.line).c_str(), ui().amber);
+    }
+
+    menu_note("Play the campaign with a friend, each on your own PC with the whole screen. Both need the same version "
+              "of the game. The game starts again for it; co-op has saves of its own.");
+    if (menu_button("Host a game")) {
+        start::host();
+    }
+    ImGui::Dummy(ImVec2(0.0f, dp(14.0f)));
+    field("Your friend's address", "100.x.x.x", g_address.data(), g_address.size());
+    field("Join code", "123456", g_code.data(), g_code.size());
+    if (menu_button("Join a game")) {
+        start::join(g_address.data(), g_code.data());
+    }
+}
+
+void coop_menu_frame() {
+    close_when_connected();
+
+    const int asked = g_asked.exchange(0);
+    if (asked == 0) {
+        return;
+    }
+    open_menu_tab(asked == OPENRAC_COOP_MENU_SETTINGS ? menu::Tab::Graphics : menu::Tab::Multiplayer);
+    set_menu(true);
+    if (asked == OPENRAC_COOP_MENU_HOST && openrac_coop_on() == 0) {
+        start::host();
+    }
+}
+
+void coop_menu_ask(int what) {
+    g_asked = what;
+}
+
+}  // namespace openrac::frontend::debug_overlay
+
+extern "C" void openrac_coop_menu(int what) {
+    openrac::frontend::debug_overlay::coop_menu_ask(what);
+}

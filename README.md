@@ -25,6 +25,9 @@ New in 1.31 (December 26, 2026):
 - The play scanner, one of those mods, writes down which functions run while you play. When you close the game a report opens with
   the log's errors, slow moments, and leads for what functions do. It writes text only and keeps at most 200 MB.
 - `Play Deadlocked.cmd` backs up your saves each time.
+- Online co-op for two players, each with a full screen of their own: see "Play co-op online".
+- GAME SETTINGS has PC SETTINGS (resolution, vsync, picture, controls, mods), the same menu as the ~ key.
+- The MULTIPLAYER menu no longer stays black.
 
 ## You need
 
@@ -53,6 +56,31 @@ If the build stops, its last lines say why. A missing tool is named there; after
 
 The folders `data`, `decomp-ours\baserom`, `OpenRAC-merged\assets` and `OpenRAC-merged\port\build` hold game data from your disc once
 you have done this. Do not share or upload them.
+
+## Play co-op online
+
+The campaign's two-player mode, over the internet or a home network. It has been tested with two copies on one PC, joined through a
+connection made slow and lossy on purpose. It has not been tested between two PCs yet.
+
+Both players need their own disc and a build of the same version of this repository; the game refuses a different one.
+
+1. The host picks HOST ONLINE CO-OP in the main menu and sends the friend the join code and address it shows.
+2. The friend picks JOIN ONLINE CO-OP and types both in. Both games start again, connected.
+3. When both are connected, the host chooses COOPERATIVE PLAY in the main menu. Either player can use the menus.
+
+`Host co-op game.cmd` and `Join co-op game.cmd` do the same without the menu.
+
+The easiest way to connect is [Tailscale](https://tailscale.com/) on both PCs: the host's address is the 100.x.x.x one it shows.
+Without it, the host forwards UDP port 27465 on their router and gives their public address. Windows may ask the host to let the game
+through its firewall.
+
+- Co-op has its own saves, in `cards-coop`. The host's are used and are copied to the friend at the start, into `cards-coop-joined`.
+  Single-player saves are not touched.
+- Both PCs run the whole game and send each other only the buttons, so what you press takes effect a few frames later, more with a slow
+  connection, and if one PC stops, the other waits up to 15 seconds for it.
+- Code mods are off online, the mouse turns the camera as a stick would, and the glow effect is off.
+- The two games are compared every 2 seconds. A message on the screen says so if they no longer match: the host saves, and both start
+  again.
 
 ## What is here
 

@@ -27,7 +27,7 @@ s32 D_00220D1C = 0;
 void *D_0021DF74 = 0;
 void *D_0021DF7C = 0;
 
-void *func_L00_0015DB80(s32, void *);
+void *func_0015DB80(s32, void *);
 Context *func_L00_00719F68(void *);
 s32 func_L00_00718C60(u8 *, s32);
 void *func_01EED5A8(void *);
@@ -56,27 +56,27 @@ void func_L00_007182D0(u8 *base, s32 size) {
     D_00220D1C = size;
     D_003B16D0.x14 = base;
     D_00220D18 = base;
-    D_00220D14 = func_L00_00719F68(func_L00_0015DB80(0x130, base));
+    D_00220D14 = func_L00_00719F68(func_0015DB80(0x130, base));
     D_00220D18 += 0x130;
     D_00220D1C -= 0x130;
     for (i = 0; i < 0x29; i++) {
         D_00220D14->x64[i] = func_L00_00718C60((u8 *)D_00220D14, i);
     }
     b = D_003B1C60;
-    p = func_L00_0015DB80(4, b);
+    p = func_0015DB80(4, b);
     b += 4;
     func_01EED5A8(p);
     D_0021DF6C = p;
     *(u8 **)p = D_004B9A10;
-    D_0021DF70 = func_L00_0077D1C8(func_L00_0015DB80(8, b));
+    D_0021DF70 = func_L00_0077D1C8(func_0015DB80(8, b));
     b += 8;
-    q = func_L00_0015DB80(0xE4, b);
+    q = func_0015DB80(0xE4, b);
     b += 0xE4;
     func_01EED5EC(q);
     *(u8 **)(q + 0xD8) = D_004C1F30;
     D_0021DF74 = q;
-    D_0021DF78 = func_L00_0077DEC0(func_L00_0015DB80(0x10420, b));
-    D_0021DF7C = func_L00_0077DF80(func_L00_0015DB80(0x404, b + 0x10420));
+    D_0021DF78 = func_L00_0077DEC0(func_0015DB80(0x10420, b));
+    D_0021DF7C = func_L00_0077DF80(func_0015DB80(0x404, b + 0x10420));
     func_L00_00709158();
     func_L00_0070A530();
     func_L00_0070D290();

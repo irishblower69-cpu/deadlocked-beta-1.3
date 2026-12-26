@@ -29,6 +29,7 @@
 #include "common/env.h"
 #include "common/log.h"
 #include "common/stats.h"
+#include "openrac/coop.h"
 #include "openrac/sound_engine.h"
 #include "program/program.h"
 
@@ -255,14 +256,43 @@ void report_health() {
 }  // namespace
 #endif
 
+#ifdef OPENRAC_FRONTEND
+namespace {
+void mix_output(std::span<std::int16_t> samples);
+}  // namespace
+#endif
+
 bool audio_ticked() {
-    return env::flag(env::Var::AudioTicked);
+    return env::flag(env::Var::AudioTicked) || openrac_coop_on() != 0;
 }
 
 void audio_tick() {
 #ifdef OPENRAC_FRONTEND
     // Only a ticked run with a window renders its sound here; a device pulls it otherwise.
     if (!audio_ticked() || !g_window) {
+        return;
+    }
+
+    if (openrac_coop_on() && !env::flag(env::Var::AudioTicked)) {
+        // Online co-op: the tick's samples go to the device through a queue. It starts, and starts again
+        // after a stop, with 60 ms of silence, and a queue grown past 150 ms loses a tick.
+        static std::vector<std::int16_t> heard(
+            static_cast<std::size_t>(platform::kAudioRate / tick_rate()) * 2
+        );
+        mix_output(heard);
+
+        if (g_sound.output) {
+            const int queued = g_sound.output->queued_frames();
+
+            if (queued == 0) {
+                g_sound.output->queue(std::vector<std::int16_t>(platform::kAudioRate * 6 / 100 * 2));
+            }
+
+            if (queued < platform::kAudioRate * 15 / 100) {
+                g_sound.output->queue(heard);
+            }
+        }
+
         return;
     }
 
@@ -306,6 +336,61 @@ void close_sound() {
     close_dump();
 }
 
+namespace {
+// Fills `samples` with the next of the game's sound, as the player hears it.
+void mix_output(std::span<std::int16_t> samples) {
+    // The game's sound and the menu's tones in float, the player's volume (settings.h: at
+    // 0 the output is silence itself), the one limiter, then the device's 16 bits.
+    // The output's thread is the only caller, so the buffers can be kept between calls.
+    static std::vector<float> mix;
+    static audio::Limiter limiter;
+    mix.resize(samples.size());
+    openrac_sound_render_float(mix.data(), mix.size() / 2);
+    audio::ui_sounds::mix(std::span<float>(mix));
+
+    // The player's volume, before the limiter so that a quieter output is never limited.
+    if (const float gain = settings::output_gain(); gain < 1.0f) {
+        // The volume scales both channels alike.
+        for (float& sample : mix) {
+            sample *= gain;
+        }
+    }
+
+#ifdef OPENRAC_VOICE
+    // Dumps get their own limiter history. Even its gain envelope must not carry
+    // microphone or remote voice into a recording.
+    if (g_sound.dump && !g_sound.movie_dump.load(std::memory_order_relaxed)) {
+        static audio::Limiter dump_limiter;
+        static std::vector<float> clean;
+        clean = mix;
+        dump_limiter.process(clean);
+        audio::to_int16(clean, samples);
+        write_dump(samples);
+    }
+    frontend::debug_overlay::mix_voice(mix, settings::output_gain());
+#endif
+    limiter.process(mix);
+    audio::to_int16(mix, samples);
+    const audio::Limiter::Taken taken = limiter.take();
+    openrac_sound_limited(taken.limited, taken.lowest);
+#ifndef OPENRAC_VOICE
+    if (!g_sound.movie_dump.load(std::memory_order_relaxed)) {
+    write_dump(samples);
+    }
+#endif
+}
+}  // namespace
+
+void open_ticked_sound() {
+    std::string why;
+    open_dump();
+    g_sound.output = platform::AudioOutput::open(why);
+
+    if (!g_sound.output) {
+        log::warn("no sound: {}", why);
+    }
+}
+
 void open_sound(bool report) {
     std::string why;
     const int ahead = ahead_frames();
@@ -313,47 +398,7 @@ void open_sound(bool report) {
     open_dump();
     g_sound.output = platform::AudioOutput::open(
         why,
-        [](std::span<std::int16_t> samples) {
-            // The game's sound and the menu's tones in float, the player's volume (settings.h: at
-            // 0 the output is silence itself), the one limiter, then the device's 16 bits.
-            // The output's thread is the only caller, so the buffers can be kept between calls.
-            static std::vector<float> mix;
-            static audio::Limiter limiter;
-            mix.resize(samples.size());
-            openrac_sound_render_float(mix.data(), mix.size() / 2);
-            audio::ui_sounds::mix(std::span<float>(mix));
-
-            // The player's volume, before the limiter so that a quieter output is never limited.
-            if (const float gain = settings::output_gain(); gain < 1.0f) {
-                // The volume scales both channels alike.
-                for (float& sample : mix) {
-                    sample *= gain;
-                }
-            }
-
-#ifdef OPENRAC_VOICE
-            // Dumps get their own limiter history. Even its gain envelope must not carry
-            // microphone or remote voice into a recording.
-            if (g_sound.dump && !g_sound.movie_dump.load(std::memory_order_relaxed)) {
-                static audio::Limiter dump_limiter;
-                static std::vector<float> clean;
-                clean = mix;
-                dump_limiter.process(clean);
-                audio::to_int16(clean, samples);
-                write_dump(samples);
-            }
-            frontend::debug_overlay::mix_voice(mix, settings::output_gain());
-#endif
-            limiter.process(mix);
-            audio::to_int16(mix, samples);
-            const audio::Limiter::Taken taken = limiter.take();
-            openrac_sound_limited(taken.limited, taken.lowest);
-#ifndef OPENRAC_VOICE
-            if (!g_sound.movie_dump.load(std::memory_order_relaxed)) {
-            write_dump(samples);
-            }
-#endif
-        },
+        mix_output,
         ahead
     );
 

@@ -557,13 +557,24 @@ static int pinned_clock(struct tm* out) {
     return 1;
 }
 
+/* Online co-op's clock (program/coop.cpp): the seconds since 1970 both copies give the game, NULL in
+ * any other run. */
+int64_t (*openrac_cd_shared_clock)(void);
+
 /* sceCdReadClock: the console's clock, in BCD: status, second, minute, hour,
  * a pad byte, day, month, year (two digits). The host's local time, unless pinned_clock pins it. */
 int openrac_lib_sceCdReadClock(gaddr clock) {
     struct tm local;
 
-    /* Without a pinned time the clock is the host's local time. */
-    if (!pinned_clock(&local)) {
+    if (openrac_cd_shared_clock != NULL) {
+        const time_t now = (time_t)openrac_cd_shared_clock();
+#if defined(_WIN32)
+        gmtime_s(&local, &now);
+#else
+        gmtime_r(&now, &local);
+#endif
+    } else if (!pinned_clock(&local)) {
+        /* Without a pinned time the clock is the host's local time. */
         time_t now = time(NULL);
 #if defined(_WIN32)
         localtime_s(&local, &now);

@@ -123,6 +123,8 @@ void begin();
 void end();
 // Starts the producer-announced construction at a normalized RAM root, retiring only its old build.
 void list_begin(gaddr root);
+// The recording goes on in the next buffer (openrac_frame_list_continue).
+void list_continue(gaddr root);
 // Places the commands that follow at the display list's write pointer `list_cursor`, a game
 // address; 0 for none.
 void anchor(gaddr list_cursor);
@@ -188,6 +190,7 @@ void snapshot_world(std::uint32_t id);
 // A command that only places what follows (renderer::FrameOp's transitional placements:
 // WorldShrubs, EffectParent, HudSide, Wide, PictureBand, LastFrame).
 void placement(renderer::FrameOp op, std::uint32_t index, std::uint64_t value);
+void area(std::uint32_t how, const float* rect);
 // Sets the size of the game's 2D screen the following commands' coordinates are in; kept across
 // recordings.
 void screen(float width, float height);

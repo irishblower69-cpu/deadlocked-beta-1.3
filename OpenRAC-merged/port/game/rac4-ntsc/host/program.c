@@ -44,6 +44,18 @@ static const char* const level_names[LEVELS] = {
     [13] = "Maraxus",
     [14] = "Ghost Station",
     [15] = "DreadZone Station Interior",
+    [21] = "DreadZone Station (co-op)",
+    [22] = "Catacrom IV (co-op)",
+    [24] = "Sarathos (co-op)",
+    [25] = "Kronos (co-op)",
+    [26] = "Shaar (co-op)",
+    [27] = "Valix Belt (co-op)",
+    [28] = "Orxon (co-op)",
+    [30] = "Torval (co-op)",
+    [31] = "Stygia (co-op)",
+    [33] = "Maraxus (co-op)",
+    [34] = "Ghost Station (co-op)",
+    [35] = "DreadZone Station Interior (co-op)",
     [41] = "Battledome",
 };
 
@@ -291,7 +303,9 @@ void rac4_program_probe(void) {
          * available makes level entry (func_0046AC80's scan) pick and start it, as in retail.
          * OPENRAC_RAC4_CHALLENGE=0 keeps the empty menu. */
         const char* challenge = openrac_env_string("OPENRAC_RAC4_CHALLENGE");
-        if (level <= 20 && (challenge == NULL || strcmp(challenge, "0") != 0)) {
+        /* Split screen (21-35) is the same planet with the same challenges. */
+        const long planet = level >= 21 && level <= 35 ? level - 20 : level;
+        if (planet <= 20 && (challenge == NULL || strcmp(challenge, "0") != 0)) {
             uint8_t* first = G(CHALLENGES + (gaddr)((level - 1) % 20) * CHALLENGE_BLOCK);
             if (first[8] == 0) {
                 /* Retail's Catacrom arrival (savestate 17) has 7 for the running challenge (bit 0 exists,
@@ -309,12 +323,12 @@ void rac4_program_probe(void) {
                  * Catacrom 7, Sarathos 7, Kronos 11, Shaar 7, Valix 6 (+1 unlisted), Orxon 6 (+1 unlisted), Torval 5,
                  * Stygia 4 (+3 unlisted), Maraxus 7, Ghost Station 4, Control Level 4 (its fourth is Defeat Gleeman Vox). */
                 static const signed char counts[16] = {0, 0, 7, 0, 7, 11, 7, 6, 6, 0, 5, 4, 0, 7, 4, 4};
-                const int defined = (level < 16 && counts[level] > 0) ? counts[level] : 1;
+                const int defined = (planet < 16 && counts[planet] > 0) ? counts[planet] : 1;
                 /* Sarathos's table has seven: its fifth, Search and Destroy, is not listed in retail at the end of the
                  * planet (the dread challenges are Check Me Out and Swamp Fever) and black-screens when forced to start.
                  * Kronos's has eleven: seven campaign challenges, an eighth named "#" that black-screens when forced,
                  * then the dread ones (Night Flight, Inverted Action, Dark City Arenas). */
-                const int hidden = level == 4 ? 4 : (level == 5 ? 7 : (level == 13 ? 4 : -1)); /* Maraxus's fifth, too */
+                const int hidden = planet == 4 ? 4 : (planet == 5 ? 7 : (planet == 13 ? 4 : -1)); /* Maraxus's fifth, too */
                 /* OPENRAC_RAC4_UNLOCK_CHALLENGES=1 (test aid): every defined challenge is available, so the pause
                  * menu's CHALLENGES page can start any of them (Sarathos's Puma and Landstalker ones). */
                 const char* unlock = openrac_env_string("OPENRAC_RAC4_UNLOCK_CHALLENGES");
@@ -331,10 +345,10 @@ void rac4_program_probe(void) {
          * (the challenge table's completion record, byte 4): the Hacker (7) for Catacrom's fourth
          * challenge ("Rise Up"), 9 for Sarathos's fourth. Without the Hacker the bots never offer D-pad Right
          * at a hacker orb, and Torval's first challenge (its forcefield orbs) cannot be finished. */
-        if (level != 1 && level != 2 && level <= 20) {
+        if (planet != 1 && planet != 2 && planet <= 20) {
             uint8_t* upgrades = G(BOT_UPGRADES);
             upgrades[7] = 1;
-            if (level != 4) {
+            if (planet != 4) {
                 upgrades[9] = 1;
             }
         }

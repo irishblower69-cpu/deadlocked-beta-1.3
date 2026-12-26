@@ -19,6 +19,10 @@ extern "C" {
  * view in a list of its own (host/mp_maps.c). No blank runs at those sends; the window draws all the
  * lists together at the blank the game waits for (program/picture_lists.h). */
 void openrac_game_picture_spans_sends(void);
+/* The list just sent is not its picture's last. If the vertical blank comes before the next send, the
+ * rest of the picture is in the buffer sent before it, where the game builds it: that one is drawn
+ * last. Deadlocked's split screen does so while a message is up. */
+void openrac_game_picture_goes_on(void);
 
 #ifdef __cplusplus
 }

@@ -689,6 +689,8 @@ std::optional<Item> touch_item(Id id, std::uint8_t /*where*/) {
         case Id::KeyboardMouse:
             it.shown = keyboard_mouse_shown();
             return it;
+        case Id::OnlineCoop:
+            return it;  // its panel (debug/menu_coop.cpp)
         case Id::MultiplayerChat:
         case Id::ChatControls:
             it.shown = openrac_online.active;
@@ -940,6 +942,7 @@ ItemPart item_part(Id id) {
         case Id::ControlsReset:
             return &controls_item;
         case Id::KeyboardMouse:
+        case Id::OnlineCoop:
         case Id::MultiplayerChat:
         case Id::ChatControls:
         case Id::Shortcuts:
@@ -1448,6 +1451,7 @@ std::optional<bool> controls_entry_act(Id id, int by) {
             controls_act(id, by);
             return false;
         case Id::KeyboardMouse:  // its rows (debug/menu_keyboard_mouse.cpp)
+        case Id::OnlineCoop:
         case Id::MultiplayerChat:
         case Id::ChatControls:
         case Id::Shortcuts:      // its panel (debug/menu_controls.cpp)
@@ -1672,6 +1676,7 @@ ActPart act_part(Id id) {
         case Id::MenuOpen:
         case Id::ControlsReset:
         case Id::KeyboardMouse:
+        case Id::OnlineCoop:
         case Id::MultiplayerChat:
         case Id::ChatControls:
         case Id::Shortcuts:
@@ -2118,6 +2123,8 @@ void draw_entry(Id id, std::uint8_t where) {
         case menu::Kind::Panel:
             if (id == Id::MultiplayerChat || id == Id::ChatControls) {
                 chat_panel(id == Id::ChatControls);
+            } else if (id == Id::OnlineCoop) {
+                coop_panel();
             } else {
                 draw_controls_panel(id);
             }

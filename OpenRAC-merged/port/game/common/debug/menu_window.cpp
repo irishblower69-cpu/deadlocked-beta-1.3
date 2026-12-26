@@ -1398,6 +1398,15 @@ void menu_window(const Shown& shown) {
     draw_window(rail, ease, tab, static_cast<int>(tabs.size()));
 }
 
+void open_menu_tab(menu::Tab tab) {
+    const auto tabs = bar_tabs();
+    for (std::size_t i = 0; i < tabs.size(); ++i) {
+        if (tabs[i].catalog == static_cast<int>(tab)) {
+            s.menu_tab = static_cast<int>(i);
+        }
+    }
+}
+
 void open_chat_controls() {
     const auto tabs = bar_tabs();
     for (std::size_t i = 0; i < tabs.size(); ++i) {
