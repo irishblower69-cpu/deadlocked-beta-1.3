@@ -740,6 +740,12 @@ void choose_graphics(
         log::info("HDR output is on: drawing with Vulkan, the renderer that has it");
         config.gl_api = platform::GlApi::Vulkan;
     }
+    // So do the enhanced graphics, unless the environment names a renderer.
+    if (gl::enhanced_rendering_enabled() && config.gl_api != platform::GlApi::Vulkan
+        && env::value(env::Var::GlApi).value_or("").empty()) {
+        log::info("Enhanced graphics are on: drawing with Vulkan, the renderer that has them");
+        config.gl_api = platform::GlApi::Vulkan;
+    }
 #endif
     config.gpu_breadcrumbs = chosen.gpu_breadcrumbs;
     g->hdr_at_start = config.hdr;
@@ -1308,6 +1314,8 @@ void close() {
             g->picture.release();
             g->render.last_world.release();
             release_split_views(g->render);
+            g->render.interlace_look.release();
+            g->render.split_screen_effects.release();
             g->render.renderer.reset();
             g->render.scene.release();
 

@@ -1284,7 +1284,8 @@ void load_settings() {
 // the light probes that exist only with it.
 void choose_enhanced_rendering() {
     // Purist mode disables game modifications. The renderer and texture packs stay independent.
-    if (settings::get().enhanced_rendering) {
+    // Switched off in the game (enhanced_graphics), the next start draws with OpenGL again.
+    if (settings::get().enhanced_rendering && settings::get().enhanced_graphics) {
         gl::set_enhanced_rendering(true);
     }
 

@@ -14,6 +14,9 @@
 #include "debug/overlay.h"
 #include "openrac/coop.h"
 #include "program/coop_start.h"
+#include "program/restart.h"
+#include "renderer/gl/gl.h"
+#include "settings.h"
 
 namespace openrac::frontend::debug_overlay {
 
@@ -23,6 +26,9 @@ namespace start = program::coop_start;
 
 // What the game's own menu asked for (openrac_coop_menu), until the next frame.
 std::atomic<int> g_asked{0};
+
+// The game's menu asked for the enhanced graphics to be switched, until the next frame.
+std::atomic<bool> g_switch_enhanced{false};
 
 std::array<char, 80> g_address{};
 std::array<char, 16> g_code{};
@@ -106,8 +112,30 @@ void coop_panel() {
     }
 }
 
+void switch_enhanced() {
+    auto& set = settings::get();
+
+    // Drawn with Vulkan from the start: the picture changes at once.
+    if (gl::enhanced_rendering_available()) {
+        set.enhanced_graphics = !set.enhanced_graphics;
+        settings::save();
+        s.settings_changed = true;
+        return;
+    }
+
+    set.enhanced_rendering = true;
+    set.enhanced_graphics = true;
+    settings::save();
+    if (openrac_coop_on() == 0) {
+        program::restart_game();
+    }
+}
+
 void coop_menu_frame() {
     close_when_connected();
+    if (g_switch_enhanced.exchange(false)) {
+        switch_enhanced();
+    }
 
     const int asked = g_asked.exchange(0);
     if (asked == 0) {
@@ -125,6 +153,18 @@ void coop_menu_ask(int what) {
 }
 
 }  // namespace openrac::frontend::debug_overlay
+
+extern "C" int openrac_enhanced_on(void) {
+    return openrac::gl::enhanced_rendering_available() && openrac::settings::get().enhanced_graphics ? 1 : 0;
+}
+
+extern "C" int openrac_enhanced_needs_restart(void) {
+    return openrac::gl::enhanced_rendering_available() ? 0 : 1;
+}
+
+extern "C" void openrac_enhanced_switch(void) {
+    openrac::frontend::debug_overlay::g_switch_enhanced = true;
+}
 
 extern "C" void openrac_coop_menu(int what) {
     openrac::frontend::debug_overlay::coop_menu_ask(what);

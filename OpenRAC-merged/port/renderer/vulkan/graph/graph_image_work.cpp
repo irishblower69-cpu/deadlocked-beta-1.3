@@ -375,6 +375,18 @@ void GraphImmediateWork::blit_image(
 void GraphImmediateWork::resolve_image(
     VkCommandBuffer command, Image& source, Image& destination, VkImageResolve region
 ) {
+    // GL lets a framebuffer be read before anything is drawn in it (a game's first frame); the graph
+    // does not, so it is black then.
+    if (!image_contents_defined(source, range_of(region.srcSubresource))) {
+        const VkImageSubresourceRange unwritten{
+            region.srcSubresource.aspectMask,
+            region.srcSubresource.mipLevel,
+            1,
+            region.srcSubresource.baseArrayLayer,
+            region.srcSubresource.layerCount
+        };
+        clear_image(command, source, unwritten, {}, {});
+    }
     const ImageAccess uses[]{
         {&source, range_of(region.srcSubresource), kRead},
         {&destination,

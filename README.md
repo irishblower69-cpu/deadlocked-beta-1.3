@@ -28,6 +28,8 @@ New in 1.31 (December 26, 2026):
 - Online co-op for two players, each with a full screen of their own: see "Play co-op online".
 - GAME SETTINGS has PC SETTINGS (resolution, vsync, picture, controls, mods), the same menu as the ~ key.
 - The MULTIPLAYER menu no longer stays black.
+- GAME SETTINGS has ENHANCED GRAPHICS (modern shadows and ambient occlusion). Turning it on starts the game again with
+  Vulkan, on the graphics card with the most memory; turning it off is instant. It takes the place of SOUND (stereo or mono).
 
 ## You need
 

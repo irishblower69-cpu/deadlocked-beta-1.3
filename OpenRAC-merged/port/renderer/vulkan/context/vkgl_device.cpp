@@ -685,7 +685,7 @@ void note_timestamps() {
 }  // namespace
 
 bool pick_device(std::string& error) {
-    int best = -1;
+    std::pair<int, VkDeviceSize> best{-1, 0};
 
     // Pick the best device that can run the renderer.
     for (VkPhysicalDevice d : candidate_devices()) {
@@ -699,7 +699,16 @@ bool pick_device(std::string& error) {
         }
 
         const std::optional<std::uint32_t> family = drawing_family(d);
-        const int score = device_score(p.deviceType);
+        // Of two of a kind, the one with more memory of its own.
+        VkPhysicalDeviceMemoryProperties memory{};
+        vkGetPhysicalDeviceMemoryProperties(d, &memory);
+        VkDeviceSize own = 0;
+        for (std::uint32_t i = 0; i < memory.memoryHeapCount; ++i) {
+            if ((memory.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) {
+                own = std::max(own, memory.memoryHeaps[i].size);
+            }
+        }
+        const std::pair score{device_score(p.deviceType), own};
 
         // The first better device with a family that draws and shows the window is taken.
         if (family && score > best) {

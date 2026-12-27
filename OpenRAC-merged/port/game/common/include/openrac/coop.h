@@ -27,6 +27,12 @@ void openrac_coop_picture_read(uint32_t at, uint32_t bytes);
 enum { OPENRAC_COOP_MENU_SETTINGS = 1, OPENRAC_COOP_MENU_HOST = 2, OPENRAC_COOP_MENU_JOIN = 3 };
 void openrac_coop_menu(int what);
 
+/* Enhanced graphics for the game's own menu (debug/menu_coop.cpp): whether they are drawn now, whether
+ * switching them on needs the game started again, and the switch, which does that by itself. */
+int openrac_enhanced_on(void);
+int openrac_enhanced_needs_restart(void);
+void openrac_enhanced_switch(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * The port's own rows in the game's menus: online co-op in the title menu, and the port's settings in
- * GAME SETTINGS, in the place of PROGRESSIVE SCAN, which is for a television.
+ * The port's own rows in the game's menus: online co-op in the title menu, and the port's settings and
+ * the enhanced graphics in GAME SETTINGS, in the places of PROGRESSIVE SCAN, which is for a television, and
+ * SOUND (stereo or mono).
  *
  * A list (func_004A0040) is given rows of three words: enabled, text, what a press calls. The title's five
  * are at D_003D90B8 and a list has room for eight. The rows and texts made here are in the console's own
@@ -61,12 +62,42 @@ void func_004A2128(void) {
     func_004A2128__game();
 }
 
-/* GAME SETTINGS: its texts, then the seventh row's name. */
+/* GAME SETTINGS: its texts, then the first and seventh rows' names. */
 void func_004BA958__game(void);
 void func_004BA958(void) {
     func_004BA958__game();
     const int place = GREF(int32_t, SETTING_ROWS + 6u * 0x14u + 8u);
     func_00505238((unsigned)func_004A1A60(SETTING_IDS, place), text(2, "PC SETTINGS"));
+    func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 8u)), text(4, "ENHANCED GRAPHICS"));
+}
+
+/* The answer to the question below; it was the progressive scan's. */
+void func_004BAC90(int yes) {
+    func_00497980(yes ? 0xE : 0xC);
+    if (yes) {
+        openrac_enhanced_switch();
+    }
+}
+
+/* The first row (stereo or mono): shown with 0, else changed. Online it stays as it is: the texts are in
+ * the memory the two games compare, and a start would leave the friend. */
+int func_004BA050(int step) {
+    static const char question[] =
+        "THE GAME STARTS AGAIN TO TURN ON ENHANCED GRAPHICS. PROGRESS YOU HAVE NOT SAVED IS LOST. CONTINUE?";
+    int on = openrac_enhanced_on();
+    if (step != 0 && !openrac_coop_on()) {
+        if (openrac_enhanced_needs_restart()) {
+            func_00497980(7);
+            memcpy(G(OURS + 0x300u), question, sizeof question);
+            func_0049E790(func_00505B20(), OURS + 0x300u, 0x004BAC90u, 3, 0, 0, 0, -1.0f);
+        } else {
+            func_00497980(0x10);
+            openrac_enhanced_switch();
+            on = !on;
+        }
+    }
+    const gaddr value = openrac_coop_on() ? text(5, "NOT ONLINE") : on ? text(6, "ON") : text(7, "OFF");
+    return func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 0xCu)), value);
 }
 
 /* The seventh row (progressive scan): shown with 0, else changed. */

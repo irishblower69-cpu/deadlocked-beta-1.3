@@ -229,3 +229,5 @@ func_004A0040	menu	rac4ListSetItems	wrap	gives a list its rows: online co-op in 
 func_004A2128	menu	rac4TitleLanguageRow	wrap	the title's language row, and the online co-op rows (host/title_menu.c)	void (void)
 func_004BA958	menu	rac4GameSettingsTexts	wrap	GAME SETTINGS' texts, with PC SETTINGS for progressive scan (host/title_menu.c)	void (void)
 func_004BA3B0	menu	rac4GameSettingsProgressive	host	opens the port's settings (host/title_menu.c)	int (int)
+func_004BA050	menu	rac4GameSettingsSound	host	switches the enhanced graphics (host/title_menu.c)	int (int)
+func_004BAC90	menu	rac4GameSettingsAnswer	host	the answer to its question (host/title_menu.c)	void (int)

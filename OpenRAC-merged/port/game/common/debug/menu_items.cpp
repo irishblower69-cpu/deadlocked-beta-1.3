@@ -192,8 +192,8 @@ const char* enhanced_reason() {
 
     // Switched off in the launcher's Mods page.
     if (!gl::enhanced_rendering_enabled()) {
-        return "Off. Switch it on under Mods in the launcher: bounced light, modern shadows and "
-               "ambient occlusion, from the game's next start.";
+        return "Modern shadows and ambient occlusion. Switching it on starts the game again: save "
+               "first.";
     }
 
     // Started with OpenGL, which has no enhanced renderer.
@@ -204,8 +204,8 @@ const char* enhanced_reason() {
 
     // The level's lighting has not been prepared by the launcher: Classic only.
     if (settings::get().enhanced_graphics && !bounced_light_available()) {
-        return "Classic only: this level's lighting is not prepared. Bounced light, Balanced and "
-               "Cinematic need it: in the launcher, Mods, Enhanced graphics, Prepare lighting.";
+        return "Classic only: this level has no prepared lighting. Bounced light, Balanced and "
+               "Cinematic need it.";
     }
 
     return nullptr;
@@ -382,8 +382,9 @@ std::optional<Item> enhanced_quality_item(Id id, std::uint8_t /*where*/) {
             return it;
         }
         case Id::EnhancedGraphics:
-            it.shown = enhanced_ready();
-            it.on = set.enhanced_graphics;
+            // Not started with it: the switch starts the game again with it.
+            it.shown = enhanced_ready() || (kEnhancedBuilt && !gl::enhanced_rendering_enabled());
+            it.on = enhanced_ready() && set.enhanced_graphics;
             return it;
         case Id::ShadowFilter: {
             it.shown = enhanced_on() && set.enhanced_shadows;
@@ -1201,8 +1202,7 @@ std::optional<bool> enhanced_quality_act(Id id, int by) {
         case Id::EnhancedStatus:
             return false;
         case Id::EnhancedGraphics:
-            set.enhanced_graphics = !set.enhanced_graphics;
-            changed();
+            switch_enhanced();
             return false;
         case Id::ShadowFilter: {
             const int last = static_cast<int>(renderer::ShadowFilter::Count) - 1;
