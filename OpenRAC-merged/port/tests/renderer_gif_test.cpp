@@ -120,6 +120,74 @@ void test_a_new_frame_starts_outside_the_unclipped_markers() {
     CHECK(gif.draws().size() == 1 && !gif.draws()[0].state.unclipped);
 }
 
+// What lies between two kHudPieceMarker markers goes out whole, in a wide picture the game fills
+// itself; what follows, a menu, stays in the middle, and so does all of it in a 4:3 picture.
+void test_hud_piece_marker() {
+    for (const bool wide : {false, true}) {
+        TexturePool textures;
+        GifInterpreter gif(textures);
+        GifBuilder b;
+
+        gif.set_picture(wide ? 0.75f : 1.0f, wide, wide);
+        // All the way left, then half the way right.
+        b.ad({{kNopRegister, GifInterpreter::kHudPieceMarker << 48 | 0xFFFFFF00u}});
+        add_square(b, 1, false);
+        b.ad({{kNopRegister, GifInterpreter::kHudPieceMarker << 48 | 128u}});
+        add_square(b, 1, false);
+        b.ad({{kNopRegister, GifInterpreter::kHudPieceMarker << 48}});
+        add_square(b, 1, true);
+        CHECK(gif.gif(b.bytes));
+        gif.finish_commands();
+        CHECK(gif.draws().size() == 3 && gif.vertices().size() == 18);
+
+        if (gif.draws().size() != 3 || gif.vertices().size() != 18) {
+            continue;
+        }
+
+        const float out = wide ? 1.0f / 0.75f - 1.0f : 0.0f;
+
+        for (std::size_t i = 0; i < 6; ++i) {
+            const float middle = gif.vertices()[12 + i].x;
+
+            CHECK(near(gif.vertices()[i].x, middle - out));
+            CHECK(near(gif.vertices()[6 + i].x, middle + 0.5f * out));
+        }
+        CHECK(near(gif.draws()[0].state.hud_shift, -out));
+        CHECK(near(gif.draws()[2].state.hud_shift, 0.0f));
+    }
+}
+
+// A panel (kHudPanel) past the picture's edge waits past a wide target's; one in the picture stays.
+void test_hud_panel_waits_outside() {
+    TexturePool textures;
+    GifInterpreter gif(textures);
+    GifBuilder b;
+    auto square = [&](float at, bool eop) {
+        b.ad({{gs::kPrim, prim(gs::PrimKind::Sprite, false, false, false)},
+              {gs::kRgbaq, rgbaq(1, 0, 0, 0x80)},
+              {gs::kXyz2, xyz2(at, 0, 0)},
+              {gs::kXyz2, xyz2(at + 16, 16, 0)}},
+             eop);
+    };
+    constexpr std::uint64_t kPanel = GifInterpreter::kHudPieceMarker << 48 | GifInterpreter::kHudPanel;
+
+    gif.set_picture(0.75f, true, true);
+    // The game's 2D is cut at the screen's whole width, which in a wide picture is the target's.
+    b.ad({{gs::kScissor1, openrac::test::scissor(0, 511, 0, 447)}});
+    b.ad({{kNopRegister, kPanel}});
+    square(568, false);
+    b.ad({{kNopRegister, kPanel}});
+    square(0, true);
+    CHECK(gif.gif(b.bytes));
+    gif.finish_commands();
+    CHECK(gif.draws().size() == 2);
+
+    if (gif.draws().size() == 2) {
+        CHECK(near(gif.draws()[0].state.hud_shift, 1.0f / 0.75f - 1.0f));
+        CHECK(near(gif.draws()[1].state.hud_shift, 0.0f));
+    }
+}
+
 // Between kWholeMarker's two markers the draws are the whole target's (a picture's backdrop); the
 // draw after the closing one is the picture's again, and the marker draws nothing itself.
 void test_whole_target_marker() {
@@ -2314,6 +2382,8 @@ int main() {
     test_sprite();
     test_whole_target_marker();
     test_unclipped_markers_keep_the_place_but_not_the_cut();
+    test_hud_piece_marker();
+    test_hud_panel_waits_outside();
     test_a_new_frame_starts_outside_the_unclipped_markers();
     test_strips_and_kicks();
     test_packed_and_reglist();

@@ -567,7 +567,10 @@ static unsigned g_loading_frame = 0;
  * game's 4:3, with side bars in a wider window. */
 #define GAME_WIDESCREEN 0x00171DEBu
 
+void rac4_ui_test_frame(void); /* host/ui_test.c: OPENRAC_RAC4_UI_TEST */
+
 static void count_frames(unsigned frame) {
+    rac4_ui_test_frame();
     g_frame = frame + 1;
     s_tick = frame + 1;
     if (openrac_coop_on()) {

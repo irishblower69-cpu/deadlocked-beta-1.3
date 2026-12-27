@@ -197,7 +197,7 @@ struct DirectState {
     // Textured from a split-screen view's picture (FrameInput::view_pictures, a GL texture), 0 for
     // none.
     unsigned view_picture = 0;
-    // Moved out to a side by GifInterpreter::place_hud, in the picture's normalised width: its
+    // Moved out to a side by GifInterpreter::hud_piece, in the picture's normalised width: its
     // scissor goes with it.
     float hud_shift = 0.0f;
 
@@ -365,12 +365,6 @@ public:
 
     // Runs the commands the stream did not reach and ends the recording's place.
     void finish_commands();
-    // The HUD out to a wider picture's sides, for a game whose HUD is drawn in its own packets
-    // (FrameInput::place_hud): this frame's on-screen 2D elements (triangles that overlap, or a
-    // glyph's gap apart) whose middle lies past the middle third are moved `shift` (of the
-    // picture's normalised width) out to their side; the middle's elements, the whole picture's
-    // and the narrowest-cut pictures stay.
-    void place_hud(float shift);
     // One recorded command, drawn now (after what the stream drew so far).
     void run_command(const FrameCommand& command);
 
@@ -434,6 +428,14 @@ public:
     // panels the game draws side by side across the middle, which meet off it (Tabora's driving
     // HUD: its health bar and its distance meter meet at 283 of 512), go apart whole.
     static constexpr std::uint64_t kHudSplit = 1ull << 33;
+    // For a game that fills a wide target in its own 16:9 mode (FrameInput::place_hud): from a marker
+    // of the same form, kHudPieceMarker in the top 16 bits, to the next, everything drawn, models and
+    // scissors too, moves out as one piece. The low 32 bits say how far, in 256ths of the way from the
+    // picture's edge to the target's (negative: left; 0 ends it). With kHudPanel the piece stays in
+    // the middle, but while it waits past the picture's edge, where a television would not show it,
+    // it waits past the target's.
+    static constexpr std::uint64_t kHudPieceMarker = 0x4850;
+    static constexpr std::uint64_t kHudPanel = 1ull << 32;
     // What fills the sides of a target wider than the picture (a still picture's backdrop): from a
     // marker of the same form, kWholeMarker in the top 16 bits and 1 in the low bit, to one with 0
     // there, the draws stretch to the whole target, as a fade does, instead of keeping their shape
@@ -597,6 +599,9 @@ private:
     void draw_frame_snapshot();
     // What was drawn since the last marker out to its side, and the next stretch's width.
     void hud_side(int side, bool stretch, int split);
+    // Moves what was drawn since the last call out by its part of the way (kHudPieceMarker), then
+    // starts the next piece, `part` 256ths of the way out (0 none), or a panel (kHudPanel).
+    void hud_piece(int part, bool panel);
     // Ends the open area (FrameOp::Area): what it drew is left out or stretched. Then opens `next`.
     void area(const FrameCommand* next);
     // Starts a draw of state `s` unless the last one can take it.
@@ -608,6 +613,9 @@ private:
     bool m_hud_stretch = false;          // kHudStretch was set
     int m_hud_split = -1;                // the split line in the chip's pixels, -1 for none
     std::uint32_t m_hud_side_first = 0;  // the first vertex since the side opened
+    int m_hud_piece = 0;                 // the open piece's part of the way out, 0 for none
+    bool m_hud_panel = false;            // the open piece is a panel (kHudPanel)
+    std::size_t m_hud_piece_draw = 0;    // the first draw that is the open piece's
     // The HUD's placement as item data (UiItem::side, ::place): the items of one placement, their
     // first vertices, moved out together when it ends (place_items).
     void place_items();

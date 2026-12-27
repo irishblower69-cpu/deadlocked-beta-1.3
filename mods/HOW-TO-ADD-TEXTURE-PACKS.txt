@@ -1,0 +1,73 @@
+How to add texture packs to Deadlocked
+======================================
+
+Look at the picture names in the pack. They tell you which kind it is.
+
+  Kind                      Names look like                                   Put it in
+  A. Made for PCSX2         1009ce5bdd189e28-245cac3cfaea9a3f-00001e13.png    mods\enhanced-textures   (has an on/off switch)
+     (.png or .dds)                                                           or mods\pcsx2-textures   (always on)
+  B. Made for this port     727338c69845d62e.png  (16 letters and digits)     data\texture_packs\rac4-ntsc
+     (.png, .ktx2, .svg)
+  C. Has a file called      openrac-mod.json                                  drop it on "Add a mod.cmd"
+
+All folders are beside "Play Deadlocked.cmd". If one is missing, make it with exactly that name.
+
+
+A. A pack made for PCSX2 (most packs you find online)
+-----------------------------------------------------
+1. Check that it is for the US disc of Ratchet: Deadlocked, SCUS-97465. Pictures for another version are not found.
+2. Unpack the .zip, .rar or .7z.
+3. Find the folder called "replacements". Open it: the pictures, and maybe more folders, are inside.
+4. Close the game.
+5. Copy everything INSIDE "replacements" into mods\enhanced-textures. Folders inside are fine.
+   Do not rename the pictures: the name says which texture each one replaces.
+6. Start the game with "Play Deadlocked.cmd".
+7. To switch the pack on or off while you play: press ~ (the key under Esc), open the Mods tab and
+   click "Enhanced textures". The game stops for about 2 seconds while it reads the level again.
+   A new pack starts switched on.
+
+Using two packs: put the one that should win in mods\enhanced-textures and the other in mods\pcsx2-textures.
+Where both have a picture, the one in enhanced-textures is shown.
+
+
+B. A pack made for this port
+----------------------------
+1. Close the game.
+2. Copy the pictures into data\texture_packs\rac4-ntsc. Folders inside are fine.
+3. Start the game. Ctrl+F2 shows and hides them while you play.
+These win over a PCSX2 pack that has the same texture.
+
+
+C. A pack with an openrac-mod.json
+----------------------------------
+1. Close the game.
+2. Drop the pack (the folder or the .zip) on "Add a mod.cmd". It checks the pack and says when it is done.
+3. Start the game.
+
+
+Make your own pictures
+----------------------
+1. Open PowerShell in the folder of "Play Deadlocked.cmd" and type these two lines:
+     $env:OPENRAC_DUMP_TEXTURES = "$PWD\texture-dump"
+     & ".\Play Deadlocked.cmd"
+2. Play the places you want to change. Every texture you see is saved once in texture-dump, with the right name.
+3. Edit or enlarge a picture. Any size works. Keep the file name and the see-through parts.
+4. Put only the pictures you changed in data\texture_packs\rac4-ntsc.
+
+
+Take a pack out
+---------------
+A and B: close the game and move the pictures out of the folder.
+C: python OpenRAC-merged\extractor\overrides.py remove ID --into mods\packs
+   then run "Add a mod.cmd" once with nothing dropped on it. It lists each mod's ID.
+
+
+If nothing changes
+------------------
+- The pack must be for the US disc, SCUS-97465. This is the usual reason.
+- .rar and .7z files must be unpacked first. The game reads pictures, not archives.
+- .jpg pictures are not read. Save them as .png.
+- "texture_pack" must be 1 in %LOCALAPPDATA%\OpenRAC\settings\rac4-ntsc.ini. With 0 every texture pack is off.
+- Many packs only cover part of the game. Look at the weapons, characters and menus first.
+- A picture may appear a moment late the first time, because it is read while you play.
+- Very large packs use more memory. If the game stutters, try a smaller version of the pack.

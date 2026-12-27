@@ -21,12 +21,13 @@ enum class Mode {
     Count
 };
 
-// The picture's corner the counter sits in (the player's `fps_place` setting).
+// The picture's corner the counter sits in, or the middle of its lower edge (the player's `fps_place` setting).
 enum class Corner {
     TopLeft,
     TopRight,
     BottomLeft,
     BottomRight,
+    BottomMiddle,
     Count
 };
 

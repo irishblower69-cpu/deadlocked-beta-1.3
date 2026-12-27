@@ -77,7 +77,7 @@ constexpr Entry kEntries[] = {
     {Id::FrameCounter, Tab::Graphics, "Frames", kChoice, kAG, "Frame counter",
      "Shows the frames a second in a corner of the picture. Its key is in Controls, Hotkeys."},
     {Id::FrameCounterPlace, Tab::Graphics, "Frames", kChoice, kA, "Frame counter place",
-     "The corner of the picture the frame counter sits in."},
+     "The corner of the picture the frame counter sits in, or the middle of its lower edge."},
     {Id::Hdr, Tab::Graphics, "HDR", kChoice, kAG, "HDR",
      "High dynamic range output, whenever the screen offers it, with Vulkan or with Metal on "
      "macOS. Turned on from Off, it starts with the game's next start (at once with Metal)."},

@@ -395,8 +395,8 @@ struct FrameInput {
     // Deadlocked's Battledome glow (Cs * Ad + Cd over the frame) read the world's alpha as its
     // mask and flooded the arena green.
     bool world_alpha = true;
-    // The 2D path moves the game's HUD elements out to a wider picture's sides itself
-    // (GifInterpreter::place_hud): Deadlocked's HUD in its 16:9 mode, drawn in its own packets.
+    // The 2D path moves the HUD pieces the game marks out to a wider picture's sides itself
+    // (GifInterpreter::hud_piece): Deadlocked's HUD in its 16:9 mode, drawn in its own packets.
     bool place_hud = false;
     // At 0 or more, what the 2D path's destination-alpha blends read in place of the frame's alpha,
     // for a game whose frame alpha the port does not model: Deadlocked's Battledome gas (The Big

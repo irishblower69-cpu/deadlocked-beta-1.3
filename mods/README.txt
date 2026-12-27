@@ -6,6 +6,8 @@ Model, level texture and sound packs (OpenRAC packs: a folder or .zip with an op
   To take one out:  python OpenRAC-merged\extractor\overrides.py remove ID --into mods\packs
   then run "Add a mod.cmd" once with nothing dropped on it. It lists each mod's ID.
 
+Texture packs, step by step: HOW-TO-ADD-TEXTURE-PACKS.txt, in this folder.
+
 Texture packs made for PCSX2 (names with dashes, in a folder called replacements)
   Put the pack's own pictures and folders in mods\pcsx2-textures. They are used from the next start.
   The pack must be for the US disc, SCUS-97465. Unpack a .rar or .7z first.

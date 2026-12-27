@@ -446,7 +446,7 @@ constexpr const char* kBlurQuality[] = {"performance", "quality"};
 constexpr const char* kTextureFilter[] = {"normal", "edge-aware"};
 constexpr const char* kEffectsDetail[] = {"low", "medium", "high"};
 constexpr const char* kVSync[] = {"off", "on", "adaptive"};
-constexpr const char* kFpsPlaces[] = {"top_left", "top_right", "bottom_left", "bottom_right"};
+constexpr const char* kFpsPlaces[] = {"top_left", "top_right", "bottom_left", "bottom_right", "bottom_middle"};
 
 // Returns `s` without the white space at its ends.
 std::string trimmed(const std::string& s) {
@@ -1740,7 +1740,9 @@ const char* name(FrameCounter mode) {
 }
 
 const char* name(FrameCounterPlace place) {
-    constexpr const char* kNames[] = {"Top left", "Top right", "Bottom left", "Bottom right"};
+    constexpr const char* kNames[] = {
+        "Top left", "Top right", "Bottom left", "Bottom right", "Bottom middle"
+    };
 
     return kNames
         [std::clamp(static_cast<int>(place), 0, static_cast<int>(FrameCounterPlace::Count) - 1)];

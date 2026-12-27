@@ -54,6 +54,10 @@ New on December 27, 2026 (press ~ for the menu):
 - Your own replacement movies: `data/movies/<sector>.mp4`. The log names each movie's sector. Not tested in a full game yet.
 - Fixed: empty message boxes and a black shape over the player in multiplayer, two wrong pictures in split-screen co-op, a start on
   a level that is not on the disc, and a crash when the game was closed during a flight.
+- Fixed: menus and the display in a wide picture. The win screen, the title menu and every other menu stay whole and centred; the
+  weapons, bolts, d-pad and map go out to the sides, each in one piece, in split screen too.
+- The frame counter can sit at the bottom middle (Graphics tab), clear of the game's display.
+- `mods/HOW-TO-ADD-TEXTURE-PACKS.txt` explains how to add a texture pack.
 
 ## You need
 

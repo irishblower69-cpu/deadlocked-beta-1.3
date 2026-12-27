@@ -236,6 +236,9 @@ void GifInterpreter::clear() {
     m_hud_side = 0;
     m_hud_stretch = false;
     m_hud_split = -1;
+    m_hud_piece = 0;
+    m_hud_panel = false;
+    m_hud_piece_draw = 0;
     m_place = 0;
     m_place_first.clear();
     m_whole = false;
@@ -659,6 +662,8 @@ void GifInterpreter::write_marker(std::uint64_t value) {
             (value & kHudStretch) != 0,
             (value & kHudSplit) != 0 ? static_cast<int>((value >> 34) & 0xFFFu) : -1
         );
+    } else if ((value >> 48) == kHudPieceMarker) {
+        hud_piece(static_cast<std::int32_t>(value & 0xFFFFFFFFu), (value & kHudPanel) != 0);
     } else if ((value >> 48) == kWholeMarker) {
         m_whole = (value & 1u) != 0;
         m_state_dirty = true;
@@ -1338,7 +1343,8 @@ std::vector<HudPart> placed_items(
 
 void GifInterpreter::begin_draw(const DirectState& s) {
     // An area's draws are its own: none is added to a draw from before it.
-    if (m_draws.size() <= m_area_draw || !(m_draws.back().state == s) || m_draws.back().vertexless()) {
+    // Nor is a HUD piece's, which moves by itself.
+    if (m_draws.size() <= std::max(m_area_draw, m_hud_piece_draw) || !(m_draws.back().state == s) || m_draws.back().vertexless()) {
         m_draws.push_back({s, static_cast<std::uint32_t>(m_vertices.size()), 0});
     }
 }
@@ -1384,6 +1390,7 @@ void GifInterpreter::area(const FrameCommand* next) {
         s.x1 = edge(s.x1, left, right, m_config.screen_width, true);
         s.y0 = edge(s.y0, top, bottom, m_config.screen_height, false);
         s.y1 = edge(s.y1, top, bottom, m_config.screen_height, true);
+        d.state.hud_shift /= right - left;
         d.state.whole = true;
     }
 
@@ -1862,127 +1869,60 @@ void GifInterpreter::run_splices(std::size_t at) {
     }
 }
 
-void GifInterpreter::place_hud(float shift) {
-    // The on-screen triangles that can move: the picture's own, not the whole target's (fades),
-    // nor a picture cut at the picture's sides.
-    struct Tri {
-        std::uint32_t first;
-        std::uint32_t draw;
-        float x0, x1, y0, y1;
-    };
-    std::vector<Tri> tris;
-    for (std::uint32_t di = 0; di < m_draws.size(); ++di) {
-        const DirectDraw& d = m_draws[di];
-        // A layer laid over the frame by its alpha (Deadlocked's gas, Night Flight's rain) is
-        // tiled across the whole picture: no HUD element. Nor is a draw textured from an off-screen
-        // target: Deadlocked's bloom adds its blurred frame back in columns across the whole
-        // picture (with the VU1 kick), each narrower than it, which joined every element into one
-        // and kept the HUD at its 4:3 places.
-        if (d.count == 0 || d.vertexless() || d.state.target != 0 || d.state.source != 0
-            || d.state.whole || d.state.picture
-            || (d.state.blend.enabled
-                && d.state.blend.weight == BlendWeight::DestinationAlpha)) {
+void GifInterpreter::hud_piece(int part, bool panel) {
+    // Only a game that fills a wide target itself has pieces to move (FrameInput::place_hud).
+    const bool wide = m_full_width_world && m_picture_scale_x > 0.0f && m_picture_scale_x < 1.0f;
+    const float margin = wide ? 1.0f / m_picture_scale_x - 1.0f : 0.0f;
+    float by = static_cast<float>(m_hud_piece) / 256.0f * margin;
+
+    // A panel wholly past the picture's edge waits past the target's; one on its way in catches up
+    // within a tenth of the picture's width, whole.
+    if (wide && m_hud_panel) {
+        constexpr float kCatchUp = 0.1f;
+        float left = std::numeric_limits<float>::max();
+        float right = std::numeric_limits<float>::lowest();
+
+        for (std::size_t i = m_hud_piece_draw; i < m_draws.size(); ++i) {
+            const DirectDraw& d = m_draws[i];
+
+            for (std::uint32_t v = d.first; d.state.target == 0 && v < d.first + d.count && v < m_vertices.size();
+                 ++v) {
+                left = std::min(left, m_vertices[v].x);
+                right = std::max(right, m_vertices[v].x);
+            }
+        }
+        if (left <= right && left > 1.0f) {
+            by = std::min((left - 1.0f) / kCatchUp, 1.0f) * margin;
+        } else if (left <= right && right < -1.0f) {
+            by = -std::min((-1.0f - right) / kCatchUp, 1.0f) * margin;
+        }
+    }
+
+    for (std::size_t i = m_hud_piece_draw; by != 0.0f && i < m_draws.size(); ++i) {
+        DirectDraw& d = m_draws[i];
+
+        // What goes to an off-screen target is moved with the draw that shows it.
+        if (d.state.target != 0) {
             continue;
         }
-        for (std::uint32_t v = d.first; v + 2 < d.first + d.count; v += 3) {
-            Tri t{v, di, 1e9f, -1e9f, 1e9f, -1e9f};
-            for (std::uint32_t k = v; k < v + 3; ++k) {
-                t.x0 = std::min(t.x0, m_vertices[k].x);
-                t.x1 = std::max(t.x1, m_vertices[k].x);
-                t.y0 = std::min(t.y0, m_vertices[k].y);
-                t.y1 = std::max(t.y1, m_vertices[k].y);
-            }
-            // A layer across most of the picture (a fade, a bar under the HUD) is no element: it
-            // would join every element over it into one that never moves.
-            if (t.x1 - t.x0 > 1.0f) {
-                continue;
-            }
-            tris.push_back(t);
+        for (std::uint32_t v = d.first; v < d.first + d.count && v < m_vertices.size(); ++v) {
+            m_vertices[v].x += by;
         }
+        if (d.mobys != 0) {
+            d.centre_x += by;
+        }
+        // Its scissor goes with it (set_scissor).
+        d.state.hud_shift = by;
     }
 
-    // Too many to group in a frame's time: nothing moves.
-    if (tris.empty() || tris.size() > 6000) {
-        return;
-    }
-
-    // Elements: triangles that overlap, or of one draw a glyph's gap apart on a line (a word).
-    constexpr float kGap = 0.04f;
-    constexpr float kOverlap = 0.015f;
-    std::vector<std::uint32_t> parent(tris.size());
-    for (std::uint32_t i = 0; i < parent.size(); ++i) {
-        parent[i] = i;
-    }
-    const auto root = [&](std::uint32_t i) {
-        while (parent[i] != i) {
-            parent[i] = parent[parent[i]];
-            i = parent[i];
-        }
-        return i;
-    };
-    for (std::size_t i = 0; i < tris.size(); ++i) {
-        for (std::size_t j = i + 1; j < tris.size(); ++j) {
-            const Tri& a = tris[i];
-            const Tri& b = tris[j];
-            // A glyph's gap joins only a draw's own triangles (a line of text); separate draws
-            // join where they overlap (a panel and its icons), not side by side (the top row's
-            // weapon panel, health bar and bolts).
-            // Separate draws must overlap by more than an edge (the weapon's name only touches
-            // the health bar's frame).
-            const bool same = a.draw == b.draw;
-            const float gap = same ? kGap : -kOverlap;
-            const float rows = same ? 0.0f : kOverlap;
-            if (a.x0 <= b.x1 + gap && b.x0 <= a.x1 + gap && a.y0 + rows <= b.y1
-                && b.y0 + rows <= a.y1) {
-                parent[root(static_cast<std::uint32_t>(i))] = root(static_cast<std::uint32_t>(j));
-            }
-        }
-    }
-
-    // Each element's extent.
-    struct Extent {
-        float x0 = 1e9f, x1 = -1e9f;
-    };
-    std::vector<Extent> extent(tris.size());
-    for (std::uint32_t i = 0; i < tris.size(); ++i) {
-        Extent& e = extent[root(i)];
-        e.x0 = std::min(e.x0, tris[i].x0);
-        e.x1 = std::max(e.x1, tris[i].x1);
-    }
-
-    // An element whose middle lies past the middle third, and narrower than most of the picture,
-    // moves out to its side.
-    for (std::uint32_t i = 0; i < tris.size(); ++i) {
-        const Extent& e = extent[root(i)];
-        const float middle = 0.5f * (e.x0 + e.x1);
-        if (std::abs(middle) <= 1.0f / 3.0f || e.x1 - e.x0 > 1.2f) {
-            continue;
-        }
-        const float by = middle > 0.0f ? shift : -shift;
-        for (std::uint32_t k = tris[i].first; k < tris[i].first + 3; ++k) {
-            m_vertices[k].x += by;
-        }
-        // The draw's own scissor (a panel's, as the minimap's map) goes with it.
-        m_draws[tris[i].draw].state.hud_shift = by;
-    }
-
-    // The HUD's models (a moby marker's mobys, placed by their centre) go with their side too. A
-    // model inside a panel's scissor (Extras > SKINS, Pause > EQUIPMENT) is in a menu page, whose
-    // panel stays in the middle of the picture: it is not a HUD element and does not move.
-    for (DirectDraw& d : m_draws) {
-        const auto& sc = d.state.scissor;
-        const bool in_panel = sc.x0 > 0 || sc.y0 > 0
-                              || (sc.x1 > 0 && static_cast<int>(sc.x1) + 1 < d.screen_buf_w)
-                              || (sc.y1 > 0 && static_cast<int>(sc.y1) + 1 < d.screen_buf_h);
-        if (d.mobys != 0 && d.state.target == 0 && !in_panel
-            && std::abs(d.centre_x) > 1.0f / 3.0f) {
-            d.centre_x += d.centre_x > 0.0f ? shift : -shift;
-        }
-    }
+    m_hud_piece = part;
+    m_hud_panel = panel;
+    m_hud_piece_draw = m_draws.size();
 }
 
 void GifInterpreter::finish_commands() {
     run_splices(SIZE_MAX - m_splice_base);
+    hud_piece(0, false);
     place_items();
     area(nullptr);
     m_recording = nullptr;
@@ -4733,12 +4673,6 @@ void DirectRenderer::prepare(const FrameInput& input, RenderState& state) {
     m_interpreter->set_commands(input.recording, after_world, input.hud_packets_offset);
     submit(packets);
     m_interpreter->finish_commands();
-
-    // The game's HUD out to the sides of a picture wider than its 4:3 (FrameInput::place_hud).
-    if (input.place_hud && state.target.wide_2d && state.target.picture_scale_x > 0.0f
-        && state.target.picture_scale_x < 1.0f) {
-        m_interpreter->place_hud(1.0f / state.target.picture_scale_x - 1.0f);
-    }
 }
 
 bool DirectRenderer::draws_nothing() const {
@@ -5429,7 +5363,7 @@ void DirectRenderer::set_scissor(const DirectState& s, const RenderState& render
             std::ceil(middle + (static_cast<float>(s.scissor.x1 + 1) * sx - middle) * k)
         );
 
-        // Moved out to a side with its element (GifInterpreter::place_hud).
+        // Moved out to a side with its element (GifInterpreter::hud_piece).
         if (s.hud_shift != 0.0f) {
             const auto by = static_cast<GLint>(
                 std::lround(s.hud_shift * 0.5f * static_cast<float>(target_width) * k)

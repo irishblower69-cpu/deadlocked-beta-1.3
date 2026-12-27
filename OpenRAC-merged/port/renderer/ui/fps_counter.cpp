@@ -301,8 +301,11 @@ void draw(
     // Include both four-pixel outer margins when fitting the longer timing line.
     const int scale = std::max(1, std::min((height + 224) / 448 * 2, width / (w + 8)));
     const bool right = corner == Corner::TopRight || corner == Corner::BottomRight;
-    const bool bottom = corner == Corner::BottomLeft || corner == Corner::BottomRight;
-    const int x0 = right ? width - 4 * scale - w * scale : 4 * scale;
+    const bool middle = corner == Corner::BottomMiddle;
+    const bool bottom = middle || corner == Corner::BottomLeft || corner == Corner::BottomRight;
+    const int x0 = middle  ? (width - w * scale) / 2
+                   : right ? width - 4 * scale - w * scale
+                           : 4 * scale;
     const int y1 = bottom ? 4 * scale + h * scale : height - 4 * scale;
 
     // The picture's first row is its top; GL's framebuffer counts rows from the bottom.
