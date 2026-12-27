@@ -415,7 +415,6 @@ struct Settings {
     std::string photo_size = "Window";
     std::string photo_shape = "Picture";
     std::string photo_file = "PNG";
-    bool fast_loading = true;  // the flight between planets runs as fast as the PC can (Deadlocked)
     bool skip_cutscenes =
         true;  // Start skips an in-game cutscene (without the game's L1 L2 R1 R2 hold)
     // Cutscenes use the whole of a wide picture. Off, they keep the frame they were made for: 4:3

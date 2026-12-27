@@ -182,9 +182,6 @@ constexpr Entry kEntries[] = {
      "The game's volume, in steps of 10%. Its keys are in Controls, Hotkeys."},
     {Id::MuteInBackground, Tab::Game, "Sound", kSwitch, kD, "Mute in background",
      "Silences the game while another window has the focus."},
-    {Id::FastLoading, Tab::Game, "Cutscenes", kSwitch, kA, "Fast loading",
-     "The ship's flight to the next planet runs as fast as this PC can, so levels start sooner. Off "
-     "plays it at its own length."},
     {Id::SkipCutscenes, Tab::Game, "Cutscenes", kSwitch, kA, "Skip cutscenes",
      "Start skips a cutscene, as it does on the console once the scene has been seen."},
     {Id::ExpandedCutscenes, Tab::Game, "Cutscenes", kSwitch, kA, "Expanded cutscenes",
@@ -431,7 +428,6 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "photo_mode",
     "volume",
     "mute_in_background",
-    "fast_loading",
     "skip_cutscenes",
     "expanded_cutscenes",
     "picture_bars",

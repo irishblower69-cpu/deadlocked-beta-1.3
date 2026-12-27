@@ -28,8 +28,7 @@ New in 1.31 (December 26, 2026):
 - `Play Deadlocked.cmd` backs up your saves each time.
 - Online co-op for two players, each with a full screen of their own: see "Play co-op online".
 - GAME SETTINGS has PC SETTINGS (resolution, vsync, picture, controls, mods), the same menu as the ~ key.
-- The MULTIPLAYER menu no longer stays black, and a local match starts. Known faults there: a leftover highlight bar in the lobby
-  and no display of health and ammo in the match.
+- The MULTIPLAYER menu no longer stays black, and a local match starts.
 - GAME SETTINGS has ENHANCED GRAPHICS (modern shadows and ambient occlusion). Turning it on starts the game again with
   Vulkan, on the graphics card with the most memory; turning it off is instant. It takes the place of SOUND (stereo or mono).
 - ENHANCED GRAPHICS has bounced light and reflections as well, once the levels' lighting is prepared from your own disc:
@@ -41,14 +40,16 @@ New in 1.31 (December 26, 2026):
   longer, once, while the graphics card's programs are made.
 - A PCSX2 texture pack in `mods/enhanced-textures` has its own switch, "Enhanced textures", in the Mods tab: it works while you play, with a pause of about 2 seconds. No pack is included.
 
+`BUG-FIXES.txt` lists every bug fixed since December 25.
+
 New on December 27, 2026 (press ~ for the menu):
 
 - **Surface detail** and an **Ultra** preset (Enhanced tab): relief and shine on walls, floors, armor and enemies, worked out from
   the game's own textures.
 - Dark places in Catacrom, Torval and the control level are as readable with ENHANCED GRAPHICS on as with it off.
 - **Enhanced sound**, on this menu and below ENHANCED GRAPHICS in GAME SETTINGS: deeper bass, clearer highs and a wider stage.
-- **Fast loading** (Game tab): a trip to another planet takes about 3 seconds instead of 9, and the pause when a level's lighting
-  arrives is gone.
+- Levels load faster: the pause when a level's lighting arrives is gone. The ship's flight plays at its normal speed.
+- Multiplayer: no leftover highlight bar in the lobby, and a match shows health, weapons and scores.
 - **Responsive controls** is on for new settings: a button reaches the game about 15 ms sooner.
 - **Adaptive triggers** (Controls tab) for the PS5 DualSense. Not tested with a real controller yet.
 - Your own replacement movies: `data/movies/<sector>.mp4`. The log names each movie's sector. Not tested in a full game yet.

@@ -119,7 +119,6 @@ enum class Id : std::uint8_t {
     PhotoMode,
     Volume,
     MuteInBackground,
-    FastLoading,
     SkipCutscenes,
     ExpandedCutscenes,
     PictureBars,

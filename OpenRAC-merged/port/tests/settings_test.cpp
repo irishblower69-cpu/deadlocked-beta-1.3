@@ -1040,7 +1040,6 @@ void test_a_default_save_writes_its_keys_in_order(const std::filesystem::path& f
          "active_distance",
          "responsive_controls",
          "low_latency_frames",
-         "fast_loading",
          "skip_cutscenes",
          "expanded_cutscenes",
          "volume",

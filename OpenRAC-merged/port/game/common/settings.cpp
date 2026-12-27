@@ -1063,7 +1063,7 @@ bool read_key(const std::string& key, const std::string& value, Settings& s, Fil
     } else if (key == "fresh_input" || key == "camera_latch") {
         // Old switches merged into responsive_controls: dropped, so it starts off.
     } else if (key == "fast_loading") {
-        known = parse_bool(value, s.fast_loading);
+        // An old switch that ran the flight between planets at more than its own speed: dropped.
     } else if (key == "skip_cutscenes") {
         known = parse_bool(value, s.skip_cutscenes);
     } else if (key == "expanded_cutscenes") {
@@ -1503,7 +1503,6 @@ void write_settings(std::ostream& out, const Settings& s) {
         << "active_distance = " << (s.original_active_distance ? "original" : "match") << "\n"
         << "responsive_controls = " << (s.responsive_controls ? 1 : 0) << "\n"
         << "low_latency_frames = " << (s.low_latency_frames ? 1 : 0) << "\n"
-        << "fast_loading = " << (s.fast_loading ? 1 : 0) << "\n"
         << "skip_cutscenes = " << (s.skip_cutscenes ? 1 : 0) << "\n"
         << "expanded_cutscenes = " << (s.expanded_cutscenes ? 1 : 0) << "\n"
         << "volume = " << s.volume << "\n"

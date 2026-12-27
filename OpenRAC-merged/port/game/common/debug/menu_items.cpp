@@ -623,9 +623,6 @@ std::optional<Item> game_item(Id id, std::uint8_t /*where*/) {
         case Id::MuteInBackground:
             it.on = set.mute_unfocused;
             return it;
-        case Id::FastLoading:
-            it.on = set.fast_loading;
-            return it;
         case Id::SkipCutscenes:
             it.on = set.skip_cutscenes;
             return it;
@@ -939,7 +936,6 @@ ItemPart item_part(Id id) {
         case Id::FilePlaces:
         case Id::Volume:
         case Id::MuteInBackground:
-        case Id::FastLoading:
         case Id::SkipCutscenes:
         case Id::ExpandedCutscenes:
         case Id::PhotoMode:
@@ -1431,10 +1427,6 @@ std::optional<bool> game_act(Id id, int by) {
         case Id::MuteInBackground:
             change_setting(kMuteUnfocused, 1);
             return false;
-        case Id::FastLoading:
-            settings::get().fast_loading = !settings::get().fast_loading;
-            settings::save();
-            return false;
         case Id::SkipCutscenes:
             change_setting(kSkipCutscenes, 1);
             return false;
@@ -1698,7 +1690,6 @@ ActPart act_part(Id id) {
         case Id::FilePlaces:
         case Id::Volume:
         case Id::MuteInBackground:
-        case Id::FastLoading:
         case Id::SkipCutscenes:
         case Id::ExpandedCutscenes:
         case Id::PhotoMode:

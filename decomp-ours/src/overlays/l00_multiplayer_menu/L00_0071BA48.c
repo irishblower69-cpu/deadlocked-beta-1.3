@@ -13,7 +13,7 @@ typedef struct {
 
 extern s32 func_L00_00623A60(s32, s32, s32, s32);
 extern s32 func_L00_00623B08(s32, s32);
-extern s32 func_L00_00623B50(s32);
+extern s32 func_L00_00623B50(s32, s32);
 extern s32 func_L00_00623C30(s32, s32, s32);
 
 void func_L00_0071BA48(Type0 *arg0, u32 arg1) {
@@ -27,7 +27,8 @@ void func_L00_0071BA48(Type0 *arg0, u32 arg1) {
         }
         arg0->unk238 = arg1;
         if (arg1 == 0xFFFFFFFFU) {
-            func_L00_00623B50(temp_s1);
+            /* PC only: the box number, which the console hands on in a register. Without it the highlight stayed lit. */
+            func_L00_00623B50(temp_s1, temp_a1);
             return;
         }
         func_L00_00623A60(temp_s1, temp_a1, arg0->unk240 | arg1, 0);

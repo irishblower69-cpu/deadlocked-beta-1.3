@@ -482,7 +482,6 @@ int play_movie(
     }
 
     log_movie(lsn, *player);
-    end_fast_flight();
     const std::unique_ptr<HdMovie> hd = open_hd_movie(g_options.data, lsn);
     std::unique_ptr<platform::AudioOutput> output = open_movie_sound();
 
