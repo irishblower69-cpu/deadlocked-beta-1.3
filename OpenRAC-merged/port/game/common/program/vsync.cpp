@@ -50,6 +50,7 @@
 #include "frontend.h"
 #include "platform/performance_hint.h"
 #include "scene/moby_pose.h"
+#include "settings.h"
 #endif
 
 // The test menu's fast load (frontend/test_menu.cpp): while set, the tick waits for nothing (as
@@ -963,6 +964,29 @@ bool run_debug_switches(
     return switches.uncapped || openrac_turbo != 0;
 }
 
+// "Fast loading" (settings.h): Deadlocked's flight between planets has a fixed length, about 18
+// seconds, while the level is read in under one. Its ticks then wait for nothing. Not in online
+// co-op, whose two games go in step, nor under a driving program, which counts ticks.
+bool g_fast_flight = false;
+
+void set_fast_flight(bool on) {
+    if (on == g_fast_flight) {
+        return;
+    }
+    g_fast_flight = on;
+    openrac_turbo = on ? 1 : 0;
+}
+
+void fast_flight() {
+#ifdef OPENRAC_FRONTEND
+    set_fast_flight(
+        g_window && settings::get().fast_loading && openrac_game_flight != nullptr
+        && std::string_view(openrac_game.game) == "rac4" && openrac_game_flight() >= 0
+        && !control::requested() && g_options.coop_host == 0 && g_options.coop_join.empty()
+    );
+#endif
+}
+
 // Tells the stats the game's code goes on when end_game_tick returns, however it returns.
 struct Resume {
     Resume() = default;
@@ -976,7 +1000,13 @@ struct Resume {
 
 }  // namespace
 
+void end_fast_flight() {
+    set_fast_flight(false);
+}
+
 int end_game_tick() {
+    fast_flight();
+
     // The game's work for this tick, for OPENRAC_MOTION_LOG: from the end of the last wait to here.
     const double tick_work =
         g_tick_resumed.time_since_epoch().count() == 0

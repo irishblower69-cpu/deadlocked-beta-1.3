@@ -641,6 +641,10 @@ function(openrac_add_game config)
     if(MINGW)
       target_link_libraries(${target} PRIVATE winmm)
     endif()
+    if(WIN32)
+      # The replacement movies (common/program/hd_movie.cpp) are read by Windows itself.
+      target_link_libraries(${target} PRIVATE mfplat mfreadwrite mfuuid ole32)
+    endif()
     # The window: the renderer draws what the game holds in memory (game/common/frontend.h).
     if(TARGET openrac_scene_renderer AND TARGET openrac_platform AND NOT target MATCHES "-states$")
       target_sources(${target} PRIVATE "${OPENRAC_GAME_DIR}/common/frontend.cpp"

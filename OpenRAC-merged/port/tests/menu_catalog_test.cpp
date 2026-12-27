@@ -284,6 +284,7 @@ void keeps_game_pages_short() {
         Id::FrameCounter,
         Id::Hdr,
         Id::EnhancedGraphics,
+        Id::EnhancedSound,
     };
     std::set<Id> marked;
 
@@ -321,11 +322,11 @@ void test_each_entry_keeps_its_screens() {
 
     CHECK(per_where[1] == 13);
     CHECK(per_where[2] == 5);
-    CHECK(per_where[3] == 74);
+    CHECK(per_where[3] == 80);
     CHECK(per_where[5] == 1);
-    CHECK(per_where[7] == 12);
+    CHECK(per_where[7] == 13);
     CHECK(per_where[0] == 0 && per_where[4] == 0 && per_where[6] == 0);
-    CHECK(h == 0x40DD833Du);
+    CHECK(h == 0x5BBEB5FFu);
 }
 
 // Checks that `name` is lower case letters, digits and _ only.

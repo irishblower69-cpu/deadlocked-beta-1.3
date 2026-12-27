@@ -40,6 +40,10 @@ Play scanner (play_scanner.dll)
   scans\error-log.txt keeps the errors of every scan in one small file.
   "Scan report.cmd" makes the newest report again.
 
+Replacement movies
+  Your own better copy of a movie: data\movies\NUMBER.mp4 (or .mkv, .wmv, .avi). NUMBER is the movie's sector, which the
+  game's log writes when it plays.
+
 Button pictures
   If "Choose buttons.cmd" is beside this folder, run it and pick Xbox, PS5 or the sharper PS2 buttons. Used from the next start.
 

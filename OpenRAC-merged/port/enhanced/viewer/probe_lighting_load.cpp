@@ -402,9 +402,61 @@ ProbeBakeRead read_bake(
 
     read.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
+    // The lookup's search is done here, off the rendering thread, which finds it made
+    // (kept_region_hash). What is wrong with a lookup is told when it is uploaded.
+    if (!read.bricks.words.empty()) {
+        try {
+            const std::vector<std::array<float, 4>> ranges(read.bricks.probe_count());
+            (void)read.bricks.gpu_lookup(ranges);
+        } catch (const std::exception&) {
+        }
+    }
+
     return read;
 }
 }  // namespace
+
+ProbeBakeRead ProbeLighting::prepared(ProbeBakeRead read) {
+    if (!read.error.empty() || read.path.empty()) {
+        return read;
+    }
+    // Unpacked and worked out at the upload, all of this held a level's picture still.
+    if (read.environment_gi_hash) {
+        try {
+            read.environment =
+                EnvironmentLighting::read(std::filesystem::path(read.path).parent_path());
+        } catch (const std::exception&) {  // The upload reads it, and tells what is wrong.
+        }
+    }
+    try {
+        read.depth_planes.push_back(decode_depth_plane(read.volume));
+        if (read.free_captures) {
+            read.depth_planes.push_back(decode_depth_plane(*read.free_captures));
+        } else {
+            for (const auto& region : read.regions) {
+                read.depth_planes.push_back(decode_depth_plane(region));
+            }
+        }
+    } catch (const std::exception&) {
+        read.depth_planes.clear();  // The upload decodes them, and tells what is wrong.
+    }
+    if (!read.bricks.words.empty()) {
+        // The atlas is this wide unless it would pass the device's largest texture (size_atlas); the
+        // upload works the places out itself then.
+        auto& ready = read.atlas_tiles;
+        ready.first = ready.total = read.volume.atlas_capacity();
+        if (read.free_captures) {
+            ready.total += read.free_captures->atlas_capacity();
+        } else {
+            for (const auto& region : read.regions) {
+                ready.total += region.atlas_capacity();
+            }
+        }
+        ready.width = kMinimumAtlasTilesX;
+        ready.tiles = read.bricks.coherent_atlas_tiles(ready.first, ready.total, ready.width);
+    }
+    return read;
+}
 
 void ProbeLighting::load(const scene::LevelData& level) {
     cancel_load();
@@ -478,7 +530,7 @@ void ProbeLighting::read_in_background(
             try {
                 const auto selected = path.empty() ? level_bake(*inputs, root) : path;
                 return selected.empty() ? ProbeBakeRead{}
-                                        : read_bake(*inputs, selected, *cancelled);
+                                        : prepared(read_bake(*inputs, selected, *cancelled));
             } catch (const std::exception& why) {
                 ProbeBakeRead failed;
                 failed.error = why.what();
@@ -553,12 +605,18 @@ void ProbeLighting::finish_load(ProbeBakeRead read) {
     const auto& path = read.path;
 
     upload_read(read);
+    const auto uploaded = std::chrono::steady_clock::now();
     if (!m_brick_buffer) {
         log::info("probe GI: using level-wide fallback");
     }
     m_sunlight_scale = expected.bake.sunlight_scale;
     m_directional_light_gains = read.directional_light_gains;
-    load_overlays(path);
+    m_overlays_path = path;  // read when a debug view first asks (draw_overlays)
+    log::info(
+        "probe GI: textures and lookup {:.0f} ms, overlays {:.0f} ms",
+        std::chrono::duration<double, std::milli>(uploaded - start).count(),
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - uploaded).count()
+    );
     m_sunlight_direction = expected.bake.sunlight_direction;
 
     // Report overrides after verification so a stale bake cannot claim the new direction.

@@ -348,7 +348,12 @@ std::vector<std::string> answers(const std::filesystem::path& out) {
     // Each answer is a line of its own behind the tag.
     for (std::size_t start = 0; start < text.size();) {
         const std::size_t end = text.find('\n', start);
-        const std::string line = text.substr(start, end - start);
+        std::string line = text.substr(start, end - start);
+
+        // Windows ends a text stream's lines with \r\n.
+        if (line.ends_with('\r')) {
+            line.pop_back();
+        }
 
         // Only tagged lines are answers.
         if (line.starts_with(tag)) {
@@ -418,7 +423,7 @@ void test_an_unknown_command_lists_the_commands() {
     CHECK(
         line(5)
         == R"({"id": 1.5, "ok": false, "error": "unknown command nope (status, step, wait, shot, )"
-           R"~(mobys, hero_place, travel, scene, camera, review_view, line, ground, quit)"})~"
+           R"~(mobys, hero_place, travel, scene, camera, review_view, line, ground, peek, quit)"})~"
     );
 }
 

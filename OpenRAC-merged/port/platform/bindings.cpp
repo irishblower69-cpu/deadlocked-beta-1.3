@@ -457,6 +457,11 @@ std::optional<bool> read_pad_key(std::string_view key, std::string_view value, P
         return read_switch(value, tuning.rumble.triggers);
     }
 
+    // The DualSense's triggers.
+    if (key == "pad_adaptive_triggers") {
+        return read_switch(value, tuning.rumble.adaptive);
+    }
+
     // The phone's vibrator.
     if (key == "pad_rumble_phone") {
         return read_switch(value, tuning.rumble.phone);
@@ -532,6 +537,7 @@ std::map<std::string, std::string, std::less<>> tuning_values(const PadTuning& t
     out["pad_rumble"] = std::to_string(tuning.rumble.strength);
     out["pad_rumble_style"] = tuning.rumble.style == RumbleStyle::Classic ? "classic" : "enhanced";
     out["pad_rumble_triggers"] = tuning.rumble.triggers ? "1" : "0";
+    out["pad_adaptive_triggers"] = tuning.rumble.adaptive ? "1" : "0";
     out["pad_rumble_phone"] = tuning.rumble.phone ? "1" : "0";
 
     return out;

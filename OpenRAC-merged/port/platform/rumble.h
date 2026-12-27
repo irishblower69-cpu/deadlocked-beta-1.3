@@ -27,6 +27,7 @@ struct RumbleTuning {
     int strength = 100;                         // percent, 0 (off) to 200
     RumbleStyle style = RumbleStyle::Enhanced;  // how the commands are played
     bool triggers = false;  // also play it in the triggers' motors, where the pad has them
+    bool adaptive = false;  // L2 and R2 resist like a real trigger (DualSense)
     bool phone = true;      // a phone or tablet without a gamepad vibrates itself (Android)
 
     // The same settings, so a change is seen.

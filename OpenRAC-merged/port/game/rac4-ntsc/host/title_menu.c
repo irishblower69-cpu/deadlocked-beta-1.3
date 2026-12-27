@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * The port's own rows in the game's menus: online co-op in the title menu, and the port's settings and
  * the enhanced graphics in GAME SETTINGS, in the places of PROGRESSIVE SCAN, which is for a television, and
- * SOUND (stereo or mono).
+ * SOUND (stereo or mono). Under it is the enhanced sound, in the second row; what the second row had is
+ * now in the sixth, whose WIDESCREEN is the port's own setting (PC SETTINGS).
  *
  * A list (func_004A0040) is given rows of three words: enabled, text, what a press calls. The title's five
  * are at D_003D90B8 and a list has room for eight. The rows and texts made here are in the console's own
@@ -18,6 +19,8 @@
 #define LANGUAGE_CALL 0x004A2128u
 #define SETTING_ROWS  0x003D9528u /* 0x14 bytes a row: enabled, three texts' places, what changes it */
 #define SETTING_IDS   0x002217E0u
+#define SETTINGS      0x00171D38u
+#define ON_OFF_TEXTS  0x0030A4E0u
 #define OURS          0x000F0000u
 #define ROW           12u
 
@@ -62,13 +65,15 @@ void func_004A2128(void) {
     func_004A2128__game();
 }
 
-/* GAME SETTINGS: its texts, then the first and seventh rows' names. */
+/* GAME SETTINGS: its texts, then our rows' names. */
 void func_004BA958__game(void);
 void func_004BA958(void) {
     func_004BA958__game();
     const int place = GREF(int32_t, SETTING_ROWS + 6u * 0x14u + 8u);
     func_00505238((unsigned)func_004A1A60(SETTING_IDS, place), text(2, "PC SETTINGS"));
     func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 8u)), text(4, "ENHANCED GRAPHICS"));
+    func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 0x14u + 8u)), text(8, "ENHANCED SOUND"));
+    func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 5u * 0x14u + 8u)), func_0045E038(0x2348));
 }
 
 /* The answer to the question below; it was the progressive scan's. */
@@ -88,8 +93,8 @@ int func_004BA050(int step) {
     if (step != 0 && !openrac_coop_on()) {
         if (openrac_enhanced_needs_restart()) {
             func_00497980(7);
-            memcpy(G(OURS + 0x300u), question, sizeof question);
-            func_0049E790(func_00505B20(), OURS + 0x300u, 0x004BAC90u, 3, 0, 0, 0, -1.0f);
+            memcpy(G(OURS + 0x400u), question, sizeof question);
+            func_0049E790(func_00505B20(), OURS + 0x400u, 0x004BAC90u, 3, 0, 0, 0, -1.0f);
         } else {
             func_00497980(0x10);
             openrac_enhanced_switch();
@@ -98,6 +103,31 @@ int func_004BA050(int step) {
     }
     const gaddr value = openrac_coop_on() ? text(5, "NOT ONLINE") : on ? text(6, "ON") : text(7, "OFF");
     return func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 0xCu)), value);
+}
+
+/* The second row: the enhanced sound, this PC's own, so it can be changed online too (what the row shows
+ * is kept the same there). */
+int func_004BA0D0(int step) {
+    int on = openrac_enhanced_sound();
+    if (step != 0) {
+        func_00497980(0x10);
+        if (!openrac_coop_on() || func_00505B20() == openrac_coop_local_port()) {
+            openrac_enhanced_sound_switch();
+            on = !on;
+        }
+    }
+    const gaddr value = openrac_coop_on() ? text(9, "THIS PC") : on ? text(6, "ON") : text(7, "OFF");
+    return func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 0x14u + 0xCu)), value);
+}
+
+/* The sixth row (widescreen): what the second had, the switch at byte 6 of the game's settings. */
+int func_004BA338(int step) {
+    if (step != 0) {
+        GREF(uint8_t, SETTINGS + 6u) = GREF(uint8_t, SETTINGS + 6u) == 0;
+        func_00497980(0x10);
+    }
+    return func_00505238((unsigned)func_004A1A60(SETTING_IDS, GREF(int32_t, SETTING_ROWS + 5u * 0x14u + 0xCu)),
+                         ON_OFF_TEXTS + 0x30u * GREF(uint8_t, SETTINGS + 6u));
 }
 
 /* The seventh row (progressive scan): shown with 0, else changed. */

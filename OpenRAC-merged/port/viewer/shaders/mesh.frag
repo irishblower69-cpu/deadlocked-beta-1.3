@@ -463,6 +463,7 @@ vec3 surface_emission(vec4 texel) {
     return authored_emission();
 }
 
+uniform float probe_light_floor;
 uniform int probe_look_count;
 uniform vec4 probe_look[24]; // Twelve boxes: minimum/feather and maximum/diffuse gain.
 
@@ -566,6 +567,64 @@ vec3 standard_surface(vec3 diffuse, vec3 albedo, vec3 indirect, vec3 n, vec3 tow
     vec3 reflection_colour = mix(vec3(1.), clamp(albedo, 0., 1.), grazing_tint);
     vec3 tint = metal_packet ? object_reflection_tint.rgb : material_dielectric_tint;
     return base + specular * reflection_colour * tint * optics.z;
+}
+
+// Surface detail (enhanced graphics): the console's flat, matte surfaces get relief and shine worked
+// out from their own texture. Its brightness is taken as height (panel lines, rivets and scratches sit
+// lower or higher than what is round them), which bends the normal the light is worked out with; grey,
+// bright texels are taken as metal and shine, coloured and dark ones stay matte.
+// openrac_mode: surface_detail_enabled
+uniform int surface_detail_enabled;
+uniform vec4 surface_detail; // relief, shine, how much the bounced light follows the relief, hollows
+
+struct SurfaceDetail {
+    vec3 normal;      // the bent normal
+    float bounced;    // the factor on the bounced light
+    float roughness;  // of the shine
+    float f0;         // its reflectivity facing the eye
+    float shine;      // its strength
+};
+
+float detail_height(vec2 uv, vec2 dx, vec2 dy) {
+    return sqrt(max(dot(textureGrad(tex_T0, uv, dx, dy).rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0));
+}
+
+SurfaceDetail surface_detail_at(vec3 n, vec3 texel) {
+    SurfaceDetail d = SurfaceDetail(n, 1.0, 0.7, 0.04, 0.0);
+    vec2 size = vec2(textureSize(tex_T0, 0));
+    vec2 dx = dFdx(v_uv), dy = dFdy(v_uv);
+    float footprint = max(length(dx * size), length(dy * size));
+    // Far away the texels are smaller than the pixels: relief would only shimmer.
+    float near = 1.0 - smoothstep(1.5, 5.0, footprint);
+    vec3 px = dFdx(v_world_position), py = dFdy(v_world_position);
+    vec3 r1 = cross(py, n), r2 = cross(n, px);
+    float facing = dot(px, r1);
+    // The world directions in which the texture's u and v grow.
+    vec3 along_u = (r1 * dx.x + r2 * dy.x) * sign(facing);
+    vec3 along_v = (r1 * dx.y + r2 * dy.y) * sign(facing);
+    float u2 = dot(along_u, along_u), v2 = dot(along_v, along_v);
+    if (near > 0.0 && u2 > 1e-20 && v2 > 1e-20) {
+        vec2 at = max(footprint, 1.0) / size;
+        float right = detail_height(v_uv + vec2(at.x, 0.0), dx, dy);
+        float left = detail_height(v_uv - vec2(at.x, 0.0), dx, dy);
+        float down = detail_height(v_uv + vec2(0.0, at.y), dx, dy);
+        float up = detail_height(v_uv - vec2(0.0, at.y), dx, dy);
+        float middle = detail_height(v_uv, dx, dy);
+        // A mod's or a pack's picture may have hard steps: the slope is bounded.
+        vec2 slope = clamp(vec2(right - left, down - up) * surface_detail.x, -0.9, 0.9) * near;
+        d.normal = normalize(n - slope.x * along_u * inversesqrt(u2) - slope.y * along_v * inversesqrt(v2));
+        // Most of an arena's bounced light comes from above (Z is up).
+        float above = (d.normal.z - n.z) * surface_detail.z;
+        float hollow = (middle - 0.25 * (right + left + down + up)) * surface_detail.w * near;
+        d.bounced = clamp(1.0 + above + hollow, 0.45, 1.6);
+    }
+    float high = max(texel.r, max(texel.g, texel.b)), low = min(texel.r, min(texel.g, texel.b));
+    float metal = (1.0 - smoothstep(0.12, 0.45, (high - low) / max(high, 1e-3)))
+        * smoothstep(0.08, 0.45, high);
+    d.roughness = mix(0.72, 0.38, metal);
+    d.f0 = mix(0.03, 0.14, metal);
+    d.shine = surface_detail.y * mix(0.35, 1.0, metal);
+    return d;
 }
 
 vec3 probe_surface(vec4 texel, vec3 original) {
@@ -775,6 +834,19 @@ vec3 probe_surface(vec4 texel, vec3 original) {
         }
     }
 #endif
+    bool detailed = false;
+    SurfaceDetail detail;
+    if (!fallback && surface_detail_enabled != 0 && probe_mode == 1 && translucent_pass == 0
+        && effect_pass == 0 && metal_pass == 0 && !foliage && v_mod_material == 0
+#ifdef OPENRAC_HERO_FUR
+        && v_hero_fur == 0
+#endif
+    ) {
+        detailed = true;
+        detail = surface_detail_at(n, texel.rgb);
+        surface_n = detail.normal;
+        indirect *= detail.bounced;
+    }
     if (!fallback) {
         // Fine fur changes material response; shadow tests, probe lookup bias and cached GI keep smooth normals.
         vec3 sun, local, cloud_loss, fill;
@@ -813,6 +885,22 @@ vec3 probe_surface(vec4 texel, vec3 original) {
     if (original_metal) {
         return probe_display(surface + emitted);
     }
+    // Materials with a shine of their own already have it.
+    if (detailed && detail.shine > 0.0 && (ordinary_material != 0 || material_dielectric.x <= 0.0)) {
+        vec3 eye = probe_unit(toward_camera);
+        float nv = dot(surface_n, eye);
+        if (nv > 0.0) {
+            vec3 f0 = vec3(detail.f0);
+            vec3 broad = max(indirect, vec3(0.0)) / 3.14159265359 * surface_fresnel(nv, f0);
+            vec3 shine = environment_specular_surface_frame(
+                             v_world_position, v_world_position + receiver_normal * 0.5, receiver_normal,
+                             surface_n, eye, nv, detail.roughness, f0, broad)
+                + surface_specular_direct(v_world_position, surface_n, eye, selector, visibility,
+                                          fill_visibility, detail.roughness, f0);
+            // The hollows the bounced light does not reach do not mirror it either.
+            surface += shine * detail.shine * min(detail.bounced, 1.0) * hero_cue;
+        }
+    }
 
     vec3 lit = wet_coat(fallback ? surface : surface + rim, surface_n, toward_camera, visibility)
         + fur_direct;
@@ -833,7 +921,21 @@ vec3 probe_surface(vec4 texel, vec3 original) {
             fur_surface, v_world_position, fallback ? vec3(0.) : indirect, albedo);
     }
 #endif
-    return probe_display(!fallback && probe_mode == 1 ? apply_probe_look(lit, emitted) : lit);
+    if (!fallback && probe_mode == 1) {
+        lit = apply_probe_look(lit, emitted);
+        // Where the bake missed a room's lamps the place went black: a surface keeps at least this share
+        // of the light the game itself gives it. A shadow still darkens that share.
+        if (probe_light_floor > 0.0) {
+            const vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+            vec3 own = max(probe_linear(original) - emitted, vec3(0.0)) * hero_cue * mix(0.6, 1.0, visibility);
+            float bright = dot(own, weights);
+            float missing = bright * probe_light_floor - dot(max(lit - emitted, vec3(0.0)), weights);
+            if (missing > 0.0) {
+                lit += own * (missing / max(bright, 1e-5));
+            }
+        }
+    }
+    return probe_display(lit);
 }
 
 #else

@@ -9,7 +9,8 @@ An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U), made with 
 | Startup, and the main menu with its arena background | Not tested yet: playing a level through, multiplayer, sound and movies |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
 
-On December 25, 2026 each level was run for 3,000 frames without a crash, about half of them after the player gets control.
+On December 27, 2026 a test player ran all 12 campaign levels and their co-op copies for 75 seconds each, moving, aiming and firing,
+without a crash. No level has been played from start to end by a person in this build.
 Saving, loading and the keyboard menus worked in Beta 1.2 and were not tested again in this build.
 
 New since 1.2: the decompiled C is now complete. Every function of the North American version has C that gives the disc's exact
@@ -27,7 +28,8 @@ New in 1.31 (December 26, 2026):
 - `Play Deadlocked.cmd` backs up your saves each time.
 - Online co-op for two players, each with a full screen of their own: see "Play co-op online".
 - GAME SETTINGS has PC SETTINGS (resolution, vsync, picture, controls, mods), the same menu as the ~ key.
-- The MULTIPLAYER menu no longer stays black.
+- The MULTIPLAYER menu no longer stays black, and a local match starts. Known faults there: a leftover highlight bar in the lobby
+  and no display of health and ammo in the match.
 - GAME SETTINGS has ENHANCED GRAPHICS (modern shadows and ambient occlusion). Turning it on starts the game again with
   Vulkan, on the graphics card with the most memory; turning it off is instant. It takes the place of SOUND (stereo or mono).
 - ENHANCED GRAPHICS has bounced light and reflections as well, once the levels' lighting is prepared from your own disc:
@@ -38,6 +40,20 @@ New in 1.31 (December 26, 2026):
   light is set so that the picture is about as bright as the original's. The first start after an update takes about half a minute
   longer, once, while the graphics card's programs are made.
 - A PCSX2 texture pack in `mods/enhanced-textures` has its own switch, "Enhanced textures", in the Mods tab: it works while you play, with a pause of about 2 seconds. No pack is included.
+
+New on December 27, 2026 (press ~ for the menu):
+
+- **Surface detail** and an **Ultra** preset (Enhanced tab): relief and shine on walls, floors, armor and enemies, worked out from
+  the game's own textures.
+- Dark places in Catacrom, Torval and the control level are as readable with ENHANCED GRAPHICS on as with it off.
+- **Enhanced sound**, on this menu and below ENHANCED GRAPHICS in GAME SETTINGS: deeper bass, clearer highs and a wider stage.
+- **Fast loading** (Game tab): a trip to another planet takes about 3 seconds instead of 9, and the pause when a level's lighting
+  arrives is gone.
+- **Responsive controls** is on for new settings: a button reaches the game about 15 ms sooner.
+- **Adaptive triggers** (Controls tab) for the PS5 DualSense. Not tested with a real controller yet.
+- Your own replacement movies: `data/movies/<sector>.mp4`. The log names each movie's sector. Not tested in a full game yet.
+- Fixed: empty message boxes and a black shape over the player in multiplayer, two wrong pictures in split-screen co-op, a start on
+  a level that is not on the disc, and a crash when the game was closed during a flight.
 
 ## You need
 

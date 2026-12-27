@@ -107,7 +107,7 @@ static void record_frame(gaddr cursor, const uint8_t* rgba, int width, int heigh
 }
 
 static void movie_overlay(const uint8_t* rgba, int width, int height, int blanks) {
-    if (width <= 0 || height <= 0 || width > 1024 || height > 1024) {
+    if (width <= 0 || height <= 0 || width > 3840 || height > 2160) {
         return;
     }
     int is_exe = 0;

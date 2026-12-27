@@ -900,6 +900,9 @@ void configure_level_shadows(SceneRenderState& owner, int level);
 // flight between planets reads its destination's while it plays (frontend/world.cpp).
 void preload_level(int number);
 
+// Waits for the level reads on other threads, before the program closes (frontend/world.cpp).
+void finish_level_reads();
+
 // The sky sprites the game drew since the last frame, as effect quads seen from `state`'s camera,
 // put first among the frame's effect quads: drawn behind everything (frontend/world.cpp).
 void sky_sprite_quads(const host::GameState& state);

@@ -36,6 +36,7 @@
 #ifdef OPENRAC_FRONTEND
 #include <SDL3/SDL_timer.h>
 
+#include "audio/enhancer.h"
 #include "audio/limiter.h"
 #include "audio/ui_sounds.h"
 #ifdef OPENRAC_VOICE
@@ -346,6 +347,9 @@ void mix_output(std::span<std::int16_t> samples) {
     static audio::Limiter limiter;
     mix.resize(samples.size());
     openrac_sound_render_float(mix.data(), mix.size() / 2);
+    // "Enhanced sound": the game's sound made fuller, the menu's own tones as they are.
+    static audio::Enhancer enhancer;
+    enhancer.process(mix, settings::get().enhanced_sound);
     audio::ui_sounds::mix(std::span<float>(mix));
 
     // The player's volume, before the limiter so that a quieter output is never limited.

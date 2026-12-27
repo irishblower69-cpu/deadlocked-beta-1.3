@@ -217,7 +217,7 @@ public:
     virtual void set_coverage_view(std::optional<bool> /*shown*/) {}
 
     // Turns probe lighting on or off and sets its multiplier.
-    virtual void set_lighting(bool enabled, float multiplier) = 0;
+    virtual void set_lighting(bool enabled, float multiplier, float light_floor) = 0;
 
     // Switches authored appearance independently of probe availability.
     virtual void set_material_overrides(bool enabled) = 0;

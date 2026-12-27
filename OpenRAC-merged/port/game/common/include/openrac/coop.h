@@ -30,6 +30,9 @@ void openrac_coop_menu(int what);
 /* Enhanced graphics for the game's own menu (debug/menu_coop.cpp): whether they are drawn now, whether
  * switching them on needs the game started again, and the switch, which does that by itself. */
 int openrac_enhanced_on(void);
+/* "Enhanced sound" (settings.h): whether it is on, and its switch. */
+int openrac_enhanced_sound(void);
+void openrac_enhanced_sound_switch(void);
 int openrac_enhanced_needs_restart(void);
 void openrac_enhanced_switch(void);
 

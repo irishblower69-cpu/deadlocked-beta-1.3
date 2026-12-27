@@ -217,6 +217,8 @@ constexpr SweepStep kSweep[] = {
      [](settings::Settings& g) { g.effects_detail = renderer::render_opt::EffectsDetail::High; }},
     {"as set, effects detail low",
      [](settings::Settings& g) { g.effects_detail = renderer::render_opt::EffectsDetail::Low; }},
+    {"preset ultra",
+     [](settings::Settings& g) { g.apply_enhanced_preset(settings::EnhancedPreset::Ultra); }},
     {"preset cinematic",
      [](settings::Settings& g) { g.apply_enhanced_preset(settings::EnhancedPreset::Cinematic); }},
     {"preset balanced",

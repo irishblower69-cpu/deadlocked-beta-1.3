@@ -32,6 +32,7 @@ void Settings::reset_enhanced() {
     bounced_light = defaults.bounced_light;
     reflection_probes = defaults.reflection_probes;
     modern_water = defaults.modern_water;
+    surface_detail = defaults.surface_detail;
     shadow_quality = defaults.shadow_quality;
     shadow_filter = defaults.shadow_filter;
     early_lighting_quality = defaults.early_lighting_quality;
@@ -72,7 +73,7 @@ struct PresetValues {
     // Each is the Settings member of its name or the one it stands for (render_scale,
     // temporal_quality, shadow_quality, shadow_filter, gtao_settings.quality, motion_blur,
     // texture_filter, effects_detail, bounced_light, agx_preview, gtao, modern_water,
-    // reflection_probes).
+    // reflection_probes, early_lighting_quality).
     int render_scale;
     renderer::TemporalQuality temporal;
     renderer::ShadowQuality shadows;
@@ -86,9 +87,10 @@ struct PresetValues {
     bool ambient_occlusion;
     bool water;
     bool reflections;
+    renderer::EarlyLightingQuality early;
 };
 
-// Classic, Balanced and Cinematic, in EnhancedPreset's order; render scales in percent. Classic
+// Classic, Balanced, Cinematic and Ultra, in EnhancedPreset's order; render scales in percent. Classic
 // draws every pixel with no upscaler and keeps the game's own light and colours, with sun shadows
 // and ambient occlusion drawn over the world: without the probes, the world needs no depth
 // prepass, and it needs no lighting bake.
@@ -105,7 +107,8 @@ constexpr PresetValues kPresets[] = {
      false,
      true,
      false,
-     false},
+     false,
+     renderer::EarlyLightingQuality::Normal},
     {100,
      renderer::TemporalQuality::Balanced,
      renderer::ShadowQuality::Medium,
@@ -118,7 +121,8 @@ constexpr PresetValues kPresets[] = {
      true,
      true,
      true,
-     false},
+     false,
+     renderer::EarlyLightingQuality::Normal},
     {100,
      renderer::TemporalQuality::Quality,
      renderer::ShadowQuality::High,
@@ -131,8 +135,42 @@ constexpr PresetValues kPresets[] = {
      true,
      true,
      true,
-     true},
+     true,
+     renderer::EarlyLightingQuality::Normal},
+    {100,
+     renderer::TemporalQuality::NativeAA,
+     renderer::ShadowQuality::High,
+     renderer::ShadowFilter::Soft,
+     renderer::GtaoQuality::Quality,
+     true,
+     renderer::TextureFilter::EdgeAware,
+     renderer::render_opt::EffectsDetail::High,
+     true,
+     true,
+     true,
+     true,
+     true,
+     renderer::EarlyLightingQuality::High},
 };
+
+// What Ultra sets beyond the options every preset has. Leaving Ultra for another preset puts them
+// back to a new file's; the other presets do not touch them otherwise.
+constexpr int kUltraAnisotropy = 16;
+constexpr int kUltraSurfaceDetail = 3;
+constexpr float kUltraBloom = 0.35f;  // a soft glow round lamps, shots and lava
+
+void set_ultra_extras(Settings& s, bool ultra) {
+    const Settings defaults;
+
+    s.gtao_settings.half_resolution = !ultra && defaults.gtao_settings.half_resolution;
+    s.anisotropy = ultra ? kUltraAnisotropy : defaults.anisotropy;
+    s.surface_detail = ultra ? kUltraSurfaceDetail : defaults.surface_detail;
+    s.bloom = defaults.bloom;
+    if (ultra) {
+        s.bloom.enabled = true;
+        s.bloom.strength = kUltraBloom;
+    }
+}
 
 // Returns whether `settings` has the preset's options other than the render scale and detail.
 bool matches_preset_quality(const Settings& settings, const PresetValues& values) {
@@ -144,7 +182,8 @@ bool matches_preset_quality(const Settings& settings, const PresetValues& values
            && settings.bounced_light == values.bounced_light
            && settings.agx_preview == values.colour_correction
            && settings.gtao == values.ambient_occlusion && settings.modern_water == values.water
-           && settings.reflection_probes == values.reflections;
+           && settings.reflection_probes == values.reflections
+           && settings.early_lighting_quality == values.early;
 }
 
 // The options of the presets a file from before effects_detail could hold (Low, Medium and High,
@@ -199,6 +238,10 @@ void Settings::apply_enhanced_preset(EnhancedPreset preset) {
         return;
     }
 
+    if (preset == EnhancedPreset::Ultra || enhanced_preset() == EnhancedPreset::Ultra) {
+        set_ultra_extras(*this, preset == EnhancedPreset::Ultra);
+    }
+
     const PresetValues& values = kPresets[static_cast<int>(preset)];
 
     render_scale = values.render_scale;
@@ -217,15 +260,10 @@ void Settings::apply_enhanced_preset(EnhancedPreset preset) {
     if (preset == EnhancedPreset::Classic) {
         draw_distance = 100;
     }
-    early_lighting_quality = renderer::EarlyLightingQuality::Normal;
+    early_lighting_quality = values.early;
 }
 
 EnhancedPreset Settings::enhanced_preset() const {
-    // Every preset sets early lighting to Normal, so any other quality is a mix of the player's.
-    if (early_lighting_quality != renderer::EarlyLightingQuality::Normal) {
-        return EnhancedPreset::Custom;
-    }
-
     // The first preset whose options all match names the mix.
     for (int n = 0; n < static_cast<int>(EnhancedPreset::Custom); ++n) {
         const PresetValues& values = kPresets[n];
@@ -792,6 +830,16 @@ bool read_key(const std::string& key, const std::string& value, Settings& s, Fil
         seen.has_reflection_probes = true;
     } else if (key == "modern_water") {
         known = parse_bool(value, s.modern_water);
+    } else if (key == "surface_detail") {
+        const char* const end = value.data() + value.size();
+        int step = 0;
+        const auto read = std::from_chars(value.data(), end, step);
+        known = read.ec == std::errc() && read.ptr == end && step >= 0 && step < kSurfaceDetailSteps;
+        if (known) {
+            s.surface_detail = step;
+        }
+    } else if (key == "fog") {
+        known = parse_bool(value, s.fog);
     } else if (key == "texture_pack") {
         known = parse_bool(value, s.texture_pack);
     } else if (key == "own_texture_pack") {
@@ -984,6 +1032,8 @@ bool read_key(const std::string& key, const std::string& value, Settings& s, Fil
         if (!seen.has_menu_button && !value.empty() && value != "leftstick") {
             s.menu_bar_button = value;
         }
+    } else if (key == "enhanced_sound") {
+        known = parse_bool(value, s.enhanced_sound);
     } else if (key == "mute_unfocused") {
         known = parse_bool(value, s.mute_unfocused);
     } else if (key == "photo_metadata") {
@@ -1012,6 +1062,8 @@ bool read_key(const std::string& key, const std::string& value, Settings& s, Fil
         known = parse_bool(value, s.low_latency_frames);
     } else if (key == "fresh_input" || key == "camera_latch") {
         // Old switches merged into responsive_controls: dropped, so it starts off.
+    } else if (key == "fast_loading") {
+        known = parse_bool(value, s.fast_loading);
     } else if (key == "skip_cutscenes") {
         known = parse_bool(value, s.skip_cutscenes);
     } else if (key == "expanded_cutscenes") {
@@ -1298,6 +1350,8 @@ void write_picture_lighting(std::ostream& out, const Settings& s) {
         << "bounced_light = " << (s.bounced_light ? 1 : 0) << "\n"
         << "reflection_probes = " << (s.reflection_probes ? 1 : 0) << "\n"
         << "modern_water = " << (s.modern_water ? 1 : 0) << "\n"
+        << "surface_detail = " << s.surface_detail << "\n"
+        << "fog = " << (s.fog ? 1 : 0) << "\n"
         << "texture_pack = " << (s.texture_pack ? 1 : 0) << "\n"
         << "own_texture_pack = " << (s.own_texture_pack ? 1 : 0) << "\n"
         << "pcsx2_pack_background = " << (s.pcsx2_pack_background ? 1 : 0) << "\n"
@@ -1439,6 +1493,7 @@ void write_settings(std::ostream& out, const Settings& s) {
         << "menu_bar_key = " << s.menu_bar_key << "\n"
         << "texture_pack_key = " << s.texture_pack_key << "\n"
         << "menu_button = " << s.menu_bar_button << "\n"
+        << "enhanced_sound = " << (s.enhanced_sound ? 1 : 0) << "\n"
         << "mute_unfocused = " << (s.mute_unfocused ? 1 : 0) << "\n"
         << "photo_metadata = " << (s.photo_metadata ? 1 : 0) << "\n"
         << "photo_size = " << s.photo_size << "\n"
@@ -1448,6 +1503,7 @@ void write_settings(std::ostream& out, const Settings& s) {
         << "active_distance = " << (s.original_active_distance ? "original" : "match") << "\n"
         << "responsive_controls = " << (s.responsive_controls ? 1 : 0) << "\n"
         << "low_latency_frames = " << (s.low_latency_frames ? 1 : 0) << "\n"
+        << "fast_loading = " << (s.fast_loading ? 1 : 0) << "\n"
         << "skip_cutscenes = " << (s.skip_cutscenes ? 1 : 0) << "\n"
         << "expanded_cutscenes = " << (s.expanded_cutscenes ? 1 : 0) << "\n"
         << "volume = " << s.volume << "\n"

@@ -247,6 +247,17 @@ void test_enhanced_presets() {
         CHECK(s.early_lighting_quality == renderer::EarlyLightingQuality::Normal);
     }
 
+    // Ultra's extras come with it and leave with it.
+    s.apply_enhanced_preset(settings::EnhancedPreset::Ultra);
+    CHECK(s.enhanced_preset() == settings::EnhancedPreset::Ultra);
+    CHECK(s.surface_detail == 3);
+    CHECK(s.anisotropy == 16);
+    s.apply_enhanced_preset(settings::EnhancedPreset::Cinematic);
+    CHECK(s.enhanced_preset() == settings::EnhancedPreset::Cinematic);
+    CHECK(s.surface_detail == settings::Settings{}.surface_detail);
+    CHECK(s.anisotropy == settings::Settings{}.anisotropy);
+    s.gtao_settings.half_resolution = false;  // the player's own, for the check below
+
     s.apply_enhanced_preset(settings::EnhancedPreset::Classic);
     CHECK(s.temporal_quality == renderer::TemporalQuality::Off);
     CHECK(s.shadow_quality == renderer::ShadowQuality::Medium);
@@ -970,6 +981,8 @@ std::vector<std::string> picture_keys() {
         "bounced_light",
         "reflection_probes",
         "modern_water",
+        "surface_detail",
+        "fog",
         "texture_pack",
         "own_texture_pack",
         "pcsx2_pack_background",
@@ -1017,6 +1030,7 @@ void test_a_default_save_writes_its_keys_in_order(const std::filesystem::path& f
          "menu_bar_key",
          "texture_pack_key",
          "menu_button",
+         "enhanced_sound",
          "mute_unfocused",
          "photo_metadata",
          "photo_size",
@@ -1026,6 +1040,7 @@ void test_a_default_save_writes_its_keys_in_order(const std::filesystem::path& f
          "active_distance",
          "responsive_controls",
          "low_latency_frames",
+         "fast_loading",
          "skip_cutscenes",
          "expanded_cutscenes",
          "volume",
@@ -1483,7 +1498,7 @@ void test_dropped_keys_are_left_out_of_a_save(const std::filesystem::path& file)
         "movie_standard_aspect = 1\noriginal_lod = 1\nmenu_bar = 0\nrim_light = 1\n"
         "rim_light_strength = 9\nprobe_lighting = 0\n"
     );
-    CHECK(!s.responsive_controls);
+    CHECK(s.responsive_controls);
     CHECK(s.draw_distance == defaults.draw_distance && s.aspect == defaults.aspect);
     CHECK(s.enhanced_graphics == defaults.enhanced_graphics);
     settings::save();

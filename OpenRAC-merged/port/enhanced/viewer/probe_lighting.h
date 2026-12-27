@@ -50,6 +50,22 @@ const std::filesystem::path& probe_root();
 void set_probe_background_load(bool background);
 
 // A level's bake as read and verified away from the rendering thread, before its upload.
+// The depth map of one volume as the graphics card takes it, with each probe's range.
+struct ProbeDepthPlane {
+    std::vector<std::uint8_t> bytes;
+    std::vector<std::array<float, 4>> ranges;
+};
+
+// Decodes a volume's depth map. Slow (every texel is worked out), so a read does it on its own thread.
+ProbeDepthPlane decode_depth_plane(const lighting::ProbeVolume& volume);
+
+// Where each capture goes in the atlas (ProbeBricks::coherent_atlas_tiles), and for which atlas.
+struct ProbeAtlasTiles {
+    std::size_t first = 0, total = 0;
+    unsigned width = 0;
+    std::vector<std::uint32_t> tiles;
+};
+
 struct ProbeBakeRead {
     std::string path;  // The sparse grid's file; its folder holds the companion files.
     lighting::ProbeActivation expected;         // Activation the bake was made for.
@@ -60,7 +76,11 @@ struct ProbeBakeRead {
     std::vector<lighting::ProbeVolume> regions;        // The dense regions.
     lighting::ProbeBricks bricks;                      // Optional lookup over the final atlas.
     std::optional<lighting::ProbeVolume> free_captures;  // Dedicated atlas for free-only lookup.
+    // The depth maps, decoded: the sparse volume's, then those of the captures the atlas takes.
+    std::vector<ProbeDepthPlane> depth_planes;
+    ProbeAtlasTiles atlas_tiles;                       // The captures' places, worked out ahead.
     std::optional<std::uint64_t> environment_gi_hash;  // GI hash the reflections must match.
+    std::optional<lighting::EnvironmentAsset> environment;  // The reflections, unpacked.
     double seconds = 0;                                // How long the read took.
     std::string error;  // Why the bake was refused; nothing else is set then.
 };
@@ -161,6 +181,7 @@ public:
     std::optional<lighting::Float3> runtime_sunlight_colour;  // Sun colour set at run time.
     bool enabled = true;                                      // False to turn probe lighting off.
     float gi_multiplier = 1.0f;                               // Scale on the probe light.
+    float light_floor = 0;  // Least share of the game's own light a surface keeps.
     bool reflections = true;                                  // False to leave the captures out.
     float normal_bias = 0.5f;               // Offsets along the normal and towards the eye.
     float view_bias = 0.5f;                 // See `normal_bias`.
@@ -224,8 +245,14 @@ private:
         bool last_atlas_only,
         const lighting::ProbeBricks* bricks = nullptr
     );
+    // The depth maps the background read decoded, while its upload runs; empty otherwise.
+    std::span<const ProbeDepthPlane> m_ready_depth;
+    const ProbeAtlasTiles* m_ready_tiles = nullptr;  // Likewise the captures' places.
+    // Reads and verifies a bake, and prepares its upload; for any thread.
+    static ProbeBakeRead prepared(ProbeBakeRead read);
     // Loads the optional medial axis and area light reports beside the bake at `path`.
     void load_overlays(const std::string& path);
+    std::string m_overlays_path;  // The bake whose debug views were not asked for yet.
     // Packs the look `regions` into the uniform array.
     void read_look_regions(const std::vector<ProbeLookRegion>& regions);
     // Applies the starting view and sphere settings of OPENRAC_PROBE_VIEW, OPENRAC_PROBE_BACKLIGHT

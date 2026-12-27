@@ -191,6 +191,10 @@ public:
     // How much brighter the bounced light is drawn than it was baked (1: as baked).
     [[nodiscard]] virtual float bounced_light_gain(int /*level*/) const { return 1; }
 
+    // The least share of its own light a surface keeps under the baked light (0: none), for rooms whose
+    // lamps the bake does not have.
+    [[nodiscard]] virtual float light_floor(int /*level*/) const { return 0; }
+
     // Cloud shadows are opt-in per level.
     [[nodiscard]] virtual renderer::CloudShadowSettings cloud_shadow_defaults(int /*level*/) const {
         return {};

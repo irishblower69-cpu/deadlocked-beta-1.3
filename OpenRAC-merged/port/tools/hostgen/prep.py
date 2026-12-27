@@ -645,9 +645,22 @@ def unalias(text: str, aliases: dict[str, str]) -> str:
     return _ALIAS_TOKEN.sub(one, text)
 
 
+# An asm statement with one vector in and out and vu0_float_here(...) as its only input.
+_HERE_OPERAND = re.compile(
+    r'(__asm__\("[^"\n]*"\s*:\s*"\+j"\(\w+\)\s*:\s*"j"\()vu0_float_here\(([^()\n]*)\)(\)\);)')
+
+
+def name_here_operands(text: str) -> str:
+    """vu0_float_here(value), a macro that makes a vector, given straight to an asm as its operand: Clang takes
+    only a variable there and refused the statement, which became a stub (the models of Deadlocked's multiplayer
+    menu stood at 0, 0, 0 on a wide picture). The value goes into a variable first, on the same line."""
+    return _HERE_OPERAND.sub(r"{ vu0_q here_ = vu0_float_x(\2); \1here_\3 }", text)
+
+
 def prepare(text: str) -> str:
     """The decompilation's C text with every fix this module makes, in order, for Clang and
     hostgen."""
+    text = name_here_operands(text)
     text = vu0_register_operands(rename_va_builtins(own_va_list(name_lvalue_casts(name_wide_casts(name_cast_records(expand_cast_macros(widen_long(split_multiline_strings(blank_file_scope_asm(without_disc_values(text)))))))))))
     return vu0_register_clobbers(text)
 

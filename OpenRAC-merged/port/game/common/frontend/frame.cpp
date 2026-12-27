@@ -1806,7 +1806,8 @@ struct ListDecoder {
 
         // A fogging strip, with fog terms 0, 2 and 3 set (mask 0xD), unless the switch
         // turns fog off.
-        if (strip_fog && (vu_fog_set & 0xD) == 0xD && !strip_fog_off) {
+        if (strip_fog && (vu_fog_set & 0xD) == 0xD && !strip_fog_off
+            && settings::get().fog) {
             // UpdateViewContext's terms (renderer/world/fog.h): the slope per integer unit
             // is fog_mul over the near plane, the offset fog_add.
             const float fog_mul = std::bit_cast<float>(vu_fog[3]);
@@ -5173,6 +5174,12 @@ void give_scene_fog(const host::GameState& state) {
         fog_far = mix(fog_far, air->fog_far * 1024.0f);
         fog_near_f = mix(fog_near_f, 255.0f);
         fog_far_f = mix(fog_far_f, 255.0f * (1.0f - air->fog_thickness));
+    }
+
+    // The player turned the fog off: no fog at any depth, in the picture only.
+    if (!settings::get().fog) {
+        fog_near_f = 255.0f;
+        fog_far_f = 255.0f;
     }
 
     g->render.scene.set_fog(fog_colour, fog_near, fog_far, fog_near_f, fog_far_f);

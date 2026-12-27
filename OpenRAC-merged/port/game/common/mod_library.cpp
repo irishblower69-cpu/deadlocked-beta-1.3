@@ -31,11 +31,17 @@ namespace openrac::mods::library {
 
 void* open(const std::filesystem::path& path, std::string& error) {
     // The mod's own folder is searched for the libraries it needs, not the program's working one.
+    // A file that is no Windows library fails with an error to log, not with a box that waits for a click.
+    DWORD old_mode = 0;
+    SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &old_mode);
     HMODULE module = LoadLibraryExW(
         path.wstring().c_str(),
         nullptr,
         LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS
     );
+    const DWORD load_error = GetLastError();
+    SetThreadErrorMode(old_mode, nullptr);
+    SetLastError(load_error);
 
     // A failed load reports the system's reason, read from the last error.
     if (module == nullptr) {

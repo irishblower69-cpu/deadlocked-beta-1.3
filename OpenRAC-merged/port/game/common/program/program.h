@@ -60,6 +60,8 @@ extern bool g_reports_draws;
 // state, the mods, the debug variables), and waits for the next tick's time. Returns the field the
 // console would report, 0 or 1 by turns. Ends the program when the window closes, or at --frames.
 int end_game_tick();
+// "Fast loading": ends the fast flight, for a movie, which plays at its own speed.
+void end_fast_flight();
 
 // openrac_game_play_movie's body (game_host.h): plays the PSS movie of `bytes` bytes at sector
 // `lsn` from the player's disc image in the window, with the ADPCM channel `channel`, blocking as

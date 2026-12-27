@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 // Baked brick assets, validation, compatibility and CPU lookup.
+#include <mutex>
 #include <algorithm>
 #include <bit>
 #include <cstring>
@@ -110,8 +111,23 @@ RegionHash build_region_hash(std::span<const std::array<Word, 2>> entries) {
     return result;
 }
 
+// The last hash made is kept: a level's lookup is prepared once on the thread that reads the bake
+// and asked for again on the rendering thread, where the search took up to 0.8 seconds of a frame.
+RegionHash kept_region_hash(std::span<const std::array<Word, 2>> entries) {
+    static std::mutex lock;
+    static std::vector<std::array<Word, 2>> kept_entries;
+    static RegionHash kept;
+    const std::scoped_lock hold(lock);
+
+    if (kept.slots.empty() || !std::ranges::equal(kept_entries, entries)) {
+        kept = build_region_hash(entries);
+        kept_entries.assign(entries.begin(), entries.end());
+    }
+    return kept;
+}
+
 void append_region_hash(std::vector<Word>& words, std::span<const std::array<Word, 2>> entries) {
-    const auto hash = build_region_hash(entries);
+    const auto hash = kept_region_hash(entries);
 
     words[22] = Word(hash.seeds.size());
     words[23] = Word(hash.slots.size());

@@ -23,11 +23,15 @@ public:
     EnvironmentLighting& operator=(const EnvironmentLighting&) = delete;
     EnvironmentLighting(EnvironmentLighting&&) = delete;
     EnvironmentLighting& operator=(EnvironmentLighting&&) = delete;
-    // Missing captures are optional; stale/corrupt captures report their rejection.
+    // Reads and unpacks the captures of a bake's folder, on any thread. Throws on a corrupt file.
+    static EnvironmentAsset read(const std::filesystem::path& directory);
+    // Missing captures are optional; stale/corrupt captures report their rejection. `ready` holds
+    // captures that read() has unpacked already.
     void load(
         const std::filesystem::path& directory,
         const ProbeGrid& gi,
-        std::optional<std::uint64_t> loaded_gi_hash = std::nullopt
+        std::optional<std::uint64_t> loaded_gi_hash = std::nullopt,
+        std::optional<EnvironmentAsset> ready = std::nullopt
     );
     // Binds the captures to `shader`, or turns reflections off when not `enabled`.
     void bind(

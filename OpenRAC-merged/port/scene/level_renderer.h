@@ -356,10 +356,10 @@ public:
     }
 
     // Turns the probe lighting on or off and sets its strength.
-    void set_probe_lighting(bool enabled, float multiplier) {
+    void set_probe_lighting(bool enabled, float multiplier, float light_floor = 0) {
         // Without registered lighting there is no probe lighting to switch.
         if (m_lighting) {
-            m_lighting->set_lighting(enabled, multiplier);
+            m_lighting->set_lighting(enabled, multiplier, light_floor);
         }
     }
 
@@ -389,6 +389,10 @@ public:
     void set_gameplay_rim_lift(bool enabled, float exponent, float max_gain) {
         m_gameplay_rim_lift = {enabled ? exponent : 1.0f, max_gain};
     }
+
+    // Relief and shine from the textures (mesh.frag): the relief, the shine, how much the bounced
+    // light follows the relief, and how dark hollows get. No relief turns it all off.
+    void set_surface_detail(const std::array<float, 4>& detail) { m_surface_detail = detail; }
 
     // Sets the normal and view biases of the probe lookups, in scene units.
     void set_probe_bias(float normal, float view) {
@@ -1471,6 +1475,7 @@ private:
     // The rim light's strength and falloff, and its lift's exponent and largest gain.
     std::array<float, 2> m_gameplay_rim{0.30f, 6.46f};
     std::array<float, 2> m_gameplay_rim_lift{0.09f, 7.1f};
+    std::array<float, 4> m_surface_detail{};
     std::unique_ptr<LevelLighting> m_lighting;  // The probe and early lighting; null: none.
     // Whether the hook supported early lighting when the shaders were built.
     bool m_early_capable = false;

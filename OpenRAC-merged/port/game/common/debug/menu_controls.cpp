@@ -1187,6 +1187,10 @@ void pad_row(ControlsRow& r, Id id, const platform::PadTuning& tuning) {
             r.enabled = game_has_rumble();
             r.on = tuning.rumble.triggers;
             break;
+        // The DualSense's resistance.
+        case Id::AdaptiveTriggers:
+            r.on = tuning.rumble.adaptive;
+            break;
         // The phone vibrating too.
         case Id::RumblePhone:
             r.enabled = game_has_rumble();
@@ -1335,6 +1339,16 @@ void rumble_act(controls::Store& store, const platform::PadTuning& tuning, Id id
             if (writable(store)) {
                 store.set(
                     scope(), key_for("pad_rumble_triggers"), tuning.rumble.triggers ? "0" : "1"
+                );
+            }
+
+            break;
+        // The DualSense's resistance switch flips.
+        case Id::AdaptiveTriggers:
+            // Only on a file that can be written.
+            if (writable(store)) {
+                store.set(
+                    scope(), key_for("pad_adaptive_triggers"), tuning.rumble.adaptive ? "0" : "1"
                 );
             }
 

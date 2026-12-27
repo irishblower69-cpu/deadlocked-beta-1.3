@@ -146,7 +146,7 @@ public:
     void set_mode(int mode) override;
     void set_review_view(std::optional<int> view) override;
     void set_coverage_view(std::optional<bool> shown) override;
-    void set_lighting(bool enabled, float multiplier) override;
+    void set_lighting(bool enabled, float multiplier, float light_floor = 0) override;
     void set_material_overrides(bool enabled) override;
     void set_reflection_probes(bool enabled) override;
     void set_bias(float normal, float view) override;

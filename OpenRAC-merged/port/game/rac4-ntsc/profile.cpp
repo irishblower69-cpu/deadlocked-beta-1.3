@@ -382,6 +382,20 @@ public:
         }
     }
 
+    // Places lit by lamps the bake has no light from came out black: the control level's halls (15), the
+    // ground of Catacrom's valley (2) and Torval's works (10). Measured with the picture's mean brightness
+    // against the game's own light.
+    [[nodiscard]] float light_floor(int level) const override {
+        switch (level % 20) {
+        case 2:
+        case 10:
+        case 15:
+            return 0.9f;
+        default:
+            return 0.25f;
+        }
+    }
+
     host::GameState read_state(std::span<const std::uint8_t> ram, int /*level*/) const override {
         return read_game_state(ram, addresses(), class_tables());
     }

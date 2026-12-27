@@ -4480,6 +4480,14 @@ void LevelScene::set_step_state(const VisibleLayer& drawn, VisibleStep& step) co
     }
 
     glUniform2f(program.uniform("gameplay_rim_parameters"), m_gameplay_rim[0], m_gameplay_rim[1]);
+    glUniform1i(program.uniform("surface_detail_enabled"), m_surface_detail[0] > 0 ? 1 : 0);
+    glUniform4f(
+        program.uniform("surface_detail"),
+        m_surface_detail[0],
+        m_surface_detail[1],
+        m_surface_detail[2],
+        m_surface_detail[3]
+    );
 }
 
 // Records a prepared step through the colour graph with its declared inputs.

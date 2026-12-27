@@ -70,6 +70,7 @@
 #include "program/program.h"
 
 #ifdef OPENRAC_FRONTEND
+#include <SDL3/SDL_messagebox.h>
 #include <SDL3/SDL_misc.h>
 
 #include "built_in_mods.h"
@@ -932,6 +933,14 @@ void load_mods() {
             return openrac_game_player != nullptr ? openrac_game_player() : std::uint32_t{0};
         };
         game.function = [](const char* name) {
+            // The function sandbox (game-tests) calls the game by address, in the loaded level.
+            const std::string_view asked(name);
+            if (asked == "openrac_guest_call_regs") {
+                return reinterpret_cast<void*>(openrac_guest_call_regs);
+            }
+            if (asked == "openrac_guest_function_name") {
+                return reinterpret_cast<void*>(openrac_guest_function_name);
+            }
             return reinterpret_cast<void*>(openrac_guest_function_named(name));
         };
         game.sync = sync_dll_mods;
@@ -1404,6 +1413,54 @@ void start_sound() {
     }
 }
 
+// Deadlocked started straight into a level the disc does not have (--level 3) stops here with the
+// levels there are, before any window: the game itself would look for the level's program and crash.
+void check_start_level() {
+    const int level = openrac_game_start_level;
+
+    if (level <= 0 || std::string_view(openrac_game.game) != "rac4") {
+        return;
+    }
+
+    const fs::path levels = g_options.levels.empty() ? default_levels(g_options.data)
+                                                     : levels_or_flat(g_options.levels);
+    const std::string name = std::format("level_{:02}", level);
+    // The ship's trip between levels: a folder of its models, with no program to play.
+    const bool trip = level == 97;
+    std::error_code none;
+
+    // Without the extracted levels there is nothing to look in; a pack may bring a level of its own.
+    if (!fs::is_directory(levels, none) || (!trip && fs::is_directory(levels / name, none))
+        || (!g_options.mods.empty() && fs::is_directory(g_options.mods / name, none))) {
+        return;
+    }
+
+    std::vector<std::string> there;
+    for (const auto& entry : fs::directory_iterator(levels, none)) {
+        const std::string folder = entry.path().filename().string();
+        if (entry.is_directory(none) && folder.starts_with("level_") && folder != "level_00"
+            && folder != "level_97") {
+            there.push_back(folder.substr(6));
+        }
+    }
+    std::sort(there.begin(), there.end());
+    std::string list;
+    for (const std::string& number : there) {
+        list += (list.empty() ? "" : " ") + number;
+    }
+    const std::string what =
+        std::format("There is no level {} on the disc. The levels are: {}", level, list);
+
+    log::error("{}", what);
+#ifdef OPENRAC_FRONTEND
+    // A scripted run (OPENRAC_HIDDEN) has nobody to press OK.
+    if (std::getenv("OPENRAC_HIDDEN") == nullptr) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Ratchet: Deadlocked", what.c_str(), nullptr);
+    }
+#endif
+    std::exit(2);
+}
+
 // Opens the window, with the settings, the texture packs, the player's controls and the sound,
 // loading the mods first when one makes the Vulkan device. True when the mods were loaded here.
 bool open_window() {
@@ -1465,6 +1522,7 @@ bool set_up_frontend() {
 
     // Only a run with a window reads the settings and sets up drawing.
     if (g_options.window) {
+        check_start_level();
         return open_window();
     }
 

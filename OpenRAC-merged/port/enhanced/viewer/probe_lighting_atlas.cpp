@@ -3,6 +3,7 @@
 //
 // Assemble and upload the probe texture atlas and brick lookup on the render thread.
 
+#include <chrono>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -39,24 +40,17 @@ constexpr std::size_t kDenseResidencyBudget = 256ull * 1024 * 1024;
 std::span<const std::uint8_t> probe_plane(
     const ProbeVolume& volume,
     unsigned map,
-    std::vector<Float2>& decoded,
+    const ProbeDepthPlane* ready,  // The volume's depth map, when a read has decoded it already.
+    ProbeDepthPlane& decoded,
     std::span<std::array<float, 4>> ranges
 ) {
     if (map == 1) {
-        decoded = decode_probe_depth_local_moment_atlas(volume, ranges);
-        auto* bytes = reinterpret_cast<std::uint8_t*>(decoded.data());
-        for (std::size_t i = 0; i < decoded.size(); ++i) {
-            const std::array<std::uint16_t, 2> packed{
-                static_cast<std::uint16_t>(
-                    std::lround(std::clamp(decoded[i][0], 0.f, 1.f) * 65535.f)
-                ),
-                static_cast<std::uint16_t>(
-                    std::lround(std::clamp(decoded[i][1] * .5f, 0.f, 1.f) * 65535.f)
-                )
-            };
-            std::memcpy(bytes + i * sizeof(packed), packed.data(), sizeof(packed));
+        if (ready == nullptr || ready->ranges.size() != ranges.size()) {
+            decoded = decode_depth_plane(volume);
+            ready = &decoded;
         }
-        return {bytes, decoded.size() * sizeof(std::uint16_t) * 2};
+        std::ranges::copy(ready->ranges, ranges.begin());
+        return ready->bytes;
     }
     if (map == 3) {
         return {reinterpret_cast<const std::uint8_t*>(ranges.data()), ranges.size_bytes()};
@@ -139,6 +133,23 @@ void pack_probe_plane(
 
 }  // namespace
 
+ProbeDepthPlane decode_depth_plane(const lighting::ProbeVolume& volume) {
+    ProbeDepthPlane plane;
+    plane.ranges.resize(volume.atlas_capacity());
+    const auto decoded = decode_probe_depth_local_moment_atlas(volume, plane.ranges);
+    plane.bytes.resize(decoded.size() * sizeof(std::uint16_t) * 2);
+    for (std::size_t i = 0; i < decoded.size(); ++i) {
+        const std::array<std::uint16_t, 2> packed{
+            static_cast<std::uint16_t>(std::lround(std::clamp(decoded[i][0], 0.f, 1.f) * 65535.f)),
+            static_cast<std::uint16_t>(
+                std::lround(std::clamp(decoded[i][1] * .5f, 0.f, 1.f) * 65535.f)
+            )
+        };
+        std::memcpy(plane.bytes.data() + i * sizeof(packed), packed.data(), sizeof(packed));
+    }
+    return plane;
+}
+
 bool ProbeLighting::upload(
     const lighting::ProbeVolume& volume, std::string& error, const lighting::ProbeVolume* dense
 ) {
@@ -159,7 +170,7 @@ struct ProbeLighting::AtlasUpload {
     std::size_t rows = 0;              // Rows of probe tiles.
     unsigned width = 0;                // Width in texels.
     std::vector<std::uint8_t> pixels;  // The map being packed.
-    std::vector<Float2> decoded;       // Local depth moments before quantization.
+    ProbeDepthPlane decoded;           // The depth map being packed, when no read made it.
     std::vector<std::array<float, 4>> depth_ranges;
     std::vector<std::uint32_t> destinations;
 };
@@ -212,6 +223,7 @@ bool ProbeLighting::upload_atlas(
 
     // A bad bake is reported as the upload's error.
     try {
+        const auto began = std::chrono::steady_clock::now();
         volume.validate();
         GLint limit = 0;
 
@@ -228,6 +240,7 @@ bool ProbeLighting::upload_atlas(
         atlas.colour_internal = lighting::probe_texture_internal(volume.colour_format);
         const auto total_regions = validate_regions(volume, regions, last_atlas_only);
 
+        const auto checked = std::chrono::steady_clock::now();
         atlas.side = volume.grid.map_resolution + 2;
         const auto probe_bytes = check_atlas_budget(volume, atlas.side, total_regions);
 
@@ -235,11 +248,18 @@ bool ProbeLighting::upload_atlas(
         atlas.width = m_atlas_tiles_x * atlas.side;
         atlas.depth_ranges.resize(volume.atlas_capacity() + total_regions);
         if (bricks) {
-            atlas.destinations = bricks->coherent_atlas_tiles(
-                volume.atlas_capacity(), volume.atlas_capacity() + total_regions, m_atlas_tiles_x
-            );
+            const auto first = volume.atlas_capacity();
+            const auto total = first + total_regions;
+            if (m_ready_tiles && m_ready_tiles->first == first && m_ready_tiles->total == total
+                && m_ready_tiles->width == m_atlas_tiles_x) {
+                atlas.destinations = m_ready_tiles->tiles;
+            } else {
+                atlas.destinations = bricks->coherent_atlas_tiles(first, total, m_atlas_tiles_x);
+            }
         }
+        const auto placed = std::chrono::steady_clock::now();
         upload_maps(volume, atlas);
+        const auto mapped = std::chrono::steady_clock::now();
         m_grid = volume.grid;
         seed_early_ambient(volume);
         report_upload(volume, atlas, probe_bytes);
@@ -249,6 +269,16 @@ bool ProbeLighting::upload_atlas(
         if (!m_brick_buffer) {
             list_spheres(volume, regions);
         }
+        const auto ms = [](auto from, auto to) {
+            return std::chrono::duration<double, std::milli>(to - from).count();
+        };
+        log::info(
+            "probe GI: check {:.0f} ms, places {:.0f} ms, maps {:.0f} ms, lookup {:.0f} ms",
+            ms(began, checked),
+            ms(checked, placed),
+            ms(placed, mapped),
+            ms(mapped, std::chrono::steady_clock::now())
+        );
 
         return true;
 #if defined(OPENRAC_VULKAN)
@@ -369,8 +399,15 @@ void ProbeLighting::upload_map(
         map == 0 && volume.colour_format != lighting::ProbeTextureFormat::R11G11B10;
     const unsigned block = map_block(compressed_colour, volume.colour_format);
     const unsigned scale = map >= 2 ? 1 : side;
+    const auto ready = [&](std::size_t at) {
+        return at < m_ready_depth.size() ? &m_ready_depth[at] : nullptr;
+    };
     const auto base_plane = probe_plane(
-        volume, map, atlas.decoded, std::span(atlas.depth_ranges).first(volume.atlas_capacity())
+        volume,
+        map,
+        ready(0),
+        atlas.decoded,
+        std::span(atlas.depth_ranges).first(volume.atlas_capacity())
     );
     const auto tile_bytes = base_plane.size() / volume.atlas_capacity();
     auto& pixels = atlas.pixels;
@@ -394,10 +431,12 @@ void ProbeLighting::upload_map(
 
     // Hash entries address their capture tiles directly, so every capture is resident.
     std::size_t offset = volume.atlas_capacity();
+    std::size_t number = 0;
     for (const auto& source : atlas.regions) {
         const auto plane = probe_plane(
             source,
             map,
+            ready(++number),
             atlas.decoded,
             std::span(atlas.depth_ranges).subspan(offset, source.atlas_capacity())
         );
@@ -534,7 +573,18 @@ void ProbeLighting::upload_read(ProbeBakeRead& read) {
         bytes + (read.free_captures ? read.free_captures->gpu_bytes.size() : 0)
     );
 #endif
+    const auto began = std::chrono::steady_clock::now();
     std::string error;
+    m_ready_depth = read.depth_planes;
+    m_ready_tiles = &read.atlas_tiles;
+    // Cleared however the upload ends: both go with the read.
+    const struct Forget {
+        ProbeLighting& self;
+        ~Forget() {
+            self.m_ready_depth = {};
+            self.m_ready_tiles = nullptr;
+        }
+    } forget{*this};
     if (!read.bricks.words.empty()) {
         // Standalone and imported lookup records both address a resident capture atlas.
         const auto captures =
@@ -548,16 +598,29 @@ void ProbeLighting::upload_read(ProbeBakeRead& read) {
     }
     read.regions.clear();
     read.free_captures.reset();
+    const auto atlas = std::chrono::steady_clock::now();
     // Reflections load only when their GI hash was worked out.
     if (read.environment_gi_hash) {
-        m_environment
-            .load(std::filesystem::path(path).parent_path(), volume.grid, read.environment_gi_hash);
+        m_environment.load(
+            std::filesystem::path(path).parent_path(),
+            volume.grid,
+            read.environment_gi_hash,
+            std::move(read.environment)
+        );
     } else {
         m_environment.release();
     }
+    const auto reflections = std::chrono::steady_clock::now();
 #if defined(OPENRAC_VULKAN)
     staging.finish();
 #endif
+    const auto ms = [](auto from, auto to) { return std::chrono::duration<double, std::milli>(to - from).count(); };
+    log::info(
+        "probe GI: atlas {:.0f} ms, reflections {:.0f} ms, copy {:.0f} ms",
+        ms(began, atlas),
+        ms(atlas, reflections),
+        ms(reflections, std::chrono::steady_clock::now())
+    );
 }
 
 void ProbeLighting::upload_bricks(

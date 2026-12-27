@@ -34,6 +34,7 @@ extern "C" int openrac_turbo;
 #include "frontend.h"
 #include "game/common/frontend/touch_controls.h"
 #include "media/movie.h"
+#include "program/hd_movie.h"
 #include "platform/audio.h"
 #include "settings.h"
 #endif
@@ -201,6 +202,7 @@ struct MoviePlaying {
 // A movie as it plays: what it reads, where its sound goes, and what it has shown.
 struct MovieRun {
     media::MoviePlayer& player;     // The movie; play_movie owns it.
+    HdMovie* hd;                    // The player's replacement (hd_movie.h), or null.
     platform::AudioOutput* output;  // The sound device, or null for a silent movie.
     std::uint32_t lsn;              // The movie's sector, for the log.
     int start_skips;                // Non-zero when Start skips the movie.
@@ -218,6 +220,15 @@ struct MovieRun {
     std::uint16_t previous = 0xFFFF;  // no button held; the pad's bits are 0 when pressed
 };
 
+// Hands out the next of the sound, the replacement's when there is one.
+void read_sound(MovieRun& run, std::span<std::int16_t> samples) {
+    if (run.hd != nullptr) {
+        run.hd->read_audio(samples);
+    } else {
+        run.player.read_audio(samples);
+    }
+}
+
 // Fills the device's reserve of sound up again, at the volume the player set, and counts what it
 // has played. False when the device does not take the sound.
 bool top_up_sound(MovieRun& run) {
@@ -229,7 +240,7 @@ bool top_up_sound(MovieRun& run) {
 
     // Past the end of the audio stream this is silence, which keeps the clock going while the
     // video plays on.
-    run.player.read_audio(samples);
+    read_sound(run, samples);
 
     // The dump has the sound as the player hears it.
     if (const float gain = settings::output_gain(); gain < 1.0f) {
@@ -264,7 +275,7 @@ void hear_and_pick(MovieRun& run) {
             run.samples.data(), static_cast<std::size_t>(platform::kAudioRate / run.rate) * 2
         );
 
-        run.player.read_audio(samples);
+        read_sound(run, samples);
         dump_movie_audio(samples);
         run.clock.silent_blank();
     } else if (!top_up_sound(run)) {
@@ -272,6 +283,11 @@ void hear_and_pick(MovieRun& run) {
     }
 
     run.heard = static_cast<double>(run.clock.heard()) / platform::kAudioRate;
+    // A replacement's pictures are taken as they are drawn (draw_blank).
+    if (run.hd != nullptr) {
+        return;
+    }
+
     auto frame = run.player.frame_at(run.heard);
 
     // No new picture yet keeps the last one up.
@@ -283,20 +299,38 @@ void hear_and_pick(MovieRun& run) {
 // Draws the picture shown, by the game or in the window, and runs or paces the blank of a game
 // that draws it. Leaves the program when the window was closed.
 void draw_blank(MovieRun& run) {
-    // Nothing is drawn before the first picture is decoded.
-    if (run.shown) {
+    int width = 0;
+    int height = 0;
+
+    if (run.hd != nullptr) {
+        const std::vector<std::uint8_t>& picture = run.hd->picture_at(run.heard);
+
+        if (!picture.empty()) {
+            run.rgba = picture;
+            width = run.hd->width();
+            height = run.hd->height();
+        }
+    } else if (run.shown) {
         media::frame_to_rgba(*run.shown, run.rgba);
+        width = int(run.shown->width);
+        height = int(run.shown->height);
+    }
+
+    const bool picture = width > 0;
+
+    // Nothing is drawn before the first picture is decoded.
+    if (picture) {
 
         // The game draws the picture itself, or the window shows it; a closed window leaves.
         if (run.overlay != nullptr) {
             run.overlay(
                 run.rgba.data(),
-                int(run.shown->width),
-                int(run.shown->height),
+                width,
+                height,
                 run.clock.take_blanks()
             );
         } else if (!frontend::show_picture(
-                       run.rgba.data(), int(run.shown->width), int(run.shown->height), 0.0f
+                       run.rgba.data(), width, height, 0.0f
                    )) {
             leave();
         }
@@ -307,7 +341,7 @@ void draw_blank(MovieRun& run) {
 
     // The list the game's player sends each blank (the picture and what it draws over it), as
     // a tick of the game: end_game_tick draws it, reads the window and paces the blank.
-    if (run.overlay != nullptr && run.shown) {
+    if (run.overlay != nullptr && picture) {
         end_game_tick();
     } else if (run.overlay != nullptr) {
         // With no picture yet there is no tick to draw, so the blank is only paced.
@@ -349,7 +383,8 @@ bool start_skipped(MovieRun& run, std::uint64_t blank) {
 // run past the last picture by up to two seconds, and the last picture stays up meanwhile
 // (measured: rac2 NTSC movies).
 bool movie_over(const MovieRun& run) {
-    return run.player.video_finished() && run.heard >= run.audio_end;
+    return (run.hd != nullptr ? run.hd->video_finished() : run.player.video_finished())
+           && run.heard >= run.audio_end;
 }
 
 // Plays the movie a blank at a time until it is over or Start skips it. Returns 1 when skipped, 0
@@ -447,6 +482,8 @@ int play_movie(
     }
 
     log_movie(lsn, *player);
+    end_fast_flight();
+    const std::unique_ptr<HdMovie> hd = open_hd_movie(g_options.data, lsn);
     std::unique_ptr<platform::AudioOutput> output = open_movie_sound();
 
     const int rate = tick_rate();
@@ -454,10 +491,12 @@ int play_movie(
 
     // The sound is two channels a frame at the output rate.
     const double audio_end =
-        static_cast<double>(player->movie().audio().size() / 2) / platform::kAudioRate;
+        static_cast<double>((hd ? hd->audio() : player->movie().audio()).size() / 2)
+        / platform::kAudioRate;
 
     MovieRun run{
         *player,
+        hd.get(),
         output.get(),
         lsn,
         start_skips,

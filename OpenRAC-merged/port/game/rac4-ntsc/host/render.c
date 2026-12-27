@@ -169,10 +169,15 @@ void func_L00_005AECE8(int view) {
 
 /* The glow and the other passes over a view's finished picture, from 00692B60 to 00692C40 (the boot
  * program's func_004FB860 and func_004FB940): they read the split screen's buffers, which the port does
- * not have, and came out as blocks of noise. Left out online. */
+ * not have, and came out as blocks of noise: online from the start, on one PC once the pause menu had
+ * put its pictures there. Left out with more than one view. */
+static int split_views(void) {
+    return (int)GREF(int32_t, L00(SPLIT_VIEWS)) >= 1;
+}
+
 int func_L00_00692B60__game(void);
 int func_L00_00692B60(void) {
-    if (s_own_area != 0) {
+    if (s_own_area != 0 || split_views()) {
         own_area(OPENRAC_AREA_HIDDEN);
     }
     return func_L00_00692B60__game();
@@ -181,10 +186,24 @@ int func_L00_00692B60(void) {
 int func_L00_00692C40__game(void);
 int func_L00_00692C40(void) {
     const int result = func_L00_00692C40__game();
-    if (s_own_area != 0) {
+    if (s_own_area != 0 || split_views()) {
         own_area(s_own_area);
     }
     return result;
+}
+
+/* The panels beside the two views on one PC: the views fill a wide window, and so do the panels. */
+static int s_panels_wide;
+
+static void panels_wide(int on) {
+    static const float screen[4] = {0.0f, 0.0f, SCREEN_W, SCREEN_H};
+    if (on == s_panels_wide) {
+        return;
+    }
+    s_panels_wide = on;
+    anchor_levels();
+    openrac_frame_screen(SCREEN_W, SCREEN_H);
+    openrac_frame_area(on ? OPENRAC_AREA_STRETCHED : OPENRAC_AREA_SHOWN, screen);
 }
 
 /* The number of views less one, kept back while the panels beside them are left out. */
@@ -202,6 +221,7 @@ static void give_views_back(void) {
 void func_00496A78__game(int player);
 void func_00496A78(int player) {
     give_views_back();
+    panels_wide(0);
     func_00496A78__game(player);
 }
 
@@ -215,9 +235,12 @@ int func_L00_005940A0(void) {
     if (own_view_full()) {
         s_views_kept = (int)GREF(int32_t, L00(SPLIT_VIEWS));
         GREF(int32_t, L00(SPLIT_VIEWS)) = 0;
+    } else if (split_views()) {
+        panels_wide(1);
     }
     const int result = func_L00_005940A0__game();
     give_views_back();
+    panels_wide(0);
     return result;
 }
 

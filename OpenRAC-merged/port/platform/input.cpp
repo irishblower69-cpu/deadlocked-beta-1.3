@@ -1316,6 +1316,9 @@ void Input::retarget_rumble(
         if (r.gamepad != nullptr && !kept) {
             SDL_RumbleGamepad(r.gamepad, 0, 0, 0);
             SDL_RumbleGamepadTriggers(r.gamepad, 0, 0, 0);
+            if (r.resisting) {
+                adapt_triggers(r.gamepad, false);
+            }
         }
 
         // Stop the phone's vibrator if this port played on it.
@@ -1327,6 +1330,30 @@ void Input::retarget_rumble(
         r.gamepad = now_on[p];
         r.vibrator = vibrator_on[p];
     }
+}
+
+void Input::adapt_triggers(SDL_Gamepad* g, bool on) {
+    if (g == nullptr || SDL_GetRealGamepadType(g) != SDL_GAMEPAD_TYPE_PS5) {
+        return;
+    }
+
+    // The DualSense's output report from its flags on (as SDL's own DS5EffectsState_t): the first
+    // byte says what is set (4: the right trigger, 8: the left), the triggers' effects are 11 bytes
+    // each at 10 and 21. Effect 0x25: nothing until the start position, then a wall that gives way at
+    // the end position; the positions are a bit each of 0 to 9, the strength 0 to 7.
+    std::array<std::uint8_t, 47> report{};
+    constexpr unsigned kStart = 2;
+    constexpr unsigned kEnd = 5;
+    constexpr unsigned kStrength = 4;
+
+    report[0] = 0x04 | 0x08;
+    // The triggers' two places in the report.
+    for (const std::size_t at : {std::size_t{10}, std::size_t{21}}) {
+        report[at] = on ? 0x25 : 0x05;  // 0x05: no resistance
+        report[at + 1] = on ? (1u << kStart) | (1u << kEnd) : 0;
+        report[at + 3] = on ? kStrength : 0;
+    }
+    SDL_SendGamepadEffect(g, report.data(), static_cast<int>(report.size()));
 }
 
 void Input::rumble_gamepad(
@@ -1402,6 +1429,13 @@ void Input::play_rumble() {
         Rumble& r = m_rumble[p];
         SDL_Gamepad* g = r.gamepad;
         const bool vibrator = r.vibrator;
+
+        // The player's choice for the triggers, once per change or new pad.
+        if (g != nullptr && r.resisting != tuning.adaptive) {
+            adapt_triggers(g, tuning.adaptive);
+            r.resisting = tuning.adaptive;
+        }
+
         const RumbleOutput out = r.shaper.step(command, seconds, tuning);
         const bool renew = !out.silent() && now - r.sent_ns >= kRumbleRenewNs;
 
@@ -1431,6 +1465,9 @@ void Input::stop_rumble() {
         if (r.gamepad != nullptr) {
             SDL_RumbleGamepad(r.gamepad, 0, 0, 0);
             SDL_RumbleGamepadTriggers(r.gamepad, 0, 0, 0);
+            if (r.resisting) {
+                adapt_triggers(r.gamepad, false);
+            }
         }
 
         r = Rumble{};

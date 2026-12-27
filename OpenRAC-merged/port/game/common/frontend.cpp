@@ -1277,6 +1277,7 @@ void close() {
     // Without a window there is nothing to close.
     if (g) {
         const bool finished = finish_render();
+        finish_level_reads();
 
         // Keep the mod's game-thread policy through teardown, after release_views clears it.
         const bool release_on_worker =

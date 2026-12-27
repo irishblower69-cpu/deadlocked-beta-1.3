@@ -29,6 +29,7 @@ std::atomic<int> g_asked{0};
 
 // The game's menu asked for the enhanced graphics to be switched, until the next frame.
 std::atomic<bool> g_switch_enhanced{false};
+std::atomic<bool> g_switch_sound{false};
 
 std::array<char, 80> g_address{};
 std::array<char, 16> g_code{};
@@ -137,6 +138,12 @@ void coop_menu_frame() {
         switch_enhanced();
     }
 
+    if (g_switch_sound.exchange(false)) {
+        settings::get().enhanced_sound = !settings::get().enhanced_sound;
+        settings::save();
+        s.settings_changed = true;
+    }
+
     const int asked = g_asked.exchange(0);
     if (asked == 0) {
         return;
@@ -146,6 +153,10 @@ void coop_menu_frame() {
     if (asked == OPENRAC_COOP_MENU_HOST && openrac_coop_on() == 0) {
         start::host();
     }
+}
+
+void coop_menu_ask_sound() {
+    g_switch_sound = true;
 }
 
 void coop_menu_ask(int what) {
@@ -168,4 +179,12 @@ extern "C" void openrac_enhanced_switch(void) {
 
 extern "C" void openrac_coop_menu(int what) {
     openrac::frontend::debug_overlay::coop_menu_ask(what);
+}
+
+extern "C" int openrac_enhanced_sound(void) {
+    return openrac::settings::get().enhanced_sound ? 1 : 0;
+}
+
+extern "C" void openrac_enhanced_sound_switch(void) {
+    openrac::frontend::debug_overlay::coop_menu_ask_sound();
 }

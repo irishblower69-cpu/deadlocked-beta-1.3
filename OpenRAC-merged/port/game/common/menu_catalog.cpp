@@ -61,6 +61,8 @@ constexpr Entry kEntries[] = {
      "What far things do in the picture. The game always runs as on the console. Match animates "
      "the far things the game has not woken yet, in the picture only; Original shows them "
      "standing still."},
+    {Id::Fog, Tab::Graphics, "Picture", kSwitch, kA, "Fog",
+     "The haze over the distance. Off shows far scenery clearly, unlike the console."},
     {Id::FrameRate, Tab::Graphics, "Frames", kChoice, kAG, "Frame rate",
      "Original keeps the console's rate. The others draw extra frames between the game's ticks: "
      "as fast as the display, up to a cap, or without a limit. At the game's own rate (60 on a "
@@ -114,18 +116,27 @@ constexpr Entry kEntries[] = {
     {Id::EnhancedGraphics, Tab::Enhanced, "Enhanced graphics", kSwitch, kAG, "Enable enhanced mode",
      "Bounced light, modern shadows and ambient occlusion over the original lighting. Off shows "
      "the game as the console drew it."},
+    {Id::EnhancedSound, Tab::Enhanced, "Enhanced graphics", kSwitch, kAG, "Enhanced sound",
+     "Deeper bass, clearer highs and a wider stage from the game's own sounds and music. Off plays "
+     "them as the console did."},
     {Id::EnhancedClassic, Tab::Enhanced, "Presets", kAction, kA, "Classic",
      "The game's own light, as on the console, with modern shadows. Sharp and the fastest."},
     {Id::EnhancedBalanced, Tab::Enhanced, "Presets", kAction, kA, "Balanced",
      "Bounced light with medium shadows and balanced upscaling."},
     {Id::EnhancedCinematic, Tab::Enhanced, "Presets", kAction, kA, "Cinematic",
      "Bounced light and reflections with sharp shadows and quality upscaling."},
+    {Id::EnhancedUltra, Tab::Enhanced, "Presets", kAction, kA, "Ultra",
+     "Cinematic with every pixel drawn, the finest occlusion, a soft glow round bright lights and "
+     "strong surface detail. For a fast graphics card."},
     {Id::BouncedLight, Tab::Enhanced, "Advanced", kSwitch, kA, "Bounced light",
      "Light that bounces off walls and floors. Off keeps the game's own light, as on the console."},
     {Id::ReflectionProbes, Tab::Enhanced, "Advanced", kSwitch, kA, "Reflections",
      "Chrome and glass mirror the level around them. Off keeps the game's own chrome."},
     {Id::ModernWater, Tab::Enhanced, "Advanced", kSwitch, kA, "Modern water",
      "Water with waves and ripples. Off keeps the game's own water, as on the console."},
+    {Id::SurfaceDetail, Tab::Enhanced, "Advanced", kChoice, kA, "Surface detail",
+     "Relief and shine on walls, floors, armor and enemies, worked out from their textures. Needs "
+     "bounced light."},
     {Id::ShadowQuality, Tab::Enhanced, "Advanced", kChoice, kA, "Shadow quality",
      "Off uses original shadows. Higher quality sharpens modern shadows at a higher GPU cost."},
     {Id::ShadowFilter, Tab::Enhanced, "Advanced", kChoice, kA, "Shadow filtering",
@@ -171,6 +182,9 @@ constexpr Entry kEntries[] = {
      "The game's volume, in steps of 10%. Its keys are in Controls, Hotkeys."},
     {Id::MuteInBackground, Tab::Game, "Sound", kSwitch, kD, "Mute in background",
      "Silences the game while another window has the focus."},
+    {Id::FastLoading, Tab::Game, "Cutscenes", kSwitch, kA, "Fast loading",
+     "The ship's flight to the next planet runs as fast as this PC can, so levels start sooner. Off "
+     "plays it at its own length."},
     {Id::SkipCutscenes, Tab::Game, "Cutscenes", kSwitch, kA, "Skip cutscenes",
      "Start skips a cutscene, as it does on the console once the scene has been seen."},
     {Id::ExpandedCutscenes, Tab::Game, "Cutscenes", kSwitch, kA, "Expanded cutscenes",
@@ -218,6 +232,8 @@ constexpr Entry kEntries[] = {
      "values."},
     {Id::RumbleTriggers, Tab::Controls, "Vibration", kSwitch, kA, "Vibration in the triggers",
      "Also vibrate the triggers, on controllers that have trigger motors (Xbox One and later)."},
+    {Id::AdaptiveTriggers, Tab::Controls, "Vibration", kSwitch, kA, "Adaptive triggers",
+     "L2 and R2 resist and then give way like a real trigger, on a PlayStation 5 DualSense."},
     {Id::RumblePhone, Tab::Controls, "Vibration", kSwitch, kT, "Vibrate the phone",
      "With touch controls, the phone or tablet vibrates."},
     {Id::ConnectedControllers, Tab::Controls, "Players", kPanel, kA, "Controllers connected",
@@ -368,6 +384,7 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "anisotropy",
     "draw_distance",
     "active_distance",
+    "fog",
     "frame_rate",
     "frame_cap",
     "vsync",
@@ -386,12 +403,15 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "gpu_breadcrumbs",
     "enhanced_status",
     "enhanced_graphics",
+    "enhanced_sound",
     "enhanced_classic",
     "enhanced_balanced",
     "enhanced_cinematic",
+    "enhanced_ultra",
     "bounced_light",
     "reflection_probes",
     "modern_water",
+    "surface_detail",
     "shadow_quality",
     "shadow_filter",
     "occlusion_quality",
@@ -411,6 +431,7 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "photo_mode",
     "volume",
     "mute_in_background",
+    "fast_loading",
     "skip_cutscenes",
     "expanded_cutscenes",
     "picture_bars",
@@ -427,6 +448,7 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "rumble_strength",
     "rumble_style",
     "rumble_triggers",
+    "adaptive_triggers",
     "rumble_phone",
     "connected_controllers",
     "players_reset",
@@ -442,6 +464,7 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "touch_camera_speed",
     "touch_move_controls",
     "controls_reset",
+    "online_coop",
     "multiplayer_chat",
     "debug_overlay",
     "moby_picker",
@@ -462,6 +485,8 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "file_places",
     "quit",
 };
+// A name left out moves every later one to another option.
+static_assert(kOptionNames.back() != nullptr, "kOptionNames lacks a name");
 
 const char* option_name(Id id) {
     return kOptionNames[static_cast<std::size_t>(id)];

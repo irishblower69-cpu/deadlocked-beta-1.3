@@ -400,7 +400,11 @@ private:
         float vibrator_sent = 0.0f;      // the strength last sent to the vibrator
         RumbleOutput sent;               // what was last sent
         std::uint64_t sent_ns = 0;       // when it was sent
+        bool resisting = false;          // the DualSense's triggers were told to resist
     };
+
+    // Tells a DualSense's L2 and R2 to resist like a trigger, or to let go; other pads take nothing.
+    static void adapt_triggers(SDL_Gamepad* g, bool on);
 
     // Moves each port whose device changed to where it plays now (`now_on`: its gamepad, null
     // for none; `vibrator_on`: the device's vibrator): the old pad stops unless another port

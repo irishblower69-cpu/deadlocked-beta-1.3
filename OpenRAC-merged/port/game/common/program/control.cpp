@@ -13,6 +13,7 @@
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <iostream>
 #include <map>
@@ -25,6 +26,9 @@
 #include "openrac/game_host.h"
 
 #ifdef OPENRAC_FRONTEND
+#include "game/common/profile.h"
+#include "openrac/guest.h"
+#include "openrac/memory.h"
 #include "review_camera.h"
 #endif
 
@@ -499,8 +503,141 @@ int32_t scene_playing(int32_t* frame) {
                                                                  : -1;
 }
 
+#ifdef OPENRAC_FRONTEND
+// The state as the renderer's profile reads it, for a game without a play table (Deadlocked).
+host::GameState seen_state() {
+    auto& memory = runtime::Memory::get();
+    const std::span<const std::uint8_t> ram = memory.bytes(0, memory.ram_size());
+
+    return host::game_profile(openrac_game.id).read_state(ram, openrac_guest_overlay());
+}
+
+// A value of the game's memory, or zero past its end.
+template <typename T>
+T word_at(std::uint32_t address) {
+    T value{};
+    auto& memory = runtime::Memory::get();
+
+    address &= 0x01FFFFFFu;
+    if (address != 0 && address + sizeof(T) <= memory.ram_size()) {
+        std::memcpy(&value, memory.bytes(address, sizeof(T)).data(), sizeof(T));
+    }
+    return value;
+}
+
+// Deadlocked: the table of the players' blocks, and in a block his moby and his damage record. Each
+// program has the table at its own place; its copy of func_00476690, which searches the table,
+// starts by loading that address (lui at +4, lw at +0xC).
+std::uint32_t players_table() {
+    struct Copy {
+        int program;
+        std::uint32_t code;
+    };
+    static constexpr Copy kCopies[] = {{0, 0x005EAC30u}, {1, 0x00595DA0u}, {2, 0x00548218u}, {4, 0x005485D8u}, {5, 0x0056CDD8u}, {6, 0x00540410u}, {7, 0x00531BC0u}, {8, 0x00549650u}, {10, 0x00554350u}, {11, 0x005412F0u}, {13, 0x0055AA78u}, {14, 0x00553710u}, {15, 0x005650B0u}, {41, 0x00506068u}};
+    int level = openrac_guest_overlay();
+
+    // Split-screen co-op has the campaign's programs, and every multiplayer map has level 41's.
+    if (level > 41) {
+        level = 41;
+    } else if (level > 20 && level < 41) {
+        level -= 20;
+    }
+    for (const Copy& copy : kCopies) {
+        const auto high = word_at<std::uint32_t>(copy.code + 4);
+        const auto low = word_at<std::uint32_t>(copy.code + 0xC);
+
+        if (copy.program == level && high >> 16 == 0x3C02u && low >> 16 == 0x8C43u) {
+            return (high << 16) + static_cast<std::uint32_t>(static_cast<std::int16_t>(low & 0xFFFFu));
+        }
+    }
+    return 0;
+}
+
+constexpr std::uint32_t kPlayerCount = 10;
+constexpr std::uint32_t kPlayerMoby = 0x2EF0u;
+constexpr std::uint32_t kPlayerRecord = 0x1F9Cu;
+
+// The damage record of a moby as func_00476690 finds it, 0 for a moby that cannot be hurt: hit
+// points at +0, the most at +4, the kinds of target it is at +0x2C, its team at +0x2E.
+std::uint32_t damage_record(std::uint32_t moby) {
+    const std::uint32_t players = players_table();
+
+    for (std::uint32_t i = 0; players != 0 && i < kPlayerCount; ++i) {
+        const auto player = word_at<std::uint32_t>(players + 4 * i);
+        if (player != 0 && word_at<std::uint32_t>(player + kPlayerMoby) == moby) {
+            return player + kPlayerRecord;
+        }
+    }
+    const auto data = word_at<std::uint32_t>(moby + 0xACu);
+    return data != 0 && (word_at<std::uint16_t>(moby + 0x34u) & 0x20u) != 0
+               ? word_at<std::uint32_t>(data)
+               : 0;
+}
+
+// Its fields for an answer: health, most, kinds, team; nothing for a moby without one.
+std::string damage_json(std::uint32_t moby) {
+    const std::uint32_t record = damage_record(moby);
+
+    return record == 0 ? std::string()
+                       : ", \"health\": " + num(word_at<float>(record)) + ", \"most\": "
+                             + std::to_string(word_at<std::int32_t>(record + 4)) + ", \"kinds\": "
+                             + std::to_string(word_at<std::uint16_t>(record + 0x2C)) + ", \"team\": "
+                             + std::to_string(word_at<std::int16_t>(record + 0x2E));
+}
+
+// The status of a game without a play table (Deadlocked): the first player is the hero.
+std::string seen_status() {
+    const int level = openrac_guest_overlay();
+    const std::uint32_t players = players_table();
+    const std::uint32_t player = players != 0 ? word_at<std::uint32_t>(players) : 0;
+    const std::uint32_t moby = player != 0 ? word_at<std::uint32_t>(player + kPlayerMoby) : 0;
+    const host::GameState s = seen_state();
+
+    std::string out = "\"tick\": " + std::to_string(g_control.tick) + ", \"phase\": \""
+                      + (level < 0 ? "front_end" : moby != 0 ? "playing" : "loading")
+                      + "\", \"level\": " + std::to_string(level);
+
+    if (moby != 0) {
+        const float at[3] = {
+            word_at<float>(moby + 0x10), word_at<float>(moby + 0x14), word_at<float>(moby + 0x18)
+        };
+        out += ", \"hero\": {\"position\": " + vec(at) + ", \"slot\": " + std::to_string(moby)
+               + ", \"health\": " + num(word_at<float>(player + kPlayerRecord)) + ", \"team\": "
+               + std::to_string(word_at<std::int32_t>(player + 0x2F14)) + "}";
+    } else {
+        out += ", \"hero\": null";
+    }
+    return out + ", \"camera\": {\"eye\": " + vec(s.camera_position.data()) + ", \"forward\": "
+           + vec(s.forward.data()) + "}";
+}
+
+// The live mobys of a game without a play table, all of them, in the game's order.
+std::string seen_mobys() {
+    std::string out = "\"ok\": true, \"mobys\": [";
+    bool first = true;
+
+    for (const host::LiveMoby& m : seen_state().mobys) {
+        if (m.model_only) {
+            continue;
+        }
+        out += std::string(first ? "" : ", ") + "{\"slot\": " + std::to_string(m.address)
+               + ", \"class\": " + std::to_string(m.class_id) + ", \"position\": "
+               + vec(&m.matrix[12]) + ", \"state\": "
+               + std::to_string(word_at<std::uint8_t>(m.address + 0x20)) + damage_json(m.address)
+               + "}";
+        first = false;
+    }
+    return out + "]";
+}
+#endif
+
 // The game now: tick, phase, level, the hero, the scene playing and the camera.
 std::string status() {
+#ifdef OPENRAC_FRONTEND
+    if (play() == nullptr) {
+        return seen_status();
+    }
+#endif
     int32_t level = -1;
     const int now = phase(&level);
 
@@ -605,6 +742,11 @@ struct MobyRow {
 // The `mobys` command's answer: the level's mobys, of one class or all, the nearest first when it
 // gives a place, up to its limit (100 when it gives none).
 std::string mobys(const Value& c) {
+#ifdef OPENRAC_FRONTEND
+    if (play() == nullptr) {
+        return seen_mobys();
+    }
+#endif
     // A game without the call has no mobys to list.
     if (play() == nullptr || play()->mobys == nullptr) {
         return "\"ok\": false, \"error\": \"no mobys in this game\"";
@@ -1151,6 +1293,22 @@ bool run_command(const std::string& cmd, const Value& c, const Value& id) {
     } else if (cmd == "ground") {
         // The floor under a point.
         answer(id, ground(c));
+#ifdef OPENRAC_FRONTEND
+    } else if (cmd == "peek") {
+        // Words of the game's memory, for finding out what a test sees. With `global` the address is
+        // one of the executable's, looked up in the loaded level.
+        auto at = static_cast<std::uint32_t>(c["address"].num(0));
+        const int count = std::clamp(static_cast<int>(c["count"].num(4)), 1, 256);
+        if (c["global"].num(0) != 0) {
+            at = OPENRAC_DATA(at);
+        }
+        std::string out = "\"ok\": true, \"address\": " + std::to_string(at) + ", \"words\": [";
+        for (int i = 0; i < count; ++i) {
+            out += (i == 0 ? "" : ", ")
+                   + std::to_string(word_at<std::uint32_t>(at + 4u * static_cast<std::uint32_t>(i)));
+        }
+        answer(id, out + "]");
+#endif
     } else if (cmd == "quit") {
         // The program ends after this tick, as a run with --frames does.
         answer(id, "\"ok\": true");
@@ -1162,7 +1320,7 @@ bool run_command(const std::string& cmd, const Value& c, const Value& id) {
             "unknown command " + cmd
                 + " (status, step, wait, shot, mobys, hero_place, travel, scene, camera, "
                   "review_view, line, "
-                  "ground, quit)"
+                  "ground, peek, quit)"
         );
     }
 

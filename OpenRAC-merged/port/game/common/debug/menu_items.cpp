@@ -56,7 +56,7 @@ struct Item {
     bool can_raise = true;
 };
 
-// Returns the preset of the Enhanced preset entry `id`: the three entries follow EnhancedClassic in
+// Returns the preset of the Enhanced preset entry `id`: the four entries follow EnhancedClassic in
 // the preset's order.
 settings::EnhancedPreset enhanced_preset(Id id) {
     return static_cast<settings::EnhancedPreset>(
@@ -271,6 +271,9 @@ std::optional<Item> screen_item(Id id, std::uint8_t where) {
             return row_choice(kDrawDistance);
         case Id::ActiveDistance:
             return row_choice(kActiveDistance);
+        case Id::Fog:
+            it.on = set.fog;
+            return it;
         case Id::FrameRate:
             return row_choice(kFrameRate);
         // An entry of another part.
@@ -386,6 +389,9 @@ std::optional<Item> enhanced_quality_item(Id id, std::uint8_t /*where*/) {
             it.shown = enhanced_ready() || (kEnhancedBuilt && !gl::enhanced_rendering_enabled());
             it.on = enhanced_ready() && set.enhanced_graphics;
             return it;
+        case Id::EnhancedSound:
+            it.on = set.enhanced_sound;
+            return it;
         case Id::ShadowFilter: {
             it.shown = enhanced_on() && set.enhanced_shadows;
             const int filter = static_cast<int>(set.shadow_filter);
@@ -396,10 +402,11 @@ std::optional<Item> enhanced_quality_item(Id id, std::uint8_t /*where*/) {
         }
         case Id::EnhancedClassic:
         case Id::EnhancedBalanced:
-        case Id::EnhancedCinematic: {
+        case Id::EnhancedCinematic:
+        case Id::EnhancedUltra: {
             const auto preset = enhanced_preset(id);
             it.shown = enhanced_on();
-            // Balanced and Cinematic light with the probes.
+            // Balanced, Cinematic and Ultra light with the probes.
             it.enabled = preset == settings::EnhancedPreset::Classic || bounced_light_available();
             it.selected = set.enhanced_preset() == preset;
             return it;
@@ -418,6 +425,14 @@ std::optional<Item> enhanced_quality_item(Id id, std::uint8_t /*where*/) {
         case Id::ModernWater:
             it.shown = enhanced_on();
             it.on = set.modern_water;
+            return it;
+        case Id::SurfaceDetail:
+            it.shown = enhanced_on();
+            // Worked out where the level's light is, which comes with bounced light.
+            it.enabled = bounced_light_available() && set.bounced_light;
+            it.value = settings::kSurfaceDetailNames[it.enabled ? set.surface_detail : 0];
+            it.can_lower = set.surface_detail > 0;
+            it.can_raise = set.surface_detail < settings::kSurfaceDetailSteps - 1;
             return it;
         case Id::ShadowQuality: {
             it.shown = enhanced_on();
@@ -608,6 +623,9 @@ std::optional<Item> game_item(Id id, std::uint8_t /*where*/) {
         case Id::MuteInBackground:
             it.on = set.mute_unfocused;
             return it;
+        case Id::FastLoading:
+            it.on = set.fast_loading;
+            return it;
         case Id::SkipCutscenes:
             it.on = set.skip_cutscenes;
             return it;
@@ -654,6 +672,7 @@ std::optional<Item> controls_item(Id id, std::uint8_t /*where*/) {
         case Id::RumbleStrength:
         case Id::RumbleStyle:
         case Id::RumbleTriggers:
+        case Id::AdaptiveTriggers:
         case Id::RumblePhone:
         case Id::ConnectedControllers:
         case Id::PlayersReset:
@@ -866,6 +885,7 @@ ItemPart item_part(Id id) {
         case Id::Anisotropy:
         case Id::DrawDistance:
         case Id::ActiveDistance:
+        case Id::Fog:
         case Id::FrameRate:
             return &screen_item;
         case Id::FrameCap:
@@ -887,13 +907,16 @@ ItemPart item_part(Id id) {
             return &hdr_item;
         case Id::EnhancedStatus:
         case Id::EnhancedGraphics:
+        case Id::EnhancedSound:
         case Id::ShadowFilter:
         case Id::EnhancedClassic:
         case Id::EnhancedBalanced:
         case Id::EnhancedCinematic:
+        case Id::EnhancedUltra:
         case Id::BouncedLight:
         case Id::ReflectionProbes:
         case Id::ModernWater:
+        case Id::SurfaceDetail:
         case Id::ShadowQuality:
         case Id::OcclusionQuality:
             return &enhanced_quality_item;
@@ -916,6 +939,7 @@ ItemPart item_part(Id id) {
         case Id::FilePlaces:
         case Id::Volume:
         case Id::MuteInBackground:
+        case Id::FastLoading:
         case Id::SkipCutscenes:
         case Id::ExpandedCutscenes:
         case Id::PhotoMode:
@@ -934,6 +958,7 @@ ItemPart item_part(Id id) {
         case Id::RumbleStrength:
         case Id::RumbleStyle:
         case Id::RumbleTriggers:
+        case Id::AdaptiveTriggers:
         case Id::RumblePhone:
         case Id::ConnectedControllers:
         case Id::PlayersReset:
@@ -1101,6 +1126,10 @@ std::optional<bool> screen_act(Id id, int by) {
         case Id::ActiveDistance:
             change_setting(kActiveDistance, by);
             return false;
+        case Id::Fog:
+            set.fog = !set.fog;
+            changed();
+            return false;
         case Id::FrameRate:
             change_setting(kFrameRate, by);
             return false;
@@ -1204,6 +1233,10 @@ std::optional<bool> enhanced_quality_act(Id id, int by) {
         case Id::EnhancedGraphics:
             switch_enhanced();
             return false;
+        case Id::EnhancedSound:
+            set.enhanced_sound = !set.enhanced_sound;
+            changed();
+            return false;
         case Id::ShadowFilter: {
             const int last = static_cast<int>(renderer::ShadowFilter::Count) - 1;
             set.shadow_filter = static_cast<renderer::ShadowFilter>(
@@ -1214,10 +1247,11 @@ std::optional<bool> enhanced_quality_act(Id id, int by) {
         }
         case Id::EnhancedClassic:
         case Id::EnhancedBalanced:
-        case Id::EnhancedCinematic: {
+        case Id::EnhancedCinematic:
+        case Id::EnhancedUltra: {
             const auto preset = enhanced_preset(id);
 
-            // Balanced and Cinematic wait for the level's lighting.
+            // Balanced, Cinematic and Ultra wait for the level's lighting.
             if (preset != settings::EnhancedPreset::Classic && !bounced_light_available()) {
                 return false;
             }
@@ -1246,6 +1280,11 @@ std::optional<bool> enhanced_quality_act(Id id, int by) {
             return false;
         case Id::ModernWater:
             set.modern_water = !set.modern_water;
+            changed();
+            return false;
+        case Id::SurfaceDetail:
+            set.surface_detail =
+                std::clamp(set.surface_detail + by, 0, settings::kSurfaceDetailSteps - 1);
             changed();
             return false;
         case Id::ShadowQuality: {
@@ -1392,6 +1431,10 @@ std::optional<bool> game_act(Id id, int by) {
         case Id::MuteInBackground:
             change_setting(kMuteUnfocused, 1);
             return false;
+        case Id::FastLoading:
+            settings::get().fast_loading = !settings::get().fast_loading;
+            settings::save();
+            return false;
         case Id::SkipCutscenes:
             change_setting(kSkipCutscenes, 1);
             return false;
@@ -1441,6 +1484,7 @@ std::optional<bool> controls_entry_act(Id id, int by) {
         case Id::RumbleStrength:
         case Id::RumbleStyle:
         case Id::RumbleTriggers:
+        case Id::AdaptiveTriggers:
         case Id::RumblePhone:
         case Id::ConnectedControllers:
         case Id::PlayersReset:
@@ -1601,6 +1645,7 @@ ActPart act_part(Id id) {
         case Id::Anisotropy:
         case Id::DrawDistance:
         case Id::ActiveDistance:
+        case Id::Fog:
         case Id::FrameRate:
             return &screen_act;
         case Id::FrameCap:
@@ -1622,13 +1667,16 @@ ActPart act_part(Id id) {
             return &latency_act;
         case Id::EnhancedStatus:
         case Id::EnhancedGraphics:
+        case Id::EnhancedSound:
         case Id::ShadowFilter:
         case Id::EnhancedClassic:
         case Id::EnhancedBalanced:
         case Id::EnhancedCinematic:
+        case Id::EnhancedUltra:
         case Id::BouncedLight:
         case Id::ReflectionProbes:
         case Id::ModernWater:
+        case Id::SurfaceDetail:
         case Id::ShadowQuality:
         case Id::OcclusionQuality:
         case Id::OcclusionHiZ:
@@ -1650,6 +1698,7 @@ ActPart act_part(Id id) {
         case Id::FilePlaces:
         case Id::Volume:
         case Id::MuteInBackground:
+        case Id::FastLoading:
         case Id::SkipCutscenes:
         case Id::ExpandedCutscenes:
         case Id::PhotoMode:
@@ -1668,6 +1717,7 @@ ActPart act_part(Id id) {
         case Id::RumbleStrength:
         case Id::RumbleStyle:
         case Id::RumbleTriggers:
+        case Id::AdaptiveTriggers:
         case Id::RumblePhone:
         case Id::ConnectedControllers:
         case Id::PlayersReset:

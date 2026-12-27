@@ -115,11 +115,15 @@ enum class EnhancedPreset {
     Classic,    // the game's own light with modern shadows: no bounced light, the cheapest
     Balanced,   // bounced light, fewer rendered pixels and smaller sun maps
     Cinematic,  // bounced light with every effect at its best
+    Ultra,      // every pixel drawn, the finest occlusion, soft bloom, the strongest surface detail
     Custom
 };
 // The presets' names on the options page, in EnhancedPreset's order.
 inline constexpr const char* kEnhancedPresetNames[] =
-    {"Classic", "Balanced", "Cinematic", "Custom"};
+    {"Classic", "Balanced", "Cinematic", "Ultra", "Custom"};
+// Surface detail's steps: relief and shine worked out from the textures (mesh.frag).
+inline constexpr const char* kSurfaceDetailNames[] = {"Off", "Light", "Medium", "Strong"};
+inline constexpr int kSurfaceDetailSteps = 4;
 
 // Where Enhanced graphics start at the Balanced preset: phones, handhelds and Apple Silicon. The
 // same effects at a lower cost; players can still pick Cinematic.
@@ -198,6 +202,8 @@ struct Settings {
     bool reflection_probes = !kHandheldDefaults;
     // Enhanced water with waves and ripples. Off keeps the game's own water (the Classic preset).
     bool modern_water = true;
+    int surface_detail = 2;  // an index of kSurfaceDetailNames; needs bounced light
+    bool fog = true;         // false: the world is drawn without the level's fog
     std::optional<renderer::CloudShadowSettings> cloud_shadow_override;  // Session tuning.
     bool enhanced_shadows = true;  // cascades and Ratchet map; off restores original shadows
     // The enhanced shadows' quality, a step lower on handhelds where they cost more.
@@ -401,6 +407,7 @@ struct Settings {
     // and Select pressed together, which the game never sees (platform/menu_chord.h); an SDL
     // gamepad button name ("paddle1", the Steam Controller's R4; "misc1"); or "none".
     std::string menu_bar_button = "start+back";
+    bool enhanced_sound = true;   // fuller bass, new highs, a wider stage (audio/enhancer.h)
     bool mute_unfocused = false;  // silence while another window has the keyboard
     // Photo mode writes how each photo was made into its PNG (docs/port/PHOTO_MODE.md).
     bool photo_metadata = true;
@@ -408,6 +415,7 @@ struct Settings {
     std::string photo_size = "Window";
     std::string photo_shape = "Picture";
     std::string photo_file = "PNG";
+    bool fast_loading = true;  // the flight between planets runs as fast as the PC can (Deadlocked)
     bool skip_cutscenes =
         true;  // Start skips an in-game cutscene (without the game's L1 L2 R1 R2 hold)
     // Cutscenes use the whole of a wide picture. Off, they keep the frame they were made for: 4:3
@@ -417,7 +425,7 @@ struct Settings {
     // before each tick (frontend.h refresh_pads), and turns the camera in the frames between ticks
     // with the right stick as it is now (frontend/camera_latch.h, the picture only). The game's
     // ticks and logic are unchanged.
-    bool responsive_controls = false;
+    bool responsive_controls = true;
     // Low-latency frames, off by default (only when frames are shown, never the game's ticks):
     // frames between ticks are not held half a tick back, and fewer finished frames queue for the
     // display. On Vulkan a frame between ticks starts (reads the time and input) as late as it can

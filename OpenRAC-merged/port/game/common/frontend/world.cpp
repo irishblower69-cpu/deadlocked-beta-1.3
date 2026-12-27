@@ -274,6 +274,17 @@ struct Preload {
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): preload_level and use_level carry no state pointer (11.4)
 Preload g_preload;
 
+// The camera walls of one level: being read, or read.
+struct Walls {
+    int level = -1;                                                  // The level asked for.
+    std::future<std::shared_ptr<const scene::CameraWalls>> reading;  // The read under way.
+    std::shared_ptr<const scene::CameraWalls> ready;                 // The walls once read.
+};
+
+// The last level's walls; only the game thread asks.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): camera_walls carries no state pointer (11.4)
+Walls g_walls;
+
 // Where a level's files are read from: its folder, a mod's edited placements, the mods' assets.
 struct LevelSources {
     std::filesystem::path dir;                     // The level's extracted folder.
@@ -560,16 +571,25 @@ void preload_level(int number) {
     crash::level_breadcrumb("level preload queued", number);
 }
 
-std::shared_ptr<const scene::CameraWalls> camera_walls(int level) {
-    // The walls of one level: being read, or read.
-    struct Walls {
-        int level = -1;                                                  // The level asked for.
-        std::future<std::shared_ptr<const scene::CameraWalls>> reading;  // The read under way.
-        std::shared_ptr<const scene::CameraWalls> ready;                 // The walls once read.
-    };
+// Waits for the reads on other threads and drops what they gave. Left to the exit, a read went on while
+// the program's statics were destroyed under it, and quitting during a flight crashed.
+void finish_level_reads() {
+    // The level read ahead.
+    if (g_preload.read.valid()) {
+        g_preload.read.wait();
+        g_preload = {};
+    }
 
-    // The last level's walls; only the game thread asks.
-    static Walls walls;
+    // The camera's walls.
+    if (g_walls.reading.valid()) {
+        g_walls.reading.wait();
+    }
+
+    g_walls = {};
+}
+
+std::shared_ptr<const scene::CameraWalls> camera_walls(int level) {
+    Walls& walls = g_walls;
 
     // No program or no level: no walls.
     if (!g || level < 0) {

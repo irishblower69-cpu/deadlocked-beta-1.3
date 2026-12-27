@@ -127,10 +127,16 @@ void check_asset(
 }
 }  // namespace
 
+EnvironmentAsset EnvironmentLighting::read(const std::filesystem::path& directory) {
+    const auto bytes = read_environment_file(directory / "environment.orpe");
+    return decode_gpu_environment(bytes);
+}
+
 void EnvironmentLighting::load(
     const std::filesystem::path& directory,
     const ProbeGrid& gi,
-    std::optional<std::uint64_t> loaded_gi_hash
+    std::optional<std::uint64_t> loaded_gi_hash,
+    std::optional<EnvironmentAsset> ready
 ) {
     release();
     const auto path = directory / "environment.orpe";
@@ -142,8 +148,7 @@ void EnvironmentLighting::load(
 
     // A bad asset is logged and the level runs without reflections.
     try {
-        const auto bytes = read_environment_file(path);
-        auto asset = decode_gpu_environment(bytes);
+        auto asset = ready ? std::move(*ready) : read(directory);
 
         check_asset(asset, gi, loaded_gi_hash, directory);
         glGenTextures(1, &m_texture);

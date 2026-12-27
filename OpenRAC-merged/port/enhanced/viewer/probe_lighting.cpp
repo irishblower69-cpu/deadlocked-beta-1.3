@@ -144,6 +144,7 @@ void ProbeLighting::bind_controls(
     }
 
     glUniform1f(shader.uniform("probe_gi_multiplier"), gi_multiplier);
+    glUniform1f(shader.uniform("probe_light_floor"), light_floor);
     const bool terrain = layer == scene::Layer::Terrain;
     const bool relight_terrain = terrain && active() && m_grid.game_version.starts_with("rac2-");
 
@@ -273,6 +274,11 @@ void ProbeLighting::draw_overlays(const renderer::FrameInput& input, renderer::R
     // The environment overlay draws while probe lighting is active.
     if (active()) {
         m_environment.draw_debug(input, state, show_environment_probes);
+    }
+
+    // The debug views' files are read when one is first shown.
+    if (active() && (show_medial_axis || show_area_lights) && !m_overlays_path.empty()) {
+        load_overlays(std::exchange(m_overlays_path, {}));
     }
 
     // The medial axis draws when asked for.
@@ -405,6 +411,7 @@ void ProbeLighting::release() {
     m_volume_bounds.release();
     m_containing_regions.clear();
     m_volume_bounds_failed = false;
+    m_overlays_path.clear();
     m_medial_axis.release();
     show_medial_axis = false;
     m_area_lights.release();

@@ -343,7 +343,8 @@ void set_scene_options(
 ) {
     owner.scene.set_probe_lighting(
         enhanced && graphics.bounced_light && !graphics.sweep_probe_lighting_off,
-        graphics.probe_gi_multiplier * owner.profile->bounced_light_gain(level)
+        graphics.probe_gi_multiplier * owner.profile->bounced_light_gain(level),
+        owner.profile->light_floor(level)
     );
     owner.scene.set_sweep_translucent(
         graphics.sweep_translucent_off,
@@ -356,6 +357,17 @@ void set_scene_options(
     // tuned by eye (assumed).
     owner.scene.set_gameplay_rim(enhanced && !graphics.sweep_rim_light_off, 0.30f, 6.46f);
     owner.scene.set_gameplay_rim_lift(enhanced, 0.09f, 7.1f);
+    // Surface detail's steps, tuned by eye: the relief, the shine, how much the bounced light
+    // follows the relief, how dark hollows get (mesh.frag).
+    constexpr std::array<std::array<float, 4>, settings::kSurfaceDetailSteps> kSurfaceDetail = {{
+        {0.0f, 0.0f, 0.0f, 0.0f},
+        {1.0f, 0.5f, 0.25f, 0.8f},
+        {1.8f, 0.8f, 0.4f, 1.4f},
+        {2.8f, 1.1f, 0.55f, 2.0f},
+    }};
+    owner.scene.set_surface_detail(
+        kSurfaceDetail[enhanced ? static_cast<std::size_t>(graphics.surface_detail) : 0]
+    );
     owner.scene.set_probe_bias(graphics.probe_normal_bias, graphics.probe_view_bias);
 }
 

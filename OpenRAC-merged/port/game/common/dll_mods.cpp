@@ -260,9 +260,15 @@ void run(Rac4HookId id, const Event* event) {
 
 // Loads one library into `mod`. Returns why not, empty when loaded.
 std::string load_one(const std::filesystem::path& path, Mod& mod) {
+    // A file that is no Windows library fails with an error to log, not with a box that waits for a click.
+    DWORD old_mode = 0;
+    SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &old_mode);
     mod.library = LoadLibraryExW(
         path.c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS
     );
+    const DWORD load_error = GetLastError();
+    SetThreadErrorMode(old_mode, nullptr);
+    SetLastError(load_error);
     if (mod.library == nullptr) {
         const DWORD error = GetLastError();
 
