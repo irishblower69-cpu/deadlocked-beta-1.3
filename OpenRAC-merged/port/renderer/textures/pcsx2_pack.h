@@ -41,10 +41,23 @@ enum class Hold : std::uint8_t {
 // Called at startup before any scene or upload can request a replacement.
 using LoadPng = std::optional<Rgba8Image> (*)(const std::filesystem::path&);
 // Reads the names of the pack in the folder `replacements`, which `load_png` reads PNGs from; an
-// empty path turns the pack off. Called at startup.
-void configure(const std::filesystem::path& replacements, LoadPng load_png);
-// Returns whether the pack has any replacement.
+// empty path turns the pack off. `extra`: a second pack, whose pictures are used before the first's
+// while use_extra() has it on; off at first. Called at startup.
+void configure(
+    const std::filesystem::path& replacements,
+    LoadPng load_png,
+    const std::filesystem::path& extra = {}
+);
+// Returns whether either pack has any replacement.
 bool enabled();
+
+// Whether there is a second pack.
+bool has_extra();
+// Turns the second pack on or off, also while playing: what was made of the names before is made
+// again once names_version() has changed. Game thread.
+void use_extra(bool on);
+// Returns a number that changes with every use_extra() that changes it.
+std::uint64_t names_version();
 
 // Before configure(). `in_background`: a picture a texture needs and the cache lacks is read on
 // another thread (a caller that passes `pending` draws the original until then). `precache`:

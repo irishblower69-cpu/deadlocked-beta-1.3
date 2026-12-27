@@ -724,6 +724,63 @@ float shadow_pcf_kernel_rect(sampler2D map, ivec4 rect, vec3 position, float bia
 #endif
 }
 
+// Soft edges that widen with the distance between the caster and the surface it shades, up to
+// kSoftShadowTexels. `spread` is the edge's radius in texels for one unit of depth between them.
+const float kSoftShadowTexels = 7.0;
+const float kSoftShadowTangent = 0.045;  // How wide the light is, as seen from the ground.
+
+vec2 shadow_disc(int i, int count) {
+    float radius = sqrt((float(i) + 0.5) / float(count));
+    float angle = float(i) * 2.39996323;
+    return radius * vec2(cos(angle), sin(angle));
+}
+
+float shadow_soft_rect(
+    sampler2D map, ivec4 rect, vec3 position, float bias, vec2 slope, bool tent, float spread
+) {
+#if defined(OPENRAC_PROBE_FAST) || defined(OPENRAC_CHEAP_SHADOWS) || defined(OPENRAC_SHADOW_FILTER_REFERENCE)
+    return shadow_pcf_kernel_rect(map, rect, position, bias, slope, tent);
+#else
+    vec2 texel = 1.0 / vec2(rect.zw);
+    float depth = 0.0, blockers = 0.0;
+    for (int i = 0; i < 16; ++i) {
+        vec2 offset = shadow_disc(i, 16) * kSoftShadowTexels * texel;
+        ivec2 at = ivec2(floor((position.xy + offset) * vec2(rect.zw)));
+        if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, rect.zw))) {
+            continue;
+        }
+        float found = texelFetch(map, rect.xy + at, 0).r;
+        if (found > position.z + dot(slope, offset) + bias) {
+            depth += found;
+            blockers += 1.0;
+        }
+    }
+    float radius = 0.0;
+    if (blockers > 0.0) {
+        radius = min((depth / blockers - position.z) * spread, kSoftShadowTexels);
+    }
+    // At a contact, and where the search found nothing, the narrow kernel is exact enough.
+    if (radius <= 2.0) {
+        return shadow_pcf_kernel_rect(map, rect, position, bias, slope, tent);
+    }
+    float result = 0.0;
+    for (int i = 0; i < 24; ++i) {
+        vec2 offset = shadow_disc(i, 24) * radius * texel;
+        result += shadow_bilinear_rect(
+            map, rect, position + vec3(offset, dot(slope, offset)), bias, slope
+        );
+    }
+    return result / 24.0;
+#endif
+}
+
+// Returns shadow_soft_rect's `spread` for an orthographic light `matrix` drawn `width` texels wide.
+float shadow_spread(mat4 matrix, int width) {
+    float across = length(vec3(matrix[0].x, matrix[1].x, matrix[2].x)) * 0.5 * float(width);
+    float along = length(vec3(matrix[0].z, matrix[1].z, matrix[2].z)) * 0.5;
+    return kSoftShadowTangent * across / max(along, 1e-8);
+}
+
 bool shadow_uses_atlas(int view) {
     bool separate = view < 4 && (sun_shadow_separate_maps & (1 << view)) != 0;
     return shadow_atlas_enabled != 0 && !separate;
@@ -763,7 +820,9 @@ float hero_shadow_sample(vec3 p, vec3 n) {
     if (any(lessThan(position, vec3(0.0))) || any(greaterThan(position, vec3(1.0)))) {
         return 1.0;
     }
-    return shadow_pcf_kernel_rect(hero_shadow_map, shadow_map_rect(hero_shadow_map, 4), position, 0.00025, vec2(0.0), false);
+    ivec4 rect = shadow_map_rect(hero_shadow_map, 4);
+    return shadow_soft_rect(hero_shadow_map, rect, position, 0.00025, vec2(0.0), false,
+                            shadow_spread(hero_shadow_matrix, rect.z));
 }
 
 float hero_shadow_visibility(vec3 p, vec3 n) {
@@ -805,13 +864,15 @@ bool sun_shadow_receiver(
     return true;
 }
 
-float sun_shadow_pcf_rect(sampler2D map, ivec4 rect, vec3 position, float bias, vec2 slope) {
+float sun_shadow_pcf_rect(
+    sampler2D map, ivec4 rect, vec3 position, float bias, vec2 slope, float spread
+) {
 #if !defined(OPENRAC_PROBE_FAST) && !defined(OPENRAC_CHEAP_SHADOWS)
     if (sun_shadow_fast != 0) {
         return shadow_bilinear_rect(map, rect, position, bias, slope);
     }
 #endif
-    return shadow_pcf_kernel_rect(map, rect, position, bias, slope, true);
+    return shadow_soft_rect(map, rect, position, bias, slope, true, spread);
 }
 
 float sun_shadow_pcf(sampler2D map, mat4 matrix, vec3 p, vec3 n, vec3 normal) {
@@ -822,7 +883,7 @@ float sun_shadow_pcf(sampler2D map, mat4 matrix, vec3 p, vec3 n, vec3 normal) {
     if (!sun_shadow_receiver(rect.z, matrix, p, n, normal, position, bias, slope)) {
         return 1.0;
     }
-    return sun_shadow_pcf_rect(map, rect, position, bias, slope);
+    return sun_shadow_pcf_rect(map, rect, position, bias, slope, shadow_spread(matrix, rect.z));
 }
 
 ivec4 sun_cascade_rect(int cascade) {
@@ -852,16 +913,17 @@ float sun_cascade_visibility(int cascade, vec3 p, vec3 n, vec3 plane_normal) {
                              position, bias, slope)) {
         return 1.0;
     }
+    float spread = shadow_spread(sun_shadow_matrix[cascade], rect.z);
     if (cascade == 0) {
-        return sun_shadow_pcf_rect(sun_shadow_map0, rect, position, bias, slope);
+        return sun_shadow_pcf_rect(sun_shadow_map0, rect, position, bias, slope, spread);
     }
     if (cascade == 1) {
-        return sun_shadow_pcf_rect(sun_shadow_map1, rect, position, bias, slope);
+        return sun_shadow_pcf_rect(sun_shadow_map1, rect, position, bias, slope, spread);
     }
     if (cascade == 2) {
-        return sun_shadow_pcf_rect(sun_shadow_map2, rect, position, bias, slope);
+        return sun_shadow_pcf_rect(sun_shadow_map2, rect, position, bias, slope, spread);
     }
-    return sun_shadow_pcf_rect(sun_shadow_map3, rect, position, bias, slope);
+    return sun_shadow_pcf_rect(sun_shadow_map3, rect, position, bias, slope, spread);
 }
 
 float directional_cascade_visibility(vec3 p, vec3 n, vec3 plane_normal, int first, int count,

@@ -587,7 +587,7 @@ void test_directional_light_profile_copy() {
     CHECK(settings.fill_light_enabled(true));
     CHECK(!settings.fill_light_enabled(false));
     CHECK((settings.shadow_cascades(nullptr) == renderer::DirectionalShadowCascades{4, 0}));
-    CHECK((settings.shadow_cascades(&level) == renderer::DirectionalShadowCascades{2, 1}));
+    CHECK((settings.shadow_cascades(&level) == renderer::DirectionalShadowCascades{2, 2}));
 
     level.directional_shadow_cascades = renderer::DirectionalShadowCascades{4, 0};
     CHECK((settings.shadow_cascades(&level) == renderer::DirectionalShadowCascades{4, 0}));
@@ -955,6 +955,8 @@ std::vector<std::string> picture_keys() {
         "aspect",
         "aspect_custom",
         "hud",
+        "interlace_look",
+        "game_widescreen",
         "picture_bars",
         "gameplay_fov",
         "render_scale",

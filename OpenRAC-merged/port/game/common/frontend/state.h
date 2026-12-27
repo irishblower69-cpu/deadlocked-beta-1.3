@@ -605,6 +605,7 @@ struct State {
         std::size_t to_check = 0;         // of those, still to make again
         std::uint64_t pcsx2_version = 0;  // pcsx2_pack::ready_version() when last checked
         std::uint64_t kept_version = 0;   // texture_pack::kept_version() when last checked
+        std::uint64_t names_version = 0;  // pcsx2_pack::names_version() when last checked
     };
 
     // The particle textures decoded so far (particle_texture): pixels and palette hash -> pool key,

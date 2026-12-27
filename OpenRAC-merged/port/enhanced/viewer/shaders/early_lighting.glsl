@@ -11,7 +11,7 @@ layout(std430, binding = 12) readonly buffer EarlyResolved {
 #endif
 #endif
 // openrac_mode: early_scale
-uniform int early_scale;  // Pixels a side of one cache cell: 2, or 4 (early-lighting-quarter).
+uniform int early_scale;  // Pixels a side of one cache cell: 1, 2 or 4.
 uniform samplerBuffer early_values;
 uniform usamplerBuffer early_guides;
 uniform mat4 early_projection;

@@ -2905,6 +2905,13 @@ void TexturePool::end_frame() {
         m_converted.clear();
     }
 
+    // The second PCSX2 pack turned on or off since: the 2D images are made again as well.
+    if (const std::uint64_t version = pcsx2_pack::names_version(); version != m_names_version) {
+        m_names_version = version;
+        m_converted.clear();
+        m_ui_images.clear();
+    }
+
     // Pack pictures read in the background since: the uploads drawn as their originals meanwhile
     // are converted again at their next use.
     if (const std::uint64_t version = texture_pack::kept_version(); version != m_pack_version) {

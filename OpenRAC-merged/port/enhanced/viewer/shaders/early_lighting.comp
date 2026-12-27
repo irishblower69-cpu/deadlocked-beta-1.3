@@ -4,7 +4,7 @@ layout(local_size_x = 8, local_size_y = 8) in;
 #ifndef OPENRAC_EARLY_SCALE
 #define OPENRAC_EARLY_SCALE 2
 #endif
-// Pixels a side of one cell: 2, or 4 under early-lighting-quarter.
+// Pixels a side of one cell: 1, 2 or 4 (EarlyLighting::render).
 const int kEarlyScale = OPENRAC_EARLY_SCALE;
 
 layout(std430, binding = 9) writeonly buffer EarlyValues {

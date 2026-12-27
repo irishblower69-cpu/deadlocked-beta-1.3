@@ -46,8 +46,8 @@ void postprocess_recipes(ShaderRecipes& recipes) {
 void lighting_recipes(ShaderRecipes& recipes) {
     const lighting::shader_sources::Options options;
 
-    // Early lighting at both scales.
-    for (const int scale : {2, 4}) {
+    // Early lighting at its three scales.
+    for (const int scale : {1, 2, 4}) {
         // With full and cheap shadows.
         for (const bool fast : {false, true}) {
             recipes.compute("early GI and cascades", sources::early_lighting(scale, fast, options));

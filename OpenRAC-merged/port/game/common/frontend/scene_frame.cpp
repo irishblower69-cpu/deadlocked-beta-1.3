@@ -338,10 +338,12 @@ void set_shadow_inputs(
 
 // Sets the level scene's options from the player's `graphics`: probe lighting, the sweeps that
 // turn passes off, the gameplay rim and the probe bias; some need `enhanced` graphics.
-void set_scene_options(SceneRenderState& owner, const settings::Settings& graphics, bool enhanced) {
+void set_scene_options(
+    SceneRenderState& owner, const settings::Settings& graphics, bool enhanced, int level
+) {
     owner.scene.set_probe_lighting(
         enhanced && graphics.bounced_light && !graphics.sweep_probe_lighting_off,
-        graphics.probe_gi_multiplier
+        graphics.probe_gi_multiplier * owner.profile->bounced_light_gain(level)
     );
     owner.scene.set_sweep_translucent(
         graphics.sweep_translucent_off,
@@ -387,7 +389,7 @@ void set_lighting(SceneFrame& frame) {
         lighting->set_reflection_probes(graphics.reflection_probes);
     }
 
-    set_scene_options(owner, graphics, enhanced);
+    set_scene_options(owner, graphics, enhanced, frame.scene.level);
     const auto& level_lights = owner.level.directional_lights;
     const auto main = graphics.sun_light.resolve(level_lights[0]);
     const auto fill_defaults = settings::fill_light_defaults(owner.level);

@@ -657,6 +657,7 @@ private:
     // texture_pack::kept_version() when the conversions were last checked against it.
     std::uint64_t m_pack_version = 0;
     // pcsx2_pack::ready_version() when the conversions were last checked against it.
+    std::uint64_t m_names_version = 0;  // pcsx2_pack::names_version() then
     std::uint64_t m_pcsx2_version = 0;
     // Where the check of the entries waiting for a PCSX2 picture stands (end_frame).
     std::size_t m_pcsx2_cursor = 0;

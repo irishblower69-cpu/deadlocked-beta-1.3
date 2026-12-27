@@ -188,6 +188,9 @@ public:
     // Returns immutable preparation for supported exports; no callback keeps retail geometry.
     [[nodiscard]] virtual LevelGeometryPreparer level_geometry_preparer() const { return nullptr; }
 
+    // How much brighter the bounced light is drawn than it was baked (1: as baked).
+    [[nodiscard]] virtual float bounced_light_gain(int /*level*/) const { return 1; }
+
     // Cloud shadows are opt-in per level.
     [[nodiscard]] virtual renderer::CloudShadowSettings cloud_shadow_defaults(int /*level*/) const {
         return {};

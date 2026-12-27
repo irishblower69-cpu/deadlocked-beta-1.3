@@ -370,6 +370,12 @@ void set_packets(SceneFrame& frame) {
     const auto started = frame.output.started;
 
     input.gtao_settings = graphics.gtao_settings;
+
+    // High shadows light every pixel (EarlyLighting::render): occlusion at half size would show in it
+    // as faint stripes.
+    if (graphics.shadow_quality == renderer::ShadowQuality::High) {
+        input.gtao_settings.half_resolution = false;
+    }
     // Honor the user's GTAO setting alongside probe GI and modern shadows.
     // Mesh shaders apply AO to indirect lighting before direct light is added.
     // 0x1F is the world layers (kWorldLayers): a tick that drew none has no world to shade.

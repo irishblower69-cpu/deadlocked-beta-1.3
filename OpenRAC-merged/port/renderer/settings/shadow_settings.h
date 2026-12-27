@@ -30,7 +30,7 @@ struct DirectionalShadowCascades {
     bool operator==(const DirectionalShadowCascades&) const = default;
 };
 
-// Medium halves sun map dimensions; Low quarters them. Ratchet keeps a separate resolution.
+// Medium quarters sun map dimensions; Low takes an eighth. Ratchet keeps a separate resolution.
 enum class ShadowQuality {
     Low,
     Medium,
@@ -52,18 +52,22 @@ enum class ShadowFilter {
 inline constexpr const char* kShadowFilterKeys[] = {"fast", "soft"};
 inline constexpr const char* kShadowFilterNames[] = {"Fast", "Soft"};
 
-// Returns what the sun maps' sides are divided by: 4 at Low, 2 at Medium, 1 at High.
+// Returns what the sun maps' sides are divided by: 8 at Low, 4 at Medium, 1 at High.
 constexpr int shadow_resolution_divisor(ShadowQuality quality) {
-    // Low quarters the sides and Medium halves them.
+    // High is made for a strong graphics card; the others keep their maps small.
     if (quality == ShadowQuality::Low) {
-        return 4;
+        return 8;
     }
 
-    return quality == ShadowQuality::Medium ? 2 : 1;
+    return quality == ShadowQuality::Medium ? 4 : 1;
 }
 
-// Returns the hero's shadow map side in pixels: 256 at Low, 512 otherwise.
+// Returns the hero's shadow map side in pixels: 256 at Low, 512 at Medium, 1024 at High.
 constexpr int hero_shadow_resolution(ShadowQuality quality) {
+    if (quality == ShadowQuality::High) {
+        return 1024;
+    }
+
     return quality == ShadowQuality::Low ? 256 : 512;
 }
 }  // namespace openrac::renderer

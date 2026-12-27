@@ -304,7 +304,7 @@ renderer::DirectionalShadowCascades Settings::shadow_cascades(const scene::Level
     const bool level_fill = level && level->fill_light;
     const bool fill_enabled = fill_light_enabled(level_fill);
 
-    auto defaults = level_fill || fill_enabled ? renderer::DirectionalShadowCascades{2, 1}
+    auto defaults = level_fill || fill_enabled ? renderer::DirectionalShadowCascades{2, 2}
                                                : renderer::DirectionalShadowCascades{};
     if (level && level->directional_shadow_cascades) {
         defaults = *level->directional_shadow_cascades;

@@ -31,8 +31,13 @@ New in 1.31 (December 26, 2026):
 - GAME SETTINGS has ENHANCED GRAPHICS (modern shadows and ambient occlusion). Turning it on starts the game again with
   Vulkan, on the graphics card with the most memory; turning it off is instant. It takes the place of SOUND (stereo or mono).
 - ENHANCED GRAPHICS has bounced light and reflections as well, once the levels' lighting is prepared from your own disc:
-  after the game is built, run `bash build-baker.sh`, then `J=6 bash bake.sh` in Git Bash (about 10 minutes on 16 threads, 1.2 GB in
-  `data/probes`). Without it the game draws its original lighting. `build-baker.sh` downloads Embree 4.4.1 (71 MB) the first time.
+  `Build everything.cmd` does it after the game (about 10 minutes on 16 threads, 1.2 GB in `data/probes`). Without it the game draws
+  its original lighting. The first time it downloads Embree 4.4.1 (71 MB).
+- SHADOW QUALITY High (GAME SETTINGS, ENHANCED GRAPHICS on) works out light and shadow for every pixel instead of every 4x4 block,
+  from maps with four times the detail: smooth edges, sharp where a thing stands and softer further from it. Each level's bounced
+  light is set so that the picture is about as bright as the original's. The first start after an update takes about half a minute
+  longer, once, while the graphics card's programs are made.
+- A PCSX2 texture pack in `mods/enhanced-textures` has its own switch, "Enhanced textures", in the Mods tab: it works while you play, with a pause of about 2 seconds. No pack is included.
 
 ## You need
 
@@ -54,6 +59,9 @@ No disc files are included.
 3. Run `Build.cmd` and wait for "Done". It downloads the open-source libraries it needs. The first build is long: 27 minutes on
    our PC (16 threads), after about 5 minutes for the disc.
 4. Run `Play Deadlocked.cmd`.
+
+After that, `Build everything.cmd` builds the game, the code mods and the lighting in one go, and only what changed: about 2 minutes
+when nothing did. Close the game first. Your saves are backed up and kept.
 
 Warnings that `games/rac1`, `rac2` or `rac3` "could not be checked out" are normal: the other games are not part of this repository.
 
@@ -93,6 +101,7 @@ through its firewall.
 |---|---|
 | `Set up my disc.cmd`, `setup_disc.py` | take what the build and the game need from your disc image |
 | `Build.cmd`, `Play Deadlocked.cmd` | build the game; play it |
+| `Build everything.cmd`, `build-all.sh` | build the game, the code mods and the lighting in one go |
 | `OpenRAC-merged/` | the engine: OpenRAC with our changes merged in |
 | `decomp-ours/` | our decompiled C, prepared for the engine (`config`, `include`, `src`, `tools`) |
 | `mods/`, `mods_src/`, `Build code mods.cmd`, `Add a mod.cmd` | code mods with their source, and your own mods |

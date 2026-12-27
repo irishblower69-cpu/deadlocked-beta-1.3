@@ -16,5 +16,8 @@ print(d.as_posix())
 P
 ) && D="$(printf "%s" "$D" | tr -d "\r" | tail -n 1)" || { echo "Embree: failed"; tail -20 "$L"; exit 1; }
 echo "Embree ready in $((SECONDS-s)) s: $D"
-cd "$B" && cmake -DOPENRAC_PROBE_BAKER=ON -Dembree_DIR="$D" . >> "$L" 2>&1 && cmake --build . --parallel 14 --target openrac-enhanced-baker openrac-rac4-ntsc >> "$L" 2>&1; r=$?
+cd "$B" || exit 1
+# Setting the build up again converts the whole game again (3.5 minutes): only when it is not set up for the baker yet.
+grep -q '^OPENRAC_PROBE_BAKER:[A-Z]*=ON' CMakeCache.txt && grep -qiF "=$D" CMakeCache.txt || cmake -DOPENRAC_PROBE_BAKER=ON -Dembree_DIR="$D" . >> "$L" 2>&1 || { echo "setting up the build failed"; tail -8 "$L" | cut -c1-240; exit 1; }
+cmake --build . --parallel 14 --target openrac-enhanced-baker openrac-rac4-ntsc >> "$L" 2>&1; r=$?
 echo "baker and game: exit $r in $((SECONDS-s)) s"; [ $r = 0 ] || grep -E "error|undefined symbol|FAILED" "$L" | head -20 | cut -c1-260; exit $r

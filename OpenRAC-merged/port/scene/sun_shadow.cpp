@@ -453,12 +453,12 @@ SunCascades sun_cascades(
         const int resolution =
             kSunResolutions[first_resolution + i] / shadow_resolution_divisor(quality);
         radius *= static_cast<float>(resolution)
-                  / static_cast<float>(resolution - 6);  // snapping + filtered PCF margin
+                  / static_cast<float>(resolution - 20);  // snapping + soft shadow margin
         auto light_centre = transform_point(basis, slice.centre);
         const float texel = 2 * radius / static_cast<float>(resolution);
-        // PCF reaches two texels on each axis, or sqrt(8) diagonally. The normal
-        // offset adds up to one more texel (at least 0.025 world units).
-        const float margin = 4 * texel + 0.05f;
+        // A soft edge reaches kSoftShadowTexels (probes.glsl) and one texel of bilinear filtering.
+        // The normal offset adds up to one more texel (at least 0.025 world units).
+        const float margin = 9 * texel + 0.05f;
 
         result.casters[i] =
             caster_volume(slice.corners, basis, margin + (i >= 1 ? far_slack * radius : 0.f));

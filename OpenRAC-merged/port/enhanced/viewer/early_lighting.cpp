@@ -158,7 +158,7 @@ struct EarlyLighting::CacheLayout {
 };
 
 renderer::Shader* EarlyLighting::compute_variant(bool fast, int s, std::string& error) {
-    renderer::Shader& compute = m_compute[(fast ? 1 : 0) + (s == 4 ? 2 : 0)];
+    renderer::Shader& compute = m_compute[(fast ? 1 : 0) + (s == 4 ? 2 : s == 1 ? 4 : 0)];
 
     // Each variant is built on first use.
     if (!compute.id()) {
@@ -353,7 +353,10 @@ bool EarlyLighting::render(
     const bool normal =
         input.early_lighting_quality == renderer::EarlyLightingQuality::Normal
         && renderer::render_opt::enabled(renderer::render_opt::Opt::EarlyLightingQuarter);
-    const int s = normal ? 4 : 2;
+    // A shadow's edge is only as fine as these cells: 4 pixels show as blocks. High shadows are
+    // worked out for every pixel.
+    const bool every_pixel = input.shadow_quality == renderer::ShadowQuality::High;
+    const int s = every_pixel ? 1 : normal ? 4 : 2;
     const std::size_t cells = std::size_t((width + s - 1) / s) * ((height + s - 1) / s);
     const bool cloud_guides = input.cloud_shadows.effective_strength() > 0.f;
     const bool extra_guides = cloud_guides || input.shadow_cascades.fill > 0;

@@ -369,14 +369,27 @@ private:
 
 // The pack: its names, read by configure() on the game's thread, its cache, its atlases and its
 // readers. The loader is last, so that its threads stop before the rest goes.
-struct State {
+struct Names {
     std::unordered_map<std::string, fs::path> files;
-    LoadPng read_png = nullptr;
     std::unordered_map<std::string, std::vector<Crop>> crops;
     std::unordered_set<std::uint32_t> crop_formats;
     // The region sizes the pack names, with their format bits: a draw hashes its region only when
     // the pack may hold a picture of that size.
     std::set<std::tuple<std::uint32_t, int, int>> region_sizes;
+};
+
+struct State {
+    // The pack's names, and those with the extra pack's over them (configure). Not changed after
+    // configure(), so that any thread reads the ones in use.
+    Names plain;
+    Names with_extra;
+    std::atomic<bool> extra{false};           // which of them is in use (use_extra)
+    std::atomic<std::uint64_t> names_version{0};  // one more with each change of `extra`
+    Names* reading = &plain;                  // the ones configure() is reading into
+    LoadPng read_png = nullptr;
+
+    [[nodiscard]] const Names& names() const { return extra ? with_extra : plain; }
+
     // Whether the GPU takes BC1 to BC3 blocks (take_blocks).
     std::atomic<bool> blocks_taken{false};
     // Whether a DDS without mip levels was seen since configure(), for one log line.
@@ -531,8 +544,8 @@ void add_crop(
     // A crop that is empty, or past the GS's largest texture, is no picture a draw can use.
     if (crop.right > crop.left && crop.bottom > crop.top && crop.right <= kMaxTextureSide
         && crop.bottom <= kMaxTextureSide) {
-        s.crops[key(0, palette, bits)].push_back(std::move(crop));
-        s.crop_formats.insert(bits);
+        s.reading->crops[key(0, palette, bits)].push_back(std::move(crop));
+        s.reading->crop_formats.insert(bits);
     }
 }
 
@@ -611,7 +624,7 @@ std::optional<std::string> region_name_key(
         return std::nullopt;
     }
 
-    state().region_sizes.emplace(bits, size[0], size[1]);
+    state().reading->region_sizes.emplace(bits, size[0], size[1]);
 
     return region_key(texture, palette, size, bits);
 }
@@ -1182,7 +1195,7 @@ const std::vector<Crop>* crops_for(const gs::Tex0& tex0, std::span<const std::ui
         return nullptr;
     }
 
-    const auto& crops = state().crops;
+    const auto& crops = state().names().crops;
 
     const auto found =
         crops.find(key(0, XXH3_64bits(palette.data(), palette.size_bytes()), texture_bits(tex0)));
@@ -1319,10 +1332,9 @@ void forget_pack(State& s) {
     forget_atlases();
     s.told_one_level = false;
     s.pictures_read = 0;
-    s.files.clear();
-    s.crops.clear();
-    s.crop_formats.clear();
-    s.region_sizes.clear();
+    s.plain = {};
+    s.with_extra = {};
+    s.extra = false;
     s.told_first_use = false;
 }
 
@@ -1346,7 +1358,7 @@ void read_names(State& s, const fs::path& replacements) {
 
         // A name that parses as a PCSX2 key is a replacement; other files are ignored.
         if (auto name = parse_key(path_text(path.stem()), path)) {
-            auto [found, inserted] = s.files.try_emplace(*name, path);
+            auto [found, inserted] = s.reading->files.try_emplace(*name, path);
 
             // Two files for the same key: the first by path wins, so the choice does not depend on
             // the walk.
@@ -1406,8 +1418,9 @@ std::optional<Ahead> play_picture(const State& s, std::string_view line) {
     const std::u8string path(line.begin() + kPathAt, line.end());
 
     // The folder walk's separators (read_names), so the cache key matches the drawn picture's.
+    // Without the dots by which a picture of the extra pack, in a folder beside, is named.
     return Ahead{
-        s.root / fs::path(path).make_preferred(), line[0] == 'f' ? AlphaScale::Full : AlphaScale::Gs
+        (s.root / fs::path(path)).lexically_normal().make_preferred(), line[0] == 'f' ? AlphaScale::Full : AlphaScale::Gs
     };
 }
 
@@ -1438,6 +1451,17 @@ void learn_play_picture(const fs::path& file, AlphaScale alpha) {
 // The play list's pictures that the pack has now, to read ahead.
 std::vector<Ahead> play_list_ahead(State& s) {
     std::vector<Ahead> ahead;
+    std::set<fs::path> used;
+
+    for (const auto& [name, file] : s.names().files) {
+        used.insert(file);
+    }
+    for (const auto& [group, crops] : s.names().crops) {
+        for (const Crop& crop : crops) {
+            used.insert(crop.file);
+        }
+    }
+
     const std::lock_guard guard(s.play_lock);
 
     // Each listed picture whose file is still in the pack's folder.
@@ -1445,8 +1469,9 @@ std::vector<Ahead> play_list_ahead(State& s) {
         auto picture = play_picture(s, line);
         std::error_code error;
 
-        // A picture of another pack, or one taken out of this one, is skipped.
-        if (!picture || !fs::is_regular_file(picture->path, error)) {
+        // A picture of another pack, one taken out of this one, or one the names in use have
+        // another picture for, is skipped.
+        if (!picture || !used.contains(picture->path) || !fs::is_regular_file(picture->path, error)) {
             continue;
         }
 
@@ -1461,10 +1486,10 @@ std::vector<Ahead> play_list_ahead(State& s) {
 std::vector<Ahead> whole_pack_ahead(const State& s) {
     std::vector<Ahead> ahead;
 
-    ahead.reserve(s.files.size());
+    ahead.reserve(s.names().files.size());
 
     // Every picture of the pack, once per name it has.
-    for (const auto& [name, file] : s.files) {
+    for (const auto& [name, file] : s.names().files) {
         ahead.push_back({file, AlphaScale::Gs});
     }
 
@@ -1472,11 +1497,11 @@ std::vector<Ahead> whole_pack_ahead(const State& s) {
 }
 
 // Orders each group's crops and returns how many there are.
-std::size_t order_crops(State& s) {
+std::size_t order_crops(Names& names) {
     std::size_t count = 0;
 
     // Order each group's crops and count them.
-    for (auto& [group, entries] : s.crops) {
+    for (auto& [group, entries] : names.crops) {
         // Shared one-texel margins belong to the next cell, where that cell starts.
         std::ranges::sort(entries, {}, [](const Crop& crop) {
             return std::tie(crop.top, crop.left, crop.file);
@@ -1485,6 +1510,30 @@ std::size_t order_crops(State& s) {
     }
 
     return count;
+}
+
+// Adds to `names`, the extra pack's, those of `base` that it has no picture for.
+void add_base(Names& names, const Names& base) {
+    names.files.insert(base.files.begin(), base.files.end());
+    names.crop_formats.insert(base.crop_formats.begin(), base.crop_formats.end());
+    names.region_sizes.insert(base.region_sizes.begin(), base.region_sizes.end());
+
+    for (const auto& [group, crops] : base.crops) {
+        std::vector<Crop>& all = names.crops[group];
+        const std::size_t own = all.size();
+
+        // The same part of the same texture: the extra pack's picture of it stays the only one.
+        for (const Crop& crop : crops) {
+            const auto end = all.begin() + static_cast<std::ptrdiff_t>(own);
+
+            if (std::none_of(all.begin(), end, [&crop](const Crop& other) {
+                    return std::tie(other.left, other.top, other.right, other.bottom, other.hash)
+                           == std::tie(crop.left, crop.top, crop.right, crop.bottom, crop.hash);
+                })) {
+                all.push_back(crop);
+            }
+        }
+    }
 }
 
 }  // namespace
@@ -1499,42 +1548,86 @@ std::size_t memory_limit(std::size_t held, std::size_t limit, std::uint64_t avai
     );
 }
 
-void configure(const fs::path& replacements, LoadPng load_png) {
+void configure(const fs::path& replacements, LoadPng load_png, const fs::path& extra) {
     State& s = state();
 
     s.read_png = load_png;
     forget_pack(s);
 
-    // No folder configured means no pack.
-    if (replacements.empty()) {
-        return;
+    std::error_code error;
+
+    // The extra pack's names, before the pack's own fill what it lacks.
+    if (!extra.empty() && fs::is_directory(extra, error)) {
+        s.reading = &s.with_extra;
+        read_names(s, extra);
+        s.reading = &s.plain;
+        s.root = extra.lexically_normal();
+        log::info(
+            "extra texture pack {}: {} pictures", path_text(extra), s.with_extra.files.size()
+        );
     }
 
-    std::error_code error;
+    const bool has_extra = !s.with_extra.files.empty() || !s.with_extra.crops.empty();
+
+    // No folder configured means no pack.
+    if (replacements.empty()) {
+        order_crops(s.with_extra);
+        return;
+    }
 
     // A folder that cannot be read leaves the pack empty, with a warning.
     if (!fs::is_directory(replacements, error)) {
         log::warn("PCSX2 texture pack {}: the folder cannot be read", path_text(replacements));
+        order_crops(s.with_extra);
         return;
     }
 
-    s.root = replacements;
-    read_names(s, replacements);
+    s.root = replacements.lexically_normal();
+    read_names(s, s.root);
+
+    if (has_extra) {
+        add_base(s.with_extra, s.plain);
+        order_crops(s.with_extra);
+    }
+
     // What is read ahead: the play list's pictures, and the whole pack when asked.
     preload();
-    const std::size_t crop_count = order_crops(s);
+    const std::size_t crop_count = order_crops(s.plain);
 
     // Log the pack's size only when it has anything in it.
-    if (!s.files.empty() || crop_count) {
+    if (!s.plain.files.empty() || crop_count) {
         log::info(
             "PCSX2 texture pack {}: {} indexed replacements, {} cropped",
             path_text(replacements),
-            s.files.size(),
+            s.plain.files.size(),
             crop_count
         );
     } else {
         log::warn("PCSX2 texture pack {}: no pictures it can use", path_text(replacements));
     }
+}
+
+bool has_extra() {
+    const State& s = state();
+
+    return !s.with_extra.files.empty() || !s.with_extra.crops.empty();
+}
+
+void use_extra(bool on) {
+    State& s = state();
+
+    // Nothing to use, or in use already.
+    if (!has_extra() || s.extra.exchange(on) == on) {
+        return;
+    }
+
+    forget_atlases();
+    s.names_version.fetch_add(1);
+    preload();
+}
+
+std::uint64_t names_version() {
+    return state().names_version.load();
 }
 
 void set_loading(bool in_background, bool precache) {
@@ -1590,7 +1683,7 @@ void preload() {
     State& s = state();
 
     // Without a pack there is nothing to read.
-    if (s.files.empty()) {
+    if (s.names().files.empty()) {
         return;
     }
 
@@ -1631,7 +1724,7 @@ CacheStats cache_stats() {
 bool enabled() {
     const State& s = state();
 
-    return !s.files.empty() || !s.crops.empty();
+    return !s.plain.files.empty() || !s.plain.crops.empty() || has_extra();
 }
 
 namespace {
@@ -1645,7 +1738,7 @@ const fs::path* file_for(
     std::span<const std::uint32_t> palette,
     const Region& region = {}
 ) {
-    const auto& files = state().files;
+    const auto& files = state().names().files;
 
     // PCSX2 names textures up to 1024 texels a side (2^10). An indexed one takes its palette's
     // hash, a colour one none.
@@ -1763,7 +1856,7 @@ bool replace(
 }
 
 bool may_have_crops(const gs::Tex0& tex0) {
-    return state().crop_formats.contains(texture_bits(tex0));
+    return state().names().crop_formats.contains(texture_bits(tex0));
 }
 
 std::array<int, 2> crop_extent(const gs::Tex0& tex0, std::span<const std::uint32_t> palette) {
@@ -2065,7 +2158,7 @@ Region source_region(const gs::Tex0& tex0, const gs::Clamp& clamp) {
 bool may_have_region(const gs::Tex0& tex0, const gs::Texa& texa, const Region& region) {
     const auto size = region.size();
 
-    return region && state().region_sizes.contains({texture_bits(tex0, texa), size[0], size[1]});
+    return region && state().names().region_sizes.contains({texture_bits(tex0, texa), size[0], size[1]});
 }
 
 namespace {

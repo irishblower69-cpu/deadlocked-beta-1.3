@@ -34,6 +34,7 @@ bool g_any = false;
 namespace {
 
 struct Mod {
+    void (*changed)(bool on) = nullptr;  // a switch of the program's own (add_switch)
     HMODULE library = nullptr;
     std::string name;
     std::string file;   // its file's name: what the switches are remembered by
@@ -376,6 +377,21 @@ std::vector<Switch> switches() {
     return out;
 }
 
+void add_switch(
+    const std::string& key, const std::string& name, bool on, void (*changed)(bool on)
+) {
+    const std::map<std::string, bool> remembered = read_switches();
+    const auto found = remembered.find(key);
+    Mod& mod = g_mods.emplace_back();
+
+    mod.file = key;
+    mod.name = name;
+    mod.on = found != remembered.end() ? found->second : on;
+    mod.changed = changed;
+    g_any = true;
+    changed(mod.on);
+}
+
 void set_on(std::size_t index, bool on) {
     if (index >= g_mods.size() || g_mods[index].on == on || g_mods[index].crashed) {
         return;
@@ -385,6 +401,9 @@ void set_on(std::size_t index, bool on) {
     mod.on = on;
     log::info("mod {} turned {}", mod.name, on ? "on" : "off");
     write_switches();
+    if (mod.changed != nullptr) {
+        mod.changed(on);
+    }
     if (mod.on_toggle != nullptr) {
         if (const DWORD code = call_toggle(mod.on_toggle, on ? 1 : 0); code != 0) {
             crashed(mod, code);

@@ -36,6 +36,12 @@ std::vector<Switch> switches();
 // Turns the mod of that place in switches() on or off and remembers it; nothing when it is so already.
 void set_on(std::size_t index, bool on);
 
+// Adds a switch of the program's own, remembered with the mods' under `key`: `changed` is called with
+// how it stands, now and at each change. After load().
+void add_switch(
+    const std::string& key, const std::string& name, bool on, void (*changed)(bool on)
+);
+
 // Loads each .dll of `folder`, by name. Returns the line for the session's header.
 std::string load(const std::filesystem::path& folder, const Game& game);
 // Takes the switches a last time, then calls the mods' on_unload, last loaded first. The libraries stay loaded: the program ends.

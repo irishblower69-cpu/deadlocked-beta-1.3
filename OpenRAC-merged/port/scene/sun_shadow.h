@@ -17,9 +17,9 @@ namespace openrac::scene {
 // The shared directional slots, all available to the main light.
 inline constexpr unsigned kSunCascades = renderer::kDirectionalCascadeSlots;
 // The side in texels of a far cascade's map at full quality.
-inline constexpr int kSunResolution = 1024;
+inline constexpr int kSunResolution = 2048;
 // The side in texels of each cascade's map at full quality, nearest first.
-inline constexpr std::array<int, kSunCascades> kSunResolutions{2048, 1024, 1024, 1024};
+inline constexpr std::array<int, kSunCascades> kSunResolutions{4096, 2048, 2048, 2048};
 // The weight of the logarithmic split against the even one when placing the cascades' ends.
 inline constexpr float kSunSplitLambda = 0.85f;
 

@@ -266,6 +266,7 @@ struct Preload {
 
     int level = -1;           // The level being read; -1 for none.
     unsigned generation = 0;  // The mods' generation the read was made for.
+    std::uint64_t names = 0;  // pcsx2_pack::names_version() then.
     std::future<Read> read;   // The read, on its own thread.
 };
 
@@ -318,7 +319,8 @@ LevelSources level_sources(int wanted) {
 bool read_level(int wanted, const LevelSources& sources, std::string& error) {
     // A read ahead for this level, with the same mods, is taken instead of reading again.
     if (g_preload.read.valid() && g_preload.level == wanted
-        && g_preload.generation == openrac_game_mods_generation) {
+        && g_preload.generation == openrac_game_mods_generation
+        && g_preload.names == renderer::pcsx2_pack::names_version()) {
         crash::level_breadcrumb("level data wait", wanted);
 
         // The window keeps answering while the read finishes: events are pumped every 50 ms.
@@ -411,6 +413,14 @@ void forget_arrived(
 ) {
     // Each texture made again is a picture's upload to the GPU: a few a frame.
     constexpr int kRemakesPerFrame = 4;
+    // The second PCSX2 pack turned on or off: every texture is made again.
+    if (const auto names = renderer::pcsx2_pack::names_version(); names != waits.names_version) {
+        waits.names_version = names;
+        waits.ids.clear();
+        waits.to_check = 0;
+        made.clear();
+    }
+
     const std::uint64_t ready = renderer::pcsx2_pack::ready_version();
     const std::uint64_t kept = renderer::texture_pack::kept_version();
 
@@ -520,7 +530,8 @@ void preload_level(int number) {
     }
 
     // The same level with the same mods is read ahead already.
-    if (g_preload.level == number && g_preload.generation == openrac_game_mods_generation) {
+    if (g_preload.level == number && g_preload.generation == openrac_game_mods_generation
+        && g_preload.names == renderer::pcsx2_pack::names_version()) {
         return;
     }
 
@@ -528,6 +539,7 @@ void preload_level(int number) {
     crash::level_breadcrumb("level preload requested", number);
     g_preload.level = number;
     g_preload.generation = openrac_game_mods_generation;
+    g_preload.names = renderer::pcsx2_pack::names_version();
     log::info("reading level {} ahead", number);
     // The read's own thread: it gets a copy of the sources and returns the data to read_level.
     g_preload.read = std::async(std::launch::async, [sources = level_sources(number)] {
@@ -656,6 +668,7 @@ void use_level(int number) {
     // The mods' generations the loaded level was read with; only the game thread loads levels.
     static unsigned loaded_generation;
     static unsigned loaded_visuals;
+    static std::uint64_t loaded_names;  // pcsx2_pack::names_version()
     int wanted = number;
 
     // Numbers -2 and below are the flight's skies, written as levels 98 and down; -1 the title.
@@ -675,13 +688,15 @@ void use_level(int number) {
     // load_prop_meshes adds the mesh to the scene that is up. A render-only replacement class the
     // level was read without does.
     if (wanted == g->loaded && loaded_generation == openrac_game_mods_generation
-        && loaded_visuals == mods::visual_classes_generation()) {
+        && loaded_visuals == mods::visual_classes_generation()
+        && loaded_names == renderer::pcsx2_pack::names_version()) {
         return;
     }
 
     crash::level_breadcrumb("level load started", wanted);
     loaded_generation = openrac_game_mods_generation;
     loaded_visuals = mods::visual_classes_generation();
+    loaded_names = renderer::pcsx2_pack::names_version();
     g->loaded = wanted;
     g->prop_scene_ready = false;
     // One renderer for the whole run: a new level replaces the subsystem renderers, but its texture

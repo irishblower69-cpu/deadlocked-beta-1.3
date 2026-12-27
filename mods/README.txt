@@ -10,6 +10,11 @@ Texture packs made for PCSX2 (names with dashes, in a folder called replacements
   Put the pack's own pictures and folders in mods\pcsx2-textures. They are used from the next start.
   The pack must be for the US disc, SCUS-97465. Unpack a .rar or .7z first.
 
+Enhanced textures (a second pack made for PCSX2, with a switch)
+  Its pictures go in mods\enhanced-textures and are used before those in mods\pcsx2-textures.
+  Press ~, open the Mods tab and switch "Enhanced textures" on or off while you play. The level is read again, which takes a moment.
+  A new pack here starts switched on.
+
 Texture packs (pictures named by the texture they replace, 16 letters and digits .png)
   Put them in data\texture_packs\rac4-ntsc, in any folders. No other step. Ctrl+F2 in the game shows and hides them.
   To save the game's own pictures with the right names, start the game with OPENRAC_DUMP_TEXTURES set to a folder.

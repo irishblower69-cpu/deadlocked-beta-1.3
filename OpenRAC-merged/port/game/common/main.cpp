@@ -936,6 +936,13 @@ void load_mods() {
         };
         game.sync = sync_dll_mods;
         log::header(std::format("dll mods  {}", dll_mods::load(g_options.dll_mods, game)));
+
+        // A texture pack in the folder enhanced-textures, a mod with a switch as the others.
+        if (renderer::pcsx2_pack::has_extra()) {
+            dll_mods::add_switch(
+                "enhanced-textures", "Enhanced textures", true, renderer::pcsx2_pack::use_extra
+            );
+        }
         show_dll_mods();
         std::atexit([] { dll_mods::unload(); });
     }
@@ -1344,7 +1351,10 @@ void configure_texture_packs() {
         settings::get().pcsx2_pack_background, settings::get().pcsx2_pack_precache
     );
     renderer::pcsx2_pack::configure(
-        use_packs && pcsx2 ? *pcsx2 : fs::path{}, texture_pack_load<true>
+        use_packs && pcsx2 ? *pcsx2 : fs::path{},
+        texture_pack_load<true>,
+        use_packs && !g_options.dll_mods.empty() ? g_options.dll_mods / "enhanced-textures"
+                                                 : fs::path{}
     );
     renderer::texture_pack::configure(
         use_packs && settings::get().own_texture_pack

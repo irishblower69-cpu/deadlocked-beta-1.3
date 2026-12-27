@@ -357,6 +357,31 @@ host::GameState read_game_state(
 
 class Profile final : public host::GameProfile {
 public:
+    // The original has no shadows to darken a place, so the bounced light makes up for them: set by
+    // comparing the picture's brightness with the original's, level by level.
+    [[nodiscard]] float bounced_light_gain(int level) const override {
+        // The other maps of a level's planet are 20 apart.
+        switch (level % 20) {
+            case 1:
+                return 2.4f;
+            case 15:
+                return 2.5f;
+            case 10:
+                return 3;
+            case 2:
+            case 11:
+                return 2;
+            case 4:
+            case 7:
+            case 8:
+            case 13:
+            case 14:
+                return 1.5f;
+            default:
+                return 1;
+        }
+    }
+
     host::GameState read_state(std::span<const std::uint8_t> ram, int /*level*/) const override {
         return read_game_state(ram, addresses(), class_tables());
     }

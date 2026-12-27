@@ -90,7 +90,7 @@ private:
     void bind_cloud_noise(const renderer::Shader& shader, bool enabled) const;
 
     // Shadow filtering Soft's and Fast's, each for 2x2 and 4x4 cells (early-lighting-quarter).
-    std::array<renderer::Shader, 4> m_compute;
+    std::array<renderer::Shader, 6> m_compute;
     int m_scale = 2;  // Pixels a side of the cells the last render wrote.
     // Coarse lighting, guides, and optional per-pixel lighting; views of the two coarse buffers.
     std::array<unsigned, 3> m_buffers{};
