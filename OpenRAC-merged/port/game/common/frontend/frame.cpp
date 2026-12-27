@@ -4270,6 +4270,14 @@ TickMobys pose_mobys(
             // A colour the game's script wrote and still holds keeps it, marked by w -1.
             if (g->scripted_moby_colours.matches(g->loaded, m.address, colour)) {
                 instance.moby_light[3] = -1.0f;
+            } else if (g->render.level.game == "rac4" && instance.moby_light[3] == 1.0f) {
+                // Deadlocked shows a hit by fading the ambient colour from pure red back to the
+                // moby's own. A strong colour is kept, marked by w -1.25 (mesh.vert takes only the
+                // part above grey, so the fade has no step at this limit).
+                const auto [low, high] = std::minmax({b[0x3c], b[0x3d], b[0x3e]});
+                if (high - low > 0x20) {
+                    instance.moby_light[3] = -1.25f;
+                }
             }
         }
 
@@ -4314,7 +4322,7 @@ TickMobys pose_mobys(
         // Drawn by the game with a camera of its own: placed so the world's camera sees it where
         // that camera did (M' = V_world^-1 V_own M), as ReRAC draws the menu's frame objects.
         if (snap != nullptr && !into_texture.contains(m.address)) {
-            if (instance.moby_light[3] == 1.0f) {
+            if (instance.moby_light[3] == 1.0f || instance.moby_light[3] == -1.25f) {
                 // One of the 2D layer's: in a picture wider than the game's it is cut at the game's
                 // picture's sides (mesh.vert), where those parked beside the screen stay unseen.
                 instance.moby_light[3] = 2.0f;

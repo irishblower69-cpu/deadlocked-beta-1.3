@@ -655,6 +655,27 @@ void step(const openrac_input* in, const kbm::PadState& pad) {
     s_pad = kbm::Virtual{};
     s_pad.held = rac4_buttons_for(where, held, in);
 
+    // The run's first left clicks in play, and any later one that does not reach the game as the
+    // button it is bound to: whether the click arrived, and what it became. For a dead fire button.
+    static int told = 0;
+    static bool was_down = false;
+    const bool down = (in->mouse_held & 1u) != 0 || (in->mouse_pressed & 1u) != 0;
+
+    if (down && !was_down && where == Context::Play) {
+        const bool fires = (held & kbm::bit(Action::Fire)) != 0;
+
+        if (told < 3 || (!fires && told < 30)) {
+            ++told;
+            s_mod->info(
+                "left click: fire " + std::string(fires ? "yes" : "no") + ", pad buttons "
+                + std::to_string(s_pad.held) + ", mouse in play " + (t.play ? "yes" : "no")
+                + ", captured " + (in->captured ? "yes" : "no") + ", player state "
+                + std::to_string(s_mod->memory().read<std::int32_t>(kPlayerState))
+            );
+        }
+    }
+    was_down = down;
+
     if (where != Context::Play) {
         s_ring_open = false;
         s_ring.reset();

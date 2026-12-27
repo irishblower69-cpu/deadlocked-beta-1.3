@@ -454,6 +454,8 @@ Platform::Platform(unsigned subsystems) {
     // here so that they stay; an SDL_MOUSE_RELATIVE_* in the environment still wins.
     SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, "0");
     SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_SPEED_SCALE, "1");
+    // The click that brings the window to the front counts as a click too: SDL drops it otherwise.
+    SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
     m_ok = SDL_Init(flags);
 
     // `m_error` says why; ok() reports it.

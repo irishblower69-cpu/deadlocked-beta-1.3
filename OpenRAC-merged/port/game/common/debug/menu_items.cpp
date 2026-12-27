@@ -204,8 +204,8 @@ const char* enhanced_reason() {
 
     // The level's lighting has not been prepared by the launcher: Classic only.
     if (settings::get().enhanced_graphics && !bounced_light_available()) {
-        return "Classic only: this level has no prepared lighting. Bounced light, Balanced and "
-               "Cinematic need it.";
+        return "Classic only: this level has no prepared lighting (data\\probes). Bounced light, "
+               "Balanced and Cinematic need it.";
     }
 
     return nullptr;

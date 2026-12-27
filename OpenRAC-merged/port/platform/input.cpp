@@ -1152,6 +1152,27 @@ void Input::update() {
                           ? ((static_cast<std::uint32_t>(buttons) & 0x1Fu)
                              | (scripted_hidden() ? s_scripted_mouse : 0u))
                           : 0u;
+    // Captured, the buttons as the system itself reports them count too: a press the window's events
+    // lost would leave the button dead in play. The log says so once a run.
+    if (keyboard_ours && m_km.captured && !scripted_hidden()) {
+        const unsigned lost = raw_mouse::held_buttons() & ~m_km.mouse_held;
+        // Two updates in a row: a press whose event is only about to arrive is not a lost one.
+        static unsigned before = 0;
+
+        if (const unsigned real = lost & before; real != 0) {
+            static bool told = false;
+
+            if (!told) {
+                told = true;
+                log::info("mouse: button(s) {:#x} down with no event from the window", real);
+            }
+
+            m_km.mouse_held |= real;
+        }
+
+        before = lost;
+    }
+
     m_km.mouse_pressed = keyboard_ours ? m_mouse_went_down & 0x1Fu : 0u;
     m_km.mouse_dx = keyboard_ours ? m_dx : 0.0f;
     m_km.mouse_dy = keyboard_ours ? m_dy : 0.0f;

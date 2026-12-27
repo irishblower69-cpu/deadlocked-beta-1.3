@@ -1296,6 +1296,16 @@ void choose_enhanced_rendering() {
         enhanced::set_fur_debug_view(
             static_cast<enhanced::FurDebug>(env::integer(env::Var::FurView, 0))
         );
+        // Without --probes, the prepared lighting beside the game's data, when it is there.
+        if (g_options.probes.empty() && !g_options.data.empty()) {
+            const auto beside = g_options.data / "probes" / openrac_game.id;
+            std::error_code none;
+
+            if (std::filesystem::is_directory(beside, none)) {
+                g_options.probes = beside;
+            }
+        }
+
         lighting::set_probe_root(g_options.probes);
         // A level's bake is read while the level is already drawn (original lighting until
         // then), so that its first picture waits for none of it.

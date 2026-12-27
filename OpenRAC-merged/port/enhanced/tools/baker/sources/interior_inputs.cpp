@@ -259,8 +259,9 @@ assets::Game gameplay_game(std::string_view game) {
         return assets::Game::Rac3;
     }
 
-    // Going Commando.
-    if (game == "rac2") {
+    // Going Commando. Deadlocked's own gameplay layout is not read here: its export carries an
+    // empty file (extractor/enhanced/bake_inputs.py), which has no transitions in this header.
+    if (game == "rac2" || game == "rac4") {
         return assets::Game::Rac2;
     }
 

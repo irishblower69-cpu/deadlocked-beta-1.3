@@ -22,4 +22,8 @@ bool active();
 // The motion since the last call, in the device's counts (x right, y down), and starts afresh.
 void take(float& dx, float& dy);
 
+// The mouse buttons the system says are down now (bit 0 left, 1 middle, 2 right, 3 and 4 the side
+// buttons), whatever the window's events said: Windows only, 0 elsewhere.
+unsigned held_buttons();
+
 }  // namespace openrac::platform::raw_mouse

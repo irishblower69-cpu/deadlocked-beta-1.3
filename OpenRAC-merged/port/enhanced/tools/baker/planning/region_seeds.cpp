@@ -604,7 +604,10 @@ void seed_regions(
         throw std::runtime_error("unsupported gameplay identity for region planning");
     }
 
-    const assets::GameplayFile gameplay(version->game, bytes);
+    // Deadlocked's export carries an empty file in Going Commando's header (interior_inputs.cpp).
+    const assets::GameplayFile gameplay(
+        version->game == assets::Game::Rac4 ? assets::Game::Rac2 : version->game, bytes
+    );
 
     // Lighting boundaries allocate local coverage only when that feature is enabled.
     if (coverage) {

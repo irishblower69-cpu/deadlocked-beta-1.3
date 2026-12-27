@@ -907,13 +907,19 @@ LevelBakeProfile load_level_bake_profile(
 bool bake_identity_supported(std::string_view game, std::string_view version) {
     return (game == "rac1" && (version == "pal" || version == "ntsc"))
            || (game == "rac2" && (version == "ntsc" || version == "pal" || version == "ntsc2"))
-           || (game == "rac3" && (version == "pal" || version == "ntsc"));
+           || (game == "rac3" && (version == "pal" || version == "ntsc"))
+           || (game == "rac4" && (version == "pal" || version == "ntsc"));
 }
 
 int highest_level(std::string_view game) {
     // Up Your Arsenal's levels go to 53.
     if (game == "rac3") {
         return 53;
+    }
+
+    // Deadlocked's go to 97, the frontend's background.
+    if (game == "rac4") {
+        return 97;
     }
 
     // Going Commando's go to 30, the first game's to 18.

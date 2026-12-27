@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "fill_light": true,
+  "main": {"intensity": 5},
+  "fill": {"intensity": 5}
+}

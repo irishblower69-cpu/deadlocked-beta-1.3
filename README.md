@@ -30,6 +30,9 @@ New in 1.31 (December 26, 2026):
 - The MULTIPLAYER menu no longer stays black.
 - GAME SETTINGS has ENHANCED GRAPHICS (modern shadows and ambient occlusion). Turning it on starts the game again with
   Vulkan, on the graphics card with the most memory; turning it off is instant. It takes the place of SOUND (stereo or mono).
+- ENHANCED GRAPHICS has bounced light and reflections as well, once the levels' lighting is prepared from your own disc:
+  after the game is built, run `bash build-baker.sh`, then `J=6 bash bake.sh` in Git Bash (about 10 minutes on 16 threads, 1.2 GB in
+  `data/probes`). Without it the game draws its original lighting. `build-baker.sh` downloads Embree 4.4.1 (71 MB) the first time.
 
 ## You need
 

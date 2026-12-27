@@ -20,7 +20,12 @@ from . import liquids, profiles
 # Arsenal's PAL disc, whose light bank and environment transitions port/assets/world/gameplay.cpp
 # places (Up Your Arsenal's header is Going Commando's).
 GAMEPLAY_TAGS = {("rac1", "pal"): "rac1-v1", ("rac1", "ntsc"): "rac1-v1", ("rac2", "ntsc"): "rac2-v1",
-                 ("rac2", "pal"): "rac2-v1", ("rac2", "ntsc2"): "rac2-v1", ("rac3", "pal"): "rac3-v1"}
+                 ("rac2", "pal"): "rac2-v1", ("rac2", "ntsc2"): "rac2-v1", ("rac3", "pal"): "rac3-v1",
+                 ("rac4", "ntsc"): "rac4-empty-v1", ("rac4", "pal"): "rac4-empty-v1"}
+
+# Deadlocked's gameplay file has another layout, which the baker does not read: its export carries
+# an empty Going Commando header (no light bank, no environment transitions) instead.
+EMPTY_GAMEPLAY = bytes(0xA0)
 
 
 def write_bake_inputs(level, directory):
@@ -31,7 +36,7 @@ def write_bake_inputs(level, directory):
     directory.mkdir(exist_ok=True)
     # Keep the selected gameplay copy, rather than making the bake reopen a disc.
     # Empty synthetic exports are permitted; the planner bounds-checks its input.
-    (directory / "gameplay.bin").write_bytes(level.gameplay)
+    (directory / "gameplay.bin").write_bytes(EMPTY_GAMEPLAY if level.game == "rac4" else level.gameplay)
     metadata = {"gameplay": tag}
     profile = profiles.PROFILE_ROOT / f"{level.game}-{level.version}" / f"level_{level.id:02}" / "probe-bake.json"
     settings = json.loads(profile.read_text()) if profile.is_file() else {}

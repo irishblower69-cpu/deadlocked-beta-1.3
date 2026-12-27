@@ -289,6 +289,12 @@ void main() {
     v_probe_ambient = moby_ambient.rgb;
     v_script_emission = moby_no_script_emission == 0 && moby_light.w < -0.5
         ? vertex_colour.rgb * tint.rgb * moby_ambient.rgb : vec3(0.0);
+    // w -1.25 (Deadlocked's hit flash): only the colour above grey, less the caller's limit of 0x20.
+    if (moby_light.w < -1.1 && moby_light.w > -1.4) {
+        float grey = min(moby_ambient.r, min(moby_ambient.g, moby_ambient.b)) + 0.25;
+        v_script_emission = moby_no_script_emission == 0
+            ? vertex_colour.rgb * tint.rgb * max(moby_ambient.rgb - grey, vec3(0.0)) : vec3(0.0);
+    }
 #endif
     v_emission_colour = vertex_colour.rgb * tint.rgb;
     gl_Position = view_projection * world;

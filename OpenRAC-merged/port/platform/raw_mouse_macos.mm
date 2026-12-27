@@ -112,4 +112,8 @@ void take(float& dx, float& dy) {
     dy = g_mice.dy.exchange(0.0f);
 }
 
+unsigned held_buttons() {
+    return 0;
+}
+
 }  // namespace openrac::platform::raw_mouse
