@@ -1932,6 +1932,57 @@ void destroy_pipeline_libraries() {
     l.linked.clear();
 }
 
+namespace {
+
+// Adds each of `entries` to the manifest, `older` runs older, unless it is there already or cannot
+// be this device's. Returns how many were added.
+std::size_t add_manifest_entries(std::span<const ManifestEntry> entries, std::uint32_t older) {
+    PipelineManifest& manifest = g->manifest;
+    std::size_t added = 0;
+
+    // Each key read from a file.
+    for (const ManifestEntry& entry : entries) {
+        ManifestKey key{};
+
+        std::memcpy(&key.key, entry.key.data(), sizeof key.key);
+        key.key.program = entry.program;
+        key.age = entry.age + older;
+        std::string bytes = key_bytes(key.key);
+
+        // Out of range for this device, or a repeat.
+        if (!plausible_key(key.key) || manifest.index.contains(bytes)
+            || manifest.keys.size() >= kManifestKeys) {
+            continue;
+        }
+
+        manifest.index.emplace(std::move(bytes), manifest.keys.size());
+        manifest.keys.push_back(key);
+        ++added;
+    }
+
+    return added;
+}
+
+// Adds the setups that come with the game (known_pipelines.manifest in `folder`): those earlier
+// test runs met, so that a level's load makes them the first time too, not the frame they show in.
+void add_known_pipelines(const std::filesystem::path& folder) {
+    const std::filesystem::path path = folder / "known_pipelines.manifest";
+    const SavedManifest known = read_pipeline_manifest(path, sizeof(PipelineKey));
+
+    // None, or one of another build, whose setups this one does not have.
+    if (known.state != SavedCacheState::Intact) {
+        return;
+    }
+
+    log::info(
+        "vulkan: {} known pipeline keys added from {}",
+        add_manifest_entries(known.entries, 1),
+        path.string()
+    );
+}
+
+}  // namespace
+
 void load_pipeline_manifest(const std::filesystem::path& cache) {
     PipelineManifest& manifest = g->manifest;
 
@@ -1946,8 +1997,9 @@ void load_pipeline_manifest(const std::filesystem::path& cache) {
     manifest.path += ".manifest";
     const SavedManifest saved = read_pipeline_manifest(manifest.path, sizeof(PipelineKey));
 
-    // The first run: no manifest yet.
+    // The first run: no manifest yet, only the game's own list.
     if (saved.state == SavedCacheState::Missing) {
+        add_known_pipelines(cache.parent_path());
         return;
     }
 
@@ -1956,31 +2008,16 @@ void load_pipeline_manifest(const std::filesystem::path& cache) {
         log::warn(
             "vulkan: pipeline manifest {} is damaged or stale, dropped", manifest.path.string()
         );
+        add_known_pipelines(cache.parent_path());
         return;
     }
 
-    // Each key, a run older, unless a key cannot be this device's.
-    for (const ManifestEntry& entry : saved.entries) {
-        ManifestKey key{};
-
-        std::memcpy(&key.key, entry.key.data(), sizeof key.key);
-        key.key.program = entry.program;
-        key.age = entry.age + 1;
-        std::string bytes = key_bytes(key.key);
-
-        // Out of range for this device, or a repeat.
-        if (!plausible_key(key.key) || manifest.index.contains(bytes)
-            || manifest.keys.size() >= kManifestKeys) {
-            continue;
-        }
-
-        manifest.index.emplace(std::move(bytes), manifest.keys.size());
-        manifest.keys.push_back(key);
-    }
-
+    // Each key, a run older.
+    add_manifest_entries(saved.entries, 1);
     log::info(
         "vulkan: {} pipeline keys read from {}", manifest.keys.size(), manifest.path.string()
     );
+    add_known_pipelines(cache.parent_path());
 }
 
 std::vector<ManifestEntry> manifest_entries() {
@@ -2142,8 +2179,48 @@ VkShaderModule fragment_stage(Program& p, const PipelineKey& k) {
     return p.fragment;
 }
 
+// Tells in the log of a setup that held its frame, at most 100 times a run: how long, and what it
+// draws into. Its key is kept (record_manifest_key), so a later run makes it at the load.
+class SlowPipelineNote {
+public:
+    // `program` and `key` must outlive the note.
+    SlowPipelineNote(const Program& program, const PipelineKey& key)
+        : m_program(program), m_key(key), m_start(Clock::now()) {}
+
+    SlowPipelineNote(const SlowPipelineNote&) = delete;
+    SlowPipelineNote& operator=(const SlowPipelineNote&) = delete;
+
+    ~SlowPipelineNote() {
+        constexpr double kSlow = 0.1;  // seconds
+        static log::Capped told(100);
+        const double took = seconds_since(m_start);
+
+        // Most setups are ready, or linked in a few milliseconds.
+        if (took < kSlow || !told()) {
+            return;
+        }
+
+        log::warn(
+            "slow setup: the graphics driver took {:.0f} ms to prepare program {:016x} "
+            "(colour format {}, {} sample(s), {} modes); kept for the next start",
+            took * 1000.0,
+            m_program.identity,
+            m_key.colour_format,
+            m_key.samples,
+            m_key.mode_count
+        );
+    }
+
+private:
+    const Program& m_program;
+    const PipelineKey& m_key;
+    Clock::time_point m_start;
+};
+
 // Obtains the exact pipeline, using a warmed pipeline, library parts or a new direct compile.
 VkPipeline make_pipeline(Program& p, const PipelineKey& k, std::uint64_t hash) {
+    const SlowPipelineNote slow(p, k);
+
     // A queued exact variant is taken from its worker rather than compiled twice on two threads.
     const bool link = libraries_enabled();
 

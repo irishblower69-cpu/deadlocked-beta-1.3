@@ -16,4 +16,8 @@ namespace openrac {
 // .cache/openrac in the user's home (%USERPROFILE% on Windows). Not made here.
 std::filesystem::path cache_folder();
 
+// Makes cache_folder() return `folder` from now on (the game's own, beside its data), unless
+// XDG_CACHE_HOME is set. Called once at the start, before anything reads a cache.
+void use_cache_folder(const std::filesystem::path& folder);
+
 }  // namespace openrac

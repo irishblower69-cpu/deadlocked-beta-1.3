@@ -162,6 +162,7 @@ enum class Var : std::uint16_t {
     PassTape,
     PauseAt,
     Pcsx2TexturePack,
+    Ps2Save,
     PerfCapture,
     PickTrace,
     Playtest,

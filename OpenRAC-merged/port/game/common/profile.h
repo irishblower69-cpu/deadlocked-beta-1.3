@@ -566,6 +566,13 @@ public:
     // View keeps the world under it as it was paused); none for a game without one known.
     [[nodiscard]] virtual std::optional<std::uint32_t> pause_mode() const { return std::nullopt; }
 
+    // Whether one of the game's page menus is open over the level now. Its first ticks draw neither
+    // the world nor its picture of it, so the last world is drawn under them (scene_hud.cpp).
+    [[nodiscard]] virtual bool page_menu_open(std::span<const std::uint8_t> ram) const {
+        (void)ram;
+        return false;
+    }
+
     // The value of the game's mode word while the weapon quick select is open over play: the
     // world goes on under it with the gameplay camera, so the Field of View stays; none for a
     // game whose quick select keeps the play mode.

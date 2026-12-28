@@ -2,9 +2,11 @@
  * does at the time, in scans\scan-DATE.txt beside the mods folder. "Scan report.cmd" makes the report. It only
  * reads: the game's thread is stopped for a few hundredths of a millisecond, its stack is copied, it goes on, and
  * the copy is read here. So a function is seen when the game is in it at one of those moments (about 400 a
- * second): short, rare ones can be missed. F9 marks a moment. */
+ * second): short, rare ones can be missed. F9 marks a moment. While the picture stands still (no frame for 120 ms)
+ * the thread that draws is read as well, and a P line says how long it was and what both threads were in. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <tlhelp32.h>
 #include <stdio.h>
 
 #include "rac4/mod_api.h"
@@ -16,6 +18,8 @@
 #define SLOTS 65536u       /* a power of two */
 #define FRAMES 96
 #define WINDOW_MS 500
+#define PAUSE_MS 120      /* no frame for this long is a pause */
+#define PAUSE_FUNCS 512
 #define FILE_MAX (100ll << 20) /* about five hours */
 
 static const char* const NAME = "Play scanner";
@@ -28,9 +32,14 @@ static struct Now {
 } now;
 
 typedef struct Count { unsigned rva, self, total, seen; } Count;
+/* A function seen during a pause: in how many of its samples, and how deep in the calls (added up). */
+typedef struct Paused { unsigned rva, times, depth; } Paused;
 typedef struct Edge { unsigned child, parent, count; } Edge;
 
-static HANDLE game_thread, scan_thread;
+static HANDLE game_thread, scan_thread, render_thread;
+static volatile LONGLONG last_frame; /* GetTickCount64 at the last frame */
+static Paused paused[2][PAUSE_FUNCS]; /* the game's thread, the one that draws */
+static unsigned paused_samples[2];
 static volatile LONG running;
 static FILE* out;
 static Count counts[SLOTS];
@@ -71,8 +80,53 @@ static unsigned start_of(DWORD64 base, PRUNTIME_FUNCTION row) {
     return row->BeginAddress;
 }
 
-static void take_sample(void) {
+static void add_paused(int which, const unsigned* chain, int length) {
+    int n, i;
+
+    ++paused_samples[which];
+    for (n = 0; n < length; ++n) {
+        for (i = 0; i < n && chain[i] != chain[n]; ++i) {}
+        if (i < n) continue; /* once a sample */
+        for (i = 0; i < PAUSE_FUNCS && paused[which][i].rva != 0 && paused[which][i].rva != chain[n]; ++i) {}
+        if (i == PAUSE_FUNCS) continue;
+        paused[which][i].rva = chain[n];
+        ++paused[which][i].times;
+        paused[which][i].depth += (unsigned)(length - n);
+    }
+}
+
+/* The thread that draws, by the name the game gives it; NULL when it has none. */
+static HANDLE find_render_thread(void) {
+    typedef HRESULT(WINAPI * GetName)(HANDLE, PWSTR*);
+    const GetName get_name = (GetName)(void*)GetProcAddress(GetModuleHandleA("kernel32"), "GetThreadDescription");
+    const HANDLE all = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    THREADENTRY32 t = {sizeof t};
+    HANDLE found = NULL;
+    BOOL more;
+
+    if (all == INVALID_HANDLE_VALUE) return NULL;
+    for (more = get_name != NULL && Thread32First(all, &t); more && found == NULL; more = Thread32Next(all, &t)) {
+        HANDLE h;
+        PWSTR name = NULL;
+
+        if (t.th32OwnerProcessID != GetCurrentProcessId()) continue;
+        h = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, t.th32ThreadID);
+        if (h == NULL) continue;
+        if (get_name(h, &name) >= 0 && name != NULL) {
+            if (wcscmp(name, L"Render") == 0) found = h;
+            LocalFree(name);
+        }
+        if (found == NULL) CloseHandle(h);
+    }
+    CloseHandle(all);
+    return found;
+}
+
+/* `counted`: for the functions of the half second; `pause`: for the pause going on. */
+static void take_sample(HANDLE thread, int counted, int pause) {
     static CONTEXT c;
+    unsigned chain[FRAMES];
+    int length = 0;
     MEMORY_BASIC_INFORMATION m;
     DWORD64 low, high, delta;
     unsigned char* copy = copy_of_stack + 64;
@@ -82,16 +136,16 @@ static void take_sample(void) {
 
     c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
     /* Nothing between these two may wait for a lock: the game's thread may hold it. */
-    if (SuspendThread(game_thread) == (DWORD)-1) { ++failed; return; }
-    if (GetThreadContext(game_thread, &c) && VirtualQuery((void*)c.Rsp, &m, sizeof m) && m.State == MEM_COMMIT) {
+    if (SuspendThread(thread) == (DWORD)-1) { ++failed; return; }
+    if (GetThreadContext(thread, &c) && VirtualQuery((void*)c.Rsp, &m, sizeof m) && m.State == MEM_COMMIT) {
         size = (SIZE_T)((DWORD64)m.BaseAddress + m.RegionSize - c.Rsp);
         if (size > STACK_MAX) size = STACK_MAX;
         CopyMemory(copy, (void*)c.Rsp, size);
     }
-    ResumeThread(game_thread);
+    ResumeThread(thread);
     if (size == 0) { ++failed; return; }
 
-    ++sample_no;
+    if (counted) ++sample_no;
     low = c.Rsp;
     high = low + size;
     delta = (DWORD64)copy - low;
@@ -108,13 +162,14 @@ static void take_sample(void) {
             row = c.Rip ? RtlLookupFunctionEntry(c.Rip - (depth != 0), &base, NULL) : NULL;
             if (c.Rip >= image && c.Rip < image_end) {
                 const unsigned rva = row ? start_of(base, row) : (unsigned)(c.Rip - image);
-                Count* n = count_of(rva);
+                Count* n = counted ? count_of(rva) : NULL;
 
+                chain[length++] = rva;
                 if (n != NULL) {
                     if (child == 0) ++n->self;
                     if (n->seen != sample_no) { n->seen = sample_no; ++n->total; }
                 }
-                if (child != 0 && child != rva) add_edge(child, rva);
+                if (counted && child != 0 && child != rva) add_edge(child, rva);
                 child = rva;
             }
             if (row == NULL) {
@@ -129,6 +184,26 @@ static void take_sample(void) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         ++failed;
     }
+    if (pause) add_paused(!counted, chain, length);
+}
+
+/* One line for a pause that has ended, then what each thread was in: its functions, the times and the depth. */
+static void write_pause(double at, unsigned ms) {
+    int which, i;
+
+    fprintf(out, "P %.2f ms=%u level=%ld", at, ms, now.level);
+    for (which = 0; which < 2; ++which) {
+        fprintf(out, " %s=%u", which ? "draw" : "game", paused_samples[which]);
+        for (i = 0; i < PAUSE_FUNCS && paused[which][i].rva != 0; ++i) {
+            const Paused* p = &paused[which][i];
+
+            if (p->times * 5 >= paused_samples[which]) fprintf(out, ",%x:%u:%u", p->rva, p->times, p->depth / p->times);
+        }
+    }
+    fputc('\n', out);
+    fflush(out);
+    ZeroMemory(paused, sizeof paused);
+    ZeroMemory(paused_samples, sizeof paused_samples);
 }
 
 /* One line of what went on in the last half second and one of the functions seen in it. */
@@ -165,8 +240,10 @@ static DWORD WINAPI scan(void* unused) {
     const ULONGLONG begun = GetTickCount64();
     ULONGLONG window = begun, wrote_edges = begun;
     unsigned first = 0;
+    LONGLONG pause_from = 0;
 
     (void)unused;
+    render_thread = find_render_thread();
     while (running) {
         LARGE_INTEGER wait;
         ULONGLONG t;
@@ -174,8 +251,19 @@ static DWORD WINAPI scan(void* unused) {
         wait.QuadPart = -20000; /* 2 ms */
         if (timer != NULL && SetWaitableTimer(timer, &wait, 0, NULL, NULL, FALSE)) WaitForSingleObject(timer, 100);
         else Sleep(2);
-        take_sample();
         t = GetTickCount64();
+        {
+            const LONGLONG shown = last_frame;
+            const int pause = shown != 0 && (LONGLONG)t - shown >= PAUSE_MS;
+
+            if (pause_from != 0 && shown != pause_from) {
+                write_pause((pause_from - (LONGLONG)begun) / 1000.0, (unsigned)(shown - pause_from));
+                pause_from = 0;
+            }
+            if (pause) pause_from = shown;
+            take_sample(game_thread, 1, pause);
+            if (pause && render_thread != NULL) take_sample(render_thread, 0, 1);
+        }
         if (t - window >= WINDOW_MS) {
             write_window((t - begun) / 1000.0, sample_no - first);
             first = sample_no;
@@ -189,6 +277,8 @@ static DWORD WINAPI scan(void* unused) {
     fprintf(out, "E samples=%u failed=%u\n", sample_no, failed);
     fclose(out);
     if (timer != NULL) CloseHandle(timer);
+    if (render_thread != NULL) CloseHandle(render_thread);
+    render_thread = NULL;
     return 0;
 }
 
@@ -217,11 +307,14 @@ static void start(void) {
         api->log_info(NAME, "the scan's file cannot be written");
         return;
     }
-    fprintf(out, "H play scanner 1\nH exe=%s\nH stamp=%lx\nH cross=4000 window=%d\n", exe, pe->FileHeader.TimeDateStamp, WINDOW_MS);
+    fprintf(out, "H play scanner 2\nH exe=%s\nH stamp=%lx\nH cross=4000 window=%d\n", exe, pe->FileHeader.TimeDateStamp, WINDOW_MS);
     ZeroMemory(counts, sizeof counts);
     ZeroMemory(edges, sizeof edges);
     now.buttons = now.ticks = now.slowest_us = now.mark = 0;
+    ZeroMemory(paused, sizeof paused);
+    ZeroMemory(paused_samples, sizeof paused_samples);
     sample_no = failed = 0;
+    last_frame = 0;
     if (game_thread == NULL) {
         game_thread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, GetCurrentThreadId());
     }
@@ -262,6 +355,7 @@ static void on_frame(void* event_data, void* user_data) {
         if (us > now.slowest_us) now.slowest_us = us;
     }
     last = t;
+    last_frame = (LONGLONG)GetTickCount64();
     InterlockedIncrement(&now.ticks);
     now.level = api->loaded_level();
     down = (GetAsyncKeyState(VK_F9) & 0x8000) != 0;

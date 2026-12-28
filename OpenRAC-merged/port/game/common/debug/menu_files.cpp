@@ -6,12 +6,15 @@
 // launcher's colour for it and how many files it holds. A press opens the folder in the system's
 // file manager (the Files app on Android); when nothing can open it, its path is copied instead
 // and a notification says where it is. This is the only place in the game that opens a folder.
+// Above them, saves of a PCSX2 memory card are found and put in a slot (program/ps2_saves.h).
 // Nothing is removed here: the game is running, and the launcher removes nothing meanwhile either.
 
 #include <chrono>
 #include <filesystem>
 #include <format>
 #include <imgui.h>
+#include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -19,10 +22,14 @@
 
 #include <SDL3/SDL.h>
 
+#include "common/env.h"
+#include "common/log.h"
 #include "debug/menu_ui.h"
 #include "debug/overlay.h"
 #include "platform/show_folder.h"
 #include "program/file_places.h"
+#include "program/program.h"
+#include "program/ps2_saves.h"
 
 namespace openrac::frontend::debug_overlay {
 
@@ -165,12 +172,218 @@ void open(const FileRow& row) {
     });
 }
 
+// NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables): as the rows above
+
+// The file the player picked, left by the system's file window, which may answer on a thread of its
+// own; taken by the panel.
+std::mutex g_picked_mutex;
+std::optional<std::string> g_picked;
+
+// The card read last, the file's name for the player and the slot its saves go to.
+program::Ps2Card g_card;
+std::string g_card_name;
+int g_to_slot = 0;
+int g_sure = -1;  // The save whose press must be repeated, as its slot is in use; -1 for none.
+
+// NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
+
+// Keeps the file the player picked for the panel; none when they closed the window.
+void SDLCALL picked_file(void* /*user*/, const char* const* files, int /*filter*/) {
+    if (files != nullptr && files[0] != nullptr) {
+        const std::lock_guard lock(g_picked_mutex);
+        g_picked = files[0];
+    }
+}
+
+// Opens the system's file window on PCSX2's memory cards when they are where it keeps them.
+void pick_card() {
+    static constexpr SDL_DialogFileFilter kFilters[] = {
+        {"PCSX2 memory cards and saves", "ps2;psu;bin"}, {"All files", "*"}
+    };
+    std::string from;
+
+    // PCSX2's own folder, in the player's documents.
+    if (const char* documents = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS)) {
+        std::error_code error;
+        const std::u8string name(documents, documents + std::string_view(documents).size());
+        std::filesystem::path cards = std::filesystem::path(name) / "PCSX2" / "memcards";
+
+        if (std::filesystem::is_directory(cards, error)) {
+            from = utf8(cards.make_preferred()) + "\\";
+        }
+    }
+
+    SDL_ShowOpenFileDialog(
+        picked_file,
+        nullptr,
+        SDL_GetKeyboardFocus(),
+        kFilters,
+        2,
+        from.empty() ? nullptr : from.c_str(),
+        false
+    );
+}
+
+// Reads the card the player picked, if they did since the last frame.
+void take_picked() {
+    std::optional<std::string> picked;
+
+    {
+        const std::lock_guard lock(g_picked_mutex);
+        picked.swap(g_picked);
+    }
+
+    // For checks without the system's file window: the file named is read once.
+    static bool asked = false;
+
+    if (!asked) {
+        asked = true;
+
+        if (const std::optional<std::filesystem::path> given = env::path(env::Var::Ps2Save)) {
+            picked = utf8(*given);
+        }
+    }
+
+    if (!picked) {
+        return;
+    }
+
+    const std::filesystem::path path(std::u8string(picked->begin(), picked->end()));
+
+    g_card = program::read_ps2_saves(path);
+    g_card_name = utf8(path.filename());
+    g_sure = -1;
+
+    // The first empty slot is offered, else the first.
+    g_to_slot = 0;
+    for (int slot = 0; slot < program::kSaveSlots; ++slot) {
+        if (!program::slot_used(program::g_options.cards, slot)) {
+            g_to_slot = slot;
+            break;
+        }
+    }
+
+    log::info(
+        "PCSX2 saves: {} used slot(s) in {}{}{}",
+        g_card.saves.size(),
+        g_card_name,
+        g_card.error.empty() ? "" : ": ",
+        g_card.error
+    );
+}
+
+// Puts save `n` of the card in the slot chosen, and says how it went.
+void load_save(std::size_t n) {
+    std::filesystem::path backup;
+    const program::Ps2Save& save = g_card.saves[n];
+    const std::string error =
+        program::load_ps2_save(program::g_options.cards, g_card, save, g_to_slot, backup);
+
+    g_sure = -1;
+    g_read_at = -10.0;
+    log::info(
+        "PCSX2 saves: slot {} of {} to slot {}: {}; the saves before are in {}",
+        save.slot + 1,
+        g_card_name,
+        g_to_slot + 1,
+        error.empty() ? "done" : error,
+        utf8(backup)
+    );
+    notify({
+        .id = "files.ps2",
+        .title = error.empty() ? std::format("The save is in slot {}", g_to_slot + 1)
+                               : std::string("The save was not loaded"),
+        .text = error.empty() ? std::string("Choose Load Game in the game's menu to play it.")
+                              : error,
+        .where = backup.empty() ? std::string() : "Your saves before: " + utf8(backup),
+        .tone = error.empty() ? Tone::Done : Tone::Warning,
+        .seconds = 10.0,
+    });
+}
+
+// The rows that load a save of a PCSX2 memory card.
+void ps2_saves_rows(int entry, const char* section) {
+    take_picked();
+    menu_heading("PCSX2 save files");
+
+    if (menu_row("Load a PCSX2 save file...")) {
+        pick_card();
+    }
+
+    note_hover_row(
+        entry,
+        section,
+        "Load a PCSX2 save file",
+        "Pick a PCSX2 memory card (.ps2) or a save export (.psu) with an American Ratchet: "
+        "Deadlocked save. For a card PCSX2 keeps as a folder, pick any file in it. The card itself "
+        "is not changed, and your saves here are copied to saves-backup first."
+    );
+
+    // No card read yet, or nothing on it to load.
+    if (g_card_name.empty()) {
+        return;
+    }
+
+    if (!g_card.error.empty()) {
+        menu_note(g_card_name.c_str());
+        menu_note(g_card.error.c_str());
+        return;
+    }
+
+    const std::filesystem::path& cards = program::g_options.cards;
+    const bool in_use = program::slot_used(cards, g_to_slot);
+    const int moved = menu_choice(
+        "Put it in", std::format("Slot {} ({})", g_to_slot + 1, in_use ? "in use" : "empty")
+    );
+
+    if (moved != 0) {
+        g_to_slot = (g_to_slot + moved + program::kSaveSlots) % program::kSaveSlots;
+        g_sure = -1;
+    }
+
+    note_hover_row(entry, section, "Put it in", "The slot of the game's Load menu the save goes to.");
+
+    // One row a used slot of the card.
+    for (std::size_t n = 0; n < g_card.saves.size(); ++n) {
+        const program::Ps2Save& save = g_card.saves[n];
+        const bool ask = g_sure == static_cast<int>(n);
+        const std::string label = ask ? std::format("Press again to replace slot {}", g_to_slot + 1)
+                                      : std::format("Load slot {} of {}", save.slot + 1, g_card_name);
+        const std::string id = std::format("ps2-save-{}", save.slot);
+        const bool pressed = menu_row(
+            label.c_str(),
+            ask ? ui().gold : ui().text,
+            [&](ImDrawList* list, ImVec2 right) {
+                const ImVec2 size = ImGui::CalcTextSize(save.date.c_str());
+                list->AddText(
+                    ImVec2(right.x - size.x, right.y - size.y * 0.5f), ui().dim, save.date.c_str()
+                );
+            },
+            0.0f,
+            id.c_str()
+        );
+
+        note_hover_row(entry, section, label, "Copies this save into the slot chosen above.");
+
+        // A slot in use takes a second press.
+        if (pressed && in_use && !ask) {
+            g_sure = static_cast<int>(n);
+        } else if (pressed) {
+            load_save(n);
+        }
+    }
+}
+
 }  // namespace
 
 void file_places_panel() {
     refresh();
     const int entry = static_cast<int>(menu::Id::FilePlaces);
     const char* section = menu::entry(menu::Id::FilePlaces).section;
+
+    // First, so that nobody has to scroll for it.
+    ps2_saves_rows(entry, section);
+    menu_heading("Folders");
 
     bool shared = false;  // The shared places' heading is drawn.
 

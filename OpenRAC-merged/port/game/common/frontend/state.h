@@ -203,6 +203,8 @@ struct Kept {
     // The world was drawn under a menu (State::world_under_menu): the menu's picture of the frame
     // is this tick's world.
     bool world_under_menu = false;
+    int overlay = -1;        // The level program loaded (openrac_game_loaded_overlay).
+    bool page_menu = false;  // One of the game's page menus is open (GameProfile::page_menu_open).
     // The game drew this tick's world only to read its frame back (openrac_game_play's
     // world_read_back): the frame is drawn for the read, then shows the picture before it.
     bool world_read_back = false;
@@ -467,6 +469,7 @@ struct SceneRenderState {
     int refused_camera_logs = 0;
     // The tick whose world was last kept in `last_world`, 0 for none.
     std::uint64_t last_world_tick = 0;
+    int last_world_overlay = -1;  // The level it was, as openrac_game_loaded_overlay gives it.
     // The tick whose first frame kept `shown_before`, 0 for none.
     std::uint64_t shown_before_tick = 0;
     // The last tick drew a page menu's read-back picture.

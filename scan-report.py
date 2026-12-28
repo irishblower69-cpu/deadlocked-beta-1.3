@@ -40,7 +40,7 @@ def stamp_of(exe):
     b = Path(exe).open('rb').read(4096); at = int.from_bytes(b[0x3C:0x40], 'little'); return int.from_bytes(b[at + 8:at + 12], 'little')
 
 def read_scan(path):
-    head, windows, edges, end = {}, [], collections.Counter(), None
+    head, windows, edges, end = {'pauses': []}, [], collections.Counter(), None
     for l in path.open(encoding='utf8', errors='replace'):
         if l.startswith('H ') and '=' in l:
             k, v = l[2:].rstrip('\n').split('=', 1); head[k] = v
@@ -57,6 +57,11 @@ def read_scan(path):
             for r in l.split()[1:]:
                 m = re.fullmatch(r'(\w+)<(\w+):(\d+)', r)
                 if m: edges[int(m[1], 16), int(m[2], 16)] += int(m[3])
+        elif l.startswith('P '):  # the picture stood still: what the game's thread and the drawing one were in
+            t, *rest = l[2:].split(); p = {'t': float(t)}
+            for r in rest:
+                k, v = r.split('='); n, *fs = v.split(','); p[k] = int(n) if not fs else (int(n), [tuple(int(x, 16 if i == 0 else 10) for i, x in enumerate(f.split(':'))) for f in fs])
+            if 'ms' in p and 'level' in p: head['pauses'].append(p)
         elif l.startswith('E '): end = l[2:].strip()
     return head, windows, edges, end
 
@@ -76,6 +81,26 @@ def read_log(scan, given):
                 e[0] += 1
         return p, found
     return None, {}
+
+FAULTS = (  # the engine's own words for what the player sees go wrong: a name for each, and what tells it in the log
+    ('the picture stood still', 'slow frame: '), ('a graphics setup was made while playing', 'slow setup: '),
+    ('a picture was missing', 'missing picture: '), ('part of the picture was left out', 'frame recorder: '))
+
+def picture_faults(found):
+    """Freezes, missing pictures and dropped drawings of the log, each kind with its lines: (kind, seconds, times, text)."""
+    return [(kind, t, n, x) for kind, mark in FAULTS for x, (n, t, _) in found.items() if mark in x and '-1 took' not in x]
+
+def pause_cause(p, names, known, game):
+    """What a pause was spent in: the deepest functions that most of its samples were in, for each thread that was busy."""
+    out = []
+    for who, say in (('draw', 'drawing'), ('game', 'the game')):
+        n, fs = p.get(who, (0, [])) if isinstance(p.get(who), tuple) else (0, [])
+        fs = sorted((f for f in fs if f[1] * 2 >= n), key=lambda f: -f[2])[:6]; told = []
+        for f in fs:
+            m = names.get(f[0], ''); g = game.get(f[0]); m = f'{g} ({known[g][2]})' if g in known else re.sub(r"\(.*|<.*", '', m) or f'{f[0]:x}'
+            if m not in told and not re.search(r'invoke|_Call|operator|lambda', m): told.append(m)
+        if told: out.append(f"{say}: {' < '.join(told[:4])}")
+    return '; '.join(out)
 
 def labels():
     for p in LABELS:
@@ -159,7 +184,7 @@ def main():
 def report(scan, page, log):
     head, ws, edges, end = read_scan(scan); logfile, found = read_log(scan, log); exe = head.get('exe', '')
     known = labels(); names = {}; note = ''
-    rvas = {r for w in ws for r in w['f']} | {r for e in edges for r in e}
+    rvas = {r for w in ws for r in w['f']} | {r for e in edges for r in e} | {f[0] for p in head['pauses'] for k in ('game', 'draw') if isinstance(p.get(k), tuple) for f in p[k][1]}
     if not Path(exe).exists() or stamp_of(exe) != int(head['stamp'], 16):
         note = 'The game was built again after this scan, so its functions can no longer be named. Errors and slow moments below still hold.'
     else:
@@ -203,12 +228,16 @@ def report(scan, page, log):
     fn = lambda r: f"<code>{e(r['f'])}</code>"
     slow = [(clock(w['t']), f"{w['slowest']:.0f} ms", e(LEVELS.get(int(w['level']), str(int(w['level']))))) for n, w in enumerate(ws)
             if w['slowest'] >= 50 and n > 0 and not any(k in cond['a level loads'] for k in (n,))]
+    loading = lambda t: any(abs(ws[n]['t'] - t) < 1 for n in cond['a level loads'])
+    pauses = [(clock(p['t']), f"{p['ms']} ms", e(LEVELS.get(p['level'], str(p['level']))) + (' (loading)' if loading(p['t'] + p['ms'] / 1000) else ''), e(pause_cause(p, names, known, game)))
+              for p in sorted(head['pauses'], key=lambda p: -p['ms'])]
+    faults = [(e(kind), clock(t), str(n), e(x)) for kind, t, n, x in picture_faults(found)]
     crashes = [p for p in (HERE / 'data/crashes').glob('crash-*.txt') if scan.stat().st_ctime <= p.stat().st_mtime <= scan.stat().st_mtime + 120]
     leads = sorted((r for r in rows if unsure(r) and r['why']), key=lambda r: (-r['z'], -r['seen'])); hint = sorted((r for r in rows if unsure(r) and not r['why']), key=lambda r: -r['seen'])
     sure = sorted((r for r in rows if not unsure(r)), key=lambda r: -r['self'])
     errors = [(kind, clock(t), str(n), e(x)) for x, (n, t, kind) in sorted(found.items(), key=lambda i: i[1][2] != 'error')]
     long = ws[-1]['t'] if ws else 0
-    keep_errors(scan.parent, scan.stem, long / 60, [(k, a, n, html.unescape(x)) for k, a, n, x in errors], crashes)
+    keep_errors(scan.parent, scan.stem, long / 60, [(k, a, n, html.unescape(x)) for k, a, n, x in errors] + [('freeze', a, 1, html.unescape(f'FREEZE {ms} in {where}: {why}')) for a, ms, where, why in pauses if '(loading)' not in where][:20], crashes)
     page.write_text(f'''<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>{scan.stem}</title><style>
 :root{{color-scheme:light dark}}body{{font:15px/1.5 system-ui;max-width:1200px;margin:2rem auto;padding:0 1rem}}h2{{margin-top:2.2rem}}.t{{overflow-x:auto}}table{{border-collapse:collapse;width:100%}}
 td,th{{text-align:left;vertical-align:top;padding:.35rem .7rem;border-bottom:1px solid #8884}}code{{font-size:13px}}.n{{border-left:4px solid #d80;padding:.4rem 1rem}}</style>
@@ -217,6 +246,8 @@ td,th{{text-align:left;vertical-align:top;padding:.35rem .7rem;border-bottom:1px
 {f'<p class=n>{note}</p>' if note else ''}
 <h2>Errors and warnings</h2>{'' if logfile else '<p>The log of this game was not found.</p>'}{table(['kind', 'at', 'times', 'what the log says'], errors)}
 {'<p class=n>Crash reports: ' + ', '.join(e(str(p)) for p in crashes) + '</p>' if crashes else '<p>No crash.</p>'}
+<h2>Freezes</h2><p>The picture stood still for 120 ms or more, the longest first, and what the two busy threads were in, the innermost first.</p>{table(['at', 'how long', 'where', 'in'], pauses[:60])}
+<h2>Picture faults</h2><p>What the game itself noticed: frames that took too long to draw, pictures that were not there and parts left out.</p>{table(['what', 'at', 'times', 'what the log says'], faults[:80])}
 <h2>Slow moments</h2><p>Frames that took 50 ms or more, level loads left out.</p>{table(['at', 'slowest frame', 'where'], slow[:60])}
 <h2>Leads for names</h2><p>Functions whose label is a guess, and which ran mostly while one thing was going on. A lead, not proof: check the code before changing a label.</p>
 {table(['function', 'label now', 'ran', 'called by'], [(fn(r), e(r['label']), e(r['why']), e(r['up'])) for r in leads[:300]])}

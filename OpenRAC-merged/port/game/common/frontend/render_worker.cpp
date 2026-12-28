@@ -4,6 +4,7 @@
 // RenderWorker's bounded handoff and exception boundary.
 #include "game/common/frontend/render_worker.h"
 
+#include <chrono>
 #include <exception>
 #include <format>
 #include <stdexcept>
@@ -13,12 +14,37 @@
 
 #include "common/breadcrumbs.h"
 #include "common/crash.h"
+#include "common/log.h"
 #include "common/profiler.h"
 #include "common/stats.h"
+
+#if defined(_WIN32)
+extern "C" __declspec(dllimport) long __stdcall SetThreadDescription(void*, const wchar_t*);
+extern "C" __declspec(dllimport) void* __stdcall GetCurrentThread();
+#endif
 
 namespace openrac::frontend {
 
 namespace {
+
+// A drawn frame that took this long is told in the log: the picture stood still meanwhile.
+constexpr std::chrono::milliseconds kSlowJob{150};
+
+// Tells of a slow render job, at most 100 times a run.
+void note_slow_job(std::chrono::steady_clock::duration took, std::int64_t frame) {
+    static log::Capped told(100);
+
+    // Most jobs take a few milliseconds.
+    if (took < kSlowJob || !told()) {
+        return;
+    }
+
+    log::warn(
+        "slow frame: drawing frame {} took {} ms, the picture stood still",
+        frame,
+        std::chrono::duration_cast<std::chrono::milliseconds>(took).count()
+    );
+}
 
 // Keep a diagnostic available if exception formatting runs out of memory.
 const char* failure_message(const std::string& message) {
@@ -178,6 +204,10 @@ bool RenderWorker::ready_until(std::chrono::steady_clock::time_point deadline) {
 
 void RenderWorker::run() {
     profiling::thread_name("Render");
+#if defined(_WIN32)
+    // The name Windows keeps: the play scanner finds the thread by it (mods_src/play_scanner.c).
+    SetThreadDescription(GetCurrentThread(), L"Render");
+#endif
     stats::enter_render_thread();
     // A render fault needs its own alternate signal stack on POSIX hosts.
     crash::prepare_thread();
@@ -206,8 +236,11 @@ void RenderWorker::run() {
 
         crash::breadcrumb(crash::BreadcrumbThread::Render, "render job started", frame);
 
+        const auto begun = std::chrono::steady_clock::now();
         std::optional<std::string> failure =
             run_job(job, m_environment, profile, frame, submitted_at);
+
+        note_slow_job(std::chrono::steady_clock::now() - begun, frame);
 
         // Release captured owners before publishing completion.
         job = {};

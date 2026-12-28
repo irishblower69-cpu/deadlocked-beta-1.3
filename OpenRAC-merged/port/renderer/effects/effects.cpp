@@ -56,6 +56,30 @@ unsigned EffectRenderer::offscreen_texture(std::uint64_t tex0_bits, std::uint32_
     return 0;
 }
 
+namespace {
+
+// Tells in the log of a picture an effect samples that is not there, once for each block of the
+// chip's memory and at most 50 times a run.
+void note_missing_picture(const gs::Tex0& tex0) {
+    static std::set<std::uint32_t> told;
+
+    // Told before, or enough is told.
+    if (told.size() >= 50 || !told.insert(tex0.tbp0).second) {
+        return;
+    }
+
+    log::warn(
+        "missing picture: an effect samples block {:#x} ({}x{}, format {:#x}), where nothing was "
+        "drawn or uploaded yet; it is left out",
+        tex0.tbp0,
+        tex0.width(),
+        tex0.height(),
+        static_cast<unsigned>(tex0.psm)
+    );
+}
+
+}  // namespace
+
 using namespace gl;
 
 std::array<float, 2> offscreen_target_st(std::uint64_t tex0_bits, float s, float t) {
@@ -1626,7 +1650,14 @@ bool EffectRenderer::apply(
         tex0, state.textures.alpha_scale(texture) == AlphaScale::Full ? 0.5f : 1.0f, alpha_bits
     );
 
-    return texture != state.textures.placeholder();
+    const bool found = texture != state.textures.placeholder();
+
+    // Nothing was put at its block yet: what samples it is left out, and the log tells of it.
+    if (!found) {
+        note_missing_picture(tex0);
+    }
+
+    return found;
 }
 
 bool EffectRenderer::pairs_allowed(const FrameInput& input, RenderState& state) const {

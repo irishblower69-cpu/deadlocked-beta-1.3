@@ -444,6 +444,14 @@ public:
 
     bool level_is_menus(int number) const override { return number == 0; }
 
+    // The mode word (0x0021DDB4) is 3 in the page menus. After the win screen's fade no world has been
+    // drawn for a while when the challenge page opens: its first frames were text on black.
+    bool page_menu_open(std::span<const std::uint8_t> ram) const override {
+        std::int32_t mode = 0;
+        std::memcpy(&mode, ram.data() + 0x0021DDB4u, sizeof mode);
+        return mode == 3;
+    }
+
     // The loading screen between levels draws the flight to Dreadzone Station: its planet and ship
     // (classes 7683 and 10086) and sky are loading pack 1's, extracted as level 97
     // (extractor/level.py load_wad_loading, wads.RAC4_NTSC.loading_packs).

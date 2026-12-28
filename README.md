@@ -46,6 +46,11 @@ New on December 27, 2026 (press ~ for the menu):
 
 - **Surface detail** and an **Ultra** preset (Enhanced tab): relief and shine on walls, floors, armor and enemies, worked out from
   the game's own textures.
+- **PCSX2 saves**: Storage tab, "Load a PCSX2 save file" (`.ps2`, `.psu` or a folder card, American saves). Your saves are backed up
+  first. Tested with short saves, not with a long campaign.
+- **Shader cache** in `data/shader-cache`, which a rebuild leaves alone: a place that froze the picture on the first visit does not
+  the next time. The first visit can still stall.
+- Fixed: purple monitors, and menus with a black background after a fade. The play scanner logs freezes and missing pictures too.
 - Dark places in Catacrom, Torval and the control level are as readable with ENHANCED GRAPHICS on as with it off.
 - **Enhanced sound**, on this menu and below ENHANCED GRAPHICS in GAME SETTINGS: deeper bass, clearer highs and a wider stage.
 - Levels load faster: the pause when a level's lighting arrives is gone. The ship's flight plays at its normal speed.

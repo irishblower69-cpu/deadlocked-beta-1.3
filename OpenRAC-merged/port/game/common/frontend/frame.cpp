@@ -6807,6 +6807,9 @@ bool pose_and_finish(
     part.emplace("tick kept");
     keep_tick(tick.ram, tick.state, tick.draws, std::move(mobys));
     g->kept->world_under_menu = tick.under_menu;
+    g->kept->overlay = openrac_game_loaded_overlay();
+    g->kept->page_menu = g->render.profile->page_menu_open(tick.ram)
+                         && !g->render.profile->level_is_menus(g->kept->overlay);
     g->kept->world_read_back = tick.world_ran && world_read_back();
     g->kept->overlay_phase = mods::overlay_phase();
     keep_pause_camera(tick.under_menu, tick.world_ran);

@@ -675,8 +675,15 @@ struct EffectRenderer::DrawPass {
         }
 
         // A frame-copy strip without the pass's snapshot is left out, not drawn from the chip's
-        // copy or a placeholder (the black boxes under the dropship's thrusters).
-        add(wanted, at, count, strip.frame_copy);
+        // copy or a placeholder (the black boxes under the dropship's thrusters). So is one whose
+        // picture is not there yet: Deadlocked's wall monitors change to the live camera's picture
+        // a frame before it is first drawn, and showed the placeholder's magenta squares. A strip
+        // that writes only depth or alpha is drawn for what it writes, whatever it samples, and
+        // a water surface has pictures of its own.
+        const bool shows_picture =
+            !wanted.z_write && strip.surface == 0 && !alpha_only_strip(strip);
+
+        add(wanted, at, count, strip.frame_copy || shows_picture);
 
         // Flush immediately so a subsequent strip never reuses this strip's snapshot.
         if (dst_snap != 0) {

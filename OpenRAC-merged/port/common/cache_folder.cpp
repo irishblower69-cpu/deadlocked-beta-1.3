@@ -12,7 +12,24 @@
 
 namespace openrac {
 
+namespace {
+
+// The folder the program chose (use_cache_folder), empty for the system's place.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): set once at the start
+std::filesystem::path g_chosen;
+
+}  // namespace
+
+void use_cache_folder(const std::filesystem::path& folder) {
+    g_chosen = folder;
+}
+
 std::filesystem::path cache_folder() {
+    // The program's own folder, unless a test names one.
+    if (!g_chosen.empty() && !env::system_variable("XDG_CACHE_HOME").has_value()) {
+        return g_chosen;
+    }
+
 #if defined(__APPLE__)
     const std::string home = env::system_variable("HOME").value_or(".");
 

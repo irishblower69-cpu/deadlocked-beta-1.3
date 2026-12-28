@@ -50,30 +50,43 @@ Other
 17. The Hovership's missiles could not be fired from the keyboard, for the same reason.
     Fixed: hold F to lock on, let go to fire. R still climbs; F no longer does.
     Tested: on the Valix Belt.
+18. The game stood still for up to 3 seconds on the first visit to some rooms.
+    Cause: the graphics card was making its drawing programs right then.
+    Fixed: they are kept in data\shader-cache, inside the game's folder, and made ready while loading.
+    A new graphics card or driver has to make them once more.
+19. The monitors in the control room were purple.
+    Cause: a picture was drawn before it existed. It is now left out until it is there.
+20. A menu that opened after a win screen showed its text on black at first.
+    Fixed: the last view of the level stays behind it until the menu's own picture is ready.
+    Tested: with the menu opened right after a fade. Not tested: after a win with a finished save.
+21. New: saves from PCSX2 can be loaded. Press ~, Storage, "Load a PCSX2 save file".
+    Only American saves. Your own saves are copied to saves-backup first.
+22. New: the play scanner also logs freezes and missing pictures.
+23. Six functions now hand back or pass on a value that the PC version lost.
 
 
 DECEMBER 26
 
-18. The blue health orbs in Catacrom Four could not be destroyed.
+24. The blue health orbs in Catacrom Four could not be destroyed.
     Cause: "set the orb's state" ran another function. Two more functions had the same fault.
-19. Calls through an address ran the wrong function on some levels, at 13 places.
-20. Three kinds of objects on levels 4, 10 and 13 never changed state.
-21. The squadmates' random combat lines were never picked.
+25. Calls through an address ran the wrong function on some levels, at 13 places.
+26. Three kinds of objects on levels 4, 10 and 13 never changed state.
+27. The squadmates' random combat lines were never picked.
     Tested: the picks. Not tested: how the lines sound in a game.
-22. The MULTIPLAYER menu stayed black. A local match starts now.
-23. The game crashed when enhanced graphics started or closed (Vulkan).
-24. Shadows and light were blocky.
+28. The MULTIPLAYER menu stayed black. A local match starts now.
+29. The game crashed when enhanced graphics started or closed (Vulkan).
+30. Shadows and light were blocky.
     Fixed: High shadow quality works them out for every pixel.
-25. The co-op menu showed no address when Tailscale was off.
+31. The co-op menu showed no address when Tailscale was off.
 
 
 DECEMBER 25 (EVENING)
 
-26. The Landstalker and other vehicles did no damage, except on Dreadzone Station.
-27. The Landstalker's guns fired into the ground.
-28. The Landstalker walked sideways while its mortars charged on the right mouse button.
-29. Health pickups lay on the ground and did not heal.
-30. Vsync did nothing on a 60 Hz screen.
+32. The Landstalker and other vehicles did no damage, except on Dreadzone Station.
+33. The Landstalker's guns fired into the ground.
+34. The Landstalker walked sideways while its mortars charged on the right mouse button.
+35. Health pickups lay on the ground and did not heal.
+36. Vsync did nothing on a 60 Hz screen.
 
 
 STILL OPEN

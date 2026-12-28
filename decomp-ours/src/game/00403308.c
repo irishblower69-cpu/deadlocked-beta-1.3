@@ -1,11 +1,12 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-extern void func_00403558(s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 func_00403558(s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_00403308(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+/* The library's memset, for a length above zero. */
+s32 func_00403308(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
 {
     if (arg2) {
-        func_00403558(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+        return func_00403558(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
     }
 }

@@ -312,6 +312,7 @@ void retain_world(
 #endif
     owner.frame.blit_to(owner.last_world.id(), target.width, target.height);
     owner.last_world_tick = scene.frame;
+    owner.last_world_overlay = scene.overlay;
 
     // A world under a menu: the menu's picture of the frame (read back once as it opened)
     // is drawn from this one, so the world goes on behind it.
@@ -338,10 +339,15 @@ void hold_world_under_2d(SceneFrame& frame) {
     // 3 ticks is how soon after a drawn world a tick without one still counts as right after it.
     const bool after_world = owner.last_world_tick != 0 && scene.frame - owner.last_world_tick <= 3;
 
+    // A page menu that opens long after the last world (behind a win screen's fade) shows it too, as
+    // long as it is this level's.
+    const bool late_menu = scene.page_menu && owner.last_world_tick != 0
+                           && owner.last_world_overlay == scene.overlay;
+
     // A newly opened page may omit the snapshot transfer for its first few ticks.
     // 0x0F is the level's own layers (kLevelLayers): a tick that drew none of them drew no level.
     if (first && frame.has_camera && (scene.draws & 0x0Fu) == 0
-        && scene.before_world < kSnapshotBytes && (after_world || owner.last_tick_menu)
+        && scene.before_world < kSnapshotBytes && (after_world || owner.last_tick_menu || late_menu)
         && owner.last_world.width() == width && owner.last_world.height() == height) {
         owner.hold_last_world = true;
     } else if (first) {

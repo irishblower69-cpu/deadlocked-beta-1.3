@@ -941,6 +941,20 @@ void load_mods() {
             if (asked == "openrac_guest_function_name") {
                 return reinterpret_cast<void*>(openrac_guest_function_name);
             }
+            // For mods that call the game (docs/glue): the loaded level's address of level 0's data,
+            // and room on the game's stack for the points that a game function takes.
+            if (asked == "openrac_relocate_level_data") {
+                return reinterpret_cast<void*>(openrac_relocate_level_data);
+            }
+            if (asked == "openrac_guest_stack_take") {
+                return reinterpret_cast<void*>(+[](std::uint32_t size, std::uint32_t* before) {
+                    *before = openrac_guest_sp;
+                    return openrac_guest_frame(size);
+                });
+            }
+            if (asked == "openrac_guest_stack_give_back") {
+                return reinterpret_cast<void*>(+[](std::uint32_t before) { openrac_guest_sp = before; });
+            }
             return reinterpret_cast<void*>(openrac_guest_function_named(name));
         };
         game.sync = sync_dll_mods;
@@ -1333,6 +1347,44 @@ void choose_enhanced_rendering() {
     }
 }
 
+// Keeps the caches (shaders, pipelines, the pictures met) with the game, in shader-cache of its
+// data folder, so that they stay with the build. The first time, what the system's cache folder
+// already holds is copied there; that one is left as it is.
+void keep_caches_with_game() {
+    // Without a data folder the system's place is used.
+    if (g_options.data.empty()) {
+        return;
+    }
+
+    const fs::path before = cache_folder();
+    const fs::path folder = fs::absolute(g_options.data) / "shader-cache";
+    std::error_code error;
+
+    // Made already by an earlier run (or by the known setups that come with the game alone).
+    if (!fs::exists(folder / "gl_states", error)) {
+        fs::create_directories(folder, error);
+
+        // Copied, not moved: another build may still use it.
+        if (!error && fs::exists(before, error)) {
+            fs::copy(
+                before,
+                folder,
+                fs::copy_options::recursive | fs::copy_options::skip_existing,
+                error
+            );
+        }
+    }
+
+    // A folder that cannot be written leaves the system's in use.
+    if (!fs::is_directory(folder, error)) {
+        log::warn("shader cache: {} cannot be made", folder.string());
+        return;
+    }
+
+    use_cache_folder(folder);
+    log::info("shader cache: {}", folder.string());
+}
+
 // A texture pack (docs/port/TEXTURE_PACKS.md): <data>/texture_packs/<game id>/ and a PCSX2
 // pack. They follow the texture_pack setting (the launcher's Textures switch), not
 // --no-mods: pictures never change game logic. OPENRAC_DUMP_TEXTURES=DIR writes every
@@ -1469,6 +1521,7 @@ bool open_window() {
 
     load_settings();
     choose_enhanced_rendering();
+    keep_caches_with_game();
     configure_texture_packs();
     const fs::path levels = g_options.levels.empty() ? default_levels(g_options.data)
                                                      : levels_or_flat(g_options.levels);
