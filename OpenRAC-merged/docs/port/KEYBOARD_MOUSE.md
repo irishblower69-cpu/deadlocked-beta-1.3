@@ -53,6 +53,8 @@ set *Button icons* to *Always keys* or *Always gamepad*.
   the hovership stay the stick's), the Landstalker and the mounted turrets by
   their own camera, tilt included. A vehicle or turret not known keeps the
   mouse as the stick.
+- In Deadlocked's Puma the wrench key (F) fires the cannon (L1); Forward is the gas. In its
+  hovership F held locks the missiles on and let go fires them (L1); R2's key climbs.
 - In Up Your Arsenal the mouse turns the camera behind Ratchet and the
   free-look camera (first person and lock-strafe) directly too. In
   multiplayer it turns the first local player's camera the same way, in all

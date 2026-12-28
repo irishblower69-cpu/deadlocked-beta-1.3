@@ -43,30 +43,37 @@ Other
 14. The game could be started on a level that is not on the disc.
 15. A damaged mod file stopped the game with a Windows "Bad Image" message.
     Fixed: it is written in the log and skipped.
+16. The Puma's cannon could not be fired from the keyboard.
+    Cause: it listens to L1 alone, which had no key. F was only its gas pedal.
+    Fixed: F fires the cannon while you drive a Puma. W still drives it forward.
+    Tested: on Sarathos and Maraxus.
+17. The Hovership's missiles could not be fired from the keyboard, for the same reason.
+    Fixed: hold F to lock on, let go to fire. R still climbs; F no longer does.
+    Tested: on the Valix Belt.
 
 
 DECEMBER 26
 
-16. The blue health orbs in Catacrom Four could not be destroyed.
+18. The blue health orbs in Catacrom Four could not be destroyed.
     Cause: "set the orb's state" ran another function. Two more functions had the same fault.
-17. Calls through an address ran the wrong function on some levels, at 13 places.
-18. Three kinds of objects on levels 4, 10 and 13 never changed state.
-19. The squadmates' random combat lines were never picked.
+19. Calls through an address ran the wrong function on some levels, at 13 places.
+20. Three kinds of objects on levels 4, 10 and 13 never changed state.
+21. The squadmates' random combat lines were never picked.
     Tested: the picks. Not tested: how the lines sound in a game.
-20. The MULTIPLAYER menu stayed black. A local match starts now.
-21. The game crashed when enhanced graphics started or closed (Vulkan).
-22. Shadows and light were blocky.
+22. The MULTIPLAYER menu stayed black. A local match starts now.
+23. The game crashed when enhanced graphics started or closed (Vulkan).
+24. Shadows and light were blocky.
     Fixed: High shadow quality works them out for every pixel.
-23. The co-op menu showed no address when Tailscale was off.
+25. The co-op menu showed no address when Tailscale was off.
 
 
 DECEMBER 25 (EVENING)
 
-24. The Landstalker and other vehicles did no damage, except on Dreadzone Station.
-25. The Landstalker's guns fired into the ground.
-26. The Landstalker walked sideways while its mortars charged on the right mouse button.
-27. Health pickups lay on the ground and did not heal.
-28. Vsync did nothing on a 60 Hz screen.
+26. The Landstalker and other vehicles did no damage, except on Dreadzone Station.
+27. The Landstalker's guns fired into the ground.
+28. The Landstalker walked sideways while its mortars charged on the right mouse button.
+29. Health pickups lay on the ground and did not heal.
+30. Vsync did nothing on a 60 Hz screen.
 
 
 STILL OPEN

@@ -129,8 +129,10 @@ struct HeadingKind {
     float pitch_limit;           // 0: the stick's y is not a pitch
     std::uint32_t pitch_copy;  // the pitch's copy in the variables block (0 for none)
 };
+constexpr std::int16_t kHovershipClass = 8366;
+constexpr std::int16_t kPumaClass = 8292;  // Sarathos, Maraxus and multiplayer
 constexpr std::array<HeadingKind, 2> kHeadingKinds = {{
-    {8366, "the hovership", 0.6981f, 0x174u},
+    {kHovershipClass, "the hovership", 0.6981f, 0x174u},
     {8276, "the hoverbike", 0.0f, 0u},
 }};
 constexpr std::uint32_t kMobyPitch = 0xF4u;  // the moby's rotation about y, before its heading
@@ -282,6 +284,8 @@ bool any_key_active(const kbm::Binds& b, const openrac_input* in) {
     return false;
 }
 
+bool wrench_is_l1();
+
 // Deadlocked Lock-Strafe button mapping in Play; delegates out-of-play contexts to kbm::buttons_for.
 std::uint16_t rac4_buttons_for(Context where, kbm::ActionSet held, const openrac_input* in) {
     if (where != Context::Play) {
@@ -307,7 +311,11 @@ std::uint16_t rac4_buttons_for(Context where, kbm::ActionSet held, const openrac
     set(on(Action::QuickSelect), kbm::kTriangle);
     set(on(Action::Fire), kbm::kR1);      // Lock-Strafe primary fire
     set(on(Action::Aim), kbm::kL1);       // Lock-Strafe aim / ADS
-    set(on(Action::Wrench), kbm::kSquare);
+    // The Puma's cannon (func_L04_00497B18) and the hovership's missiles (func_L05_00464B48) are L1
+    // alone, which no key gives by default. Square is the Puma's gas, which Forward gives too, and the
+    // hovership's climb, which R2 gives too: there the wrench's key fires, as it does the
+    // Landstalker's mortars.
+    set(on(Action::Wrench), on(Action::Wrench) && wrench_is_l1() ? kbm::kL1 : kbm::kSquare);
     set(on(Action::Crouch) || on(Action::Strafe), kbm::kL2);
     set(on(Action::R2), kbm::kR2);
     set(any_key_active(s_set.binds.of(Action::MenuCircle), in), kbm::kCircle);  // E = interact
@@ -387,6 +395,24 @@ bool riding() {
     }
     const std::int32_t state = s_mod->memory().read<std::int32_t>(state_at);
     return state == kStateVehicle || state == kStateTurret;
+}
+
+// Whether the vehicle he drives has its second weapon on L1 alone: the Puma and the hovership.
+bool wrench_is_l1() {
+    const std::uint32_t state_at = state_address(openrac_guest_overlay());
+    if (state_at == 0) {
+        return false;
+    }
+    const openrac::Memory m = s_mod->memory();
+    if (m.read<std::int32_t>(state_at) != kStateVehicle) {
+        return false;
+    }
+    const std::uint32_t moby = m.read<std::uint32_t>(state_at - kRiddenFromState);
+    if (moby < 0x00100000u || moby + 0x100u > kRamBytes || (moby & 0xFu) != 0) {
+        return false;
+    }
+    const std::int16_t cls = m.read<std::int16_t>(moby + kMobyClass);
+    return cls == kPumaClass || cls == kHovershipClass;
 }
 
 // The camera (or vehicle, or turret) turned by (dx, dy) pixels of motion (the mouse's at
