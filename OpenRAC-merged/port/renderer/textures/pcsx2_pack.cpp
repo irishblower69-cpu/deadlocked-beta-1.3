@@ -1284,6 +1284,8 @@ void blit_scaled(Rgba8Image& atlas, Place place, const Rgba8Image& picture) {
             static_cast<int>(std::int64_t{i} * picture.width / place.width);
     }
 
+    int made_from = -1;  // the source row of the row above
+
     // Copy each destination row from its nearest source row.
     for (int row = 0; row < place.height; ++row) {
         const int from = static_cast<int>(std::int64_t{row} * picture.height / place.height);
@@ -1296,6 +1298,23 @@ void blit_scaled(Rgba8Image& atlas, Place place, const Rgba8Image& picture) {
             + (static_cast<std::size_t>(place.y + row) * static_cast<std::size_t>(atlas.width)
                + static_cast<std::size_t>(place.x))
                   * 4;
+
+        const std::size_t row_bytes = static_cast<std::size_t>(place.width) * 4;
+
+        // The row above came from the same source row: it is this one too. A sheet drawn sixteen
+        // times its size is nearly all such rows.
+        if (from == made_from) {
+            std::memcpy(out, out - static_cast<std::size_t>(atlas.width) * 4, row_bytes);
+            continue;
+        }
+
+        made_from = from;
+
+        // A picture of the place's own width is copied as it is.
+        if (place.width == picture.width) {
+            std::memcpy(out, in, row_bytes);
+            continue;
+        }
 
         // Copy each texel from its source column.
         for (int i = 0; i < place.width; ++i) {
@@ -1983,6 +2002,16 @@ void fill_past_picture(Rgba8Image& atlas, const CropSource& source, std::array<i
         const int sy = y / scale_y;
         const int from = sy < source.tex0.height() ? source.tex0.width() * scale_x : 0;
 
+        // The rows of one row of indices are the same.
+        if (y % scale_y != 0) {
+            const std::size_t pitch = static_cast<std::size_t>(atlas.width) * 4;
+            std::uint8_t* row = atlas.pixels.data() + static_cast<std::size_t>(y) * pitch;
+            const std::size_t left = static_cast<std::size_t>(from) * 4;
+
+            std::memcpy(row + left, row - pitch + left, pitch - left);
+            continue;
+        }
+
         // Inside the texture's rows only the part right of its picture is filled; below it,
         // the whole row.
         for (int x = from; x < atlas.width; ++x) {
@@ -2185,12 +2214,14 @@ std::uint64_t region_atlas_key(
 
 // The texture `tex0` as `image` shows it, at the picture's scale (or the image's, when it is
 // larger), with `picture` over the corners (left, top, right, bottom); empty when the atlas would
-// be too big. The same limits as a crop atlas.
+// be too big. The same limits as a crop atlas. Only the texels of `part` (the same corners) are
+// made, at the same scale.
 Rgba8Image region_atlas(
     const gs::Tex0& tex0,
     const Rgba8Image& image,
     const Rgba8Image& picture,
-    const std::array<std::int32_t, 4>& corners
+    const std::array<std::int32_t, 4>& corners,
+    const std::array<int, 4>& part
 ) {
     const auto [left, top, right, bottom] = corners;
     const int width = right - left;
@@ -2208,17 +2239,46 @@ Rgba8Image region_atlas(
         return {};
     }
 
-    Rgba8Image atlas(tex0.width() * scale_x, tex0.height() * scale_y);
+    const int part_left = part[0] * scale_x;
+    const int part_top = part[1] * scale_y;
+    const int whole_width = tex0.width() * scale_x;
+    const int whole_height = tex0.height() * scale_y;
+    Rgba8Image atlas(part[2] * scale_x - part_left, part[3] * scale_y - part_top);
 
-    blit_scaled(atlas, {0, 0, atlas.width, atlas.height}, image);
-    blit_scaled(atlas, {left * scale_x, top * scale_y, width * scale_x, height * scale_y}, picture);
+    // The texture's texels around the picture, each from where the whole atlas has it.
+    for (int y = 0; y < atlas.height; ++y) {
+        const int from_y =
+            static_cast<int>(std::int64_t{y + part_top} * image.height / whole_height);
+
+        // One row of them.
+        for (int x = 0; x < atlas.width; ++x) {
+            const int from_x =
+                static_cast<int>(std::int64_t{x + part_left} * image.width / whole_width);
+            const std::size_t from =
+                (static_cast<std::size_t>(from_y) * static_cast<std::size_t>(image.width)
+                 + static_cast<std::size_t>(from_x))
+                * 4;
+            const std::size_t to =
+                (static_cast<std::size_t>(y) * static_cast<std::size_t>(atlas.width)
+                 + static_cast<std::size_t>(x))
+                * 4;
+
+            std::memcpy(atlas.pixels.data() + to, image.pixels.data() + from, 4);
+        }
+    }
+
+    blit_scaled(
+        atlas,
+        {left * scale_x - part_left, top * scale_y - part_top, width * scale_x, height * scale_y},
+        picture
+    );
 
     return atlas;
 }
 
 }  // namespace
 
-// NOLINTNEXTLINE(readability-function-size): public API with seven inputs, kept for its callers
+// NOLINTNEXTLINE(readability-function-size): public API with eight inputs, kept for its callers
 bool replace_region(
     Rgba8Image& image,
     const gs::Tex0& tex0,
@@ -2226,7 +2286,8 @@ bool replace_region(
     std::span<const std::uint8_t> raster,
     std::span<const std::uint32_t> palette,
     const Region& region,
-    bool* pending
+    bool* pending,
+    std::array<int, 4>* part
 ) {
     const std::array<std::int32_t, 4> corners{
         region.has_x ? region.left : 0,
@@ -2252,6 +2313,28 @@ bool replace_region(
         return false;
     }
 
+    // Only the region and what is right around it: small enough to be made each time.
+    if (part != nullptr) {
+        const std::array<int, 4> around{
+            std::max(corners[0] - kPartMargin, 0),
+            std::max(corners[1] - kPartMargin, 0),
+            std::min(corners[2] + kPartMargin, tex0.width()),
+            std::min(corners[3] + kPartMargin, tex0.height())
+        };
+        Rgba8Image cut = region_atlas(tex0, image, *picture, corners, around);
+
+        // Too big an atlas: the region keeps the game's texels.
+        if (cut.pixels.empty()) {
+            return false;
+        }
+
+        image = std::move(cut);
+        *part = around;
+        log::verbose("PCSX2 region texture: {}", path_text(file->filename()));
+
+        return true;
+    }
+
     // The atlas of the same picture over the same texture is kept: the pool converts a texture
     // again after it goes unused for a while.
     const std::uint64_t atlas_key = region_atlas_key(*file, corners, image);
@@ -2263,7 +2346,9 @@ bool replace_region(
     }
 
     const std::uint64_t generation = atlas_generation();
-    Rgba8Image atlas = region_atlas(tex0, image, *picture, corners);
+    Rgba8Image atlas = region_atlas(
+        tex0, image, *picture, corners, {0, 0, tex0.width(), tex0.height()}
+    );
 
     // Too big an atlas: the region keeps the game's texels.
     if (atlas.pixels.empty()) {

@@ -854,6 +854,42 @@ void check_region(const std::vector<std::uint8_t>& ct32_16) {
 
     CHECK(pcsx2_pack::replace_region(image, tex0, {}, ct32_16, {}, region));
     CHECK(image.width == 16 && image.texel(0, 0) == corner && image.texel(4, 0) != corner);
+
+    // The region alone, with the texels right around it: the same texels as in the whole.
+    Rgba8Image cut = convert(ct32_16, tex0.psm, 16, 16, {}, {}, AlphaScale::Gs);
+    std::array<int, 4> part{};
+
+    CHECK(pcsx2_pack::replace_region(cut, tex0, {}, ct32_16, {}, region, nullptr, &part));
+    CHECK((part == std::array<int, 4>{2, 0, 14, 16}));
+    const int scale = image.width / 16;
+
+    CHECK(cut.width == 12 * scale && cut.height == image.height);
+    bool same = true;
+
+    // Each texel is the whole atlas's at its place.
+    for (int y = 0; y < cut.height; ++y) {
+        // One row of them.
+        for (int x = 0; x < cut.width; ++x) {
+            same = same && cut.texel(x, y) == image.texel(x + part[0] * scale, y);
+        }
+    }
+
+    CHECK(same);
+
+    // The pool's texture of it: the draw's coordinates 2/16 to 14/16 are its whole width. A draw
+    // that repeats the region reads other texels too, and gets the whole texture.
+    TexturePool pool;
+
+    pool.upload({0x100, 1, gs::kPsmct32, 0, 0, 16, 16, ct32_16});
+    tex0.tbp0 = 0x100;
+    tex0.tbw = 1;
+    const auto text = pool.resolve(tex0, {}, nullptr, clamp);
+    const auto [stretch, unused_t] = pool.uv_scale(text);
+
+    CHECK(pool.image(text).width == 12 * scale);
+    CHECK(std::abs(2.0f / 16.0f * stretch + pool.uv_offset(text)[0]) < 1e-6f);
+    CHECK(std::abs(14.0f / 16.0f * stretch + pool.uv_offset(text)[0] - 1.0f) < 1e-6f);
+    CHECK(pool.uv_offset(text)[1] == 0.0f && unused_t == 1.0f);
     clamp.maxu = 10;
     CHECK(!pcsx2_pack::may_have_region(tex0, {}, pcsx2_pack::source_region(tex0, clamp)));
 }

@@ -1890,6 +1890,7 @@ struct SkyView {
     std::array<float, 3> right;  // The view's right axis.
     std::array<float, 3> down;   // The view's down axis.
     float tan_y;                 // The tangent of half the vertical field of view.
+    float tan_x;                 // The tangent of half the horizontal field of view.
 };
 
 // Sets sky sprite quad `q`'s colour `rgba` on every corner, its texture coordinates, and the sky
@@ -1944,6 +1945,9 @@ std::optional<renderer::EffectQuad> sky_sprite_quad(
     const float k = kSkyDistance / len;
     // The half-diagonal in world units at that distance (ReRAC's sky_stars.rs).
     const float h = 4.0f * size * view.tan_y * k;
+    // Across the view, by the game's own width where its profile knows it.
+    const float width = g->render.profile->sky_sprite_width();
+    const float across = width > 0.0f && view.tan_x > 0.0f ? width * size * view.tan_x * k : h;
     const float c = std::cos(theta);
     const float s = std::sin(theta);
     renderer::EffectQuad q{};
@@ -1955,8 +1959,8 @@ std::optional<renderer::EffectQuad> sky_sprite_quad(
     // do (assumed).
     for (int i = 0; i < 3; ++i) {
         centre[i] = view.cam[i] + pos[i] * k;
-        a[i] = (c * view.right[i] + 1.0625f * s * view.down[i]) * h;
-        b[i] = (-s * view.right[i] + 1.0625f * c * view.down[i]) * h;
+        a[i] = c * view.right[i] * across + 1.0625f * s * view.down[i] * h;
+        b[i] = -s * view.right[i] * across + 1.0625f * c * view.down[i] * h;
     }
 
     // The four corners, in the order the effect quads take them.
@@ -1986,7 +1990,8 @@ void sky_sprite_quads(const host::GameState& state) {
         state.forward,
         {-state.left[0], -state.left[1], -state.left[2]},
         {-state.up[0], -state.up[1], -state.up[2]},
-        state.tan_half_fov_y > 0.0f ? state.tan_half_fov_y : 0.476f
+        state.tan_half_fov_y > 0.0f ? state.tan_half_fov_y : 0.476f,
+        state.tan_half_fov_x
     };
     std::vector<renderer::EffectQuad> quads;
 

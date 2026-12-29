@@ -212,8 +212,8 @@ void log_command_places(
     std::span<const std::uint32_t> tags,
     std::span<const std::size_t> places
 ) {
-    // A malformed recording can contain many commands; the first eight bound each warning's detail.
-    constexpr std::size_t kMostDetails = 8;
+    // A malformed recording can contain many commands; the first sixteen bound each warning's detail.
+    constexpr std::size_t kMostDetails = 16;
 
     // The first kMostDetails commands, each placed or dropped.
     for (std::size_t n = 0; n < std::min(places.size(), kMostDetails); ++n) {
@@ -280,16 +280,18 @@ void note_recorder_drops(
         g_recorder_situation.context
     );
 
-    // The commands' detail only for a situation's first drop: those told after it in the same
-    // situation are mostly the same list sent again.
+    // The commands' detail only for a situation's first drop of each size: those told after it in
+    // the same situation with as many dropped are mostly the same list sent again.
     static RecorderSituation detailed_for{-2, {}};
+    static std::size_t detailed_dropped = 0;
 
-    // A situation already detailed is told without the detail.
-    if (g_recorder_situation == detailed_for) {
+    // A drop already detailed is told without the detail.
+    if (g_recorder_situation == detailed_for && dropped == detailed_dropped) {
         return;
     }
 
     detailed_for = g_recorder_situation;
+    detailed_dropped = dropped;
 
     log_command_places(recording, tags, places);
 }
@@ -1923,6 +1925,73 @@ struct ListDecoder {
         strip_tag = false;
     }
 
+    // Says for each VU1 program that the game started it and the port drew nothing for it: the
+    // port runs no VU1 code, so what a program without native drawing puts in the picture is
+    // missing. Deadlocked's water was missing so, with nothing in the log.
+    void note_program_left_out(std::uint32_t imm) const {
+        // Only Deadlocked's drawing is still being found; the other games' programs are known.
+        if (!g->render.game.starts_with("rac4")) {
+            return;
+        }
+
+        // The bloom's kick programs are known; the port makes the bloom itself.
+        if (const auto kicks = g->render.profile->kick_programs();
+            kicks && imm >= kicks->reset && imm <= kicks->strips) {
+            return;
+        }
+
+        // How many starts of each program were left out so far.
+        static std::map<std::pair<std::uint32_t, std::uint64_t>, unsigned> left_out;
+        const std::size_t from = std::size_t{imm & 0x7FF} * 2;
+        std::uint64_t code = 1469598103934665603ull;
+
+        // The program is told by its first 32 words (FNV-1a).
+        for (std::size_t i = from; i < from + 32 && i < g_vu1_micro.size(); ++i) {
+            code = (code ^ g_vu1_micro[i]) * 1099511628211ull;
+        }
+
+        // A start that ends (the E bit, and the instruction after it) before any XGKICK only sets
+        // registers up: it never draws.
+        for (std::size_t i = from; i + 3 < g_vu1_micro.size(); i += 2) {
+            const auto kick_at = [](std::size_t w) {
+                return (g_vu1_micro[w] & 0xFE0007FFu) == 0x800006FCu
+                       && (g_vu1_micro[w + 1] & 0x80000000u) == 0;
+            };
+
+            // A packet goes out: this start draws.
+            if (kick_at(i)) {
+                break;
+            }
+
+            // The program ends here.
+            if ((g_vu1_micro[i + 1] & 0x40000000u) != 0) {
+                if (!kick_at(i + 2)) {
+                    return;
+                }
+                break;
+            }
+        }
+
+        // At most 64 programs are told apart.
+        if (left_out.size() >= 64 && !left_out.contains({imm, code})) {
+            return;
+        }
+
+        const unsigned times = ++left_out[{imm, code}];
+
+        // Said the first time, and again when it goes on: often means an effect is missing.
+        if (times == 1 || times == 10 || times == 100 || times == 1000) {
+            log::info(
+                "frame {}: the game's VU1 program at {:#x} (code {:016x}) is not run and nothing was "
+                "drawn for it ({} so far)",
+                g->index,
+                imm,
+                code,
+                times
+            );
+        }
+    }
+
     // Reads the VIF code at `at` and what it carries, and moves `at` past them. False when the
     // code runs past the list's end, which ends the walk.
     bool step(std::size_t& at) {
@@ -2000,7 +2069,14 @@ struct ListDecoder {
 
         // A VU1 program call draws the strip the unpacks built.
         if (command == 0x14 || command == 0x15 || command == 0x17) {
+            const std::size_t strips_before = decoded.strips.size();
+
             call_program(command, imm);
+
+            // An MSCAL or MSCALF nothing was drawn for.
+            if (command != 0x17 && decoded.strips.size() == strips_before) {
+                note_program_left_out(imm);
+            }
         }
 
         return true;

@@ -1,92 +1,124 @@
 RATCHET: DEADLOCKED PC BUILD - BUG FIXES
-December 25 (evening) to December 27, 2026
+December 25 (evening) to December 28, 2026
 
 Each entry says what was wrong, then why. "Tested" means automatic tests ran it.
 Nobody has yet played a level from start to end in this build.
 
 
+DECEMBER 28
+
+Picture
+ 1. Water and lava did not show at all, on 7 of the 12 levels.
+    Cause: the PS2 draws them with a program of its second vector unit, which the PC version does not run.
+    Fixed: that program's work is written in C now.
+    Tested: against the game's own program, on 7 levels.
+ 2. The falling particles were missing on 8 levels: Shaar's snow, the motes over Sarathos and others.
+    Cause and fix: the same. They are faint on purpose, as on the PS2.
+ 3. The stars around the ship's flight and the ship's flame and smoke were missing.
+ 4. Heavy frame drops with many enemies and shots, worst on Kronos, with a PCSX2 texture pack.
+    Cause: pieces of the pack's pictures were converted again at every shot. They are kept now.
+
+Freezes
+ 5. The game stood still for up to 5 seconds, seen on levels 5, 10 and 15.
+    Cause: the graphics card made drawing programs in the middle of play.
+    Fixed: the ones we know of are listed in the build and made ready while the level loads.
+ 6. A stop of about 0.14 seconds every few seconds on Shaar.
+    Cause: the enemies' routes were worked out again, and the PC version looked up one address millions of times for it.
+    Tested: 45 stops in a 5 minute run before, none in 3 minutes after.
+ 7. A short stop when the weapon vendor opened, with a texture pack.
+    Cause: every letter carried the whole sheet of letters. Now 11 MB are sent for it, not 231 MB.
+
+Sound
+ 8. Guns fell silent in big fights.
+    Cause: the PS2 plays 48 sounds at once, and fifty enemies use them up.
+    Fixed: the PC version plays up to 256.
+
+Tools
+ 9. New: the log names an effect that the game started and the PC version did not draw, and how often.
+
+
 DECEMBER 27
 
 Ship and loading
- 1. The ship's flight between planets was sped up.
+10. The ship's flight between planets was sped up.
     Cause: our own "Fast loading" switch ran it as fast as the PC could.
     Fixed: the switch is gone. The flight takes about 8 seconds again; only the waiting is shorter.
- 2. The picture stopped for a moment when a level's lighting arrived.
+11. The picture stopped for a moment when a level's lighting arrived.
     Fixed: the lighting is loaded in small pieces.
- 3. The game crashed when it was closed during a flight.
+12. The game crashed when it was closed during a flight.
     Cause: a level was still being read in the background.
 
 Menus and display
- 4. In a wide picture, the win screen, the title menu and other menus were pulled apart or off centre.
+13. In a wide picture, the win screen, the title menu and other menus were pulled apart or off centre.
     Fixed: every menu stays whole and in the middle.
- 5. The weapons, bolts, d-pad and map were split or out of place in a wide picture.
+14. The weapons, bolts, d-pad and map were split or out of place in a wide picture.
     Fixed: each one goes to its side of the screen in one piece, in split screen too.
- 6. Panels that should wait off screen peeked in at the edges of the win screen.
- 7. The frame counter covered the weapon display.
+15. Panels that should wait off screen peeked in at the edges of the win screen.
+16. The frame counter covered the weapon display.
     Fixed: it can be moved. Press ~, Graphics, "Frame counter place", "Bottom middle".
 
 Multiplayer
- 8. The message boxes were empty.
+17. The message boxes were empty.
     Cause: the PC version lost a value that the PS2 only hands on in a register.
- 9. A black shape covered the player in the lobby.
+18. A black shape covered the player in the lobby.
     Cause: one function was left out when the code was converted.
-10. A red highlight bar stayed lit in the lobby.
+19. A red highlight bar stayed lit in the lobby.
     Cause: the game was told to hide the wrong box.
-11. A match showed no health, weapons or score.
+20. A match showed no health, weapons or score.
     Cause: the call that starts the match display ran another function instead.
 
 Graphics
-12. With enhanced graphics on, parts of Catacrom, Torval and the control level were almost black.
-13. Two pictures were wrong in split-screen co-op.
+21. With enhanced graphics on, parts of Catacrom, Torval and the control level were almost black.
+22. Two pictures were wrong in split-screen co-op.
 
 Other
-14. The game could be started on a level that is not on the disc.
-15. A damaged mod file stopped the game with a Windows "Bad Image" message.
+23. The game could be started on a level that is not on the disc.
+24. A damaged mod file stopped the game with a Windows "Bad Image" message.
     Fixed: it is written in the log and skipped.
-16. The Puma's cannon could not be fired from the keyboard.
+25. The Puma's cannon could not be fired from the keyboard.
     Cause: it listens to L1 alone, which had no key. F was only its gas pedal.
     Fixed: F fires the cannon while you drive a Puma. W still drives it forward.
     Tested: on Sarathos and Maraxus.
-17. The Hovership's missiles could not be fired from the keyboard, for the same reason.
+26. The Hovership's missiles could not be fired from the keyboard, for the same reason.
     Fixed: hold F to lock on, let go to fire. R still climbs; F no longer does.
     Tested: on the Valix Belt.
-18. The game stood still for up to 3 seconds on the first visit to some rooms.
+27. The game stood still for up to 3 seconds on the first visit to some rooms.
     Cause: the graphics card was making its drawing programs right then.
     Fixed: they are kept in data\shader-cache, inside the game's folder, and made ready while loading.
     A new graphics card or driver has to make them once more.
-19. The monitors in the control room were purple.
+28. The monitors in the control room were purple.
     Cause: a picture was drawn before it existed. It is now left out until it is there.
-20. A menu that opened after a win screen showed its text on black at first.
+29. A menu that opened after a win screen showed its text on black at first.
     Fixed: the last view of the level stays behind it until the menu's own picture is ready.
     Tested: with the menu opened right after a fade. Not tested: after a win with a finished save.
-21. New: saves from PCSX2 can be loaded. Press ~, Storage, "Load a PCSX2 save file".
+30. New: saves from PCSX2 can be loaded. Press ~, Storage, "Load a PCSX2 save file".
     Only American saves. Your own saves are copied to saves-backup first.
-22. New: the play scanner also logs freezes and missing pictures.
-23. Six functions now hand back or pass on a value that the PC version lost.
+31. New: the play scanner also logs freezes and missing pictures.
+32. Six functions now hand back or pass on a value that the PC version lost.
 
 
 DECEMBER 26
 
-24. The blue health orbs in Catacrom Four could not be destroyed.
+33. The blue health orbs in Catacrom Four could not be destroyed.
     Cause: "set the orb's state" ran another function. Two more functions had the same fault.
-25. Calls through an address ran the wrong function on some levels, at 13 places.
-26. Three kinds of objects on levels 4, 10 and 13 never changed state.
-27. The squadmates' random combat lines were never picked.
+34. Calls through an address ran the wrong function on some levels, at 13 places.
+35. Three kinds of objects on levels 4, 10 and 13 never changed state.
+36. The squadmates' random combat lines were never picked.
     Tested: the picks. Not tested: how the lines sound in a game.
-28. The MULTIPLAYER menu stayed black. A local match starts now.
-29. The game crashed when enhanced graphics started or closed (Vulkan).
-30. Shadows and light were blocky.
+37. The MULTIPLAYER menu stayed black. A local match starts now.
+38. The game crashed when enhanced graphics started or closed (Vulkan).
+39. Shadows and light were blocky.
     Fixed: High shadow quality works them out for every pixel.
-31. The co-op menu showed no address when Tailscale was off.
+40. The co-op menu showed no address when Tailscale was off.
 
 
 DECEMBER 25 (EVENING)
 
-32. The Landstalker and other vehicles did no damage, except on Dreadzone Station.
-33. The Landstalker's guns fired into the ground.
-34. The Landstalker walked sideways while its mortars charged on the right mouse button.
-35. Health pickups lay on the ground and did not heal.
-36. Vsync did nothing on a 60 Hz screen.
+41. The Landstalker and other vehicles did no damage, except on Dreadzone Station.
+42. The Landstalker's guns fired into the ground.
+43. The Landstalker walked sideways while its mortars charged on the right mouse button.
+44. Health pickups lay on the ground and did not heal.
+45. Vsync did nothing on a 60 Hz screen.
 
 
 STILL OPEN

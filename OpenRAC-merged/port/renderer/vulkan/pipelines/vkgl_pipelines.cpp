@@ -2045,6 +2045,23 @@ std::vector<ManifestEntry> manifest_entries() {
         );
     }
 
+    // A game running beside this one may have saved setups this one never met: they stay.
+    const SavedManifest saved = read_pipeline_manifest(manifest.path, sizeof(PipelineKey));
+
+    // Nothing readable there: only this game's own.
+    if (saved.state != SavedCacheState::Intact) {
+        return entries;
+    }
+
+    // Each saved key this game does not have, not even as one too old to keep.
+    for (const ManifestEntry& entry : saved.entries) {
+        const std::string bytes(entry.key.begin(), entry.key.end());
+
+        if (!manifest.index.contains(bytes) && entries.size() < kManifestKeys) {
+            entries.push_back(entry);
+        }
+    }
+
     return entries;
 }
 
@@ -2217,6 +2234,141 @@ private:
     Clock::time_point m_start;
 };
 
+// Tells in the log of a setup first met in play, at most 200 times a run: its program and exact
+// modes. A list of known setups (add_known_pipelines) that holds it makes it at the load instead.
+void note_met_in_play(const Program& p, const PipelineKey& k) {
+    static log::Capped told(200);
+
+    {
+        const std::lock_guard lock(g->prewarm.mutex);
+
+        // Made while a level loads: no frame waits for it.
+        if (!g->prewarm.level_loaded) {
+            return;
+        }
+    }
+
+    // Enough told of this run.
+    if (!told()) {
+        return;
+    }
+
+    std::string modes;
+
+    // Each mode's exact value, in the order of its constant.
+    for (std::uint32_t n = 0; n < std::min<std::uint32_t>(k.mode_count, kModeConstants); ++n) {
+        modes += std::to_string(k.mode[n]);
+    }
+
+    log::info(
+        "vulkan: setup first met in play: program {:016x}, blend {} {}, colour format {}, modes {}",
+        p.identity,
+        k.src_rgb,
+        k.dst_rgb,
+        k.colour_format,
+        modes
+    );
+}
+
+// Returns how many feature modes `a` and `b` differ in when that is all they differ in, else -1.
+int mode_distance(const PipelineKey& a, const PipelineKey& b) {
+    PipelineKey same_modes = a;
+
+    std::memcpy(same_modes.mode, b.mode, sizeof same_modes.mode);
+
+    // Another program, blend, format or input: not a setup this draw can use.
+    if (!same_key(same_modes, b)) {
+        return -1;
+    }
+
+    int apart = 0;
+
+    // Each mode of the program.
+    for (std::uint32_t n = 0; n < std::min<std::uint32_t>(a.mode_count, kModeConstants); ++n) {
+        apart += a.mode[n] != b.mode[n] ? 1 : 0;
+    }
+
+    return apart;
+}
+
+// In play, returns the nearest pipeline ready to draw key `k` with while a worker makes the exact
+// one, or null when the draw must make or take its own. A driver can need 5 seconds for one large
+// shader, and the picture stood still for them; a few seconds with a slightly different look is
+// the lesser fault. The stand-in differs in feature modes only, so it takes the same descriptors,
+// inputs and targets.
+VkPipeline stand_in(const Program& p, const PipelineKey& k, std::uint64_t hash) {
+    // Modes further apart than this can be another pass altogether (assumed).
+    constexpr int kFarthest = 3;
+
+    // No modes: nothing is near it. The clamped stage is not one the workers make.
+    if (k.mode_count == 0 || k.clamp_colour != 0 || p.identity == 0 || g->test_program_reuse
+        || !prewarm_enabled()) {
+        return VK_NULL_HANDLE;
+    }
+
+    PipelinePrewarm& w = g->prewarm;
+    VkPipeline nearest = VK_NULL_HANDLE;
+
+    {
+        const std::lock_guard lock(w.mutex);
+
+        // Behind the loading screen a draw waits for its own.
+        if (!w.level_loaded) {
+            return VK_NULL_HANDLE;
+        }
+
+        take_ready(w);
+
+        // Made since the draw looked.
+        if (g->pipelines.find(k, hash) != nullptr) {
+            return VK_NULL_HANDLE;
+        }
+
+        int least = kFarthest + 1;
+
+        // Each pipeline made so far.
+        for (const auto& [key, pipeline] : g->pipelines) {
+            // Another program's: most of them.
+            if (key.program != k.program) {
+                continue;
+            }
+
+            // The nearest so far.
+            if (const int apart = mode_distance(k, key); apart > 0 && apart < least) {
+                least = apart;
+                nearest = pipeline;
+            }
+        }
+
+        // Nothing near enough: the draw makes its own.
+        if (nearest == VK_NULL_HANDLE) {
+            return VK_NULL_HANDLE;
+        }
+
+        const bool pending = is_making(w, k, PrewarmPart::Whole)
+                             || move_to_front(w.queue, k, PrewarmPart::Whole);
+
+        // Asked for before.
+        if (pending) {
+            return nearest;
+        }
+
+        // Asked for, done and still not there: the driver refused it, which the draw shall tell.
+        if (!w.asked.insert(hash).second) {
+            return VK_NULL_HANDLE;
+        }
+
+        w.queue.push_front({k, p.vertex, p.fragment, p.layout, PrewarmPart::Whole});
+        start_workers(w);
+        w.changed.notify_all();
+    }
+
+    note_met_in_play(p, k);
+    record_manifest_key(p, k);
+
+    return nearest;
+}
+
 // Obtains the exact pipeline, using a warmed pipeline, library parts or a new direct compile.
 VkPipeline make_pipeline(Program& p, const PipelineKey& k, std::uint64_t hash) {
     const SlowPipelineNote slow(p, k);
@@ -2229,6 +2381,7 @@ VkPipeline make_pipeline(Program& p, const PipelineKey& k, std::uint64_t hash) {
         return *warmed;
     }
 
+    note_met_in_play(p, k);
     const VkShaderModule fragment = fragment_stage(p, k);
 
     // Linked from parts at once, and made whole on a worker later (vk-pipeline-library): what
@@ -2330,6 +2483,12 @@ VkPipeline pipeline_for(
     // A key made before.
     if (const VkPipeline made = find_pipeline(k, hash); made != VK_NULL_HANDLE) {
         return remember_pipeline(p, bytes, made);
+    }
+
+    // Met in play: drawn with the nearest one until a worker has made it. Not remembered, so that
+    // the next draw looks for the exact one again.
+    if (const VkPipeline nearest = stand_in(p, k, hash); nearest != VK_NULL_HANDLE) {
+        return nearest;
     }
 
     // The first unseen variant is compiled here; the manifest prewarms it on later runs.

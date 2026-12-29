@@ -413,6 +413,11 @@ public:
     // were until its render equivalence is run with the change.
     [[nodiscard]] virtual bool interpolates_effect_quads() const { return false; }
 
+    // The width of a sky sprite (openrac_game_sky_sprite) of size 1 at depth 1 as a part of the
+    // half picture's width, its half-diagonal; 0 takes it from the picture's height, which keeps
+    // it round.
+    [[nodiscard]] virtual float sky_sprite_width() const { return 0.0f; }
+
     // Whether a second-context strip is drawn before the first-context strip right before it on
     // the same vertices. Going Commando's liquid grid (Barlow's frozen pools) sends a blend then
     // an add per tile, and the console shows the add under the blend (measured in PCSX2, each

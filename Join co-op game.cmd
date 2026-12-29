@@ -6,5 +6,7 @@ if not exist "%~dp0cards-coop-joined" mkdir "%~dp0cards-coop-joined"
 set OPENRAC_LOG_TIME=1
 set /p "ADDRESS=Your friend's address: "
 set /p "CODE=Join code: "
+rem The effects to prepare while a level loads, so that the picture does not freeze when one first shows.
+xcopy "%~dp0OpenRAC-merged\port\game\rac4-ntsc\known_pipelines.manifest" "%~dp0data\shader-cache\" /d /y /q >nul 2>nul
 .\openrac-rac4-ntsc.exe --data "%~dp0data" --levels "%~dp0OpenRAC-merged\assets\port\rac4\ntsc" --cards "%~dp0cards-coop-joined" --window --coop-join "%ADDRESS%" --coop-code "%CODE%"
 pause

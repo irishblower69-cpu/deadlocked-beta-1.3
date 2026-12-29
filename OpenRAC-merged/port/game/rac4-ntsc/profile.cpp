@@ -386,6 +386,21 @@ public:
     // ground of Catacrom's valley (2) and Torval's works (10). Measured with the picture's mean brightness
     // against the game's own light.
     [[nodiscard]] float light_floor(int level) const override {
+        // The multiplayer maps' halls, measured in matches (game-tests/tools/match_brightness.py):
+        // Battledome Tower, Valix Lighthouse, the Mining Facility and Ghost Station, alone (41 on)
+        // and in split screen (61 on).
+        if (level > 40) {
+            switch (level % 20) {
+            case 1:
+            case 7:
+            case 8:
+            case 14:
+                return 0.9f;
+            default:
+                break;
+            }
+        }
+
         switch (level % 20) {
         case 2:
         case 10:
@@ -456,6 +471,10 @@ public:
     // (classes 7683 and 10086) and sky are loading pack 1's, extracted as level 97
     // (extractor/level.py load_wad_loading, wads.RAC4_NTSC.loading_packs).
     int loading_world() const override { return 97; }
+
+    // Its star's half-diagonal is 832 * size / depth of a frame buffer 512 wide (the constants
+    // SkySpriteProc sends, 0x210 of the view context: 256, 208, 1024, 832).
+    [[nodiscard]] float sky_sprite_width() const override { return 832.0f / 256.0f; }
 
     bool frames_between_without_camera() const override { return true; }
 

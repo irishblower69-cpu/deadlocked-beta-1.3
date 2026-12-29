@@ -18,10 +18,12 @@
 // Skipped (77) where Vulkan cannot open.
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -473,6 +475,85 @@ void test_where_the_first_frame_keeps_them(
     delete_buffers(scene);
 }
 
+// Tests a picture and its mip chain: the same pixels whether the chain's length was said before the
+// texels (made once) or not (made again with its chain), in a shared block of memory and past the
+// size that shares one, and with many pictures made and freed in turn.
+void test_texture_chains(openrac::test::GlContext& context, Scene& scene) {
+    namespace vkgl = openrac::vkgl;
+    constexpr const char* kLevelShader = R"(#version 410 core
+uniform sampler2D picture;
+uniform float level;
+out vec4 result;
+void main() { result = textureLod(picture, vec2(0.25, 0.5), level); }
+)";
+    openrac::renderer::Shader shader;
+    std::string error;
+
+    CHECK(shader.build("buffer test, a texture's level", kVertexShader, kLevelShader, error));
+    make_buffers(scene);
+
+    const auto draw_level = [&](float level) {
+        shader.use();
+        glUniform1i(glGetUniformLocation(shader.id(), "picture"), 0);
+        glUniform1f(glGetUniformLocation(shader.id(), "level"), level);
+        return draw_frame(context, shader, GL_UNSIGNED_INT);
+    };
+
+    // A small one and a big one share a block; the last is past what does.
+    for (const int side : {64, 2048, 4608}) {
+        const int levels = static_cast<int>(std::bit_width(static_cast<unsigned>(side)));
+
+        for (const bool said : {false, true}) {
+            // The left half red, the right half blue: the last level is their middle.
+            std::vector<std::uint32_t> texels(static_cast<std::size_t>(side) * side);
+
+            for (std::size_t i = 0; i < texels.size(); ++i) {
+                texels[i] = static_cast<int>(i % side) < side / 2 ? 0xFF0000FFu : 0xFFFF0000u;
+            }
+
+            GLuint texture = 0;
+            const auto before = vkgl::submission_counters().texture_creations;
+
+            glGenTextures(1, &texture);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, texture);
+
+            if (said) {
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, levels - 1);
+            }
+
+            glTexImage2D(
+                GL_TEXTURE_2D,
+                0,
+                static_cast<GLint>(GL_RGBA8),
+                side,
+                side,
+                0,
+                GL_RGBA,
+                GL_UNSIGNED_BYTE,
+                texels.data()
+            );
+            glGenerateMipmap(GL_TEXTURE_2D);
+            CHECK(vkgl::submission_counters().texture_creations - before == (said ? 1 : 2));
+            glTexParameteri(
+                GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, static_cast<GLint>(GL_LINEAR_MIPMAP_LINEAR)
+            );
+
+            const std::array<std::uint8_t, 4> red{255, 0, 0, 255};
+
+            CHECK(draw_level(0.0f) == red);
+            CHECK(draw_level(2.0f) == red);
+
+            const auto last = draw_level(static_cast<float>(levels - 1));
+
+            CHECK(std::abs(last[0] - 127) <= 2 && last[1] == 0 && std::abs(last[2] - 127) <= 2);
+            glDeleteTextures(1, &texture);
+        }
+    }
+
+    delete_buffers(scene);
+}
+
 // Builds `scene`'s two programs, the tinted one's block at kTintBinding. False with `error` set.
 bool build_shaders(Scene& scene, std::string& error) {
     // Either program failing to build leaves nothing to draw with.
@@ -512,6 +593,7 @@ int main() {
     namespace render_opt = openrac::renderer::render_opt;
 
     test_short_indices_base_vertex(context, scene);
+    test_texture_chains(context, scene);
 
     // Every check under each setting, so that each path is drawn and compared with GL's result.
     for (const bool direct : {false, true}) {

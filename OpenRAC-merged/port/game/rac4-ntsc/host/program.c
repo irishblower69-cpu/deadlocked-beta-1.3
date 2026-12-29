@@ -17,6 +17,7 @@
 #include "openrac/game_host.h"
 #include "openrac/guest.h"
 #include "openrac/host_env.h"
+#include "openrac/sound_engine.h"
 
 #define LEVELS 75
 #define CURRENT_LEVEL 0x0021DE10u
@@ -160,6 +161,8 @@ void rac4_test_menu_leaving_front_end(void);  /* host/test_menu.c */
 void rac4_test_menu_program_loaded(void);     /* host/test_menu.c */
 
 void rac4_install_front_end(void) {
+    /* Fifty enemies at once (Kronos) use up the console's 48 voices, and the guns fall silent. */
+    openrac_sound_voice_count = 256;
     openrac_game_front_end = &front_end;
     openrac_game_player = rac4_player_block;
     rac4_test_menu_install();

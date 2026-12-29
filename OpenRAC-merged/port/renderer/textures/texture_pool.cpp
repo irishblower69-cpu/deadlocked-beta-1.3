@@ -53,6 +53,9 @@ std::uint64_t region_bits(const pcsx2_pack::Region& region) {
            | (static_cast<std::uint64_t>(region.bottom) << (3 * kSide));
 }
 
+// Set in a key's region when only the region was converted; a region's left side is under 1024.
+constexpr std::uint64_t kClampedRegion = std::uint64_t{1} << 15;
+
 // The bytes of an RGBA8 image of `width` by `height` texels.
 std::size_t texel_bytes(int width, int height) {
     constexpr std::size_t kRgba8Bytes = 4;
@@ -1123,21 +1126,66 @@ std::vector<TexturePool::CropBlock> TexturePool::crop_border(
     const gs::Tex0& tex0, std::array<int, 2> extent
 ) const {
     std::vector<CropBlock> border;
+    std::uint32_t lowest = 0x3fff;
+    std::uint32_t highest = 0;
+
+    border.reserve(static_cast<std::size_t>((extent[0] + 15) / 16 * ((extent[1] + 15) / 16)));
 
     // PSMT8 is arranged in 16x16 blocks. A crop may include texels written by
     // the next upload, even though the draw's TEX0 still names the atlas.
     for (int y = 0; y < extent[1]; y += 16) {
         const int left = y + 16 <= tex0.height() ? tex0.width() & ~15 : 0;
 
-        // Look up each block the crop extent covers past the texture's own.
+        // Each block the crop extent covers past the texture's own. Its address stands in `offset`
+        // until its upload is found below.
         for (int x = left; x < extent[0]; x += 16) {
             const auto address = swizzle::nibble_address(tex0.psm, x, y, tex0.tbp0, tex0.tbw);
-            std::uint32_t offset = 0;
+            const auto block = static_cast<std::uint32_t>(address / 512) & 0x3fff;
 
-            const auto* upload =
-                upload_at(static_cast<std::uint32_t>(address / 512) & 0x3fff, offset);
-            border.push_back({x, y, offset, upload});
+            lowest = std::min(lowest, block);
+            highest = std::max(highest, block);
+            border.push_back({x, y, block, nullptr});
         }
+    }
+
+    // The uploads that reach any of those blocks, found in one walk. Each block on its own used to
+    // walk them all (upload_at): a level's hundreds of uploads by hundreds of blocks, at each draw
+    // of a cropped texture. Deadlocked's shots in a big fight on Kronos took 20 ms a frame so.
+    struct Near {
+        std::uint32_t base;
+        const Stored* stored;
+    };
+
+    std::vector<Near> near;
+
+    for (const auto& [base, stored] : m_uploads) {
+        // It starts among the blocks, or before them and ends past the first.
+        if (base <= highest && (base >= lowest || stored.end > lowest)) {
+            near.push_back({base, &stored});
+        }
+    }
+
+    // The upload of each block, as upload_at picks it.
+    for (CropBlock& at : border) {
+        const std::uint32_t block = at.offset;
+        const Near* best = nullptr;
+
+        for (const Near& n : near) {
+            // An upload that starts at the block is the answer.
+            if (n.base == block) {
+                best = &n;
+                break;
+            }
+
+            // Otherwise the latest one that covers it.
+            if (n.base < block && block < n.stored->end
+                && (best == nullptr || n.stored->sequence > best->stored->sequence)) {
+                best = &n;
+            }
+        }
+
+        at.upload = best != nullptr ? best->stored : nullptr;
+        at.offset = best != nullptr ? block - best->base : 0;
     }
 
     return border;
@@ -1277,6 +1325,12 @@ struct TexturePool::Conversion {
     // A PCSX2 picture still being read in the background: the original is drawn until it is ready.
     bool pending = false;
     std::array<float, 2> uv_scale{1.0f, 1.0f};
+    std::array<float, 2> uv_offset{};
+    // The draw is clamped to its region on each side the region sets, so the texture can hold the
+    // region alone. A draw that repeats it reads elsewhere, and keeps the whole texture.
+    bool clamped_region = false;
+    // The texels of the texture the picture covers, when it is not all of them.
+    std::array<int, 2> part_size{};
     bool dump = false;
     std::vector<std::uint64_t> taken_back;  // the place's earlier dumps, taken back
     // The original, for a dump later (Entry::held): a texture pack of PCSX2's may change `image`.
@@ -1327,7 +1381,7 @@ TexturePool::Key TexturePool::key_of(const Conversion& c, const gs::Alpha* dump_
         c.stored->hash ^ (static_cast<std::uint64_t>(c.offset) << 40),
         c.clut != nullptr ? c.clut->hash : 0,
         c.border_hash,
-        region_bits(c.region),
+        region_bits(c.region) | (c.clamped_region ? kClampedRegion : 0),
         empty_alpha_is_invisible(tex0, dump_blend) && texture_pack::dumping(),
         c.stored->upload.generated
     };
@@ -1535,6 +1589,13 @@ bool TexturePool::dump_allowed(Conversion& c) {
 }
 
 std::vector<std::uint8_t> TexturePool::extended_raster(const Conversion& c) const {
+    // The blocks kept: a megabyte at most, then they are read again.
+    constexpr std::size_t kBorderBlocksKept = 4096;
+
+    if (m_border_blocks.size() > kBorderBlocksKept) {
+        m_border_blocks.clear();
+    }
+
     const auto [width, height] = c.extent;
     auto extended = c.border.empty() ? std::vector<std::uint8_t>{}
                                      : texture_raster(*c.stored, c.tex0, width, height);
@@ -1546,22 +1607,28 @@ std::vector<std::uint8_t> TexturePool::extended_raster(const Conversion& c) cons
             continue;
         }
 
-        const auto& source = block.upload->upload;
+        const auto [found, fresh] = m_border_blocks.try_emplace({block.upload->hash, block.offset});
+        auto& pixels = found->second;
 
-        const auto pixels = reinterpret_at(
-            source.data,
-            source.dpsm,
-            source.x,
-            source.y,
-            source.width,
-            source.height,
-            source.dbw,
-            block.offset,
-            gs::kPsmt8,
-            16,
-            16,
-            2
-        );
+        // The same block of the same upload is read once: the game sends the same few again and again.
+        if (fresh) {
+            const auto& source = block.upload->upload;
+
+            pixels = reinterpret_at(
+                source.data,
+                source.dpsm,
+                source.x,
+                source.y,
+                source.width,
+                source.height,
+                source.dbw,
+                block.offset,
+                gs::kPsmt8,
+                16,
+                16,
+                2
+            );
+        }
 
         put_border_block(
             pixels, {block.x, block.y}, c.extent, {c.tex0.width(), c.tex0.height()}, extended
@@ -1576,10 +1643,32 @@ void TexturePool::replace_pcsx2(Conversion& c) const {
 
     // A region's picture first: PCSX2 names a draw with a region by the region alone.
     if (c.region) {
+        std::array<int, 4> part{0, 0, tex0.width(), tex0.height()};
+
         c.pcsx2 = pcsx2_pack::replace_region(
-            c.image, tex0, c.texa, c.raster, c.colours, c.region, &c.pending
+            c.image,
+            tex0,
+            c.texa,
+            c.raster,
+            c.colours,
+            c.region,
+            &c.pending,
+            c.clamped_region ? &part : nullptr
         );
         c.cropped = c.pcsx2;
+
+        // The texture is a part of the draw's: the coordinates are moved and stretched to it.
+        if (c.pcsx2 && c.clamped_region) {
+            const auto [left, top, right, bottom] = part;
+
+            c.part_size = {right - left, bottom - top};
+            c.uv_scale =
+                {static_cast<float>(tex0.width()) / static_cast<float>(right - left),
+                 static_cast<float>(tex0.height()) / static_cast<float>(bottom - top)};
+            c.uv_offset =
+                {-static_cast<float>(left) / static_cast<float>(right - left),
+                 -static_cast<float>(top) / static_cast<float>(bottom - top)};
+        }
     }
 
     // A region's picture was found.
@@ -1742,6 +1831,7 @@ TextureHandle TexturePool::add_conversion(Conversion& c) {
     entry.pcsx2_replacement = c.pcsx2 || c.cropped;
     entry.pcsx2_pending = c.pending;
     entry.uv_scale = c.uv_scale;
+    entry.uv_offset = c.uv_offset;
     entry.from_upload = true;
     entry.key = c.key;
     entry.pack_hash = c.replaced.hash != 0 ? c.replaced.hash : c.noted;
@@ -1763,7 +1853,11 @@ TextureHandle TexturePool::add_conversion(Conversion& c) {
     set_drawn(h, c.drawn);
     entry.pcsx2_drawn = c.drawn.image != nullptr;
 
-    mipmap_bigger_picture(entry, c.tex0.width(), c.tex0.height());
+    mipmap_bigger_picture(
+        entry,
+        c.part_size[0] != 0 ? c.part_size[0] : c.tex0.width(),
+        c.part_size[1] != 0 ? c.part_size[1] : c.tex0.height()
+    );
     m_converted.emplace(c.key, h);
 
     return h;
@@ -1798,7 +1892,17 @@ TextureHandle TexturePool::convert_upload(
         c.region = {};
     }
 
+    c.clamped_region = c.region && (!c.region.has_x || clamp.wms == gs::Wrap::RegionClamp)
+                       && (!c.region.has_y || clamp.wmt == gs::Wrap::RegionClamp);
     c.key = key_of(c, dump_blend);
+
+    // The blocks past the texture belong to whatever else the game sent there, which changes all
+    // the time. When no crop matched over them the texture is the same without them.
+    const Key bordered = c.key;
+
+    if (!c.border.empty() && m_uncropped.contains(bordered)) {
+        c.key.crop_border_hash = 0;
+    }
 
     // A texture converted already for the same key is used again.
     if (const TextureHandle found = converted_already(c.key); found != 0) {
@@ -1828,6 +1932,28 @@ TextureHandle TexturePool::convert_upload(
     // A picture the game made of two others is drawn from the pack's pictures of those two.
     if (!replace_masked(c)) {
         replace_from_packs(c);
+    }
+
+    // The blocks past the texture made a difference, or it is not known yet (a picture is still
+    // being read): the texture is kept for these blocks alone.
+    if (c.cropped || c.pending || c.replaced.queued || texture_pack::dumping()) {
+        m_uncropped.erase(bordered);
+        c.key = bordered;
+    } else if (!c.border.empty()) {
+        // No crop matched: the texture is kept without them, and one converted already with other
+        // such blocks around it is used again.
+        constexpr std::size_t kUncroppedKept = 65536;
+
+        if (m_uncropped.size() > kUncroppedKept) {
+            m_uncropped.clear();
+        }
+
+        m_uncropped.insert(bordered);
+        c.key.crop_border_hash = 0;
+
+        if (const TextureHandle found = converted_already(c.key); found != 0) {
+            return found;
+        }
     }
 
     return add_conversion(c);
@@ -1896,6 +2022,10 @@ bool TexturePool::has_pcsx2_replacement(TextureHandle texture) const {
 
 std::array<float, 2> TexturePool::uv_scale(TextureHandle texture) const {
     return m_entries[texture - 1].uv_scale;
+}
+
+std::array<float, 2> TexturePool::uv_offset(TextureHandle texture) const {
+    return m_entries[texture - 1].uv_offset;
 }
 
 AlphaScale TexturePool::alpha_scale(TextureHandle texture) const {
@@ -2441,6 +2571,17 @@ unsigned TexturePool::upload_gl(const Entry& e, const Rgba8Image& image) {
     glGenTextures(1, &gl);
     glBindTexture(GL_TEXTURE_2D, gl);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);  // rows of whole RGBA8 texels, four bytes each
+
+    // Said before the texels are sent, the chain's length lets the backend make every level at once:
+    // else a big picture's memory is made twice, first without its chain.
+    if (e.mipmaps) {
+        const auto longest = static_cast<unsigned>(std::max({image.width, image.height, 1}));
+
+        glTexParameteri(
+            GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, static_cast<GLint>(std::bit_width(longest)) - 1
+        );
+    }
+
     glTexImage2D(
         GL_TEXTURE_2D,
         0,
@@ -2476,6 +2617,11 @@ unsigned TexturePool::upload_blocks(const Entry& e) {
 
     glGenTextures(1, &gl);
     glBindTexture(GL_TEXTURE_2D, gl);
+
+    // Said first, so that the backend makes the chain's memory once (upload_gl).
+    if (levels > 1) {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, static_cast<GLint>(levels) - 1);
+    }
 
     // Upload each level, every one half the size of the one before.
     for (std::size_t level = 0; level < levels; ++level) {
@@ -2903,12 +3049,14 @@ void TexturePool::end_frame() {
     if (const std::uint64_t version = texture_pack::shown_version(); version != m_shown_version) {
         m_shown_version = version;
         m_converted.clear();
+        m_uncropped.clear();
     }
 
     // The second PCSX2 pack turned on or off since: the 2D images are made again as well.
     if (const std::uint64_t version = pcsx2_pack::names_version(); version != m_names_version) {
         m_names_version = version;
         m_converted.clear();
+        m_uncropped.clear();
         m_ui_images.clear();
     }
 

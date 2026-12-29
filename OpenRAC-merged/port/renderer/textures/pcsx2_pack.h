@@ -207,6 +207,12 @@ bool may_have_region(const gs::Tex0& tex0, const gs::Texa& texa, const Region& r
 // The pack's picture of `region` of the texture, put over its texels: `image` becomes an atlas of
 // the whole texture at the picture's scale, so a draw's coordinates stay as they are. Regions
 // inside the texture only. Arguments as replace() takes them.
+// With `part`, `image` becomes only the region and the kPartMargin texels around it, and `part`
+// says which of the texture's texels those are (left, top, right, bottom): a menu's text draws
+// each letter as a region of its font, and the whole font for each letter came to 230 MB in the
+// frame a menu opened.
+inline constexpr int kPartMargin = 2;  // what filtering at the region's edge can reach
+
 bool replace_region(
     Rgba8Image& image,
     const gs::Tex0& tex0,
@@ -214,7 +220,8 @@ bool replace_region(
     std::span<const std::uint8_t> raster,
     std::span<const std::uint32_t> palette,
     const Region& region,
-    bool* pending = nullptr
+    bool* pending = nullptr,
+    std::array<int, 4>* part = nullptr
 );
 
 // A DDS file's picture decoded to RGBA8 (its first level), or nothing when it cannot be read.

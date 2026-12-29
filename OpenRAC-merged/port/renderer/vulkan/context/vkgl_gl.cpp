@@ -713,19 +713,25 @@ bool grow_chain(Texture& t, int level) {
     return t.image->levels > level;
 }
 
+// The levels a new image of `w` x `h` is made with: all that a GL_TEXTURE_MAX_LEVEL set before its
+// texels asks for, so that the chain's memory is made once; else level 0 alone.
+int first_levels(const Texture& t, int w, int h) {
+    return t.max_level < kGlMaxLevelDefault ? std::clamp(t.max_level + 1, 1, full_chain(w, h)) : 1;
+}
+
 // Level 0 of glTexImage2D: sets the texture's size and format. Its contents are replaced where
 // nothing has drawn with it yet; a new image is made where something has (what was recorded keeps
-// the old one), unless levels past the first must be kept.
-void set_level_zero(Texture& t, const Format& f, int w, int h) {
+// the old one), unless levels past the first must be kept. A `picture` comes with its texels.
+void set_level_zero(Texture& t, const Format& f, int w, int h, bool picture) {
     const Image* old = t.image.get();
     const bool same = old != nullptr && old->width == w && old->height == h && old->format == f.vk;
 
     // A new image unless the old one is the same and may be written over.
     if (!same || (old->touched == g->recording && old->levels == 1)) {
-        const int levels = same ? old->levels : 1;
+        const int levels = same ? old->levels : first_levels(t, w, h);
 
         retire(std::move(t.image));
-        t.image = make_image(f, w, h, levels, VK_SAMPLE_COUNT_1_BIT);
+        t.image = make_image(f, w, h, levels, VK_SAMPLE_COUNT_1_BIT, 0, 1, picture);
     }
 }
 
@@ -766,7 +772,7 @@ void OPENRAC_VKGL tex_image_2d(
 
     // Level 0 sets the texture's size and format; a later level must fit the chain level 0 began.
     if (level == 0) {
-        set_level_zero(*t, f, w, h);
+        set_level_zero(*t, f, w, h, pixels != nullptr);
         t->internal = static_cast<GLenum>(internal);
     } else if (!fits_chain(*t, level, w, h) || !grow_chain(*t, level)) {
         // A level that does not belong to the first one's chain, or a chain the device could not
@@ -853,7 +859,11 @@ void OPENRAC_VKGL compressed_tex_image_2d(
     // Level 0 makes a new image; a later level is copied into the chain level 0 began.
     if (level == 0) {
         retire(std::move(texture->image));
-        texture->image = make_image(format, width, height, 1, VK_SAMPLE_COUNT_1_BIT);
+        const int levels = first_levels(*texture, width, height);
+
+        texture->image = make_image(
+            format, width, height, levels, VK_SAMPLE_COUNT_1_BIT, 0, 1, pixels != nullptr
+        );
         texture->internal = internal;
     } else if (texture->internal != internal || !fits_chain(*texture, level, width, height)) {
         // A smaller level belongs to the chain of the level 0 given before, in its format.

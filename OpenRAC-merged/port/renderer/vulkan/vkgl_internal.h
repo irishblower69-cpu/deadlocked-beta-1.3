@@ -95,8 +95,15 @@ inline constexpr VkDeviceSize kChunk = 8u << 20;
 // The upload past which a BulkTextureUpload batches.
 inline constexpr VkDeviceSize kBulkTextureBatchBytes = 16u << 20;
 // The size of a frame slot's texture staging buffer (texture_staging): a batch, and room for the
-// small copies of each frame (palettes), so that a 16 MB picture fits in play as well.
-inline constexpr VkDeviceSize kTextureStagingBytes = kBulkTextureBatchBytes + (4u << 20);
+// small copies of each frame (palettes), so that a 16 MB picture fits in play as well. On a
+// computer it takes the largest sheet a PCSX2 pack's crops are put together in (kMaxAtlasTexels,
+// 64 MB) too: through the ring one held a frame up for a tenth of a second.
+#if defined(__ANDROID__)
+inline constexpr VkDeviceSize kLargestStagedPicture = kBulkTextureBatchBytes;
+#else
+inline constexpr VkDeviceSize kLargestStagedPicture = 64u << 20;
+#endif
+inline constexpr VkDeviceSize kTextureStagingBytes = kLargestStagedPicture + (4u << 20);
 // A frame slot's timestamp queries; the last two time the whole frame (Frame::frame_timing).
 inline constexpr std::uint32_t kTimestamps = 512;
 inline constexpr std::uint32_t kFrameTimestamp = kTimestamps - 2;
@@ -478,8 +485,12 @@ struct Frame {
     CommandTape tape;  // The open deferred pass's commands under vk-pass-tape.
 };
 
+// GL's default of GL_TEXTURE_MAX_LEVEL: nobody has said how many levels the texture has.
+constexpr int kGlMaxLevelDefault = 1000;
+
 // A Vulkan image, its memory, views and the layout it was last left in. Owned through ImagePtr.
 struct Image {
+    bool picture = false;  // Made as a texture's picture (make_image).
     std::weak_ptr<Image> owner;  // Graph imports pin the actual allocation owner when available.
     VkImage image = VK_NULL_HANDLE;
     VmaAllocation allocation = nullptr;
@@ -535,7 +546,7 @@ struct Texture {
     GLenum internal = 0;  // Its GL internal format.
     SamplerParams params{kGlNearestMipmapLinear, GL_LINEAR};  // GL's defaults
     int base_level = 0;                                       // GL_TEXTURE_BASE_LEVEL
-    int max_level = 1000;                                     // GL_TEXTURE_MAX_LEVEL, GL's default
+    int max_level = kGlMaxLevelDefault;                       // GL_TEXTURE_MAX_LEVEL
     GLuint buffer = 0;  // a buffer texture's buffer and format
     GLenum buffer_format = 0;
 };
@@ -1250,6 +1261,9 @@ struct PipelinePrewarm {
     std::uint64_t made = 0;  // Pipelines and parts the workers have made since the backend opened.
     // Optional upgrades discovered during gameplay are recorded for the next load.
     bool level_loaded = false;
+    // The hashes of the setups asked of a worker in play (stand_in): one a worker has given back
+    // with nothing made was refused, and is not asked for again.
+    std::unordered_set<std::uint64_t> asked;
     bool stop = false;                   // Set at close: the workers return.
     bool started = false;                // The workers have been started.
     std::vector<JoiningThread> workers;  // Started with the first job.
@@ -2020,9 +2034,14 @@ bool has_stencil(VkFormat f);
 // format the backend does not make, which is only the screen's.
 int texel_bytes(VkFormat f);
 
+// The levels of a whole mip chain of `width` by `height`.
+int full_chain(int width, int height);
+
 // Makes a 2D image of `levels` levels and `samples` samples that can be copied to and from,
 // sampled when single-sampled, and drawn into when the format allows. Null when Vulkan fails
-// (logged). The image goes with its last owner.
+// (logged). The image goes with its last owner. A `picture` (a texture sent with its texels, not
+// one to draw into) shares the allocator's blocks where the device lets it: memory of its own
+// costs the driver many milliseconds for a big one, in the middle of a frame.
 ImagePtr make_image(
     const Format& format,
     int width,
@@ -2030,7 +2049,8 @@ ImagePtr make_image(
     int levels,
     VkSampleCountFlagBits samples,
     VkImageUsageFlags extra_usage = 0,
-    unsigned layers = 1
+    unsigned layers = 1,
+    bool picture = false
 );
 
 // The view of level 0 that draws into the image, made the first time it is asked for.

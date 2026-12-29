@@ -446,12 +446,10 @@ int func_L00_005DE2A8(void) {
 #define PARTICLE_HIGHEST  0x00222560u
 #define PARTICLE_TEXTURES 0x002760C0u
 
-int func_L00_00607BF0(void) {
-    const gaddr pool = GREF(gaddr, L00(PARTICLE_POOL));
-    const int highest = GREF(int, L00(PARTICLE_HIGHEST));
-    const gaddr table = L00(PARTICLE_TEXTURES);
+/* The live particles of `pool`, up to slot `highest`, to the window. */
+static void particles_to_window(gaddr pool, int highest, gaddr table) {
     if (pool == 0 || pool >= 0x01FE0000u) {
-        return 0;
+        return;
     }
     for (int i = 0; i <= highest && i < 2048; ++i) {
         const gaddr at = pool + (gaddr)i * 0x40;
@@ -469,6 +467,50 @@ int func_L00_00607BF0(void) {
             (int)((entry >> 32) & 0xF),
             0x80000000u | ((at >> 6) & 0x7FFFFu) << 8 | r[0]
         );
+    }
+}
+
+int func_L00_00607BF0(void) {
+    particles_to_window(
+        GREF(gaddr, L00(PARTICLE_POOL)), GREF(int, L00(PARTICLE_HIGHEST)), L00(PARTICLE_TEXTURES)
+    );
+    return 0;
+}
+
+/* The sky header's twinkling stars to the window, each a 0x20-byte record laid out as the first
+ * game's sky sprites (rac1/host/render_native.c): +0x02 the sky texture (negative: not drawn),
+ * +0x03 the blend, +0x04 RGBA, +0x08 the turn, +0x10 the position round the eye, +0x1C the size.
+ * The header has their count at +0x08, the texture table at +0x10 and the records at +0x1C. */
+static void sky_stars_to_window(gaddr sky) {
+    if (sky == 0 || sky + 0x20u > 0x02000000u) {
+        return;
+    }
+    const unsigned count = GREF(uint16_t, sky + 0x08u);
+    const gaddr textures = GREF(gaddr, sky + 0x10u);
+    const gaddr records = GREF(gaddr, sky + 0x1Cu);
+    if (records == 0 || records >= 0x02000000u || count * 0x20u > 0x02000000u - records
+        || textures == 0 || textures >= 0x01FFF000u) {
+        return;
+    }
+    for (unsigned i = 0; i < count; ++i) {
+        const uint8_t* r = G(records + (gaddr)i * 0x20u);
+        if ((int8_t)r[2] < 0) {
+            continue;
+        }
+        uint64_t tex0;
+        memcpy(&tex0, G(textures + (gaddr)r[2] * 16u), 8);
+        openrac_game_sky_sprite(r, tex0);
+    }
+}
+
+/* SkySpriteProc (L00:0x00669F98, hand-written; the boot program's copy is 0x004DF468): the stars
+ * the game scatters over a night or space sky (func_004DE880) and makes twinkle (func_004DEAE0).
+ * They went out as VU1 particle packets, which the port does not run. */
+#define SKY_HEADER 0x00222D80u
+
+int func_L00_00669F98(void) {
+    if (view_shown()) {
+        sky_stars_to_window(GREF(gaddr, L00(SKY_HEADER)));
     }
     return 0;
 }
@@ -646,6 +688,36 @@ void func_004DF098(int shell) {
     memcpy(m, G(BOOT_SKY_MATRIX), sizeof(m));
     openrac_game_sky_shell(shell, m);
     openrac_game_draw(OPENRAC_DRAW_SKY);
+}
+
+/* The boot program's SkySpriteProc (0x004DF468): the twinkling stars round the ship's flight. */
+void func_004DF468__game(void);
+
+void func_004DF468(void) {
+    if (!rac4_loading_active()) {
+        func_004DF468__game();
+        return;
+    }
+    sky_stars_to_window(GREF(gaddr, BOOT_SKY_HEADER));
+}
+
+/* The boot program's PartProc (0x00490C50): the flame and smoke the ship leaves behind it on the
+ * flight between levels, some 1,800 particles, which the port never drew. The levels' copy above
+ * with the boot program's addresses. */
+#define BOOT_PARTICLE_POOL     0x002214E0u
+#define BOOT_PARTICLE_HIGHEST  0x002214E8u
+#define BOOT_PARTICLE_TEXTURES 0x002702C0u
+
+void func_00490C50__game(void);
+
+void func_00490C50(void) {
+    if (!rac4_loading_active()) {
+        func_00490C50__game();
+        return;
+    }
+    particles_to_window(
+        GREF(gaddr, BOOT_PARTICLE_POOL), GREF(int, BOOT_PARTICLE_HIGHEST), BOOT_PARTICLE_TEXTURES
+    );
 }
 
 /* The boot program's MobyProc: over the loading screen, the mobys are the loading world's (level

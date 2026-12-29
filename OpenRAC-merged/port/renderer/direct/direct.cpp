@@ -3676,16 +3676,18 @@ void GifInterpreter::append_vertices(std::span<const DirectVertex> vertices) {
 
     m_vertices.insert(m_vertices.end(), vertices.begin(), vertices.end());
 
-    // A texture whose picture is smaller than the draw's texture scales its coordinates.
+    // A texture whose picture is not the draw's whole texture moves and scales its coordinates.
     if (texture) {
         const auto [s, t] = m_textures.uv_scale(texture);
+        const auto [move_s, move_t] = m_textures.uv_offset(texture);
 
         // A scale of 1 needs no change.
-        if (s != 1.0f || t != 1.0f) {
-            // Scale the coordinates of the vertices added here.
+        if (s != 1.0f || t != 1.0f || move_s != 0.0f || move_t != 0.0f) {
+            // Scale the coordinates of the vertices added here. They are still to be divided by Q,
+            // and so is what is added to them.
             for (std::size_t i = first; i < m_vertices.size(); ++i) {
-                m_vertices[i].s *= s;
-                m_vertices[i].t *= t;
+                m_vertices[i].s = m_vertices[i].s * s + move_s * m_vertices[i].q;
+                m_vertices[i].t = m_vertices[i].t * t + move_t * m_vertices[i].q;
             }
         }
     }

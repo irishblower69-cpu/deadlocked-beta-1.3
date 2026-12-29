@@ -52,7 +52,7 @@ class Game:
     def __init__(self, command: list[str], env: dict, cwd: str | None = None):
         self.command = command
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                        stderr=subprocess.PIPE, text=True, encoding="utf-8",
                                         errors="replace", env=env, cwd=cwd, bufsize=1)
         self.answers: queue.Queue = queue.Queue()
         self.log: list[str] = []
@@ -60,6 +60,10 @@ class Game:
         self.lock = threading.Lock()
         self.next_id = 0
         self.shots = Path(tempfile.mkdtemp(prefix="openrac-game-shots-"))
+        # The answers come on stdout and the log on stderr, each by a pipe of its own: in one pipe a
+        # log line can land inside a long answer, which then never arrives.
+        self.log_reader = threading.Thread(target=self.read_log, daemon=True)
+        self.log_reader.start()
         threading.Thread(target=self.read, daemon=True).start()
         ready = self.answer(None, 60)
         if not ready.get("ready"):
@@ -75,11 +79,19 @@ class Game:
                 except json.JSONDecodeError:
                     pass
                 continue
-            with self.lock:
-                self.log.append(line)
-                self.log_total += 1
-                del self.log[:-LOG_LINES]
+            self.keep(line)
+        self.log_reader.join(5)
         self.answers.put({"id": None, "ok": False, "error": "the game ended", "ended": True})
+
+    def read_log(self) -> None:
+        for line in self.process.stderr:
+            self.keep(line.rstrip("\n"))
+
+    def keep(self, line: str) -> None:
+        with self.lock:
+            self.log.append(line)
+            self.log_total += 1
+            del self.log[:-LOG_LINES]
 
     def answer(self, wanted, timeout: float) -> dict:
         until = time.monotonic() + timeout

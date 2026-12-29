@@ -142,6 +142,11 @@ void openrac_stream_read_at_once(int at_once);
  * closed the window while a track was being read). */
 void openrac_sound_stop_readers(void);
 
+/* The voices the sound effects share: how many tones can sound at once. 48, the console library's,
+ * unless the game sets more before its first sound (at most 512). With 48, a fight of many enemies
+ * takes them all, and a new sound such as the player's shot cuts one off or is left out. */
+extern int openrac_sound_voice_count;
+
 /* Fixed-size opaque payload for rebuilding loaded banks and volume groups. */
 size_t openrac_sound_snapshot_size(void);
 int openrac_sound_snapshot_save(void* output, size_t capacity);

@@ -25,11 +25,13 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <optional>
 #include <span>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -304,6 +306,9 @@ public:
     bool has_pcsx2_replacement(TextureHandle texture) const;
     // Returns what a draw's texture coordinates are multiplied by for `texture`, across and down.
     std::array<float, 2> uv_scale(TextureHandle texture) const;
+    // Returns what is added to them after that: not 0 for a texture that holds only a part of the
+    // draw's (pcsx2_pack::replace_region).
+    std::array<float, 2> uv_offset(TextureHandle texture) const;
 
     // Whether `texture` has an animated replacement's frames (animate()).
     bool animated(TextureHandle texture) const {
@@ -499,6 +504,7 @@ private:
         bool picture_later = false;
         std::uint64_t ui_hash = 0;                  // a 2D image's hash, else 0
         std::array<float, 2> uv_scale{1.0f, 1.0f};  // uv_scale
+        std::array<float, 2> uv_offset{};           // uv_offset
         AlphaScale scale = AlphaScale::Gs;          // alpha_scale
         std::string name;                           // name
         unsigned gl = 0;                            // its GL texture, 0 until made
@@ -652,6 +658,12 @@ private:
     std::unordered_map<std::uint32_t, Clut> m_cluts;        // loaded, by CBP (load_clut)
     std::unordered_map<std::uint32_t, TextureHandle> m_placed;    // by base pointer
     std::unordered_map<Key, TextureHandle, KeyHash> m_converted;  // conversions, by key
+    // Keys whose crop border no pack picture matched: the texture does not depend on that border, so
+    // all of them share the conversion without one (convert_upload).
+    std::unordered_set<Key, KeyHash> m_uncropped;
+    // The border blocks read so far (extended_raster): 16 x 16 indices, by the upload's hash and the
+    // block's place in it.
+    mutable std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<std::uint8_t>> m_border_blocks;
     TextureHandle m_placeholder = 0;                              // placeholder
     std::uint64_t m_frame = 0;  // frames since the pool was made (end_frame)
     // texture_pack::kept_version() when the conversions were last checked against it.

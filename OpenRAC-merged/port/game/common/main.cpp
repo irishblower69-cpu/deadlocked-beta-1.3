@@ -955,6 +955,18 @@ void load_mods() {
             if (asked == "openrac_guest_stack_give_back") {
                 return reinterpret_cast<void*>(+[](std::uint32_t before) { openrac_guest_sp = before; });
             }
+            // For Mod Studio's bridge (mods_src/studio_bridge.c): reads the level's models, textures and
+            // sounds again, from the --mods folder `folder` when it gives one.
+            if (asked == "openrac_reload_mods") {
+                return reinterpret_cast<void*>(+[](const char* folder) {
+                    static std::string studio_mods;
+                    if (folder != nullptr && folder[0] != '\0') {
+                        studio_mods = folder;
+                        openrac_game_mods_dir = studio_mods.c_str();
+                    }
+                    ++openrac_game_mods_generation;
+                });
+            }
             return reinterpret_cast<void*>(openrac_guest_function_named(name));
         };
         game.sync = sync_dll_mods;

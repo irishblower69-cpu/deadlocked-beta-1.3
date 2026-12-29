@@ -70,7 +70,9 @@ bool& probe_background_load() {
 }
 
 // The level's bake under the probe root: <root>/level_NN/sparse.orpg, NN its folder's name.
-std::string level_bake(const scene::LevelData& level, const std::filesystem::path& root) {
+std::string level_bake(
+    const scene::LevelData& level, const std::filesystem::path& root, bool quiet = false
+) {
     // Without a bake folder there is no bake.
     if (root.empty()) {
         return {};
@@ -107,7 +109,9 @@ std::string level_bake(const scene::LevelData& level, const std::filesystem::pat
 
     // Without a bake the level keeps its original lighting.
     if (name.empty() || !std::filesystem::is_regular_file(sparse, error)) {
-        log::info("probe GI: no bake for {} yet; original lighting", name.string());
+        if (!quiet) {
+            log::info("probe GI: no bake for {} yet; original lighting", name.string());
+        }
         return {};
     }
 
@@ -128,6 +132,45 @@ void set_probe_background_load(bool background) {
 }
 
 namespace {
+// Whether the override folder `overrides` only gives models, pictures and sounds of their own, and
+// moves nothing: the light of the level's own bake still fits such a level closely.
+bool keeps_level_bake(const std::filesystem::path& overrides) {
+    std::error_code error;
+    std::filesystem::recursive_directory_iterator files(overrides, error), end;
+
+    for (; !error && files != end; files.increment(error)) {
+        if (files->is_directory(error)) {
+            continue;
+        }
+        const auto name = files->path().lexically_relative(overrides).generic_string();
+        const auto first = name.substr(0, name.find('/'));
+
+        if (first != "mobys" && first != "ties" && first != "shrubs" && first != "textures"
+            && first != "audio" && name != "terrain.glb") {
+            return false;
+        }
+    }
+
+    return !error;
+}
+
+// `level` as its bake is looked for: without its overrides when they have no bake of their own and
+// the level's own bake still fits.
+std::shared_ptr<const scene::LevelData> bake_inputs(
+    std::shared_ptr<const scene::LevelData> level, const std::filesystem::path& root
+) {
+    if (level->overrides.empty() || !level_bake(*level, root, true).empty()
+        || !keeps_level_bake(level->overrides)) {
+        return level;
+    }
+    auto own = std::make_shared<scene::LevelData>(*level);
+
+    own->overrides.clear();
+    log::info("probe GI: the mods change models or pictures only; the level's own bake is used");
+
+    return own;
+}
+
 // The parts of `level` that its probe scene fingerprint reads (export_probe_scene's, through
 // probe_activation_hash): its folders, number, light sets, images count, sky, materials and the
 // mobys that place proxy emitters. A copy, so that the reading thread never shares the level the
@@ -525,9 +568,10 @@ void ProbeLighting::read_in_background(
     m_cancel_read = std::make_shared<std::atomic<bool>>(false);
     m_pending_read = std::async(
         std::launch::async,
-        [inputs = fingerprint_inputs(level), path, root, cancelled = m_cancel_read] {
+        [source = fingerprint_inputs(level), path, root, cancelled = m_cancel_read] {
             // The background read reports errors in its result.
             try {
+                const auto inputs = path.empty() ? bake_inputs(source, root) : source;
                 const auto selected = path.empty() ? level_bake(*inputs, root) : path;
                 return selected.empty() ? ProbeBakeRead{}
                                         : prepared(read_bake(*inputs, selected, *cancelled));

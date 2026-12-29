@@ -221,6 +221,64 @@ void test_only_exact_variants_are_prewarmed() {
     openrac::renderer::render_opt::reset();
 }
 
+// Tests that a variant first met in play is drawn with the nearest one ready, without making a
+// pipeline in the frame, and with its own once a worker has made it.
+void test_a_variant_met_in_play_has_a_stand_in() {
+    openrac::test::GlContext context;
+    std::string error;
+
+    // No Vulkan here: nothing to draw.
+    if (!context.open(error) || !vkgl::active()) {
+        return;
+    }
+
+    openrac::renderer::Shader shader;
+
+    CHECK(shader.build(
+        "stand-in fixture",
+        "#version 410 core\n"
+        "void main() {\n"
+        "    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);\n"
+        "    gl_Position = vec4(p * 2.0 - 1.0, 0, 1);\n"
+        "}\n",
+        fixture_fragment("vec4(0.5, 0.125, 0.75, 1.0)", true),
+        error
+    ));
+    openrac::renderer::FrameBuffer target;
+
+    CHECK(target.create(kSide, kSide, error));
+    unsigned vao = 0;
+
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    shader.use();
+    glBindFramebuffer(GL_FRAMEBUFFER, target.id());
+    glViewport(0, 0, kSide, kSide);
+    glDisable(GL_BLEND);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glUniform1i(shader.uniform("feature"), 1);
+    openrac::test::graph_draw(glDrawArrays, GL_TRIANGLES, 0, 3);
+    const std::vector<std::uint8_t> on = target.read_rgba();
+
+    // From here on it is play: the other variant has not been met.
+    vkgl::finish_pipelines();
+    const std::uint64_t made = vkgl::wait_for_pipeline_prewarm();
+
+    glUniform1i(shader.uniform("feature"), 0);
+    openrac::test::graph_draw(glDrawArrays, GL_TRIANGLES, 0, 3);
+    CHECK(target.read_rgba() == on);
+
+    // The worker's is there: the next draw takes it.
+    CHECK(vkgl::wait_for_pipeline_prewarm() == made + 1);
+    openrac::test::graph_draw(glDrawArrays, GL_TRIANGLES, 0, 3);
+    const std::vector<std::uint8_t> off = target.read_rgba();
+
+    CHECK(off != on);
+    CHECK(!off.empty() && off[0] == 0 && off[1] == 0 && off[2] == 0);
+    CHECK(vkgl::submission_counters().validation_errors == 0);
+    glDeleteVertexArrays(1, &vao);
+}
+
 // Tests that a run that builds another program finds nothing of it in the manifest.
 void test_a_manifest_of_a_program_no_longer_built_is_ignored() {
     const RunCounts other = run(kOtherColour);
@@ -439,6 +497,7 @@ int main() {
     CHECK(next_load.made_by_draws == 0);
     CHECK(gameplay.pixels == next_load.pixels);
     test_only_exact_variants_are_prewarmed();
+    test_a_variant_met_in_play_has_a_stand_in();
     fs::remove_all(folder, ec);
 
     return openrac::test::result();

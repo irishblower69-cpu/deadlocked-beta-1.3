@@ -9,7 +9,7 @@ An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U), made with 
 | Startup, and the main menu with its arena background | Not tested yet: playing a level through, multiplayer, sound and movies |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
 
-On December 27, 2026 a test player ran all 12 campaign levels and their co-op copies for 75 seconds each, moving, aiming and firing,
+On December 28, 2026 a test player ran all 12 campaign levels and their co-op copies for 5 minutes each, moving, aiming and firing,
 without a crash. No level has been played from start to end by a person in this build.
 Saving, loading and the keyboard menus worked in Beta 1.2 and were not tested again in this build.
 
@@ -40,7 +40,7 @@ New in 1.31 (December 26, 2026):
   longer, once, while the graphics card's programs are made.
 - A PCSX2 texture pack in `mods/enhanced-textures` has its own switch, "Enhanced textures", in the Mods tab: it works while you play, with a pause of about 2 seconds. No pack is included.
 
-`BUG-FIXES.txt` lists every bug fixed since December 25.
+The next part lists every fix since December 24; `BUG-FIXES.txt` has the causes, and what was tested.
 
 New on December 27, 2026 (press ~ for the menu):
 
@@ -64,6 +64,67 @@ New on December 27, 2026 (press ~ for the menu):
   weapons, bolts, d-pad and map go out to the sides, each in one piece, in split screen too.
 - The frame counter can sit at the bottom middle (Graphics tab), clear of the game's display.
 - `mods/HOW-TO-ADD-TEXTURE-PACKS.txt` explains how to add a texture pack.
+
+## All fixes, December 24 to 28, 2026
+
+**December 28**
+
+- Water and lava did not show, on 7 of the 12 levels.
+- Shaar's snow and the drifting particles of 7 other levels were missing.
+- The stars, flame and smoke around the ship on its flight were missing.
+- Heavy frame drops in big fights with a PCSX2 texture pack, worst on Kronos.
+- Stops of up to 5 seconds in play, seen on levels 5, 10 and 15.
+- A stop of 0.14 seconds every few seconds on Shaar.
+- A short stop when the weapon vendor opened, with a texture pack.
+- Guns fell silent in big fights: up to 256 sounds play at once now, not 48.
+
+**December 27**
+
+- The ship's flight was sped up. It takes about 8 seconds again.
+- The picture stopped when a level's lighting arrived.
+- A crash when the game was closed during a flight.
+- Win screen, title menu and other menus were pulled apart or off centre in a wide picture.
+- Weapons, bolts, d-pad and map were split or out of place in a wide picture.
+- Panels that wait off screen peeked in at the edges of the win screen.
+- The frame counter covered the weapon display. It can be moved now.
+- Multiplayer: empty message boxes.
+- Multiplayer: a black shape over the player in the lobby.
+- Multiplayer: a red bar that stayed lit in the lobby.
+- Multiplayer: a match showed no health, weapons or score.
+- Parts of Catacrom, Torval and the control level were almost black with ENHANCED GRAPHICS on.
+- Two wrong pictures in split-screen co-op.
+- The game could be started on a level that is not on the disc.
+- A damaged mod file stopped the game with a Windows message.
+- The Puma's cannon and the Hovership's missiles could not be fired from the keyboard. Both are on F.
+- Stops of up to 3 seconds on the first visit to some rooms.
+- Purple monitors in the control room.
+- Menus with a black background after a win screen.
+- Six functions lost a value that they hand back or pass on.
+
+**December 26**
+
+- The blue health orbs in Catacrom Four could not be destroyed.
+- Calls through an address ran the wrong function on some levels, at 13 places.
+- Three kinds of objects on levels 4, 10 and 13 never changed state.
+- The squadmates' random combat lines were never picked.
+- The MULTIPLAYER menu stayed black, and a local match did not start.
+- A crash when ENHANCED GRAPHICS started or closed.
+- Blocky shadows and light, with SHADOW QUALITY on High.
+- The co-op menu showed no address without Tailscale.
+
+**December 24 and 25**
+
+- All 12 levels crashed for a while in the first builds with the complete decompilation.
+- Levels 2, 11 and 15 did not find some of the functions they call.
+- A level's message boxes could not be answered from the keyboard. Enter and Backspace do it.
+- The Landstalker and other vehicles did no damage, except on Dreadzone Station.
+- The Landstalker's guns fired into the ground.
+- The Landstalker walked sideways while its mortars charged.
+- Health pickups lay on the ground and did not heal.
+- Vsync did nothing on a 60 Hz screen.
+
+Most were checked in automatic test runs. No person has played this build through. Still open: online co-op between two PCs is not tested, and
+left clicks are sometimes missed over Parsec.
 
 ## You need
 

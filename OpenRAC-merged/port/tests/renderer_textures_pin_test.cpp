@@ -1280,6 +1280,78 @@ std::string background_lines(const Pcsx2Pack& p) {
     return text;
 }
 
+// A crop's border block with no upload of its own is read from the latest upload that covers it, also
+// when that one is only sent again.
+void test_crop_border_of_covering_uploads(const Pcsx2Pack& p) {
+    constexpr std::uint32_t kBorder = 0x1501;
+
+    // A 128 x 64 upload of 8-bit texels (32 blocks) at `base` that holds the crop's border at its block.
+    const auto covering = [&](std::uint32_t base) {
+        for (std::size_t place = 0; place < 32; ++place) {
+            std::vector<std::uint8_t> data(std::size_t{128} * 64);
+
+            for (std::size_t y = 0; y < 16; ++y) {
+                std::copy_n(
+                    p.border.begin() + static_cast<std::ptrdiff_t>(y * 16),
+                    16,
+                    data.begin()
+                        + static_cast<std::ptrdiff_t>((place / 8 * 16 + y) * 128 + place % 8 * 16)
+                );
+            }
+
+            if (reinterpret_at(data, gs::kPsmt8, 0, 0, 128, 64, 2, kBorder - base, gs::kPsmt8, 16, 16, 2)
+                == p.border) {
+                return upload(base, gs::kPsmt8, {128, 64}, data, {2, 0, 0});
+            }
+        }
+
+        CHECK(false);
+        return ImageUpload{};
+    };
+    const ImageUpload right = covering(0x14F0);
+    const ImageUpload other =
+        upload(0x14E8, gs::kPsmt8, {128, 64}, noise(std::size_t{128} * 64, 130), {2, 0, 0});
+    gs::Tex0 cropped = tex0(0x1500, gs::kPsmt8, 4, 4, 0x1600);
+    TexturePool pool;
+
+    cropped.tbw = 2;
+    pool.upload(upload(0x1500, gs::kPsmt8, {16, 16}, p.cropped, {2, 0, 0}));
+    pool.upload(upload(0x1600, gs::kPsmct32, {16, 16}, p.clut_crop));
+    pool.upload(other);
+    pool.upload(right);
+    const std::string both = described(pool, pool.resolve(cropped, {}));
+
+    CHECK(both == "72x32 a35e3694b0bf1022 uv 0.6667 1.0000 pcsx2 cropped\n");
+    pool.upload(other);
+    CHECK(described(pool, pool.resolve(cropped, {})) != both);
+    pool.upload(right);
+    CHECK(described(pool, pool.resolve(cropped, {})) == both);
+
+    // Without the crop past its edge the texture is one texture, whatever lies beside it.
+    std::vector<std::uint8_t> own = p.cropped;
+
+    own[0] ^= 1;  // the crop inside the texture matches no more
+    pool.upload(upload(0x1500, gs::kPsmt8, {16, 16}, own, {2, 0, 0}));
+    pool.upload(other);
+    const TextureHandle plain = pool.resolve(cropped, {});
+
+    pool.upload(upload(0x14D8, gs::kPsmt8, {128, 128}, noise(std::size_t{128} * 128, 132), {2, 0, 0}));
+    CHECK(pool.resolve(cropped, {}) == plain);
+    CHECK(!pool.has_cropped_replacement(plain));
+    pool.upload(other);
+    CHECK(pool.resolve(cropped, {}) == plain);
+    // The crop past the edge matches again: its picture is drawn, and then not any more.
+    pool.upload(right);
+    CHECK(pool.has_cropped_replacement(pool.resolve(cropped, {})));
+    pool.upload(other);
+    CHECK(pool.resolve(cropped, {}) == plain);
+    pool.upload(upload(0x1500, gs::kPsmt8, {16, 16}, p.cropped, {2, 0, 0}));
+    // An upload that starts at the block comes before any that covers it.
+    pool.upload(upload(kBorder, gs::kPsmt8, {16, 16}, noise(std::size_t{16} * 16, 131), {2, 0, 0}));
+    pool.upload(right);
+    CHECK(described(pool, pool.resolve(cropped, {})) != both);
+}
+
 // The PCSX2 pack through the pool and its CPU calls, its cache, and the DDS alpha doubling.
 void test_pcsx2_pack() {
     const Pcsx2Pack p = make_pcsx2_pack();
@@ -1294,6 +1366,7 @@ void test_pcsx2_pack() {
 
     text += pool_lines(p, pool);
     text += indexed_lines(p, pool);
+    test_crop_border_of_covering_uploads(p);
     text += background_lines(p);
     pcsx2_pack::set_loading(true, false);
     pcsx2_pack::configure({}, nullptr);
@@ -1306,7 +1379,7 @@ void test_pcsx2_pack() {
         "t8: 24x20 8458d2870c2921e8 uv 1.0000 1.0000 pcsx2\n"
         "t4: 40x24 dcf2fabebb0aeea9 uv 1.0000 1.0000 pcsx2\n"
         "ct32: 32x16 046821d222a99d94 uv 1.0000 1.0000 pcsx2\n"
-        "region: 48x32 1e748215fd1d564a uv 1.0000 1.0000 pcsx2 cropped\n"
+        "region: 36x32 1539c8b0750d05ca uv 1.3333 1.0000 pcsx2 cropped\n"
         "whole: 16x16 8751547e8e8d6c03 uv 1.0000 1.0000\n"
         "cropped: 72x32 a35e3694b0bf1022 uv 0.6667 1.0000 pcsx2 cropped\n"
         "crops true extent 24\n"

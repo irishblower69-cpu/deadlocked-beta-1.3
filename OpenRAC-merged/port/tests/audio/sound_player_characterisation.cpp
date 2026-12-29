@@ -543,6 +543,29 @@ void test_voice_stealing() {
     pin("voice_stealing_dropped", unsupported(rig.p, "tone dropped: no voice"), 1);
 }
 
+// A player made with more voices than the library's takes no voice away while it has free ones.
+void test_more_voices() {
+    SoundPlayer p(kVoiceCount * 2);
+    const BankHandle bank = p.load_bank(
+        make_bank({{.grains = {tone({.priority = 64})}}, {.grains = {tone({.priority = 10})}}})
+    );
+    std::vector<SoundHandle> handles;
+
+    // More than the library's 48, then one of a low priority, which 48 voices would drop.
+    for (std::size_t i = 0; i < kVoiceCount * 2 - 1; ++i) {
+        handles.push_back(p.play(bank, 0, {}));
+    }
+    handles.push_back(p.play(bank, 1, {}));
+    trace(p, 1);
+    CHECK(p.mixer().active_voices() == kVoiceCount * 2);
+    CHECK(unsupported(p, "tone dropped: no voice") == 0);
+
+    // Each of them still plays.
+    for (const SoundHandle s : handles) {
+        CHECK(p.playing(s));
+    }
+}
+
 // Noise and reverb-only tones play nothing and are counted; a reverb tone and a Tone2 play.
 void test_tone_flags() {
     GrainSpec tone2 = tone();
@@ -1041,6 +1064,7 @@ int main() {
     test_instance_limit_modes();
     test_instance_limit_is_per_sound();
     test_voice_stealing();
+    test_more_voices();
     test_tone_flags();
     test_tone_registers();
     test_paused_sound_waits();

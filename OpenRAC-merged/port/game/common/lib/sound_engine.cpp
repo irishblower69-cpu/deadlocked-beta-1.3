@@ -17,6 +17,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <cstdlib>
+#include <format>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -34,6 +36,8 @@
 #include "common/env.h"
 #include "common/log.h"
 #include "openrac/game_host.h"
+
+int openrac_sound_voice_count = 48;
 
 namespace {
 
@@ -66,9 +70,14 @@ bool read_disc(std::uint64_t at, void* dst, std::size_t size) {
     return openrac_disc_read(at, dst, size) != 0;
 }
 
+// The voices a player gets: the library's 48, or more when the game asks (openrac_sound_voice_count).
+std::size_t voice_count() {
+    return static_cast<std::size_t>(std::clamp(openrac_sound_voice_count, 48, 512));
+}
+
 // Never destroyed: the output's thread may still render while the program exits.
 audio::SoundPlayer& player() {
-    static auto* p = new audio::SoundPlayer;
+    static auto* p = new audio::SoundPlayer(voice_count());
 
     return *p;
 }
@@ -133,8 +142,97 @@ const audio::SoundReplacements& current_replacements() {
     return g_replacements;
 }
 
+// ---- Saving the game's sounds (OPENRAC_SOUND_DUMP, a folder) ----
+// Each sound the game loads is written once as <folder>/effects|streams/<key>.wav, <key> being the
+// name a pack's file must have to replace it (audio/sound_replacements.h). Off without the variable.
+
+const std::filesystem::path& sound_dump() {
+    static const std::filesystem::path folder = [] {
+        const char* text = std::getenv("OPENRAC_SOUND_DUMP");
+        return std::filesystem::path(text != nullptr ? text : "");
+    }();
+
+    return folder;
+}
+
+// Writes mono 16-bit samples as a WAV; a file that is there already stays.
+void dump_wav(
+    const char* kind, audio::SoundKey key, std::span<const std::int16_t> samples, std::uint32_t rate
+) {
+    const std::filesystem::path path =
+        sound_dump() / kind / std::format("{:016x}.wav", static_cast<std::uint64_t>(key));
+    std::error_code error;
+
+    if (samples.empty() || rate == 0 || std::filesystem::exists(path, error)) {
+        return;
+    }
+    std::filesystem::create_directories(path.parent_path(), error);
+    const auto bytes = static_cast<std::uint32_t>(samples.size() * 2);
+    std::vector<std::uint8_t> head;
+    const auto text = [&](const char* four) {
+        head.insert(head.end(), four, four + 4);
+    };
+    const auto number = [&](std::uint32_t value, int size) {
+        for (int i = 0; i < size; ++i) {
+            head.push_back(static_cast<std::uint8_t>(value >> (8 * i)));
+        }
+    };
+    text("RIFF");
+    number(36 + bytes, 4);
+    text("WAVE");
+    text("fmt ");
+    number(16, 4);
+    number(1, 2);
+    number(1, 2);
+    number(rate, 4);
+    number(rate * 2, 4);
+    number(2, 2);
+    number(16, 2);
+    text("data");
+    number(bytes, 4);
+    std::ofstream out(path, std::ios::binary);
+    out.write(reinterpret_cast<const char*>(head.data()), static_cast<std::streamsize>(head.size()));
+    out.write(reinterpret_cast<const char*>(samples.data()), bytes);
+}
+
+// A bank's sounds that play a sample: the first tone's, at the rate it is played at.
+void dump_bank(std::span<const std::uint8_t> file) {
+    if (sound_dump().empty()) {
+        return;
+    }
+    try {
+        const assets::SoundBank bank = assets::parse_sound_bank(file);
+        const assets::ByteView all(bank.samples);
+
+        for (std::size_t i = 0; i < bank.sounds.size(); ++i) {
+            for (const assets::Grain& grain : bank.sound_grains(i)) {
+                if (!grain.is_tone()) {
+                    continue;
+                }
+                const assets::Tone tone = grain.tone();
+                // As extractor/audio.py's tone_rate.
+                const int note = tone.center_note;
+                const double base = note >= 0 ? 44100.0 : 48000.0;
+                const double from = std::abs(note) - tone.center_fine / 128.0;
+                const double rate = base * std::pow(2.0, (60.0 - from) / 12.0);
+
+                dump_wav(
+                    "effects",
+                    audio::sound_key(bank, i),
+                    assets::decode_extent(all, assets::sample_extent(all, tone.sample_offset)),
+                    static_cast<std::uint32_t>(std::clamp(rate, 1000.0, 192000.0))
+                );
+                break;
+            }
+        }
+    } catch (const std::exception& e) {
+        log::warn("sound dump: a bank left out: {}", e.what());
+    }
+}
+
 // The new samples for the sounds of a bank file. Before g_lock: a new sample takes a moment.
 audio::BankReplacements replacements_of_bank(std::span<const std::uint8_t> file) {
+    dump_bank(file);
     std::lock_guard lock(g_replacements_lock);
     const audio::SoundReplacements& replacements = current_replacements();
 
@@ -439,6 +537,10 @@ void read_track(std::uint32_t sector, std::shared_ptr<Track> track) {
 
                     rate = vag.header.sample_rate;
                     samples = assets::decode_adpcm(vag.body);
+
+                    if (!sound_dump().empty()) {
+                        dump_wav("streams", audio::stream_key(file), samples, rate);
+                    }
                 } catch (const std::exception& e) {
                     log::warn("music: the stream at sector {}: {}", sector, e.what());
                 }
@@ -1025,7 +1127,7 @@ int openrac_sound_snapshot_load(const void* input, size_t size) {
 
         // Parse the full bank set before replacing live audio, so invalid saved
         // data cannot leave the game with only some banks installed.
-        audio::SoundPlayer checked;
+        audio::SoundPlayer checked(voice_count());
 
         // Each bank at its saved handle; one the player refuses throws, before any swap.
         for (const auto& [handle, file] : banks) {

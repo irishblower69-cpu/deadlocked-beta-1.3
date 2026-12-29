@@ -56,7 +56,8 @@ VkFormat depth_only_format() {
     return g->depth_format;
 }
 
-// Returns the number of levels in a full mip chain for an image of `width` by `height`.
+}  // namespace
+
 int full_chain(int width, int height) {
     int levels = 1;
 
@@ -67,6 +68,8 @@ int full_chain(int width, int height) {
 
     return levels;
 }
+
+namespace {
 
 // Makes a view of `count` levels from level `base` and `layers` layers of `image`. Null (and
 // logged) when Vulkan cannot make it.
@@ -307,9 +310,52 @@ void describe_image(Image& image, const VkImageCreateInfo& info, const Format& f
     image.samples = info.samples;
 }
 
+// Makes `image` of `info` in memory of the allocator's blocks. False when the device wants memory
+// of its own for it, or any step fails: nothing is left behind, and the caller makes it as others.
+bool make_in_block(Image& image, const VkImageCreateInfo& info) {
+    // Past this a picture takes most of a block anyway.
+    constexpr VkDeviceSize kLargestShared = VkDeviceSize{64} << 20;
+
+    if (vkCreateImage(g->device, &info, nullptr, &image.image) != VK_SUCCESS) {
+        image.image = VK_NULL_HANDLE;
+        return false;
+    }
+
+    VkMemoryDedicatedRequirements own{VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS};
+    VkMemoryRequirements2 needs{VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2, &own};
+    const VkImageMemoryRequirementsInfo2 asked{
+        VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2, nullptr, image.image
+    };
+
+    vkGetImageMemoryRequirements2(g->device, &asked, &needs);
+
+    VmaAllocationCreateInfo alloc{};
+
+    alloc.requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+
+    // The device only prefers memory of its own for a picture; it may also require it.
+    if (own.requiresDedicatedAllocation != VK_TRUE
+        && needs.memoryRequirements.size <= kLargestShared
+        && vmaAllocateMemory(
+               g->allocator, &needs.memoryRequirements, &alloc, &image.allocation, nullptr
+           ) == VK_SUCCESS) {
+        if (vmaBindImageMemory(g->allocator, image.allocation, image.image) == VK_SUCCESS) {
+            return true;
+        }
+
+        vmaFreeMemory(g->allocator, image.allocation);
+    }
+
+    vkDestroyImage(g->device, image.image, nullptr);
+    image.image = VK_NULL_HANDLE;
+    image.allocation = VK_NULL_HANDLE;
+
+    return false;
+}
+
 }  // namespace
 
-// NOLINTNEXTLINE(readability-function-size): internal API with seven inputs, kept for its callers
+// NOLINTNEXTLINE(readability-function-size): internal API with eight inputs, kept for its callers
 ImagePtr make_image(
     const Format& format,
     int width,
@@ -317,7 +363,8 @@ ImagePtr make_image(
     int levels,
     VkSampleCountFlagBits samples,
     VkImageUsageFlags extra_usage,
-    unsigned layers
+    unsigned layers,
+    bool picture
 ) {
     // Reject impossible attachments before driver allocation and before signed size arithmetic.
     if (!image_extent_valid(width, height) || levels <= 0 || levels > full_chain(width, height)
@@ -346,13 +393,15 @@ ImagePtr make_image(
     alloc.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
 
     // No image: the caller treats a null as failure.
-    if (!check(
+    if (!(picture && make_in_block(*image, info))
+        && !check(
             vmaCreateImage(g->allocator, &info, &alloc, &image->image, &image->allocation, nullptr),
             "an image"
         )) {
         return nullptr;
     }
 
+    image->picture = picture;
     describe_image(*image, info, format);
     ++g->submission.texture_creations;
 
@@ -541,7 +590,9 @@ ImagePtr with_chain(const ImagePtr& old) {
     }
 
     const Format f{old->format, old->aspect, 4};
-    ImagePtr image = make_image(f, old->width, old->height, levels, old->samples, 0, old->layers);
+    ImagePtr image = make_image(
+        f, old->width, old->height, levels, old->samples, 0, old->layers, old->picture
+    );
 
     // Without the bigger image the old one stays as it is.
     if (!image) {

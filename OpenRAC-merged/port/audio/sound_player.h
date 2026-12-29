@@ -111,8 +111,9 @@ public:
         std::unique_ptr<Bank> m_bank;  // never null until moved from
     };
 
-    // Makes the library's 48 voices, every group at full volume.
-    SoundPlayer();
+    // Makes `voices` voices (the library's 48 unless a game asks for more), every group at full
+    // volume.
+    explicit SoundPlayer(std::size_t voices = kVoiceCount);
     ~SoundPlayer();
     SoundPlayer(const SoundPlayer&) = delete;
     SoundPlayer& operator=(const SoundPlayer&) = delete;

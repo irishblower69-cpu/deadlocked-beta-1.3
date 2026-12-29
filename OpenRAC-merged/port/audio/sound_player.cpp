@@ -237,7 +237,7 @@ struct SoundPlayer::Script {
     std::array<Lfo, 4> lfos{};
 };
 
-SoundPlayer::SoundPlayer() : m_mixer(kVoiceCount), m_slots(kVoiceCount) {
+SoundPlayer::SoundPlayer(std::size_t voices) : m_mixer(voices), m_slots(voices) {
     m_master.fill(kFullVolume);
 }
 
@@ -424,13 +424,13 @@ SoundHandle SoundPlayer::play(BankHandle bank_handle, std::uint32_t sound, const
 
         // With every voice taken, at most every 10 s: which plays hold the voices.
         static std::uint64_t last_owners = 0;
-        if (in_use >= 48 && m_ticks - last_owners >= 2400) {
+        if (in_use >= m_slots.size() && m_ticks - last_owners >= 2400) {
             last_owners = m_ticks;
             std::fprintf(stderr, "[debug] snd voice owners:");
             for (const auto& [h, o] : m_scripts) {
                 if (const auto n = voices_of(*o).size(); n > 0) {
                     std::fprintf(
-                        stderr, " [b %u s %#x h %#x v %zu done %d age %llu]", o->bank_handle, o->sound, h,
+                        stderr, " [b %u s %#x h %#x v %zu done %d age %llu]", o->bank_handle, static_cast<unsigned>(o->sound), h,
                         n, o->done ? 1 : 0, static_cast<unsigned long long>(m_ticks - o->started)
                     );
                 }
@@ -761,7 +761,7 @@ std::vector<std::size_t> SoundPlayer::voices_of(const Script& s) const {
     std::vector<std::size_t> out;
 
     // Voices are matched against the sound's slots one by one.
-    for (std::size_t v = 0; v < kVoiceCount; ++v) {
+    for (std::size_t v = 0; v < m_slots.size(); ++v) {
         // Only voices the sound still plays, not ones a newer sound has taken over.
         if (owns(s, v)) {
             out.push_back(v);
@@ -777,7 +777,7 @@ std::optional<std::size_t> SoundPlayer::allocate_voice(int priority) {
     std::optional<std::size_t> best;
 
     // Look at every voice for a free one, and else the best one to take over.
-    for (std::size_t v = 0; v < kVoiceCount; ++v) {
+    for (std::size_t v = 0; v < m_slots.size(); ++v) {
         // A free voice is always used at once.
         if (!m_mixer.voices()[v].active()) {
             return v;

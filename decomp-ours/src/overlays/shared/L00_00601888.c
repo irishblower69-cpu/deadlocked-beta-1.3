@@ -65,8 +65,8 @@ static inline Type2 *pairCell(Type8 *g, s32 a, s32 b) {
     return &g->f3004[a * g->f300C + b];
 }
 
-static inline Type5 *newLink(s32 gi, s32 x, s32 y) {
-    Type8 *g = D_00222550;
+static inline Type5 *newLink(Type8 *nav, s32 gi, s32 x, s32 y) {
+    Type8 *g = nav;
     Type2 *c = cell(g, gi, x, y);
     s32 pos;
     s32 i;
@@ -109,8 +109,8 @@ static inline Type5 *newLink(s32 gi, s32 x, s32 y) {
     return g->f3048 + pos;
 }
 
-static inline Type7 *newRoute(s32 ga, s32 gb) {
-    Type8 *g = D_00222550;
+static inline Type7 *newRoute(Type8 *nav, s32 ga, s32 gb) {
+    Type8 *g = nav;
     Type2 *c = pairCell(g, ga, gb);
     s32 pos;
     s32 i;
@@ -153,8 +153,8 @@ static inline Type4 *groupOf(Type8 *g, s32 i) {
     return &g->f3010[i];
 }
 
-static inline s32 visit(Type1 *e) {
-    Type3 *n4 = &D_00222550->f3018[e->f4];
+static inline s32 visit(Type8 *nav, Type1 *e) {
+    Type3 *n4 = &nav->f3018[e->f4];
     Type3 *n0;
     Type3 *n2;
     Type5 *q;
@@ -167,15 +167,15 @@ static inline s32 visit(Type1 *e) {
     if (n4->f2.flags & 0x1000) {
         return 1;
     }
-    n0 = &D_00222550->f3018[e->f0];
-    if (groupOf(D_00222550, n4->f8)->f8 != groupOf(D_00222550, n0->f8)->f8) {
+    n0 = &nav->f3018[e->f0];
+    if (groupOf(nav, n4->f8)->f8 != groupOf(nav, n0->f8)->f8) {
         return 1;
     }
-    m = D_00222550->f3028 + e->f6;
+    m = nav->f3028 + e->f6;
     if (markOff(m)) {
         return 1;
     }
-    q = D_00222550->f3020 + n4->f4;
+    q = nav->f3020 + n4->f4;
     qend = q + n4->f6;
     for (; q != qend; q++) {
         if (q->f0 == e->f2 && q->f2 == e->f6) {
@@ -185,7 +185,7 @@ static inline s32 visit(Type1 *e) {
             break;
         }
     }
-    n2 = &D_00222550->f3018[e->f2];
+    n2 = &nav->f3018[e->f2];
     *(u16 *)((u8 *)e + 0xA) |= q->f6 | n2->fA;
     if (n4->f8 == n0->f8) {
         Type2 *c;
@@ -193,8 +193,8 @@ static inline s32 visit(Type1 *e) {
         Type5 *end;
 
         *(u16 *)((u8 *)e + 0xC) = 0;
-        c = cell(D_00222550, n0->f8, e->f4, e->f0);
-        r = D_00222550->f3048 + c->f0;
+        c = cell(nav, n0->f8, e->f4, e->f0);
+        r = nav->f3048 + c->f0;
         end = r + c->f2;
         for (; r != end; r++) {
             if (r->f0 != 0xFFFF && r->f6 == e->fA) {
@@ -205,15 +205,15 @@ static inline s32 visit(Type1 *e) {
             }
         }
         if (r == end) {
-            r = newLink(n0->f8, e->f4, e->f0);
+            r = newLink(nav, n0->f8, e->f4, e->f0);
         }
         r->f0 = q->f0;
         r->f2 = q->f2;
         r->f4 = e->f8;
         r->f6 = e->fA;
     } else {
-        Type2 *pc = pairCell(D_00222550, n4->f8, n0->f8);
-        Type7 *c = D_00222550->f3040 + pc->f0;
+        Type2 *pc = pairCell(nav, n4->f8, n0->f8);
+        Type7 *c = nav->f3040 + pc->f0;
         Type7 *cend = c + pc->f2;
 
         for (; c < cend; c++) {
@@ -228,8 +228,8 @@ static inline s32 visit(Type1 *e) {
                         return 1;
                     }
                 } else {
-                    Type2 *s = cell(D_00222550, n0->f8, c->f2, e->f0);
-                    Type5 *r = D_00222550->f3048 + s->f0;
+                    Type2 *s = cell(nav, n0->f8, c->f2, e->f0);
+                    Type5 *r = nav->f3048 + s->f0;
                     Type5 *end = r + s->f2;
                     for (; r < end; r++) {
                         if (r->f0 != 0xFFFF) {
@@ -246,8 +246,8 @@ static inline s32 visit(Type1 *e) {
                     }
                 }
             } else {
-                Type2 *s = cell(D_00222550, n4->f8, e->f4, c->f0);
-                Type5 *r = D_00222550->f3048 + s->f0;
+                Type2 *s = cell(nav, n4->f8, e->f4, c->f0);
+                Type5 *r = nav->f3048 + s->f0;
                 Type5 *end = r + s->f2;
                 for (; r < end; r++) {
                     if (r->f0 == 0xFFFF) {
@@ -264,8 +264,8 @@ static inline s32 visit(Type1 *e) {
                             return 1;
                         }
                     } else {
-                        Type2 *s2 = cell(D_00222550, n0->f8, c->f2, e->f0);
-                        Type5 *r2 = D_00222550->f3048 + s2->f0;
+                        Type2 *s2 = cell(nav, n0->f8, c->f2, e->f0);
+                        Type5 *r2 = nav->f3048 + s2->f0;
                         Type5 *end2 = r2 + s2->f2;
                         for (; r2 < end2; r2++) {
                             if (r2->f0 != 0xFFFF) {
@@ -284,8 +284,8 @@ static inline s32 visit(Type1 *e) {
             }
         }
         if (e->fC != 0 && n4->f8 != n2->f8) {
-            Type4 *gr = &D_00222550->f3010[n4->f8];
-            Type3 *first = D_00222550->f3018 + gr->f0;
+            Type4 *gr = &nav->f3010[n4->f8];
+            Type3 *first = nav->f3018 + gr->f0;
             Type3 *last = first + gr->f2;
             s32 flags = 0;
             for (; first != last; first++) {
@@ -293,8 +293,8 @@ static inline s32 visit(Type1 *e) {
             }
             if (!(flags & 0x1000)) {
                 s32 ok = 1;
-                Type2 *ps = pairCell(D_00222550, n4->f8, n0->f8);
-                Type7 *r = D_00222550->f3040 + ps->f0;
+                Type2 *ps = pairCell(nav, n4->f8, n0->f8);
+                Type7 *r = nav->f3040 + ps->f0;
                 Type7 *rend = r + ps->f2;
                 for (; r != rend; r++) {
                     if (r->f0 == e->f4 && r->f4 != 0xFFFF && r->f2 == e->f0 && r->fA == e->fA) {
@@ -306,7 +306,7 @@ static inline s32 visit(Type1 *e) {
                 }
                 if (ok) {
                     if (r == rend) {
-                        r = newRoute(n4->f8, n0->f8);
+                        r = newRoute(nav, n4->f8, n0->f8);
                     }
                     r->f0 = e->f4;
                     r->f2 = e->f0;
@@ -326,15 +326,16 @@ static inline s32 visit(Type1 *e) {
 void func_L00_00601888(void) {
     s32 count = 0;
     Type8 *g;
+    Type8 *nav = D_00222550; /* the port: read once, not at every use, or a full build takes 140 ms */
 
-    if (D_00222550->f3058 == 0) {
-        if (D_00222550->f3014 > 0) {
+    if (nav->f3058 == 0) {
+        if (nav->f3014 > 0) {
             func_L00_006017A8();
         }
     }
-    while ((D_00222550->f3058 < D_00222550->f3014 || D_00222550->f3054 > 0) &&
-           (count++, D_00222550->f304C == 0 || count < D_0021EC20)) {
-        g = D_00222550;
+    while ((nav->f3058 < nav->f3014 || nav->f3054 > 0) &&
+           (count++, nav->f304C == 0 || count < D_0021EC20)) {
+        g = nav;
         if (g->f3054 == 0) {
             Type3 *n = &g->f3018[g->f3058];
             if (n->f2.flags & 1) {
@@ -347,22 +348,22 @@ void func_L00_00601888(void) {
                 g->f0000[0].fC = 1;
                 g->f0000[0].fE = 0;
                 *(u16 *)((u8 *)n + 2) |= 0x1000;
-                D_00222550->f3054++;
+                nav->f3054++;
             }
-            D_00222550->f3058++;
+            nav->f3058++;
         } else {
             Type1 *e = &g->f0000[g->f3054 - 1];
             if (e->fE < 0) {
-                if (visit(e) == 0) {
+                if (visit(nav, e) == 0) {
                     *(u16 *)((u8 *)e + 0xE) += 1;
                 } else {
-                    D_00222550->f3054--;
+                    nav->f3054--;
                 }
             } else {
                 Type3 *n = &g->f3018[e->f4];
                 if (e->fE >= n->f6) {
                     *(u16 *)((u8 *)n + 2) &= 0xEFFF;
-                    D_00222550->f3054--;
+                    nav->f3054--;
                 } else {
                     Type5 *l = &g->f3020[n->f4] + e->fE;
                     Type1 *next = e + 1;
@@ -374,7 +375,7 @@ void func_L00_00601888(void) {
                     *(u16 *)((u8 *)next + 10) = e->fA;
                     *(u16 *)((u8 *)next + 12) = e->fC;
                     *(s16 *)((u8 *)next + 14) = -1;
-                    D_00222550->f3054++;
+                    nav->f3054++;
                     *(u16 *)((u8 *)e + 0xE) += 1;
                 }
             }
