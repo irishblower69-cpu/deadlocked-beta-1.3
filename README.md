@@ -1,10 +1,10 @@
-# Deadlocked Beta 1.41
+# Deadlocked Beta 1.42
 
 An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U).
 
-**This repository is the source of Beta 1.41. You build it on your own PC with the program and levels of your own disc.**
+**This repository is the source of Beta 1.42. You build it on your own PC with the program and levels of your own disc.**
 
-| Works in Beta 1.41 | Does not yet |
+| Works in Beta 1.42 | Does not yet |
 |---|---|
 | Startup, and the main menu with its arena background | Not fully tested yet: the last fight with Shellshock and what follows, sound and movies |
 | Online matches for up to 8 players, all 5 modes ([guide](MULTIPLAYER.md)) | Online matches between different PCs are not tested yet |
@@ -17,7 +17,7 @@ People have played the campaign and co-op up to the last fight with Shellshock.
 **How to use it:** [all fixes](#all-fixes-december-24-to-29-2026) · [build and play](#build-and-play) · [online matches for 8 players](#multiplayer-guide) ·
 [online co-op](#play-co-op-online) · [take out, change and pack models, pictures and sounds](#the-asset-extractor-and-mod-packer)
 
-**New: online multiplayer (December 29, 2026)**
+**New in 1.42: online multiplayer (December 29, 2026)**
 
 - Matches for up to 8 players in Conquest, Capture the Flag, Deathmatch, King of the Hill and Juggernaut, on the 11 multiplayer maps.
 - A lobby in the game's own red and grey: find or create a game, a room with teams, skins and ready, chat, friends, stats and results.
@@ -80,7 +80,7 @@ New on December 27, 2026 (press ~ for the menu):
 
 ## All fixes, December 24 to 29, 2026
 
-**December 29 (online multiplayer, the newest)**
+**December 29 (Beta 1.42, the newest: online multiplayer)**
 
 - New: online matches for up to 8 players with a lobby. See the [Multiplayer Guide](#multiplayer-guide).
 - The other players stood still in a match, and shots did not hurt them.
