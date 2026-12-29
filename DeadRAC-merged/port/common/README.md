@@ -21,7 +21,7 @@ Library `deadrac_common`. Each header has a namespace of its own under `deadrac`
 | [`stats.h`](stats.h) | `deadrac::stats`: counters, timed sections and frames for the debug overlay, and the environment probes |
 | [`profiler.h`](profiler.h) | `deadrac::profiling`: optional Tracy zones, thread names and frame markers, independent of the debug overlay ([guide](../../docs/port/PROFILING.md)) |
 | [`system_info.h`](system_info.h) | `deadrac::system_info`: the system, processor and memory a report names |
-| [`build_info.h`](build_info.h) | `deadrac::build_info`: OpenRAC's version and the checkout's commit, written at each build |
+| [`build_info.h`](build_info.h) | `deadrac::build_info`: DeadRAC's version and the checkout's commit, written at each build |
 | [`staged_file.h`](staged_file.h) | `deadrac::StagedFile`: exclusive staging and atomic publication for authored metadata |
 | [`json.h`](json.h) | `deadrac::json`: a JSON reader (a tree of values, parsed whole) for the editor's exports, mod manifests and the tools' files |
 | [`ps2_float.h`](ps2_float.h) | `deadrac::ps2`: the PS2's FPU and vector-unit float arithmetic on raw bit patterns, for the asset readers, the world renderers and the runtime's C entry points (`deadrac/ps2float.h`) |

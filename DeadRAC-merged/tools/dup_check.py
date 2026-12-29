@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
 """
-Repeated code in OpenRAC's own C and C++ (docs/CODING_CONVENTIONS.md, section 22.6).
+Repeated code in DeadRAC's own C and C++ (docs/CODING_CONVENTIONS.md, section 22.6).
 
   python3 tools/dup_check.py                 list copies not in the baseline; exit 1 if any
   python3 tools/dup_check.py --all           list every copy, the baseline's too

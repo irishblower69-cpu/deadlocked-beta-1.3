@@ -390,6 +390,10 @@ struct FrameInput {
     // Clamp world depth through the temporal resolve. Normal depth can then push the near
     // plane out for finer precision while closer geometry still draws at the nearest depth.
     bool depth_clamp = false;
+    // The scenery draws whole, also a triangle the PS2's clipping program would have dropped (one with
+    // a corner behind the camera or far outside the picture: mesh.vert tie_vertex_off_band). On while
+    // the camera follows the hero: a deck of large triangles lost its floor under his feet.
+    bool whole_scenery = false;
     // The world's passes and the effects write their alpha into the frame. Off for a game whose
     // draws keep the frame's alpha (GS FRAME mask) for its own destination-alpha passes:
     // Deadlocked's Battledome glow (Cs * Ad + Cd over the frame) read the world's alpha as its

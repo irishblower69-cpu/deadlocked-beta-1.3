@@ -86,7 +86,7 @@ export function stopText(n: StopNotice, title: string, launcherVersion: string |
   const tail = n.lines.slice(-25).join("\n");
 
   return [
-    `**OpenRAC: ${title} stopped**`,
+    `**DeadRAC: ${title} stopped**`,
     "",
     `- What happened: ${how}, without a crash report`,
     `- Launcher: ${launcherVersion ?? "?"}`,

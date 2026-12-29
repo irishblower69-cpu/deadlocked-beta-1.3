@@ -214,7 +214,7 @@ extern struct S D_00187040_19C08 __asm__("D_00187040");
 extern s32 D_001873A0;
 extern s32 D_001873B0;
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/rendering/fun_00218d10.c, FUN_00218d10. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/rendering/fun_00218d10.c, FUN_00218d10. */
 void func_00219C08(void) {
     D_00187040_19C08.f140 = 256.0f;
     D_00187040_19C08.f148 = 64.0f;
@@ -1407,7 +1407,7 @@ extern void func_001F6668_1C1B0(s32, s32, long, char *, s32, s32, u8 *) __asm__(
 extern char *func_001FE540_1C1B0(s32) __asm__("func_001FE540");
 extern s32 func_0021C6C0(s32, s32, s32);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/render_localized_ui_entry_list.c, render_localized_ui_entry_list. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/render_localized_ui_entry_list.c, render_localized_ui_entry_list. */
 s32 func_0021C1B0(MenuDescriptor *menu) {
     s32 focused;
     u8 *glyphs;
@@ -2974,7 +2974,7 @@ extern void func_00201640_1E950(s32, s32, s32, s32, u64, s32) __asm__("func_0020
 extern s32 func_00234C98_1E950(s32, s64) __asm__("func_00234C98");
 s32 func_0021E950(MenuItemGrid *grid);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/ui/menus/fun_0021d948.c, draw_menu_item_grid. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/ui/menus/fun_0021d948.c, draw_menu_item_grid. */
 s32 func_0021E950(MenuItemGrid *grid) {
     Font *font;
     MenuGridCell *cell;
@@ -3555,7 +3555,7 @@ extern void func_00213D28(struct Moby *, s32, s32);
 extern struct Moby *func_00226720_1F238(s32) __asm__("func_00226720");
 extern struct Moby *func_002267C0_1F238(struct Moby *) __asm__("func_002267C0");
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/fun_0021e230.c, update_item_preview_binding. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/fun_0021e230.c, update_item_preview_binding. */
 s32 func_0021F238(struct ItemPreviewBinding_1F238 *preview) {
     struct MenuScreen *grid;
     struct Moby *moby;
@@ -3762,7 +3762,7 @@ extern f32 func_001F9F90(f32);
 extern f32 func_001F9FA8(f32);
 
 /* Position the selected item relative to the preview camera. Owner flag bit 0 selects alternate_x; otherwise use normal_x. Rotate the side and forward offsets in the X/Y plane after adding the unrotated placement position.
-   Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/update_item_preview_transform.c, update_item_preview_transform. */
+   Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/update_item_preview_transform.c, update_item_preview_transform. */
 void func_0021F6A0(struct ItemPreviewMoby *moby) {
     struct ItemPreviewBinding *preview = moby->preview_vars->owner;
     s32 item_index = moby->preview_vars->item_index;
@@ -3974,7 +3974,7 @@ static inline int divide_coordinate(s32 a, int n) {
     return a / n;
 }
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/ui/menus/inventory/draw_items_menu.c, draw_items_menu. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/ui/menus/inventory/draw_items_menu.c, draw_items_menu. */
 s32 func_0021FB28(ItemsMenu *menu) {
     char text_buffer[0x80];
     char *hyphen;
@@ -5618,7 +5618,7 @@ extern char *func_001FE540_22070(s32) __asm__("func_001FE540");
 extern void func_001F7560_22070(FontWindow *, u64, char *, s32) __asm__("func_001F7560");
 extern void func_001F68E8_22070(s32, s32, u64, char *, s32) __asm__("func_001F68E8");
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/ui/menus/draw_cheats_menu.c, draw_cheats_menu. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/ui/menus/draw_cheats_menu.c, draw_cheats_menu. */
 s32 func_00222070(struct CheatsMenu *menu) {
     FontWindow text_window;
     s16 window_fields[12];
@@ -7124,7 +7124,7 @@ extern s64 func_001F4868_250B8(s32) __asm__("func_001F4868");
 extern void func_001F5800_250B8(s32, s32, s32, s32, s32, s32, s32, s32, s64, s64) __asm__("func_001F5800");
 void func_002250B8(struct MenuPanelOwner *owner);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/ui/menus/fun_00223e28.c, draw_menu_flashing_panel. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/ui/menus/fun_00223e28.c, draw_menu_flashing_panel. */
 void func_002250B8(struct MenuPanelOwner *owner) {
     struct MenuFlashingPanel *panel;
     s32 x;
@@ -7407,7 +7407,7 @@ extern void func_00226250();
 extern void func_00226380();
 extern void func_00226410();
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/gameplay/gadgets/load_hand_gadget.c, load_hand_gadget. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/gameplay/gadgets/load_hand_gadget.c, load_hand_gadget. */
 s32 func_002255F8(HandGadgetState *hand) {
     Moby *moby;
     s32 previous_selected_class;
@@ -7797,7 +7797,7 @@ typedef struct {
     f32 cached_vector[4];
 } PauseMoby_260A8;
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/fun_00224e18.c, update_menu_preview_pose_and_attachments. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/fun_00224e18.c, update_menu_preview_pose_and_attachments. */
 void func_002260A8(void *preview) {
     PauseMoby_260A8 *moby = preview;
     char **preview_vars = moby->vars;
@@ -7941,7 +7941,7 @@ extern void func_0020E3D0_26410(void *) __asm__("func_0020E3D0");
 extern f32 func_00214D88(f32 *, f32 *, f32, f32, f32, f32);
 void func_00226410(struct AmmoPreviewMoby *moby);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/ui/menus/item_preview/update_ammo_preview_transform.c, update_ammo_preview_transform. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/ui/menus/item_preview/update_ammo_preview_transform.c, update_ammo_preview_transform. */
 void func_00226410(struct AmmoPreviewMoby *moby) {
     f32 offset[4];
     f32 rotation_basis[12];
@@ -8307,7 +8307,7 @@ extern u8 D_001D5D58_27A70[] __asm__("D_001D5D58");
 extern PreviewAnimationStreamState D_001D5F70_27A70 __asm__("D_001D5F70");
 void func_00227A70(void);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/ui/menus/item_preview/clear_preview_resource_bindings.c, clear_preview_resource_bindings. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/ui/menus/item_preview/clear_preview_resource_bindings.c, clear_preview_resource_bindings. */
 void func_00227A70(void) {
     register s32 class_slot;
     register s32 class_resource_address;
@@ -8688,7 +8688,7 @@ typedef union {
     f32 v[4];
 } PauseVec_282D0;
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/ui/menus/fun_00226fb8.c, FUN_00226fb8. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/ui/menus/fun_00226fb8.c, FUN_00226fb8. */
 void func_002282D0(PauseVec_282D0 *dir, f32 scale) {
     PauseVec_282D0 d;
     f32 *v = d.v;
@@ -8779,7 +8779,7 @@ extern struct DisplayDims_28690 D_00151880_28690 __asm__("D_00151880");
 extern s32 *D_00161000_28690 __asm__("D_00161000") MACRO_ADDR;
 
 /* Appends a DMA packet that clears the screen in 32-pixel-wide sprite strips of the given colour.
-   Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/fun_00227378.c, append_fullscreen_clear_strips. */
+   Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/fun_00227378.c, append_fullscreen_clear_strips. */
 void func_00228690(s64 color) {
     s32 *base;
     s64 *commands;
@@ -8879,7 +8879,7 @@ extern void func_00228458(s32, s32, s32);
 extern void func_00234C98_28860(s32, s64) __asm__("func_00234C98");
 extern void func_00228690(s64);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/fun_00227548.c, submit_graphics_setup_command_stream. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/textbin/fun_00227548.c, submit_graphics_setup_command_stream. */
 void func_00228860(u8 *command_stream) {
     f32 first_vector[4];
     f32 second_vector[4];

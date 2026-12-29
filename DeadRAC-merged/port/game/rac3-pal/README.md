@@ -3,7 +3,7 @@
 Up Your Arsenal's PAL disc (`SCES_524.56`), built by [hostgen](../../tools/hostgen/README.md) from
 [games/rac3](../../../games/rac3/decomp), whose C is PAL's own (`src/boot_elf`, `src/frontbin`,
 `src/levels`). The NTSC-U drafts are read only where PAL's code is the same; NTSC-U's own program is
-this one carried to that disc's addresses ([rac3-ntsc](../rac3-ntsc/README.md)). OpenRAC carries no
+this one carried to that disc's addresses ([rac3-ntsc](../rac3-ntsc/README.md)). DeadRAC carries no
 patches to rac3-decomp: fixes hostgen needs in its C (such as `func_L07_003C8BA0`'s assembly lines,
 written with `\n` escapes so Clang reads them) go into rac3-decomp's master, and the pin follows it.
 
@@ -293,7 +293,7 @@ match's setup copies it from). `OPENRAC_RAC3_MP_STOCK=1` runs the stock code,
 
 ### Online play
 
-ONLINE PLAY goes to the OpenRAC server (the OpenRAC/Server repository) instead of the retail
+ONLINE PLAY goes to the DeadRAC server (the OpenRAC/Server repository) instead of the retail
 Medius, DME and DNAS servers: `host/mp_net.c` and its parts (`mp_link.c`, `mp_party.c`, `mp_cities.c`,
 `mp_lobby.c`, `mp_stats.c`, `mp_dme.c`, `mp_netobj.c`, `mp_packets.c`, `mp_standins.c`, with their shared
 `mp_net_internal.h`) and the rows of `mp/libraries.tsv` that name them.

@@ -1,5 +1,5 @@
-# The decompilation projects OpenRAC builds on, each at the commit games/<game>/game.json records.
-# OpenRAC's own changes to them live beside each one, in decomp-patches/ (or <version>-patches/), and
+# The decompilation projects DeadRAC builds on, each at the commit games/<game>/game.json records.
+# DeadRAC's own changes to them live beside each one, in decomp-patches/ (or <version>-patches/), and
 # `python3 tools/sources.py apply` puts them in place (docs/SOURCES.md).
 [submodule "games/rac1/decomp"]
 	path = games/rac1/decomp

@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
-/* Ordinary local memory-card request. Source layout adapted from OpenRAC PAL src/pal/core/0013AB98.c at 3181de05. */
+/* Ordinary local memory-card request. Source layout adapted from DeadRAC PAL src/pal/core/0013AB98.c at 3181de05. */
 #include "common.h"
 extern s32 func_0012A718(void *, s32, u32, const void *, s32, void *, s32, void (*)(void *), void *);
 

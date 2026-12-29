@@ -144,7 +144,7 @@
 
     <p class="say">
       {#if crash}
-        {title} crashed while you were {place(crash)}. This is a problem in OpenRAC, not something
+        {title} crashed while you were {place(crash)}. This is a problem in DeadRAC, not something
         you did, and your saves are kept. Copy the report and paste it in a message to us on
         Discord: it helps us fix it.
       {:else}

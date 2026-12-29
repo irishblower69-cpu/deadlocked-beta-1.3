@@ -144,7 +144,7 @@ running (`port/game/common/debug_overlay.cpp:1138-1149`).
 
 `<data home>/deadrac/settings/<id>.ini` by default, or `--settings FILE`.
 `data home` is `$XDG_DATA_HOME/deadrac` or `~/.local/share/deadrac` on Linux,
-`~/Library/Application Support/OpenRAC` on macOS and `%LOCALAPPDATA%\deadrac`
+`~/Library/Application Support/DeadRAC` on macOS and `%LOCALAPPDATA%\deadrac`
 on Windows.
 
 Syntax: `key = value` a line, `#` for a comment, whitespace trimmed. An

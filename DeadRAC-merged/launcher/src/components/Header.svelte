@@ -36,7 +36,7 @@
     { page: "library", label: "Games", icon: "library" },
     // Every launcher, installed or on a checkout (an installed one mods in its data folder,
     // tools/bundle_standalone.py). Android's has the mods, Enhanced graphics and the packs, without
-    // the level editor (no OpenRAC Editor there: Mods.svelte).
+    // the level editor (no DeadRAC Editor there: Mods.svelte).
     { page: "mods", label: "Mods", icon: "edit" },
     { page: "develop", label: "Develop", icon: "terminal" },
     { page: "settings", label: "Settings", icon: "gear" },
@@ -174,7 +174,7 @@
     <div
       class="brand"
       title={app.info?.version
-        ? `OpenRAC Launcher ${versionLabel(app.info.version, app.info.commit)}`
+        ? `DeadRAC Launcher ${versionLabel(app.info.version, app.info.commit)}`
         : undefined}
     >
       <Logo height={34} hat={app.config?.christmasTheme} />
@@ -190,9 +190,9 @@
       class="brand"
       data-drag
       onclick={openGames}
-      aria-label="OpenRAC: your games"
+      aria-label="DeadRAC: your games"
       title={app.info?.version
-        ? `OpenRAC Launcher ${versionLabel(app.info.version, app.info.commit)}`
+        ? `DeadRAC Launcher ${versionLabel(app.info.version, app.info.commit)}`
         : undefined}
     >
       <Logo height={34} hat={app.config?.christmasTheme} />
@@ -290,7 +290,7 @@
         {/if}
         {#if !inTauri}<span class="preview">Browser preview</span>{/if}
         {#if !onAndroid}
-          <!-- Where OpenRAC lives: the site and the community, two marks in one capsule of the selected
+          <!-- Where DeadRAC lives: the site and the community, two marks in one capsule of the selected
            tab's dark brown. -->
           <div class="links">
             <button
@@ -304,7 +304,7 @@
             <button
               class="discord"
               onclick={() => void api.openUrl(DISCORD_URL)}
-              aria-label="Join the OpenRAC Discord"
+              aria-label="Join the DeadRAC Discord"
               title="Discord"
             >
               <svg class="mark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">

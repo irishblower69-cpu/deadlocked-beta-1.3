@@ -142,10 +142,10 @@ text; so do `exiftool photo.png` and `magick identify -verbose photo.png`.
 
 | Chunk | Holds |
 |---|---|
-| `Software` | The OpenRAC version |
+| `Software` | The DeadRAC version |
 | `Description` | Game, level and tick, in one line |
-| `OpenRAC photo` | Build, game, level, tick, picture size, the photo's pixels (`photo`), the frame it was cut from (`frame`, or `window`), camera, focus point, Ratchet's place, rotation and state (`hero`, `hero_state`), and every panel setting that changes the photo |
-| `OpenRAC settings` | The settings that change the picture, as `settings.ini` writes them |
+| `DeadRAC photo` | Build, game, level, tick, picture size, the photo's pixels (`photo`), the frame it was cut from (`frame`, or `window`), camera, focus point, Ratchet's place, rotation and state (`hero`, `hero_state`), and every panel setting that changes the photo |
+| `DeadRAC settings` | The settings that change the picture, as `settings.ini` writes them |
 
 The `camera` line has the same numbers as a saved view in `photo_mode.ini`: position, yaw, pitch,
 orbit distance and height, orbit (1) or free fly (0), zoom and roll. Choices are written by name,

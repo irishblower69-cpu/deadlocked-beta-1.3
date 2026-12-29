@@ -90,7 +90,7 @@ void deadrac_game_special_sound(int item);
 int deadrac_game_special_available(int item);
 
 /* A folder of edited levels (--mods), or NULL: its patches.tsv lists the disc
- * sectors that are read from files beside it instead (OpenRAC Editor's deadrac/tools/pack.py writes
+ * sectors that are read from files beside it instead (DeadRAC Editor's deadrac/tools/pack.py writes
  * both). The disc image itself is never changed. */
 extern const char* deadrac_game_mods_dir;
 
@@ -178,15 +178,19 @@ struct deadrac_chat_member {
     uint64_t account;
     int32_t game_id; /* Medius id shown in Players and Player Details. */
     int client, team, muted;
-    unsigned ping_muted; /* One bit per local player on this console. */
-    int voice, speaking; /* 0 absent, 1 ineligible, 2 eligible. Speaking is local playout. */
+    int ping_ms_plus_one; /* Zero until the server has measured this session. */
+    unsigned ping_muted;  /* One bit per local player on this console. */
+    int voice, speaking;  /* 0 absent, 1 ineligible, 2 eligible. Speaking is local playout. */
     char name[129];
     struct deadrac_player_card card;
 };
 
 struct deadrac_chat_line {
     int64_t time;
+    int64_t
+        shown; /* First match feed pass, or -1 while queued. Keep receipt time for other views. */
     int32_t sender;
+    int32_t destination; /* Nonzero only for private lines. */
     int team, channel, quick;
     char name[129], text[129];
     struct deadrac_player_card card;
@@ -205,7 +209,13 @@ struct deadrac_transport;
 struct deadrac_voice_scene {
     uint32_t revision;
     int mode, spatial, admitted;
+    int team_places; /* A team match with places known below, for the effects on the sound alone. */
+    int64_t mute_until; /* Host milliseconds, -1 until lifted. The server may shorten this. */
+    int mute_received;  /* A negotiated deadline supersedes the explanatory notices. */
+    int game_muted;     /* A game-only notice from a server without deadline updates. */
+    int lobby, push;    /* Named rooms require push to talk; the menus hold `push` in every room. */
     float eye[3], left[3];
+    float front[3], up[3]; /* The camera's other two rows. */
 
     struct {
         int valid;
@@ -255,23 +265,37 @@ struct deadrac_chat_hit {
 
 struct deadrac_match_hud {
     int visible, touch, views;
+    int system_keyboard; /* The device can offer its own keyboard on a draft tap. */
+    int mic_off, udp_blocked;
+    float levels[64];     /* Playout by member index, before spatial gain. */
+    char phrases[8][129]; /* Empty slots use the mode's English preset. */
+    int scores[2];        /* Per-view visibility, also suppresses world markers. */
     /* Live scoreboard, published only by the map's drawing callback. */
     uint32_t score_tick;
-    int score_pages, score_step;
+    int score_pages, score_step, page_turn;
+    int separate_pages, second_turn; /* A second view may turn its own board independently. */
     int voice, talk, held, waiting;
     int pressed;         /* Any talk control (key, pad button or finger) is down. */
     int permission;      /* 1 requests microphone help, 2 already shown for this denial. */
     const char* warning; /* Static status text published with the voice snapshot. */
+    const char* trouble; /* The same in the menus too, NULL while nothing is wrong. */
     struct deadrac_chat_editor editor[2];
     struct deadrac_chat_hit hit[2][OPENRAC_CHAT_ACTIONS];
+    /* Two players' views stand side by side, not one above the other. */
+    int beside;
+    /* Where each view's page is drawn: left, top, right, bottom in parts of the 4:3 picture. */
+    float page[2][4];
     int pages;
     char keys[4][45][4]; /* Each disc key as one UTF-8 character. */
     uint16_t glyphs[256];
 };
 
+struct deadrac_mp_tab;
+
 struct deadrac_online_session {
     int active, match, staging, extended, input;
     struct deadrac_match_hud hud;
+    const struct deadrac_mp_tab* tab; /* Optional online menu services for this game. */
 
     /* The lobby consumes a compose request on its next screen update. */
     struct {
@@ -282,13 +306,13 @@ struct deadrac_online_session {
     const char* version;
     const char* quick[8];
     int count, lines;
-    struct deadrac_chat_member members[32];
+    struct deadrac_chat_member members[64];
     struct deadrac_online_seat seats[24];
 
     /* The scoring slots stop changing when the match ends. */
     struct {
         int32_t session;
-        int local;
+        int local, team;
         uint64_t account;
     } results[24];
     struct deadrac_chat_line history[64];
@@ -303,15 +327,28 @@ struct deadrac_online_session {
         int selection[2], release[2], touch;
     } ping;
 
+    /* Bit k: local player k is in plain play on a map, so the d-pad shortcuts take the d-pad and
+     * the game gets none (rac3: mp_fixes.c, once a frame). */
+    unsigned dpad;
+
     void (*mute_ping)(int32_t session, int local);
     struct deadrac_voice_scene voice;
     void (*voice_setup)(const struct deadrac_transport* link, const uint8_t* body, size_t size);
     void (*voice_tick)(int log);
     int (*voice_mute)(const struct deadrac_chat_member* player, int toggle);
+    /* Read a device label and return its key after a step, or -1 if there is no choice.
+     * Pass zero for by to leave the selection alone. Key zero uses the default device. */
+    int (*voice_device)(int input, int selected, int by, char label[128]);
     void (*voice_close)(int logout);
     /* The game thread owns relay framing. A failed send queues the same body on TCP. */
     int (*state_send)(const uint8_t* body, size_t size);
+    /* Secure UDP setup, bind, state echo, state support and running bits, in that order. */
+    unsigned (*network)(uint64_t* received, uint64_t* expected);
     size_t (*state_receive)(uint8_t* body, size_t capacity, unsigned* dropped);
+    /* The pads of a campaign online. Returns 0 while UDP may not work: the message then has to go over
+     * TCP, though it may have gone out. A received one has its sender's session in front. */
+    int (*input_send)(const uint8_t* body, size_t size);
+    size_t (*input_receive)(uint8_t* body, size_t capacity);
 
     /* A negotiated game server supplies the available actions for each current session.
      * `trusted`: host for trusted players only (the server checks scores; none go on the wire). */
@@ -326,6 +363,22 @@ struct deadrac_online_session {
 };
 
 extern struct deadrac_online_session deadrac_online;
+
+/* Read a saved quick message by wire id, or replace it when text is non-null. An empty
+ * message restores the preset. The pointer lasts until that message changes. */
+const char* deadrac_game_quick_phrase(int id, const char* text);
+
+/* Seconds left on a server voice mute. Zero permits capture and -1 waits for the server. */
+static inline int deadrac_voice_mute_seconds(int64_t now) {
+    const struct deadrac_voice_scene* voice = &deadrac_online.voice;
+
+    if (voice->game_muted || voice->mute_until < 0) {
+        return -1;
+    }
+
+    return voice->mute_until > now ? (int)((voice->mute_until - now + 999) / 1000) : 0;
+}
+
 
 /* The in-match Players panel's entries, in order. An entry that does not apply to the shown
  * player is greyed and the cursor passes over it, as the pause menu's are (func_L39_005E4150). */

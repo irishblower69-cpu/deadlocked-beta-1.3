@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (c) 2026 the OpenRAC contributors
  *
- * The connections to the OpenRAC servers: the hub (the login, the city list, the stats) and the
+ * The connections to the DeadRAC servers: the hub (the login, the city list, the stats) and the
  * game server (the lobby's games and the rooms). Each is a TCP link of length-prefixed frames
  * (the Server README's "Wire format", MP_PROTOCOL.md layer 1).
  *
@@ -598,7 +598,7 @@ int mp_net_link_open(net_link* l, const char* host, const char* port, const char
     l->features = 0;
     l->tokens_ms = 0; /* a new connection: a full budget */
     l->state = 2;
-    rac3_mp_log("[info] rac3: online: connected to the OpenRAC %s as %s\n", what, name);
+    rac3_mp_log("[info] rac3: online: connected to the DeadRAC %s as %s\n", what, name);
     /* The initial hub address can be a standalone game server enforcing protocol 1.
      * Do not offer CLIENT_RESUMES. A staging reservation cannot recover the events
      * missed in play, and enabling it delays the election after a host disconnect. */

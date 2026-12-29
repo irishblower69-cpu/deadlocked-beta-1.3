@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* Ported from func_L01_00445D30 in OpenRAC rac3-decomp (src/levels/shared/L01_004453B8.c at d1b8273958, GPL-3), with NTSC-U rac4 symbols. */
+/* Ported from func_L01_00445D30 in DeadRAC rac3-decomp (src/levels/shared/L01_004453B8.c at d1b8273958, GPL-3), with NTSC-U rac4 symbols. */
 extern u8 *D_00222DE8;
 extern s32 D_00222D60;
 extern s16 *D_00222DE0;

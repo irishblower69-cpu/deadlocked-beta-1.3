@@ -3,7 +3,7 @@
 Investigation notes for [port/game/rac1-ntsc](../../port/game/rac1-ntsc/README.md),
 written 2026-10-18. They collect places where the US game's own code is known
 to behave in a way a native build has to meet, so that whoever plays the port
-in a window knows where to look first. Nothing here was reproduced in OpenRAC:
+in a window knows where to look first. Nothing here was reproduced in DeadRAC:
 each entry is a lead (a symptom a player would see, the cause in the game's
 code as far as it is understood, and the files and functions in this tree
 where the cause would show up or is already dealt with). Where the cause is

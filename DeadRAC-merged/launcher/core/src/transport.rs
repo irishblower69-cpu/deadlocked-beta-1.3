@@ -288,7 +288,7 @@ pub(crate) mod tests {
         crate::saves::with_data_home(home.path(), || {
             let socket = TcpStream::connect(addr).unwrap();
             let plain = address("hub.openrac.dev", addr.port());
-            let result = authenticate(socket, "Hub.OpenRAC.dev.", addr.port(), Some(&plain), None);
+            let result = authenticate(socket, "Hub.DeadRAC.dev.", addr.port(), Some(&plain), None);
             assert_eq!(result.err().unwrap().kind(), io::ErrorKind::InvalidData);
             assert!(!home.path().join("tls-pins").exists());
         });

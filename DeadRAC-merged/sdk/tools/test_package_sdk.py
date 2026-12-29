@@ -29,7 +29,7 @@ class PackageSdk(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("cmake"), "no cmake")
     def test_cmake_takes_the_headers_version(self):
-        # DeadRACModConfigVersion.cmake, as find_package(OpenRACMod <version>) runs it.
+        # DeadRACModConfigVersion.cmake, as find_package(DeadRACMod <version>) runs it.
         major, minor = (int(x) for x in package_sdk.interface().split("."))
         cases = {"": True, f"{major}.0": True, f"{major}.{minor}": True, f"{major}.{minor + 1}": False,
                  f"{major + 1}.0": False, f"{major - 1}.{minor}": False}

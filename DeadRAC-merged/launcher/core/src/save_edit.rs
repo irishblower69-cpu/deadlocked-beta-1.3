@@ -1714,11 +1714,11 @@ mod tests {
         assert!(uses_card(&here, card, s), "any version pointed at this card");
         assert!(uses_card("/x/deadrac-rac1-pal --cards copy/SCES_509.16 --data /d", card, s), "relative: assume it is");
         assert!(!uses_card("/usr/bin/vim notes.txt", card, s));
-        assert!(!uses_card("/Applications/OpenRAC Launcher.app/Contents/MacOS/deadrac-launcher", card, s));
+        assert!(!uses_card("/Applications/DeadRAC Launcher.app/Contents/MacOS/deadrac-launcher", card, s));
         let shell =
             format!("/bin/zsh -c cd x && port/build/release/deadrac-rac1-pal --cards {} --window", card.display());
         assert!(!uses_card(&shell, card, s), "the shell that started a game is not the game");
-        let windows = r#""C:\\Games\\OpenRAC\\deadrac-rac1-pal.exe" --data C:\\d --window"#;
+        let windows = r#""C:\\Games\\DeadRAC\\deadrac-rac1-pal.exe" --data C:\\d --window"#;
         assert!(uses_card(windows, card, s));
     }
 }

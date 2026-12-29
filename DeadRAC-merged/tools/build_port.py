@@ -16,7 +16,7 @@ decompilation or hostgen changed (port/cmake/Games.cmake).
 such as runtime_test), in the same environment.
 
 --source DIR builds GAME (one game) from another copy of its decompilation:
-your own checkout, further along than OpenRAC's (OPENRAC_<ID>_SOURCE). The
+your own checkout, further along than DeadRAC's (OPENRAC_<ID>_SOURCE). The
 build folder keeps the choice, so later runs build from it again until
 another --source.
 
@@ -45,7 +45,7 @@ keeps the choice. Intel Macs ship without the baker (Embree's static
 library cannot be built there): the option says so, and their enhanced
 graphics keep the original lighting.
 
-Each build that succeeds leaves deadrac-build.json in the folder: the OpenRAC
+Each build that succeeds leaves deadrac-build.json in the folder: the DeadRAC
 version and commit it built, and the games. The launcher compares them with
 the checkout to know a game is outdated after an update
 (launcher/core/src/port_build.rs).
@@ -188,7 +188,7 @@ def default_source(game: str) -> Path:
 def targets(names: list[str], more: list[str] | None = None) -> list[str]:
     """What is built: each game's program, the extractor, and any target asked for besides. A
     Ratchet & Clank game also builds its states program (deadrac-<id>-states), which the level
-    editor runs to see how the game starts a level's mobys (OpenRAC Editor's deadrac/tools/moby_states.py)."""
+    editor runs to see how the game starts a level's mobys (DeadRAC Editor's deadrac/tools/moby_states.py)."""
     states = [f"deadrac-{name}-states" for name in names if name.startswith("rac1-")]
     return [f"deadrac-{name}" for name in names] + states + ["deadrac-extractor"] + list(more or [])
 
@@ -438,7 +438,7 @@ def kept_choices(cache: dict[str, str]) -> dict[str, str]:
 
 
 def checkout_version() -> str | None:
-    """OpenRAC's version, as the port's build reads it (port/cmake/BuildInfo.cmake)."""
+    """DeadRAC's version, as the port's build reads it (port/cmake/BuildInfo.cmake)."""
     try:
         conf = json.loads((ROOT / "launcher" / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):

@@ -34,7 +34,7 @@ def keytool_command(out: str, password: str, alias: str = ALIAS) -> list[str]:
         "keytool", "-genkeypair", "-keystore", out, "-storetype", "PKCS12",
         "-alias", alias, "-keyalg", "RSA", "-keysize", "4096", "-validity", "10950",
         "-storepass", password, "-keypass", password,
-        "-dname", "CN=OpenRAC Launcher",
+        "-dname", "CN=DeadRAC Launcher",
     ]
 
 

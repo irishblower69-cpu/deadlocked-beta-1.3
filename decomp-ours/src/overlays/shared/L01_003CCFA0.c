@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Adapted to NTSC-U from the matched PAL function 003CD288 in
- * src/pal/overlays/shared/L01_003CD5D0.c at OpenRAC main 3181de05. */
+ * src/pal/overlays/shared/L01_003CD5D0.c at DeadRAC main 3181de05. */
 typedef struct {
     u8 pad00[0x4E];
     u8 flag;

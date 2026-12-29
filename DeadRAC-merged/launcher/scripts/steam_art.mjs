@@ -5,7 +5,7 @@
 // logo on it), logo (clear ground) and a game's icon (256 x 256).
 //
 // They look like openrac.dev, with no game pictures: the launcher's coal with the game's light soft
-// from the top (its --glow), OpenRAC's logo, the lombax faint behind, and the game's name as the
+// from the top (its --glow), DeadRAC's logo, the lombax faint behind, and the game's name as the
 // site writes a headline (Audiowide, its first part in gold).
 //
 // Run from launcher/ after a game name, a colour or the logo changes. It adds the old pictures'
@@ -65,7 +65,7 @@ const page = (body, background = BASE["--ink"]) =>
   `<!doctype html><html><head><style>${css}</style></head>
    <body style="background:${background}">${body}</body></html>`;
 
-/** The OpenRAC logo, `height` px high: the name in the text colour, its first letter in gold. */
+/** The DeadRAC logo, `height` px high: the name in the text colour, its first letter in gold. */
 const logo = (height, text = BASE["--text"]) => {
   const [x, y, w, h] = [62, 150, 1253, 420];
   const g = (list, fill) => `<g fill="${fill}">${list.map((d) => `<path d="${d}"/>`).join("")}</g>`;
@@ -99,7 +99,7 @@ const name = (game, size, lines = true) => {
   return `<div class="title" style="font-size:${size}px"><b>${text(game.gold)}</b>${rest}</div>`;
 };
 
-/** The lombax mark large and faint, off the right edge: OpenRAC's, under everything. */
+/** The lombax mark large and faint, off the right edge: DeadRAC's, under everything. */
 const watermark = (height, right, top) =>
   `<div style="position:fixed;right:${right}px;top:${top}px;opacity:0.06">${mark(height, BASE["--text"])}</div>`;
 
@@ -127,7 +127,7 @@ const gameWide = (game) =>
 // Steam puts the logo picture on the hero, at its bottom left.
 const gameHero = (game) => page(watermark(900, 80, -40), ground(game, 12, "75% 0%"));
 
-// OpenRAC's logo over the game's name.
+// DeadRAC's logo over the game's name.
 const gameLogo = (game) =>
   page(
     `<div id="cut" class="shadow" style="display:inline-block;padding:24px 28px">

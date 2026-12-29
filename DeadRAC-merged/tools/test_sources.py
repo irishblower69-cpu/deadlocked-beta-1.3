@@ -46,7 +46,7 @@ class PatchFolderTests(unittest.TestCase):
         (self.root / "games/g/game.json").write_text(json.dumps(game))
         self.patches = self.root / "games/g/v-patches"
         (self.patches / "files/new").mkdir(parents=True)
-        (self.patches / "files/new/ours.txt").write_text("OpenRAC's\n")
+        (self.patches / "files/new/ours.txt").write_text("DeadRAC's\n")
         (self.project / "a.c").write_text("int a(int x);\n")
         (self.patches / "0001-Give-a-its-argument.patch").write_text(
             "From: t <t@t>\nSubject: Give a its argument\n\n" + git(self.project, "diff", "--binary") + "\n")
@@ -66,7 +66,7 @@ class PatchFolderTests(unittest.TestCase):
     def test_apply_and_unapply(self):
         self.quiet(sources.do_apply, self.tree)
         self.assertEqual((self.project / "a.c").read_text(), "int a(int x);\n")
-        self.assertEqual((self.project / "new/ours.txt").read_text(), "OpenRAC's\n")
+        self.assertEqual((self.project / "new/ours.txt").read_text(), "DeadRAC's\n")
         self.quiet(sources.do_apply, self.tree)  # again: the same result, not applied twice
         self.assertEqual((self.project / "a.c").read_text(), "int a(int x);\n")
         sources.do_unapply(self.tree)

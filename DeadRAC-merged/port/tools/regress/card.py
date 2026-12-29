@@ -173,7 +173,7 @@ def player_card(game: str) -> Path:
     """The player's memory card folder for GAME, where the port keeps it on this system."""
     home = Path(os.environ.get("HOME") or Path.home())
     if sys.platform == "darwin":
-        base = home / "Library/Application Support/OpenRAC"
+        base = home / "Library/Application Support/DeadRAC"
     elif sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or home / "AppData/Local") / "deadrac"
     else:

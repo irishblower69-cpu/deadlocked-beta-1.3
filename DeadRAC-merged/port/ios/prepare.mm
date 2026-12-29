@@ -65,7 +65,7 @@ bool initialize(NSError** error) {
     if (PyStatus_Exception(status)) {
         if (error) {
             *error = [NSError
-                errorWithDomain:@"OpenRACImport"
+                errorWithDomain:@"DeadRACImport"
                            code:1
                        userInfo:@{
                            NSLocalizedDescriptionKey: [NSString
@@ -119,7 +119,7 @@ bool deadrac_prepare_disc(
         const char* message = text ? PyUnicode_AsUTF8(text) : nullptr;
         if (error) {
             *error = [NSError
-                errorWithDomain:@"OpenRACImport"
+                errorWithDomain:@"DeadRACImport"
                            code:2
                        userInfo:@{
                            NSLocalizedDescriptionKey: [NSString

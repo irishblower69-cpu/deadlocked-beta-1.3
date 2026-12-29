@@ -2,7 +2,7 @@
 // Copyright (c) 2026 the OpenRAC contributors
 #import <UIKit/UIKit.h>
 
-@interface OpenRACSaveTransfer : NSObject <UIDocumentPickerDelegate>
+@interface DeadRACSaveTransfer : NSObject <UIDocumentPickerDelegate>
 - (instancetype)initWithOwner:(UIViewController*)owner;
 - (BOOL)handleCommand:(NSString*)command args:(NSDictionary*)args reply:(void (^)(BOOL, id))reply;
 @end

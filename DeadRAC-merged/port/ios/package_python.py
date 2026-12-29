@@ -61,7 +61,7 @@ def install(app, framework, root):
     store_artwork = json.loads((app.parent / "ios-bundle.json").read_text()).get("storeArtwork", False)
     install_launcher(app, root, store_artwork)
     shutil.copy2(app.parent / "ios-bundle.json", app / "ios-bundle.json")
-    (tools / "STANDALONE").write_text("OpenRAC's bundled disc preparation tools. No game data.\n")
+    (tools / "STANDALONE").write_text("DeadRAC's bundled disc preparation tools. No game data.\n")
     forbidden = {".iso", ".chd", ".elf", ".glb", ".wad", ".vag"}
     for file in app.rglob("*"):
         if file.is_file() and (file.suffix.lower() in forbidden or file.name == "SCUS_971.99"):

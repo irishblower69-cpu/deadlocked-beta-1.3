@@ -1,6 +1,6 @@
 # deadrac_common
 
-The helpers OpenRAC's Python tools share: finding the repository, reading a game's manifest and
+The helpers DeadRAC's Python tools share: finding the repository, reading a game's manifest and
 the `.tsv` tables, hashing a file, placing files, running a program and reading a disc image. Each
 used to be written several times over, with small differences; each helper here keeps the quirks
 its callers rely on and names its sources in its docstring.
@@ -24,7 +24,7 @@ Used by `tools/`, `port/tools` (hostgen, versionmap, regress), the probe tools, 
 | `resources` | the port's CMake (`port/cmake/BuildMemory.cmake`: job pools), hostgen (worker count) |
 
 Two places in `tools/` keep their own code on purpose. `fcheck_level_build.py` runs copied alone
-inside rac1-decomp's container, from rac1-decomp's root, where neither OpenRAC nor this package is.
+inside rac1-decomp's container, from rac1-decomp's root, where neither DeadRAC nor this package is.
 `deadrac.py`'s `checksums` hashes a disc image with several algorithms and CRC32 in one pass, which
 `digest` (one algorithm a read) would make three reads of 4 GiB.
 
@@ -32,7 +32,7 @@ inside rac1-decomp's container, from rac1-decomp's root, where neither OpenRAC n
 
 | Module | What it gives |
 |---|---|
-| `paths` | `repo_root(start=None)`: the top of OpenRAC, the nearest directory above START holding `games/` and `CONTRIBUTING.md` (a checkout) or `STANDALONE` (the launcher's bundled copy) |
+| `paths` | `repo_root(start=None)`: the top of DeadRAC, the nearest directory above START holding `games/` and `CONTRIBUTING.md` (a checkout) or `STANDALONE` (the launcher's bundled copy) |
 | `games` | `load(game)`, `load_all()`, `versions()`, `games_dir()`, `manifest_path(game)`, `version_dir(game, name)`: `games/<game>/game.json`; `source_checkout(game_id, version_name)`, `source_variable(game_id, version_name)`: where a version's sister project is checked out |
 | `tables` | `read_tsv(path, columns=None, strip=False, required=False)`, `header(path)`, `is_data(line)`, `split_row(line)`: the `.tsv` tables and their comment and header conventions |
 | `digest` | `sha1(path)`, `sha256(path)`, `file_digest(path, algorithm)`: hex digests read in 1 MiB blocks |

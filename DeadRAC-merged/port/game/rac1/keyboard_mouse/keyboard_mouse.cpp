@@ -1646,7 +1646,7 @@ void load(deadrac::Mod& mod) {
 
     // The port must offer the keyboard and mouse (interface 1.3).
     if (!mod.has_input()) {
-        throw deadrac::Error("needs OpenRAC with mod interface 1.3 (the keyboard and mouse)");
+        throw deadrac::Error("needs DeadRAC with mod interface 1.3 (the keyboard and mouse)");
     }
 
     g_mod = &mod;

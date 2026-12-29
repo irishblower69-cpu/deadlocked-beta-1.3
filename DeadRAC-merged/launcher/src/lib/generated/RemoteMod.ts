@@ -10,7 +10,7 @@ export type RemoteMod = { id: string, name: string, version: string, author: str
 path: string, 
 /**
  * "native" (a library the game loads: code), "script" (Luau the game runs sandboxed), "pack"
- * (textures, models, levels) or "map" (a level made in OpenRAC Editor, data only).
+ * (textures, models, levels) or "map" (a level made in DeadRAC Editor, data only).
  */
 kind: "native" | "script" | "pack" | "map", games: { [key in string]: Array<string> }, api: string | null, 
 /**

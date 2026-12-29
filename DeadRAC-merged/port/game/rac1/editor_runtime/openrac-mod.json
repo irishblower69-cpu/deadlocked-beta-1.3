@@ -4,7 +4,7 @@
   "name": "Map player",
   "version": "1.0.0",
   "author": "OpenRAC",
-  "description": "Built into OpenRAC: plays what OpenRAC Editor packs with a map, its cutscenes (camera, characters, subtitles in the disc's language, voices, music; Start skips one) and the behaviours given to objects (spin, bob, patrol, orbit, face or follow the hero). It does nothing on a level without them.",
+  "description": "Built into DeadRAC: plays what DeadRAC Editor packs with a map, its cutscenes (camera, characters, subtitles in the disc's language, voices, music; Start skips one) and the behaviours given to objects (spin, bob, patrol, orbit, face or follow the hero). It does nothing on a level without them.",
   "license": "MIT",
   "api": "1.35",
   "games": {

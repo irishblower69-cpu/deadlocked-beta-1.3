@@ -59,11 +59,11 @@ class FetchSource(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
-        tree = self.dir / "OpenRAC-abc"
+        tree = self.dir / "DeadRAC-abc"
         tree.mkdir()
         (tree / "file").write_text("one")
         with tarfile.open(self.dir / "a.tar.gz", "w:gz") as tar:
-            tar.add(tree, "OpenRAC-abc")
+            tar.add(tree, "DeadRAC-abc")
         self.url = (self.dir / "a.tar.gz").as_uri()
         self.out = self.dir / "out"
 
@@ -100,7 +100,7 @@ class FetchSource(unittest.TestCase):
 
     def test_long_install_builds_in_temp_and_copies_back_only_after_success(self):
         # A tiny source archive exercises the real download, unpack, child process and copy.
-        tree = self.dir / "OpenRAC-abc"
+        tree = self.dir / "DeadRAC-abc"
         (tree / "tools").mkdir()
         (tree / "tools" / "build_port.py").write_text(
             "from pathlib import Path\n"
@@ -117,7 +117,7 @@ class FetchSource(unittest.TestCase):
             encoding="utf-8")
         (tree / "fail").touch()
         with tarfile.open(self.dir / "a.tar.gz", "w:gz") as tar:
-            tar.add(tree, "OpenRAC-abc")
+            tar.add(tree, "DeadRAC-abc")
         out = self.dir / ("installation with spaces " * 4).rstrip() / "program" / "abc"
         out.mkdir(parents=True)
         (out / "deadrac-x.exe").write_text("previous program")
@@ -210,8 +210,8 @@ class Program(unittest.TestCase):
 
     def test_the_repository_comes_from_the_stamp(self):
         stamp = self.dir / "deadrac-build.json"
-        stamp.write_text(json.dumps({"commit": "abc", "repository": "someone/OpenRAC"}))
-        self.assertEqual(build_game.carried_repository(stamp), "someone/OpenRAC")
+        stamp.write_text(json.dumps({"commit": "abc", "repository": "someone/DeadRAC"}))
+        self.assertEqual(build_game.carried_repository(stamp), "someone/DeadRAC")
         for bad in ({"commit": "abc"}, {"repository": "../x"}, {"repository": 3}):
             stamp.write_text(json.dumps(bad))
             self.assertEqual(build_game.carried_repository(stamp), build_game.REPOSITORY)

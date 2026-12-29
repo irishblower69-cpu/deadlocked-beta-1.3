@@ -26,7 +26,7 @@ this file is ignored by git, and nothing here is ever committed or shared
    overwrites a file that is already there, and tells you the next command
    to run for each game.
 
-These are the only versions OpenRAC supports. Images are recognised by the
+These are the only versions DeadRAC supports. Images are recognised by the
 executable `SYSTEM.CNF` boots, so a file name does not matter, but other
 releases (Greatest Hits, other regions) have different checksums and are
 reported as such.

@@ -5,7 +5,7 @@ terrain, ties and shrubs, stored in a sparse grid of 4-unit cells so that a
 query reads one cell; plus hero-only groups (invisible walls), the gameplay
 file's shape volumes, and the camera collision grid. The layout is Wrench's
 as ReRAC describes it, confirmed by ReRAC from the game's query code on the
-NTSC-U disc (`SCUS_971.99`, all 19 levels). OpenRAC's editor reads it on PAL
+NTSC-U disc (`SCUS_971.99`, all 19 levels). DeadRAC's editor reads it on PAL
 with the same results ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#collision)).
 How the game queries it: [COLLISION_QUERIES.md](../systems/COLLISION_QUERIES.md).
 Moby class collision is a separate format ([MOBY.md](MOBY.md#8-collision-bangles-gif-usage)).
@@ -16,7 +16,7 @@ sequels a level has up to three collision blocks, chunk 0 in the core data
 and chunks 1–2 in the streamed chunk files, and the core reserves room for
 the largest. RAC2's and RAC3's shape and camera-grid sections sit at other
 gameplay offsets, and their point lights carry a built-in mask grid instead
-of RAC1's separate grid. None of this is measured in OpenRAC.
+of RAC1's separate grid. None of this is measured in DeadRAC.
 
 ## 1. Block
 
@@ -44,7 +44,7 @@ then X. All offsets are from the mesh start.
 **Cell word**: bits 8–31 the leaf's offset. In retail leaves, bits 0–7 are
 the size in quadwords (the DMA count the game uses to copy the leaf to the
 scratchpad; it equals ⌈(4 + 4V + 4F + Q) / 16⌉ on all 429,484 NTSC-U cells,
-so a leaf is under 0x1000 bytes). OpenRAC's expanded format reserves a zero
+so a leaf is under 0x1000 bytes). DeadRAC's expanded format reserves a zero
 size byte as a marker for the tagged leaf below; the game reads that form only
 in expanded-RAM sessions. Retail collision answers queries inside [0, 1024)³.
 Marked mod collision supports positive coordinates inside [0, 131,072)³; the
@@ -56,7 +56,7 @@ zero-padded to its quadword count); the mesh is zero-padded to 0x40, and the
 hero section after it pads the block to 0x40. The tables and leaves are not in
 coordinate order but in the build tool's own (the slabs of level 0 run Z 8, 9,
 7, 5, ...), so a writer that keeps that order reproduces the block byte for
-byte; OpenRAC's editor does ([collision.py](../../../extractor/collision.py)), and
+byte; DeadRAC's editor does ([collision.py](../../../extractor/collision.py)), and
 edits only the cells an edit touches. Leaves with no faces occur (level 15).
 
 ## 3. Leaf
@@ -72,12 +72,12 @@ edits only the cells an edit touches. Leaves with no faces occur (level 15).
 
 Padded to 16 bytes.
 
-### OpenRAC expanded leaf
+### DeadRAC expanded leaf
 
 Only an expanded-RAM mod session may use this encoding. The cell word keeps
 the size byte set to zero. If the collision block header has `RLCI` at +8,
 the upper 24 bits for **every nonempty cell** are a 1-based index into a
-directory; otherwise, older OpenRAC leaves and vanilla leaves use a direct
+directory; otherwise, older DeadRAC leaves and vanilla leaves use a direct
 24-bit mesh offset. The directory has a u32 count followed by that many u32
 mesh-relative leaf offsets; its absolute block offset is stored at header +12.
 The low byte remains the retail size in quadwords, or zero for `RLCX`. At the
@@ -127,17 +127,17 @@ of surface ids in the game; what the code does with them is in
 counted 39 distinct bytes on NTSC-U; 31 (0x1F) and 12 dominate.
 
 **Totals**, NTSC-U: 429,484 cells, 4,687,748 vertices, 2,373,683 faces
-(1,312,557 quads). OpenRAC on PAL: 429,500 cells and 2,374,105 faces; the
+(1,312,557 quads). DeadRAC on PAL: 429,500 cells and 2,374,105 faces; the
 two builds' levels differ slightly.
 
 **Editing.** A face must be in every cell it touches, with all its vertices
-inside the ±32-unit range of each of those cells' centres; OpenRAC's packer
+inside the ±32-unit range of each of those cells' centres; DeadRAC's packer
 puts an added triangle into every cell its box test hits (exact, on the
 integer grid) and halves triangles too large for that range. A retail cell
 holds at most 255 vertices and 255 quads, and at most 0xFF quadwords (4,080
-bytes). OpenRAC's expanded leaf lifts those bounds for edited cells while
+bytes). DeadRAC's expanded leaf lifts those bounds for edited cells while
 keeping unedited retail leaves byte-for-byte. The face count in a retail leaf
-is 16-bit; OpenRAC's game and asset query paths read all of it.
+is 16-bit; DeadRAC's game and asset query paths read all of it.
 
 ## 4. Hero groups
 

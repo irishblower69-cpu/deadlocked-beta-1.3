@@ -124,7 +124,7 @@
   let looked = $state<"idle" | "looking" | "found" | "none" | "failed">("idle");
   let lookError = $state("");
 
-  /** The OpenRAC folder is the first thing on the first run; after it, a player sees it only while
+  /** The DeadRAC folder is the first thing on the first run; after it, a player sees it only while
    *  it is missing (an installed launcher carries its own copy), and a contributor in Developer. */
   const rootHere = $derived(!app.info?.standalone && !draft.root);
   /** Windows, Linux or macOS. */
@@ -166,7 +166,7 @@
     }
   }
 
-  /** First run (shown only when the OpenRAC folder or Python was not found: firstRun in
+  /** First run (shown only when the DeadRAC folder or Python was not found: firstRun in
    *  app.svelte.ts): what was not found is asked for beside the games folder, and stays there once
    *  chosen, so the field does not move away under the pointer. */
   let askRoot = $state(false);
@@ -175,7 +175,7 @@
   const foundSummary = $derived.by(() => {
     if (!found) return "Looking…";
     const names = [
-      !askRoot && draft.root && "OpenRAC",
+      !askRoot && draft.root && "DeadRAC",
       !app.info?.standalone && !askPython && draft.python && "Python",
     ].filter(Boolean);
 
@@ -331,7 +331,7 @@
     <section class="welcome rise">
       <Logo mark height={72} label="" />
       <div>
-        <h1>Welcome to OpenRAC</h1>
+        <h1>Welcome to DeadRAC</h1>
         <p class="muted">Play the Ratchet &amp; Clank games natively, with your own discs.</p>
       </div>
     </section>
@@ -350,8 +350,8 @@
       {/if}
       {#if askRoot}
         <PathField
-          label="OpenRAC folder"
-          hint="Your copy of OpenRAC: the folder with games/ and tools/ in it. It was not found by itself."
+          label="DeadRAC folder"
+          hint="Your copy of DeadRAC: the folder with games/ and tools/ in it. It was not found by itself."
           folder
           bind:value={draft.root}
           candidates={found?.roots}
@@ -360,7 +360,7 @@
         {#if !draft.root}
           <p class="dim note">
             No copy yet? <button class="link" onclick={() => void api.openUrl(REPO_URL)}>
-              Get OpenRAC
+              Get DeadRAC
             </button>, then choose its folder here.
           </p>
         {/if}
@@ -368,7 +368,7 @@
       {#if askPython}
         <PathField
           label="Python"
-          hint="Python 3.10 or newer: OpenRAC's tools run with it. It was not found by itself."
+          hint="Python 3.10 or newer: DeadRAC's tools run with it. It was not found by itself."
           bind:value={draft.python}
           check={tool("python")}
         />
@@ -390,8 +390,8 @@
         </summary>
         {#if !askRoot}
           <PathField
-            label="OpenRAC folder"
-            hint="Your copy of OpenRAC: the folder with games/ and tools/ in it."
+            label="DeadRAC folder"
+            hint="Your copy of DeadRAC: the folder with games/ and tools/ in it."
             folder
             bind:value={draft.root}
             candidates={found?.roots}
@@ -411,7 +411,7 @@
           {#if !askPython}
             <PathField
               label="Python"
-              hint="Python 3.10 or newer: OpenRAC's tools run with it."
+              hint="Python 3.10 or newer: DeadRAC's tools run with it."
               bind:value={draft.python}
               candidates={found?.pythons}
               check={tool("python")}
@@ -423,7 +423,7 @@
 
     <div class="row end start">
       {#if !draft.root && found}
-        <p class="dim note" id="start-why">Choose your OpenRAC folder to start.</p>
+        <p class="dim note" id="start-why">Choose your DeadRAC folder to start.</p>
       {/if}
       <button
         class="primary"
@@ -708,7 +708,7 @@
                   </div>
                 </div>
                 <!-- A fork's launcher may follow any branch of the fork that CI builds (launcher.yml publishes
-             each one's rolling launcher-dev-<branch> release); OpenRAC's own follows master. -->
+             each one's rolling launcher-dev-<branch> release); DeadRAC's own follows master. -->
                 {#if channel === "dev" && app.info.updateChannels.dev.fork}
                   <div class="field">
                     <label for="update-branch">Branch</label>
@@ -827,8 +827,8 @@
                contributor sets them on the Develop tab. -->
               {#if rootHere}
                 <PathField
-                  label="OpenRAC folder"
-                  hint="Your copy of OpenRAC: the folder with games/ and tools/ in it."
+                  label="DeadRAC folder"
+                  hint="Your copy of DeadRAC: the folder with games/ and tools/ in it."
                   folder
                   bind:value={draft.root}
                   candidates={found?.roots}
@@ -837,7 +837,7 @@
                 {#if !draft.root}
                   <p class="dim note">
                     No copy yet? <button class="link" onclick={() => void api.openUrl(REPO_URL)}>
-                      Get OpenRAC
+                      Get DeadRAC
                     </button>, then choose its folder here.
                   </p>
                 {/if}
@@ -845,7 +845,7 @@
               {#if !app.info?.standalone && !onAndroid && !app.config?.python}
                 <PathField
                   label="Python"
-                  hint="Python 3.10 or newer: OpenRAC's tools run with it."
+                  hint="Python 3.10 or newer: DeadRAC's tools run with it."
                   bind:value={draft.python}
                   candidates={found?.pythons}
                   check={tool("python")}
@@ -857,7 +857,7 @@
       {/key}
 
       <p class="dim about">
-        OpenRAC Launcher {versionLabel(app.info?.version ?? "", app.info?.commit)}
+        DeadRAC Launcher {versionLabel(app.info?.version ?? "", app.info?.commit)}
         <!-- The header's links, which Android's navigation has no room for. -->
         {#if onAndroid}
           · <button class="link" onclick={() => void api.openUrl(SITE_URL)}>openrac.dev</button>

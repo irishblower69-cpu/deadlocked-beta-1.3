@@ -5,7 +5,7 @@
 //! it already meets every constraint (an install changes as little as it can), else the newest
 //! that is not revoked, runs on this game, disc and platform, meets every `requires` constraint
 //! (`plugins::meets`, the port's own rule), fits this launcher's mod interface (the rule of
-//! plugins.rs) and names only hook points this launcher's port has (`hook_ids::missing`: OpenRAC
+//! plugins.rs) and names only hook points this launcher's port has (`hook_ids::missing`: DeadRAC
 //! adds hook points without raising the interface). When the newest needs a newer interface or
 //! hook points this port lacks, an older one that fits is picked and a note says so; when none fits
 //! but one would on the dev build's interface, the plan offers `SwitchToDev`. The index gives the
@@ -1177,7 +1177,7 @@ mod tests {
         index
     }
 
-    // A hook point this port does not have (OpenRAC adds them without raising the interface, as
+    // A hook point this port does not have (DeadRAC adds them without raising the interface, as
     // weapon-wheel-pause 2.0.0 needs the freeze hooks of a newer port).
     const UNKNOWN: &str = "rac1.test.not_a_hook_point";
     const KNOWN: &str = "rac1.player.turn_to_heading";

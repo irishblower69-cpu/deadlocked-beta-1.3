@@ -62,9 +62,9 @@ hash, so do not upload archives to a release by hand.
 
 ## The SDK your repository builds with
 
-An SDK release is a git tag, `sdk-v<version>`, of OpenRAC. There is no
+An SDK release is a git tag, `sdk-v<version>`, of DeadRAC. There is no
 archive. `sdk.lock` pins the release's commit and lists git addresses to fetch
-it from (any clone of OpenRAC works). `tools/fetch_sdk.py` fetches only the
+it from (any clone of DeadRAC works). `tools/fetch_sdk.py` fetches only the
 `sdk/` folder of that commit into `.sdk/`; git checks it against the commit.
 
 A new template's lock has no commit yet: the first fetch pins the newest stable

@@ -1,0 +1,30 @@
+#!/usr/sbin/nft -f
+# In front of the lobby's three doors: TCP 7177 and 7770, UDP 7770. ufw closes everything else.
+table inet deadlocked
+delete table inet deadlocked
+table inet deadlocked {
+    set open4 { type ipv4_addr; flags dynamic; size 65536; }
+    set open6 { type ipv6_addr; flags dynamic; size 65536; }
+    set new4 { type ipv4_addr; flags dynamic,timeout; size 65536; timeout 2m; }
+    set new6 { type ipv6_addr; flags dynamic,timeout; size 65536; timeout 2m; }
+    set udp4 { type ipv4_addr; flags dynamic,timeout; size 65536; timeout 1m; }
+    set udp6 { type ipv6_addr; flags dynamic,timeout; size 65536; timeout 1m; }
+
+    chain guard {
+        type filter hook input priority filter - 10; policy accept;
+
+        iif "lo" accept
+        ct state invalid tcp dport { 7177, 7770 } drop
+
+        # One household: 12 open connections, 30 new ones a minute.
+        tcp dport { 7177, 7770 } ct state new add @open4 { ip saddr ct count over 12 } drop
+        tcp dport { 7177, 7770 } ct state new add @open6 { ip6 saddr & ffff:ffff:ffff:ffff:: ct count over 12 } drop
+        tcp dport { 7177, 7770 } ct state new update @new4 { ip saddr limit rate over 30/minute burst 20 packets } drop
+        tcp dport { 7177, 7770 } ct state new update @new6 { ip6 saddr & ffff:ffff:ffff:ffff:: limit rate over 30/minute burst 20 packets } drop
+
+        # The game's own datagrams are 1200 bytes at most, and a console sends far fewer than this.
+        udp dport 7770 meta length > 1400 drop
+        udp dport 7770 update @udp4 { ip saddr limit rate over 1500/second burst 3000 packets } drop
+        udp dport 7770 update @udp6 { ip6 saddr & ffff:ffff:ffff:ffff:: limit rate over 1500/second burst 3000 packets } drop
+    }
+}

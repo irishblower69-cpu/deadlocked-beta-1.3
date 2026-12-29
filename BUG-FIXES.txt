@@ -5,6 +5,26 @@ Each entry says what was wrong, then why. "Tested" means automatic tests ran it.
 Nobody has yet played a level from start to end in this build.
 
 
+DECEMBER 29 (ONLINE MULTIPLAYER)
+
+New: online matches for up to 8 players. How to join is in MULTIPLAYER.md.
+Tested with copies of the game on one PC, not yet between different PCs.
+
+ 1. The other players stood still and shots did not hurt them.
+    Cause: the functions that take in the network's messages lost their fourth argument, the message itself.
+    Fixed for 24 functions. Tested: positions, damage, kills and scores are the same on every player's game.
+ 2. Everybody was put in the same team.
+    Fixed: a player without a team joins the smaller one.
+ 3. "No network adaptor detected" stood in the way of the online menu. The PC's network is always there now.
+ 4. Some lobby pages (FIND GAME, CREATE GAME, FRIENDS) came up black.
+    Cause: after a page with the 3D character the game took it for a level and left the old picture standing.
+ 5. The 3D character was cut off at its right side on wide screens.
+ 6. Two players on one screen: a brown wall could fill the second player's half on Sarathos.
+ 7. A player whose connection dropped was refused when the game asked for the place back.
+    Cause: the lobby wanted a "player card", which this game never sends. It checks the player's login instead.
+    Tested: one cut of 12 seconds; the match went on and ended with the same scores on both games.
+
+
 DECEMBER 29 (BETA 1.41)
 
 Picture

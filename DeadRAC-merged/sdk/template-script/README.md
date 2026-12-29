@@ -1,6 +1,6 @@
 # My script mod
 
-A script mod for OpenRAC's port of Ratchet & Clank: Luau files the game runs in
+A script mod for DeadRAC's port of Ratchet & Clank: Luau files the game runs in
 a sandbox. No compiler is needed, and it runs on every system the game does.
 This folder is a repository template: copy it into a repository of its own (or
 a folder of a repository of several mods, as
@@ -18,7 +18,7 @@ the SDK in `.sdk/`, whose `types/rac1.d.luau` declares all of it; with
 `sdk.lock`'s). The game stops a script that runs too long or raises an error,
 and says so in its log and on the mod's row in the launcher.
 
-**Trying it.** In the OpenRAC launcher, **Mods**, then **Add a mod**, and
+**Trying it.** In the DeadRAC launcher, **Mods**, then **Add a mod**, and
 choose this folder; switch it on and Play. The game's log (Logs, under the
 game's saves) has your lines after the mod's id. After a change, add the
 folder again (it replaces the installed copy, keeping its settings).

@@ -77,7 +77,7 @@ class Version:
     """One disc of the game: what identifies it and where it keeps what the readers need. What
     identifies it (region to executable_sha1) is read from games/rac1/game.json
     (util.disc_identity); where it keeps things is known here."""
-    key: str                # OpenRAC's name for it (games/rac1/game.json, launcher/actions.json)
+    key: str                # DeadRAC's name for it (games/rac1/game.json, launcher/actions.json)
     region: str             # "PAL", "NTSC-U", "NTSC-J"
     label: str              # "PAL v2.00": the region and the disc's version
     executable: str         # the boot executable, named after the serial

@@ -42,7 +42,7 @@ std::uint32_t read32(const std::vector<std::uint8_t>& b, std::size_t at) {
 // Pins that the text chunks go right after the header with their length, type, fields and CRC.
 void chunks_after_the_header() {
     const std::vector<std::uint8_t> png = tiny_png();
-    const std::vector<text::Entry> entries = {{"Software", "OpenRAC"}, {"OpenRAC photo", "a = 1"}};
+    const std::vector<text::Entry> entries = {{"Software", "DeadRAC"}, {"DeadRAC photo", "a = 1"}};
     const auto out = text::add(png, entries);
 
     CHECK(out.has_value());
@@ -61,7 +61,7 @@ void chunks_after_the_header() {
     CHECK(length == 8 + 5 + 7);  // keyword, five zero bytes, text
     CHECK(std::string(b.begin() + at + 4, b.begin() + at + 8) == "iTXt");
     CHECK(std::string(b.begin() + at + 8, b.begin() + at + 16) == "Software");
-    CHECK(std::string(b.begin() + at + 21, b.begin() + at + 28) == "OpenRAC");
+    CHECK(std::string(b.begin() + at + 21, b.begin() + at + 28) == "DeadRAC");
     const std::vector<std::uint8_t> covered(b.begin() + at + 4, b.begin() + at + 8 + length);
 
     CHECK(read32(b, at + 8 + length) == deadrac::zip_writer::crc32(covered));
@@ -93,7 +93,7 @@ void bad_keywords_write_nothing() {
 
 // Pins that a file with a broken signature, or ten zero bytes, gets no text.
 void not_a_png() {
-    const std::vector<text::Entry> entries = {{"Software", "OpenRAC"}};
+    const std::vector<text::Entry> entries = {{"Software", "DeadRAC"}};
     std::vector<std::uint8_t> png = tiny_png();
 
     png[1] = 'J';

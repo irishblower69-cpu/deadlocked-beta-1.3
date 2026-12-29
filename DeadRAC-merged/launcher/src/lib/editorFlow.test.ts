@@ -103,7 +103,7 @@ describe("editorStage", () => {
     expect(some.line.startsWith("Novalis")).toBe(true);
   });
 
-  it("without OpenRAC Editor the panel offers its download first, with why when it does not fit", () => {
+  it("without DeadRAC Editor the panel offers its download first, with why when it does not fit", () => {
     const s = editorStage(
       input({ lacksEditor: "", state: state({ outdated: [{ level: 0, reason: "schema" }] }) }),
     );
@@ -114,7 +114,7 @@ describe("editorStage", () => {
       ["choose-editor"],
     ]);
     const old = editorStage(
-      input({ lacksEditor: "OpenRAC Editor v1 is older than this OpenRAC: update the editor." }),
+      input({ lacksEditor: "DeadRAC Editor v1 is older than this DeadRAC: update the editor." }),
     );
 
     expect(old.line).toMatch(/update the editor/);
@@ -166,7 +166,7 @@ describe("the update's note", () => {
     expect(note.carried).toBe(2);
     expect(note.redo).toEqual(["Veldin: Camera_0001: moved"]);
     expect(updateNoteLine(note)).toBe(
-      "2 levels updated, with 2 changes of yours carried over. 1 change could not be carried: redo it in OpenRAC Editor. Your old levels are in the backup folder.",
+      "2 levels updated, with 2 changes of yours carried over. 1 change could not be carried: redo it in DeadRAC Editor. Your old levels are in the backup folder.",
     );
     expect(updateNote("rac1", [])).toBeNull();
   });
@@ -198,7 +198,7 @@ describe("Your levels", () => {
     expect(planetBlocker({ ...ok, here: false, discs: ["Europe"] })).toBe(
       "New planets work with the Europe disc for now.",
     );
-    expect(planetBlocker({ ...ok, lacksEditor: "" })).toBe("Download OpenRAC Editor first.");
+    expect(planetBlocker({ ...ok, lacksEditor: "" })).toBe("Download DeadRAC Editor first.");
     expect(planetBlocker({ ...ok, discFound: false })).toMatch(/disc first/);
     expect(planetBlocker({ ...ok, project: false })).toMatch(/Open a level/);
     expect(discMarket("PAL (Europe)")).toBe("Europe");

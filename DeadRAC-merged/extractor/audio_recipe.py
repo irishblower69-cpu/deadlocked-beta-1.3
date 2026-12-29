@@ -62,7 +62,7 @@ def settings(manifest: dict) -> dict:
     if not isinstance(value, dict) or set(value) - {"format", "keys", "speed", "gain_db"}:
         raise ValueError("audio recipe contains unknown settings")
     if type(value.get("format")) is not int or value["format"] != 1:
-        raise ValueError("this OpenRAC reads audio recipe format 1")
+        raise ValueError("this DeadRAC reads audio recipe format 1")
     keys = value.get("keys")
     if (not isinstance(keys, list) or not 1 <= len(keys) <= MAX_KEYS
             or any(not isinstance(k, str) or not KEY.fullmatch(k) for k in keys)
@@ -126,9 +126,9 @@ def create(iso: Path, out: Path, options: dict, into: Path | None = None) -> dic
         stage.mkdir()
         (stage / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
         (stage / "README.txt").write_text(
-            "Add this folder or its ZIP in OpenRAC's Mods. The player's disc supplies the audio.\n"
+            "Add this folder or its ZIP in DeadRAC's Mods. The player's disc supplies the audio.\n"
             "Speed changes pitch and duration together. Generated audio stays in the private cache.\n"
-            "Share this recipe, not that cache. Requires an OpenRAC that reads format-5 packs.\n",
+            "Share this recipe, not that cache. Requires an DeadRAC that reads format-5 packs.\n",
             encoding="utf-8", newline="\n")
         # Exclusive creation never replaces a previous release, including one made during validation.
         with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED) as z:

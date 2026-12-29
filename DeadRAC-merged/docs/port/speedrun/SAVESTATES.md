@@ -4,8 +4,8 @@ The port exposes generic snapshot primitives for an **optional RAC1 PAL/NTSC
 savestate mod**. Project Save Clank owns save/load policy, controls, slot files
 and labels. With that mod absent or disabled, the game follows its normal code
 path. The snapshot API supports warm restores and cross-launch restores made
-with the same exact OpenRAC build and matching disc. Cold restore means loading
-a state into a new process; it does not mean changing OpenRAC builds or game
+with the same exact DeadRAC build and matching disc. Cold restore means loading
+a state into a new process; it does not mean changing DeadRAC builds or game
 revisions.
 
 ## 1. What exists, and what it is not
@@ -23,7 +23,7 @@ easy to confuse.
 The RAM dump remains a debugging aid, not the mod's state format. The snapshot
 API captures backed guest regions, allocation maps, essential game/runtime
 fields, and the emulated IOP/interrupt state. The separate mod persists these
-opaque bytes. OpenRAC validates game, disc, and exact build identity before
+opaque bytes. DeadRAC validates game, disc, and exact build identity before
 accepting them.
 
 ## 2. Why a save state is unusually feasible here
@@ -228,8 +228,8 @@ deadrac-savestate-<game>-<version>.state
 ```
 
 A small mod-owned header (disc, planet label, payload length and checksum)
-followed by OpenRAC's opaque snapshot payload. Slot naming and UI remain in the
-mod. The port header validates game, disc and exact OpenRAC build before any
+followed by DeadRAC's opaque snapshot payload. Slot naming and UI remain in the
+mod. The port header validates game, disc and exact DeadRAC build before any
 snapshot is applied. Allocation metadata records guest strings and stable
 hostgen static-local site IDs/addresses; these rebind process-local caches on
 the first call in the new process. The payload also carries the selected
@@ -306,7 +306,7 @@ build and disc, not a portable format across builds.
 |---|---|
 | **Implemented** | Backed guest regions, stack pointer, tick/display state, allocation maps, selected overlay program bytes, IOP stash/RPC/interrupt state, overlay mirror and pacing rebase; renderer caches are invalidated and audio is stopped. |
 | **Mod-owned** | Persistent slot files, checksums, planet labels, Shift/Ctrl+Numpad 0–9 controls and the Savestates developer menu in `project-save-clank`. |
-| **Known limits** | States require the exact same OpenRAC build and disc. Audio resumes from the game's subsequent requests; exact stream position/voices, open memory-card handles and other mod-owned host state are not restored. |
+| **Known limits** | States require the exact same DeadRAC build and disc. Audio resumes from the game's subsequent requests; exact stream position/voices, open memory-card handles and other mod-owned host state are not restored. |
 | **Out of scope** | Cross-build or cross-disc blobs, portable interchange formats, and exact host audio/device serialization. |
 
 The implementation uses the 4 GB reservation and the region map in `guest.h`;

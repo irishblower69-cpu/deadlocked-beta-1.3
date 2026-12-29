@@ -59,7 +59,7 @@ std::string describe(PFN_vkGetInstanceProcAddr get) {
     }
     VkApplicationInfo app{};
     app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-    app.pApplicationName = "OpenRAC";
+    app.pApplicationName = "DeadRAC";
     app.apiVersion = VK_API_VERSION_1_1;
     VkInstanceCreateInfo info{};
     info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;

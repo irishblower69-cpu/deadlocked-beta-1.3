@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-OpenRAC's extractor: sets up a game from the image of the player's own disc,
+DeadRAC's extractor: sets up a game from the image of the player's own disc,
 the way OpenGOAL's `extractor` does for Jak and Daxter. Standard library only.
 
   python3 tools/extractor.py IMAGE --game rac1 [--proj-path DIR] [steps]
@@ -18,7 +18,7 @@ Steps (all of them when none is named):
   --link-image with --extract: when the image cannot be hard-linked, keep a
                symbolic link to it rather than a second copy. For an image the
                launcher keeps itself (Android's, which lets no app hard-link)
-  --validate   refuse the image unless its boot executable is a build OpenRAC
+  --validate   refuse the image unless its boot executable is a build DeadRAC
                knows (games/GAME/game.json: serial, size and SHA-1), as
                OpenGOAL's --validate does; implied by --extract
   --decompile  turn the disc's assets into the port's formats (not available yet)
@@ -42,7 +42,7 @@ from pathlib import Path
 
 if sys.version_info < (3, 10):
     sys.exit(
-        "OpenRAC's tools need Python 3.10 or newer "
+        "DeadRAC's tools need Python 3.10 or newer "
         "(this is Python %d.%d)." % sys.version_info[:2]
     )
 
@@ -52,11 +52,11 @@ SECTOR = iso9660.SECTOR
 
 # Exit codes, numbered as OpenGOAL's extractor numbers the same failures
 # (decompiler/extractor/extractor_util.h, ExtractorErrorCode), so that a
-# player's report reads the same in both projects. 4060 is OpenRAC's own.
+# player's report reads the same in both projects. 4060 is DeadRAC's own.
 ERRORS = {
     4000: "the image has no boot executable (no SYSTEM.CNF, or the file it names is missing)",
-    4001: "the image is not a version of this game that OpenRAC knows",
-    4002: "the boot executable is not the build OpenRAC knows for this serial (a different revision, or a damaged image)",
+    4001: "the image is not a version of this game that DeadRAC knows",
+    4002: "the boot executable is not the build DeadRAC knows for this serial (a different revision, or a damaged image)",
     4011: "the image does not hold the files this build should have",
     4012: "the disc's files are not those of this build (a damaged or modified image)",
     4020: "the image is not an ISO 9660 disc image",
@@ -88,7 +88,7 @@ def files_of(image: Path) -> list[tuple[str, int, int]]:
         raise ExtractError(4020, e.detail) from e
 
 
-# --- What OpenRAC knows ---------------------------------------------------------------
+# --- What DeadRAC knows ---------------------------------------------------------------
 
 def builds(game: str | None = None) -> dict[str, list[tuple[dict, str, dict]]]:
     """serial -> [(game, version name, version)], for GAME or every game. A serial can be more
@@ -151,7 +151,7 @@ def validate(game: str, serial: str | None, boot_sha1: str | None, hashes: dict[
 
 def print_new_build(serial: str | None, boot_sha1: str | None, hashes: dict[str, str]) -> None:
     """What game.json would need to know this build (OpenGOAL's log_potential_new_db_entry)."""
-    print("If this is a genuine disc OpenRAC does not know yet, a maintainer can add it to game.json:")
+    print("If this is a genuine disc DeadRAC does not know yet, a maintainer can add it to game.json:")
     print(json.dumps({"serial": serial, "boot": {"sha1": boot_sha1},
                       "disc": {"files": len(hashes), "contents": contents_hash(hashes)}}, indent=2))
 

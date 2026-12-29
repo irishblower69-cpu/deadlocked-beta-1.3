@@ -1,7 +1,7 @@
 # media
 
 The games' movies: library `deadrac_media`, namespace `deadrac::media`. An MPEG-2 video decoder of
-OpenRAC's own, from the public standard (ISO/IEC 13818-2), converted from
+DeadRAC's own, from the public standard (ISO/IEC 13818-2), converted from
 [ReRAC](https://github.com/re-rac/rerac)'s `rc-video` (ISC License, Copyright (c) 2026 ReRAC
 contributors), and a movie layer over it that opens a PSS file and plays it against a clock.
 Nothing here comes from Sony's movie library or its sample players. It is not the movie's output:

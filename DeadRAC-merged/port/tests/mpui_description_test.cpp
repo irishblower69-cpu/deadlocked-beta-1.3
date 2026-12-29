@@ -19,7 +19,7 @@ using deadrac::mpui::parse_description;
 
 // A description using every block of the schema.
 constexpr const char* kFull = R"({
-  "schema": 1, "name": "OpenRAC", "revision": 4,
+  "schema": 1, "name": "DeadRAC", "revision": 4,
   "limits": { "max_players": 24 },
   "text": { "motd": "Welcome", "announcements": ["Double XP", "New maps"] },
   "screens": [
@@ -50,7 +50,7 @@ void test_a_full_description_is_read() {
         return;
     }
 
-    CHECK(description->name == "OpenRAC");
+    CHECK(description->name == "DeadRAC");
     CHECK(description->revision == 4);
     CHECK(description->max_players == 24);
     CHECK(description->announcements.size() == 2);

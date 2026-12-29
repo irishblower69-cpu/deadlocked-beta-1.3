@@ -1,7 +1,7 @@
 # Launcher session
 
 When the launcher starts a play, the game and the launcher hand the screen to
-each other. The game shows the OpenRAC logo on black first, and the launcher
+each other. The game shows the DeadRAC logo on black first, and the launcher
 hides while the game runs. Both stay two programs with two windows: nothing
 is copied between them, and the game draws as it always does.
 

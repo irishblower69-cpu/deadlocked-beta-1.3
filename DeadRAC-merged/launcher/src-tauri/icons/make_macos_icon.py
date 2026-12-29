@@ -1,4 +1,4 @@
-"""Build OpenRAC's macOS icons in Apple's shape.
+"""Build DeadRAC's macOS icons in Apple's shape.
 
 macOS draws app icons as given, so the file must carry Apple's own shape: an
 824-pixel rounded square, centred on a 1024-pixel canvas, with a soft shadow

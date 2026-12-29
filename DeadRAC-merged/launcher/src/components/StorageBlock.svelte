@@ -14,7 +14,7 @@
 
 <script lang="ts">
   // A game's Storage: how much space it takes (core storage.rs: one bar split by part, then each
-  // part), where the game is with Move, its disc images by region, and every folder OpenRAC keeps
+  // part), where the game is with Move, its disc images by region, and every folder DeadRAC keeps
   // the player's files in (core files.rs), opened by its id. No other page opens a folder.
   import Icon from "$components/Icon.svelte";
   import {
@@ -422,8 +422,8 @@
     {/each}
     {#if onAndroid}
       <p class="dim note">
-        Folders open in the Files app, under OpenRAC. Keep the app's data when you uninstall, and it
-        is all back when you install OpenRAC again.
+        Folders open in the Files app, under DeadRAC. Keep the app's data when you uninstall, and it
+        is all back when you install DeadRAC again.
       </p>
     {/if}
   {/if}

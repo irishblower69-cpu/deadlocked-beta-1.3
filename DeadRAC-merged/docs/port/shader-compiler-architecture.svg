@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1240" viewBox="0 0 1440 1240" role="img" aria-labelledby="title desc">
-  <title id="title">OpenRAC shader compiler architecture</title>
+  <title id="title">DeadRAC shader compiler architecture</title>
   <desc id="desc">CMake runs a GPU-independent shader compiler during the build. Shared shader assembly combines GLSL and variant recipes. The compiler produces embedded SPIR-V, reflection and an error checkerboard. At runtime Vulkan selects packaged shaders and creates GPU-specific pipelines using local caching and prewarming. Missing graphics variants use the embedded checkerboard, including development builds. OpenGL and ES retain their existing path. Compute shaders and explicitly opted-in tools can use a development runtime compiler.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
@@ -17,7 +17,7 @@
     </style>
   </defs>
   <rect width="1440" height="1240" fill="#f8fafc"/>
-  <text x="48" y="56" class="title">OpenRAC shader compiler</text>
+  <text x="48" y="56" class="title">DeadRAC shader compiler</text>
   <text x="48" y="87" class="subtitle">Compile portable shaders during the build. Create GPU-specific pipelines on the player's machine.</text>
 
   <rect x="40" y="120" width="1360" height="420" rx="18" fill="#eef5ff" stroke="#bed4f4"/>
@@ -62,7 +62,7 @@
   <rect x="40" y="600" width="1360" height="448" rx="18" fill="#eef9f4" stroke="#bbdfce"/>
   <text x="64" y="638" class="section">PLAYER'S MACHINE</text>
   <rect x="595" y="660" width="250" height="58" rx="12" class="box"/>
-  <text x="720" y="696" class="label">OpenRAC + shader package</text>
+  <text x="720" y="696" class="label">DeadRAC + shader package</text>
   <path d="M720 620 V660" class="line"/>
 
   <rect x="70" y="766" width="240" height="90" rx="12" class="box"/>

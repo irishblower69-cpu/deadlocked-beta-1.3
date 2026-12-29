@@ -1,4 +1,4 @@
-# The repository's unit tests: OpenRAC's tools, the extractor (also on
+# The repository's unit tests: DeadRAC's tools, the extractor (also on
 # Python 3.10), the bake and lint tools' own tests and each decomp's tools.
 # .crow/scripts/ci.sh repo-tests.
 # A plain Ubuntu container per run; every tool comes from pixi (.crow/README.md, Tools).
@@ -16,7 +16,7 @@ workspace:
   base: /w
   path: deadrac
 
-# Only OpenRAC: the job checks out the decomps itself, shallow and with LF endings.
+# Only DeadRAC: the job checks out the decomps itself, shallow and with LF endings.
 clone:
   - name: clone
     image: codefloe.com/crow-plugins/clone:1.3.1@sha256:caaaeba9760cbe90fea2205eb1ce529642bf1edc57af82ec4e91fc93f4954b69

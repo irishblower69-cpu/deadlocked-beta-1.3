@@ -1,4 +1,4 @@
-// A mod for OpenRAC's native port, in C++ (sdk/README.md, docs/port/MODS.md). deadrac/mod.hpp is
+// A mod for DeadRAC's native port, in C++ (sdk/README.md, docs/port/MODS.md). deadrac/mod.hpp is
 // the C++ layer over the C interface; deadrac/games/rac1.hpp names Ratchet & Clank's hook points.
 //
 // How it works: OPENRAC_MOD_CPP at the end of the file writes the two entry points the port looks

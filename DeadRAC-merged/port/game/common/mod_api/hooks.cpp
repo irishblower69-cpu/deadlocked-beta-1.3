@@ -109,7 +109,7 @@ int api_hook(
     // No hook point of that name in this game: the mod's load fails.
     mod->hook_refused = true;
     mod->failure = std::format(
-        "this OpenRAC has no hook point {} for {}/{}", name, g_host->game, g_host->version
+        "this DeadRAC has no hook point {} for {}/{}", name, g_host->game, g_host->version
     );
 
     return OPENRAC_HOOK_UNKNOWN;

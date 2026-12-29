@@ -18,7 +18,7 @@ def prepare(data_folder, progress, engine):
     progress("Vérification de votre disque…")
     with Disc(iso) as disc:
         if disc.version.key != engine["version"]:
-            raise ValueError("Cette version d’OpenRAC prend en charge le disque américain original (SCUS_971.99).")
+            raise ValueError("Cette version d’DeadRAC prend en charge le disque américain original (SCUS_971.99).")
         boot = disc.executable()
         if hashlib.sha1(boot).hexdigest() != engine["bootSha1"]:
             raise ValueError("The disc executable does not match the selected catalogue version")

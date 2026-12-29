@@ -34,14 +34,14 @@ NSString* json(id object) {
 
 }  // namespace
 
-@interface OpenRACWebBridge : NSObject <
+@interface DeadRACWebBridge : NSObject <
                                   WKScriptMessageHandler,
                                   WKURLSchemeHandler,
                                   WKNavigationDelegate,
                                   UIDocumentPickerDelegate>
 @property(nonatomic, weak) WKWebView* web;
-@property(nonatomic, strong) OpenRACControllerNavigation* controller;
-@property(nonatomic, strong) OpenRACSaveTransfer* saves;
+@property(nonatomic, strong) DeadRACControllerNavigation* controller;
+@property(nonatomic, strong) DeadRACSaveTransfer* saves;
 @property(nonatomic, weak) UIViewController* owner;
 @property(nonatomic, strong) NSURL* files;
 @property(nonatomic, strong) NSURL* data;
@@ -55,7 +55,7 @@ NSString* json(id object) {
 @property(nonatomic, strong) NSSet<NSString*>* engines;
 @end
 
-@implementation OpenRACWebBridge
+@implementation DeadRACWebBridge
 
 - (void)webView:(WKWebView*)web didFinishNavigation:(WKNavigation*)navigation {
     [self.controller start];
@@ -144,7 +144,7 @@ NSString* json(id object) {
     if (![command isKindOfClass:NSString.class] || ![args isKindOfClass:NSDictionary.class]) {
         return;
     }
-    __weak OpenRACWebBridge* weakSelf = self;
+    __weak DeadRACWebBridge* weakSelf = self;
     if ([self.saves handleCommand:command
                              args:args
                             reply:^(BOOL ok, id value) {
@@ -167,7 +167,7 @@ NSString* json(id object) {
     }
     if ([command isEqualToString:@"dialog_confirm"]) {
         UIAlertController* alert =
-            [UIAlertController alertControllerWithTitle:@"OpenRAC"
+            [UIAlertController alertControllerWithTitle:@"DeadRAC"
                                                 message:args[@"message"]
                                          preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:@"Annuler"
@@ -260,7 +260,7 @@ NSString* json(id object) {
         return;
     }
     if ([command isEqualToString:@"run_action"] && [args[@"id"] isEqualToString:@"play"]) {
-        NSLog(@"OpenRAC native launch: scope %@, engines %@", args[@"scope"], self.engines);
+        NSLog(@"DeadRAC native launch: scope %@, engines %@", args[@"scope"], self.engines);
         if (self.importJob != 0) {
             [self reply:identifier ok:NO value:@"Wait for the disc import to finish first."];
             return;
@@ -335,7 +335,7 @@ UIView* deadrac_launcher_view(
     NSString* root = [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"app_tools"];
     NSDictionary* bundle = deadrac_ios_bundle();
     deadrac_ios_launcher_init(root.UTF8String, documents.path.UTF8String, json(bundle).UTF8String);
-    OpenRACWebBridge* bridge = [[OpenRACWebBridge alloc] init];
+    DeadRACWebBridge* bridge = [[DeadRACWebBridge alloc] init];
     bridge.owner = owner;
     bridge.data = data;
     bridge.play = play;
@@ -362,8 +362,8 @@ UIView* deadrac_launcher_view(
     web.opaque = NO;
     web.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.1 alpha:1];
     bridge.web = web;
-    bridge.saves = [[OpenRACSaveTransfer alloc] initWithOwner:owner];
-    bridge.controller = [[OpenRACControllerNavigation alloc] initWithWebView:web owner:owner];
+    bridge.saves = [[DeadRACSaveTransfer alloc] initWithOwner:owner];
+    bridge.controller = [[DeadRACControllerNavigation alloc] initWithWebView:web owner:owner];
     [web
         loadRequest:[NSURLRequest
                         requestWithURL:[NSURL URLWithString:@"deadrac-app://launcher/index.html"]]];

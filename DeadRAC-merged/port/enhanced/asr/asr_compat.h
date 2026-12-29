@@ -2,7 +2,7 @@
 // Copyright (c) 2026 the OpenRAC contributors
 //
 // Force-included only while compiling the Arm ASR library: the standard headers it uses without
-// including them, and OpenRAC's volk loader, whose functions its Vulkan backend calls directly.
+// including them, and DeadRAC's volk loader, whose functions its Vulkan backend calls directly.
 
 #pragma once
 #include <cmath>

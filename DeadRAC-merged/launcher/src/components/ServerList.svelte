@@ -354,7 +354,7 @@
         </div>
         <strong>Signed lists</strong>
         <small>
-          OpenRAC checks Forgejo and GitHub. To follow a community list, verify its public key with
+          DeadRAC checks Forgejo and GitHub. To follow a community list, verify its public key with
           the publisher first.
         </small>
         {#each view.lists as list (list.key)}

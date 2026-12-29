@@ -1,4 +1,4 @@
-//! The folders OpenRAC keeps the player's files in, as one list: the Storage tile on a game's
+//! The folders DeadRAC keeps the player's files in, as one list: the Storage tile on a game's
 //! page shows them on the desktop and on Android, and no other page opens a folder. The game's
 //! menu lists the same places in its Storage tab (port/game/common/program/file_places.cpp).
 //!
@@ -39,7 +39,7 @@ pub struct Place {
 
 /// What the places are found from.
 pub struct Inputs<'a> {
-    /// OpenRAC's data folder (saves::data_home).
+    /// DeadRAC's data folder (saves::data_home).
     pub data_home: &'a Path,
     /// The folder the player's own files go next to the data folder on Android (the app's files,
     /// HOME): the Files app shows its screenshots/ and perf/ by name. None on a desktop.
@@ -48,7 +48,7 @@ pub struct Inputs<'a> {
     pub version: Option<(&'a str, &'a str, &'a Path)>,
     /// Developer tools are on: their group is listed.
     pub developer: bool,
-    /// The OpenRAC checkout the launcher runs from, when it is not an installed one: the level
+    /// The DeadRAC checkout the launcher runs from, when it is not an installed one: the level
     /// editor's folders are its assets/.
     pub checkout: Option<&'a Path>,
 }
@@ -208,7 +208,7 @@ mod tests {
             checkout: None,
         };
         assert!(places(&inputs).iter().any(|p| p.id == "editor-projects" && p.group == Group::Developer));
-        let root = home.path().join("OpenRAC");
+        let root = home.path().join("DeadRAC");
         let inputs = Inputs { checkout: Some(&root), ..inputs };
         let projects = places(&inputs).into_iter().find(|p| p.id == "editor-projects").unwrap();
         assert_eq!(projects.folder, root.join("assets/levels/rac1/pal"));

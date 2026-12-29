@@ -45,12 +45,12 @@ namespace {
 
 }  // namespace
 
-// OpenRAC's folder in the player's data home, as the launcher finds it
+// DeadRAC's folder in the player's data home, as the launcher finds it
 // (launcher/core/src/saves.rs, data_home).
 fs::path data_home() {
 #if defined(__APPLE__)
     const std::optional<std::string> home = env::system_variable("HOME");
-    fs::path base = fs::path(home.value_or(".")) / "Library/Application Support/OpenRAC";
+    fs::path base = fs::path(home.value_or(".")) / "Library/Application Support/DeadRAC";
 #elif defined(_WIN32)
     // %LOCALAPPDATA%\deadrac: the same folder whatever folder the game is started in.
     fs::path base;
@@ -386,7 +386,7 @@ void apply_control(Options& o) {
 // --moby-states FILE (moby_states.h): straight into the --level, no movies, no card of the
 // player's (an empty one in the temporary folder, which the game finds blank and asks nothing
 // of), none of the player's native mods (a mod list that is not there), and no mods folder but
-// the packed levels --mods names (OpenRAC Editor's deadrac/tools/moby_states.py after_pack).
+// the packed levels --mods names (DeadRAC Editor's deadrac/tools/moby_states.py after_pack).
 void apply_moby_states(Options& o, const MobyStatesAsked& moby_states) {
     // Only a run --moby-states asked for writes them.
     if (moby_states.out.empty()) {

@@ -12,7 +12,7 @@ describe("hidePaths", () => {
       hidePaths("/Users/bob/OpenRAC/active/rac1/data/plugins.json: not valid JSON.").text,
     ).toBe("plugins.json: not valid JSON.");
     expect(
-      hidePaths("C:\\Users\\carol\\AppData\\Roaming\\OpenRAC\\mods\\x.zip is not a mod").text,
+      hidePaths("C:\\Users\\carol\\AppData\\Roaming\\DeadRAC\\mods\\x.zip is not a mod").text,
     ).toBe("x.zip is not a mod");
     expect(hidePaths("in ~/Downloads/lock-strafe, no manifest").text).toBe(
       "in lock-strafe, no manifest",
@@ -21,7 +21,7 @@ describe("hidePaths", () => {
 
   it("says whether it hid anything", () => {
     expect(hidePaths("/home/you/a").hidden).toBe(true);
-    expect(hasPath("Needs OpenRAC with mod interface 2.0; this one has 1.0.")).toBe(false);
+    expect(hasPath("Needs DeadRAC with mod interface 2.0; this one has 1.0.")).toBe(false);
   });
 
   it("leaves links, repositories, fractions and buttons alone", () => {

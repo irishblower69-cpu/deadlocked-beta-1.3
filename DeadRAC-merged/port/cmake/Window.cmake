@@ -957,7 +957,7 @@ target_link_libraries(deadrac-viewer PRIVATE deadrac_viewer_lib deadrac_game_rac
 deadrac_warnings(deadrac-viewer)
 if(APPLE AND NOT OPENRAC_IOS)
   include(MacApp)
-  deadrac_macos_app(deadrac-viewer NAME "OpenRAC Viewer" ID dev.deadrac.viewer
+  deadrac_macos_app(deadrac-viewer NAME "DeadRAC Viewer" ID dev.deadrac.viewer
     ICON "${PROJECT_SOURCE_DIR}/../launcher/src-tauri/icons/icon.icns")
 endif()
 

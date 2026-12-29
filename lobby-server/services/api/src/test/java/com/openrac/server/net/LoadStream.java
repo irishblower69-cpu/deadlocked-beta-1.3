@@ -1,0 +1,344 @@
+package com.openrac.server.net;
+
+import com.openrac.common.net.packets.Opcodes.Datagram;
+import com.openrac.common.net.packets.Packets;
+import com.openrac.common.net.packets.model.OutgoingPacket;
+import com.openrac.common.net.packets.model.relay.RelayKind;
+import com.openrac.common.net.packets.model.relay.RoomChannel;
+import com.openrac.common.net.packets.out.RelayPacket;
+import com.openrac.common.system.constants.NetworkConstants;
+import com.openrac.common.system.constants.StreamConstants;
+import com.openrac.server.game.relay.StateBundle;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.stream.Collectors;
+
+/**
+ * Sends one player's script as the game does and judges what it hears of the others: movement over
+ * UDP, repeated until the server confirms it, and events over TCP with a copy beside the movement.
+ * All of it happens on the player's lane, only the TCP reader is a thread of its own.
+ */
+
+final class LoadStream {
+    private static final int HITCH_BEFORE = 2; // Seconds from a hitch of the line to the measuring.
+    private static final long SUBSCRIBE = 400 * LoadConstants.MILLI;
+    private static final long SPEAK = 40 * LoadConstants.MILLI;
+    private static final int MOVEMENT_FLAGS = 0x80; // What the game asks its network library for.
+    private static final int EVENT_FLAGS = 0x40;
+    private static final int PREFIX = 4; // The kind, the flags, the class and the channel.
+    private static final int SHOT_FLAGS = 0xC0; // Beside the shooter: not a player's number.
+
+    private final LoadBot bot;
+    private final LoadLane lane;
+    private final LoadReport report;
+    private final LoadScript script;
+    private final LoadWire wire;
+    private final Random random;
+    private final int slot;
+    private final int near; // How many others matter to it.
+    private final boolean bad; // Whether its line is the bad one.
+    private final int warmup; // Seconds before the measuring.
+    private final LoadHearing hearing;
+    private final LoadReader reader;
+    private final LoadUplink uplink;
+    private Map<Integer, LoadStream> room; // Everybody in it, by session.
+
+    private final LoadHistory history = new LoadHistory();
+    private long start; // When the script began for the first time.
+    private int next; // The next step, counted over all rounds.
+    private int generation;
+    private long spoken; // Voice frames, for each listener.
+
+    /**
+     * @param bot The connection.
+     * @param lane Its lane.
+     * @param report Where it counts.
+     * @param plan The run.
+     * @param script What it sends.
+     * @param slot Its place in the room.
+     * @param random Its random numbers.
+     */
+
+    LoadStream(LoadBot bot, LoadLane lane, LoadReport report, LoadPlan plan, LoadScript script, int slot, Random random) {
+        this.bot = bot;
+        this.lane = lane;
+        this.report = report;
+        this.script = script;
+        this.slot = slot;
+        this.random = random;
+        this.wire = new LoadWire(plan, slot, random);
+        this.warmup = plan.warmup();
+        this.bad = plan.isBad(slot);
+        this.hearing = new LoadHearing(this, report);
+        this.reader = new LoadReader(bot, lane, wire, report, hearing);
+        this.uplink = new LoadUplink(plan.compact());
+        this.near = plan.near();
+    }
+
+    /**
+     * Starts to play.
+     * @param room Everybody in the room, by session.
+     * @param start When the script begins.
+     */
+
+    void play(Map<Integer, LoadStream> room, long start) {
+        this.room = room;
+        this.start = start;
+        wire.setHitchTime(start + (warmup - HITCH_BEFORE) * LoadConstants.SECOND);
+        generation = bot.getGeneration();
+        hearing.setRoom(room);
+        uplink.open(generation, room.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().slot)), choose());
+
+        lane.schedule(start - LoadConstants.SECOND, this::subscribe);
+        lane.schedule(start, this::step);
+        // Only some of them talk.
+        if (bot.speaker) lane.schedule(start, this::speak);
+
+        Thread.ofVirtual().start(reader::run);
+    }
+
+    /**
+     * Chooses who matters to this player, as the game does by distance and view.
+     * @return A bit for each of their seats.
+     */
+
+    private int choose() {
+        List<Integer> others = new ArrayList<>(room.values().stream().map(stream -> stream.slot).filter(seat -> seat != slot).toList());
+
+        Collections.shuffle(others, random);
+
+        return others.stream().limit(near).mapToInt(seat -> 1 << seat).reduce(0, (mask, bit) -> mask | bit);
+    }
+
+    /**
+     * Keeps the way over UDP open.
+     * @throws Exception If the socket is gone.
+     */
+
+    private void subscribe() throws Exception {
+        bot.subscribe();
+        lane.schedule(System.nanoTime() + SUBSCRIBE, this::subscribe);
+    }
+
+    /**
+     * Says one voice frame.
+     * @throws Exception If the socket is gone.
+     */
+
+    private void speak() throws Exception {
+        report.countDatagram(LoadDirection.UP, bot.speak());
+        spoken += room.size() - 1;
+        lane.schedule(System.nanoTime() + SPEAK, this::speak);
+    }
+
+    /**
+     * Sends the next message of the script.
+     * @throws Exception If the connection is gone.
+     */
+
+    private void step() throws Exception {
+        int round = next / script.steps().size();
+        LoadStep step = script.steps().get(next++ % script.steps().size());
+        long now = System.nanoTime();
+        byte[] data = write(step, round);
+
+        // An event goes over TCP, and beside the movement.
+        if (!step.isMovement()) {
+            history.addEvent(now);
+            // Everybody else should see it.
+            if (report.isOpen(now)) report.getEvents().expect(room.size() - 1);
+            sendFrame(new RelayPacket(NetworkConstants.BROADCAST, data));
+        }
+
+        int sequence = history.getNextSequence();
+        byte[] body = StateBundle.stamp(generation, sequence, NetworkConstants.BROADCAST, data);
+        LoadHistory.Sent sample = new LoadHistory.Sent(sequence, now, body, step, step.tick() + round * script.ticks(), history.getLastEvent());
+
+        history.add(sample);
+        // Parts and the whole packet have the same ticks.
+        if (step.isMovement()) noteTicks(sample);
+        send(sample, now);
+
+        LoadStep following = script.steps().get(next % script.steps().size());
+
+        lane.schedule(start + next / script.steps().size() * script.length() + following.time(), this::step);
+    }
+
+    /**
+     * Writes a message of the script with this player's own slot and packet number.
+     * @param step The message.
+     * @param round How often the script began again.
+     * @return The relay payload.
+     */
+
+    private byte[] write(LoadStep step, int round) {
+        byte[] data = new byte[PREFIX + step.body().length];
+
+        data[0] = (byte) RelayKind.TYPED.ordinal();
+        data[1] = (byte) (step.isMovement() ? MOVEMENT_FLAGS : EVENT_FLAGS);
+        data[2] = NetworkConstants.ROOM_CHANNEL_CLASS;
+        data[3] = (byte) step.channel();
+        System.arraycopy(step.body(), 0, data, PREFIX, step.body().length);
+
+        // The server refuses events of a slot that is not the sender's.
+        switch (RoomChannel.get(step.channel())) {
+            case PLAYER_STATE_STREAM -> data[PREFIX + StreamConstants.NUMBER_OFFSET] = (byte) ((step.tick() + round * script.ticks()) / StreamConstants.TICKS);
+            case PLAYER_STATE_CHANGE -> data[PREFIX] = (byte) slot;
+            case WEAPON_FIRE -> data[PREFIX + 2] = (byte) (data[PREFIX + 2] & SHOT_FLAGS | slot);
+            default -> {}
+        }
+
+        return data;
+    }
+
+    /**
+     * Notes when the ticks of a sample were played and that everybody should hear of them.
+     * @param sample The sample, whose last tick is the present one.
+     */
+
+    private void noteTicks(LoadHistory.Sent sample) {
+        int last = sample.tick() + sample.step().ticks() - 1;
+
+        for (int tick = history.getTicks(); tick <= last; tick++) {
+            long time = sample.time() - (last - tick) * LoadScript.TICK;
+
+            history.addTick(time);
+
+            // The warmup is not judged.
+            if (!report.isOpen(time)) continue;
+
+            // Nobody hears himself.
+            for (LoadStream other : room.values()) if (other != this) report.getTicks(bad || other.bad, other.isWanted(this)).expect(1);
+        }
+    }
+
+    /**
+     * Sends a sample with all before it that the server has not confirmed.
+     * @param sample The new sample.
+     * @param now The time.
+     * @throws Exception If the connection is gone.
+     */
+
+    private void send(LoadHistory.Sent sample, long now) throws Exception {
+        uplink.add(sample, now);
+
+        byte[] bundle = uplink.pack(hearing.getAcks());
+        int size = bundle.length + NetworkConstants.SECURE_DATAGRAM_OVERHEAD + LoadConstants.PACKET_HEADERS;
+        long time = wire.pass(LoadDirection.UP, size);
+
+        report.countDatagram(LoadDirection.UP, size);
+        // A lost one costs the player all the same.
+        if (time >= 0) deliver(time, () -> bot.datagram(Datagram.STATE, bundle));
+
+        // The way over UDP may be gone.
+        if (uplink.isAnswered(now) || !sample.step().isMovement()) return;
+
+        OutgoingPacket packet = new OutgoingPacket(Packets.RELAY_STATE.ordinal());
+
+        packet.writeBytes(sample.body());
+        sendFrame(packet);
+    }
+
+    /**
+     * Sends a frame over TCP, which keeps the order whatever the line does.
+     * @param packet The packet.
+     * @throws Exception If the connection is gone.
+     */
+
+    private void sendFrame(OutgoingPacket packet) throws Exception {
+        int size = packet.size() + Integer.BYTES;
+
+        report.countFrame(LoadDirection.UP, size);
+        lane.schedule(wire.passFrame(LoadDirection.UP, size), () -> bot.send(packet));
+    }
+
+    /**
+     * Does something after a time on the line.
+     * @param time How long it takes.
+     * @param action What to do.
+     * @throws Exception If it fails.
+     */
+
+    private void deliver(long time, LoadLane.Action action) throws Exception {
+        // On a perfect line nothing has to wait for a turn.
+        if (time <= 0) action.run();
+        else lane.schedule(System.nanoTime() + time, action);
+    }
+
+    /**
+     * Handles a decrypted datagram of movement.
+     * @param body The bundle.
+     * @param size The datagram's size with all headers.
+     * @throws Exception If it is not what the others sent.
+     */
+
+    void receive(byte[] body, int size) throws Exception {
+        report.countDatagram(LoadDirection.DOWN, size);
+
+        long time = wire.pass(LoadDirection.DOWN, size);
+
+        // A lost one costs the server all the same.
+        if (time >= 0) deliver(time, () -> uplink.read(body, hearing));
+    }
+
+    /**
+     * Lets the connection end without a complaint.
+     */
+
+    void close() {
+        reader.close();
+    }
+
+    /**
+     * @return What it sent so far.
+     */
+
+    LoadHistory getHistory() {
+        return history;
+    }
+
+    /**
+     * @return Its session.
+     */
+
+    int getSession() {
+        return bot.id;
+    }
+
+    /**
+     * @return Its place in the room.
+     */
+
+    int getSlot() {
+        return slot;
+    }
+
+    /**
+     * @param other Another player.
+     * @return Whether that one's movement matters to this one.
+     */
+
+    boolean isWanted(LoadStream other) {
+        return uplink.isWanted(other.slot);
+    }
+
+    /**
+     * @return Whether its line is the bad one.
+     */
+
+    boolean isBad() {
+        return bad;
+    }
+
+    /**
+     * @return How many voice frames the others should have heard.
+     */
+
+    long getSpoken() {
+        return spoken;
+    }
+}

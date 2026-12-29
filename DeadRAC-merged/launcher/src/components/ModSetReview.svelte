@@ -1,7 +1,7 @@
 <script lang="ts">
   // A mod code's review: everything Apply would do, grouped by what happens, and nothing changed
   // until its one button. It opens from any page (lib/modCodes): the Mods page's field, a paste, or a
-  // link from outside, and a link never does more than open it. A source that is not OpenRAC's, and
+  // link from outside, and a link never does more than open it. A source that is not DeadRAC's, and
   // that the player has never used, has to be ticked first; Apply waits for a running game to close.
   // After Apply the window says what came of it and offers the way back.
   import { api, type Applied, errorText, type Review, type VersionView } from "$lib/api";

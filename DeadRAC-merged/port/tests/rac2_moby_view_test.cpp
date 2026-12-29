@@ -141,7 +141,7 @@ void test_nanotech_keeps_its_position_without_a_mesh() {
     }
 }
 
-// Names a moby by its spawn id at +0xB2 (OpenRAC Editor's skins.json), 0xFFFF none.
+// Names a moby by its spawn id at +0xB2 (DeadRAC Editor's skins.json), 0xFFFF none.
 void test_moby_spawn_id() {
     std::array<std::uint8_t, 0x100> moby{};
 

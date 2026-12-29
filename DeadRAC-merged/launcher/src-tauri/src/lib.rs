@@ -1,4 +1,4 @@
-// OpenRAC Launcher: the desktop app. Every file and process operation lives
+// DeadRAC Launcher: the desktop app. Every file and process operation lives
 // in deadrac-launcher-core (../core); this file only exposes it to the UI
 // (../src) as Tauri commands and forwards job output as events. The list of
 // commands and events is docs/ARCHITECTURE.md's; keep them in step with
@@ -46,7 +46,7 @@ pub(crate) struct AppState {
     /// Discord's presence (core discord.rs), shared by the commands that change it.
     discord: deadrac_launcher_core::discord::Presence,
     visible: AtomicBool,
-    /// The copy of OpenRAC this launcher carries, if it was built with one (detect::bundled_root).
+    /// The copy of DeadRAC this launcher carries, if it was built with one (detect::bundled_root).
     bundled: Option<PathBuf>,
     /// A mod code's link that came before the page could listen (modset_take_link).
     modset_link: Arc<Mutex<Option<String>>>,
@@ -63,7 +63,7 @@ struct AppInfo {
     platform: Platform,
     /// Where launcher.json is.
     config_file: Option<PathBuf>,
-    /// The launcher works on the copy of OpenRAC it carries: nothing to find or to build, and
+    /// The launcher works on the copy of DeadRAC it carries: nothing to find or to build, and
     /// only what a player does is offered.
     standalone: bool,
     /// Where its updates come from: the repository that built it (core/src/update.rs).
@@ -347,7 +347,7 @@ fn start_folders() -> Vec<PathBuf> {
     exe.into_iter().chain(std::env::current_dir().ok()).collect()
 }
 
-/// The file the launcher keeps its own copy of the figures it fetched from the OpenRAC site in:
+/// The file the launcher keeps its own copy of the figures it fetched from the DeadRAC site in:
 /// in the per-user folder beside its settings, which the launcher can always write. A
 /// checkout it does not own (the copy an installed launcher carries) is read-only.
 fn progress_cache(config_file: Option<&std::path::Path>) -> Option<PathBuf> {
@@ -377,15 +377,15 @@ async fn check_tool(tool: Tool, path: PathBuf) -> Result<Check, String> {
     tauri::async_runtime::spawn_blocking(move || detect::check_tool(tool, &path)).await.map_err(|e| e.to_string())
 }
 
-/// OpenRAC Editor as downloaded (core editor_install.rs): its version, and why it cannot be used
-/// with this OpenRAC when it cannot.
+/// DeadRAC Editor as downloaded (core editor_install.rs): its version, and why it cannot be used
+/// with this DeadRAC when it cannot.
 #[tauri::command]
 fn editor_install_status(state: State<'_, AppState>) -> deadrac_launcher_core::editor_install::Status {
     let root = state.config.lock().unwrap().root.clone();
     deadrac_launcher_core::editor_install::status(root.as_deref())
 }
 
-/// The newest OpenRAC Editor's version, from its releases.
+/// The newest DeadRAC Editor's version, from its releases.
 #[tauri::command]
 async fn editor_newest() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(|| {
@@ -396,11 +396,11 @@ async fn editor_newest() -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
-/// Downloads the newest OpenRAC Editor in place of the one there, checked against its release.
+/// Downloads the newest DeadRAC Editor in place of the one there, checked against its release.
 #[tauri::command]
 async fn install_editor(state: State<'_, AppState>) -> Result<deadrac_launcher_core::editor_install::Status, String> {
     let root = state.config.lock().unwrap().root.clone();
-    launcher_log::line("editor: downloading OpenRAC Editor");
+    launcher_log::line("editor: downloading DeadRAC Editor");
     tauri::async_runtime::spawn_blocking(move || {
         use deadrac_launcher_core::remote::{Cached, Curl, Hosts};
         deadrac_launcher_core::editor_install::install(&Cached::shared(Curl), &Hosts::default(), root.as_deref())
@@ -409,7 +409,7 @@ async fn install_editor(state: State<'_, AppState>) -> Result<deadrac_launcher_c
     .map_err(|e| e.to_string())?
 }
 
-/// Removes the downloaded OpenRAC Editor (the level projects stay).
+/// Removes the downloaded DeadRAC Editor (the level projects stay).
 #[tauri::command]
 fn remove_editor(state: State<'_, AppState>) -> Result<deadrac_launcher_core::editor_install::Status, String> {
     deadrac_launcher_core::editor_install::remove()?;
@@ -417,7 +417,7 @@ fn remove_editor(state: State<'_, AppState>) -> Result<deadrac_launcher_core::ed
     Ok(deadrac_launcher_core::editor_install::status(root.as_deref()))
 }
 
-/// Uses the OpenRAC Editor in a folder the player picked (anywhere: its folder, its app or its
+/// Uses the DeadRAC Editor in a folder the player picked (anywhere: its folder, its app or its
 /// program); the level editor's steps come with it.
 #[tauri::command]
 fn choose_editor(
@@ -1283,7 +1283,7 @@ async fn cancel_job(state: State<'_, AppState>, id: u32) -> Result<(), String> {
 fn open_path(app: AppHandle, state: State<'_, AppState>, path: String) -> Result<(), String> {
     let (root, install) = {
         let c = state.config.lock().unwrap();
-        (c.root.clone().ok_or("the OpenRAC folder is not set")?, c.install_dir.clone())
+        (c.root.clone().ok_or("the DeadRAC folder is not set")?, c.install_dir.clone())
     };
     let rel = path.split('#').next().unwrap_or_default();
     // An installed launcher's own folder is read-only (an AppImage, the macOS app): the folders a
@@ -1304,7 +1304,7 @@ fn open_path(app: AppHandle, state: State<'_, AppState>, path: String) -> Result
     }
     let target = std::fs::canonicalize(wanted).map_err(|e| format!("{path}: {e}"))?;
     if !target.starts_with(&root) {
-        return Err(format!("{path} is outside the OpenRAC folder"));
+        return Err(format!("{path} is outside the DeadRAC folder"));
     }
     open_path_with_system(&app, &target.to_string_lossy())
 }
@@ -1366,7 +1366,7 @@ async fn prepare_disc(app: AppHandle, state: State<'_, AppState>, image: PathBuf
     Ok(dest)
 }
 
-/// The games folder looked through: the games OpenRAC knows among its images, and, for a
+/// The games folder looked through: the games DeadRAC knows among its images, and, for a
 /// developer, the games the launcher knows more than one disc of, in the games folder or not
 /// (disc_choice.rs).
 #[derive(Serialize)]
@@ -1410,7 +1410,7 @@ fn scan(config: &Config) -> Result<(deadrac_launcher_core::catalog::Catalog, Vec
     Ok((catalog, found))
 }
 
-/// The games OpenRAC knows among the images in the player's games folder (none when no folder
+/// The games DeadRAC knows among the images in the player's games folder (none when no folder
 /// is chosen), and the discs the player can choose between (the region): also without a games
 /// folder, from the images and set-ups of each version (disc_choice.rs).
 #[tauri::command]
@@ -1630,7 +1630,7 @@ async fn uninstall_game(state: State<'_, AppState>, game: String) -> Result<(), 
 #[tauri::command]
 async fn sync_progress_from_web(state: State<'_, AppState>) -> Result<Library, String> {
     let config = state.config.lock().unwrap().clone();
-    let root = config.root.clone().ok_or("the OpenRAC folder is not set")?;
+    let root = config.root.clone().ok_or("the DeadRAC folder is not set")?;
     let cache = config.progress_cache.clone().ok_or("no per-user folder for the launcher's own files")?;
 
     // Every project's latest progress from openrac.dev, with curl (core progress_sync.rs).
@@ -1647,7 +1647,7 @@ async fn sync_progress_from_web(state: State<'_, AppState>) -> Result<Library, S
 #[tauri::command]
 async fn apply_progress_json(state: State<'_, AppState>, json: String) -> Result<Library, String> {
     let config = state.config.lock().unwrap().clone();
-    let root = config.root.clone().ok_or("the OpenRAC folder is not set")?;
+    let root = config.root.clone().ok_or("the DeadRAC folder is not set")?;
     let cache = config.progress_cache.clone().ok_or("no per-user folder for the launcher's own files")?;
     deadrac_launcher_core::catalog::update_progress_from_site(&root, &cache, &json)?;
     tauri::async_runtime::spawn_blocking(move || library::library(&config)).await.map_err(|e| e.to_string())?
@@ -1719,7 +1719,7 @@ async fn import_pcsx2_saves(
     .map_err(|e| e.to_string())?
 }
 
-/// Exports the game's saves (all, or the slot `slot`) to an OpenRAC saves file
+/// Exports the game's saves (all, or the slot `slot`) to an DeadRAC saves file
 /// (core/src/save_transfer.rs) where the player chooses: the system's save dialog, opening in
 /// Downloads, or on Android its "save as" screen. `saved` is empty when they backed out.
 #[tauri::command]
@@ -1757,7 +1757,7 @@ async fn export_saves(
             .file()
             .set_title("Export saves")
             .set_file_name(&name)
-            .add_filter(if pcsx2 { "PCSX2 save folder" } else { "OpenRAC saves" }, &["zip"]);
+            .add_filter(if pcsx2 { "PCSX2 save folder" } else { "DeadRAC saves" }, &["zip"]);
         if let Some(dir) = reports::save_folder() {
             dialog = dialog.set_directory(dir);
         }
@@ -1790,7 +1790,7 @@ async fn export_saves(
     Ok(ExportedSaves { saved: reports::tidy(&dest.to_string_lossy(), reports::home().as_deref()), slots })
 }
 
-/// What an OpenRAC saves file holds, before importing it: refused for another game's file or a
+/// What an DeadRAC saves file holds, before importing it: refused for another game's file or a
 /// damaged one.
 #[tauri::command]
 async fn preview_save_import(
@@ -1804,7 +1804,7 @@ async fn preview_save_import(
     .map_err(|e| e.to_string())?
 }
 
-/// Imports an OpenRAC saves file onto the game's card, after a backup: every save folder replaced,
+/// Imports an DeadRAC saves file onto the game's card, after a backup: every save folder replaced,
 /// or the chosen slots merged. Refused while the game runs with the card, as a restore is.
 #[tauri::command]
 async fn import_saves(
@@ -2116,7 +2116,7 @@ fn overrides_summary(
         _ => return Err("Choose a supported RAC1 disc version".into()),
     };
     let config = state.config.lock().unwrap().clone();
-    let root = config.root.as_deref().ok_or("the OpenRAC folder is not set")?;
+    let root = config.root.as_deref().ok_or("the DeadRAC folder is not set")?;
     let data = game_data(&state, "rac1")?;
     let standalone = state.bundled.as_deref().is_some_and(|copy| detect::on_the_copy(Some(root), copy));
     let packed =
@@ -2189,7 +2189,7 @@ fn map_folders(state: &AppState, game: &str, edition: &str) -> Result<MapFolders
         return Err("shared maps are for Ratchet & Clank".into());
     }
     let config = state.config.lock().unwrap().clone();
-    let root = config.root.clone().ok_or("the OpenRAC folder is not set")?;
+    let root = config.root.clone().ok_or("the DeadRAC folder is not set")?;
     let install = config.install_dir.clone().ok_or("no install folder (Settings)")?;
     let data = install::data_dir(&install, game);
     // The extracted levels: the checkout's assets/port, or the data folder's for the carried copy
@@ -2207,7 +2207,7 @@ pub(crate) fn reset_layout(state: &State<'_, AppState>, version: &str) -> Result
     let root = config.root()?.to_path_buf();
     let install = config.install_dir.clone().ok_or("no install folder (Settings)")?;
     let catalog = deadrac_launcher_core::catalog::load(&root)?;
-    let v = catalog.version(version).ok_or_else(|| format!("{version} is not a version OpenRAC knows"))?;
+    let v = catalog.version(version).ok_or_else(|| format!("{version} is not a version DeadRAC knows"))?;
     let installed = state.bundled.as_deref().is_some_and(|copy| detect::on_the_copy(Some(&root), copy));
     reset::Layout::new(&root, &install, &v.game, &v.name, installed)
 }
@@ -3517,7 +3517,7 @@ fn open_bake_log(app: AppHandle, state: State<'_, AppState>, version: String, pa
     open_path_with_system(&app, &log.to_string_lossy())
 }
 
-/// Opens one level's project in OpenRAC Editor (the version's `editor-open` action, with its
+/// Opens one level's project in DeadRAC Editor (the version's `editor-open` action, with its
 /// checks: the editor downloaded, the level extracted), for a job's result or a level's row.
 #[tauri::command]
 fn open_level_in_editor(state: State<'_, AppState>, version: String, level: u32) -> Result<Started, String> {
@@ -3698,7 +3698,7 @@ fn ensure_wayland_cursor_fallback() {
 /// system's environment instead of the AppImage's.
 #[cfg_attr(target_os = "linux", allow(unused_variables))]
 fn open_path_with_system(app: &AppHandle, path: &str) -> Result<(), String> {
-    // Android's own file manager shows no app's private folders: the Files app, through OpenRAC's
+    // Android's own file manager shows no app's private folders: the Files app, through DeadRAC's
     // place in it, does.
     if Platform::current() == Platform::Android {
         return android::show_folder(app, Some(path));
@@ -4032,7 +4032,7 @@ fn with_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wr
 
 /// What the launcher sets up once the app exists, before the page asks for anything, in this
 /// order: the desktop's entries and the window, launcher.json, the install folder, the copy of
-/// OpenRAC it carries, the folder and Python it works with, Discord, its log; then the state every
+/// DeadRAC it carries, the folder and Python it works with, Discord, its log; then the state every
 /// command shares ([`AppState`]).
 fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let config_file = app.path().app_config_dir().ok().map(|dir| dir.join("launcher.json"));
@@ -4191,11 +4191,11 @@ fn set_up_desktop(app: &tauri::App) {
     }
 }
 
-/// The install folder: ~/OpenRAC, made at first start, with what older launchers set up in the
+/// The install folder: ~/DeadRAC, made at first start, with what older launchers set up in the
 /// data folder moved into it (core install.rs). Android keeps the games' set-up, the saves and the
 /// settings in the app's own folders, the ones the Files app shows (FilesProvider.kt), and asks
 /// nothing at the first start (the Games page asks for the disc): a set-up from an earlier version
-/// (in the launcher's data folder, or OpenRAC/ in the shared storage) moves into place.
+/// (in the launcher's data folder, or DeadRAC/ in the shared storage) moves into place.
 fn settle_install_dir(app: &tauri::App, config: &mut Config, config_file: Option<&Path>) {
     let home_dir = app.path().home_dir().ok().or_else(detect::home_dir);
     let local_data = app.path().app_local_data_dir().ok();
@@ -4206,7 +4206,7 @@ fn settle_install_dir(app: &tauri::App, config: &mut Config, config_file: Option
     if let Some(games) = android::games_dir() {
         let earlier: Vec<PathBuf> = [config.install_dir.clone(), local_data.clone()]
             .into_iter()
-            .chain([home_dir.as_ref().map(|home| home.join("OpenRAC"))])
+            .chain([home_dir.as_ref().map(|home| home.join("DeadRAC"))])
             .flatten()
             .collect();
         config.install_dir = Some(install::settle_games_dir(&games, &earlier));
@@ -4219,7 +4219,7 @@ fn settle_install_dir(app: &tauri::App, config: &mut Config, config_file: Option
     }
 }
 
-/// The copy of OpenRAC the launcher carries: what a player plays from (detect::settle).
+/// The copy of DeadRAC the launcher carries: what a player plays from (detect::settle).
 /// A copy whose Python does not run here is not for this machine (an Intel Mac has the
 /// Apple silicon one): the launcher then works on a checkout, as it did.
 /// On Android the copy is unpacked from the APK into the app's files (DeadracSetup.kt),
@@ -4260,7 +4260,7 @@ fn settle_root(config: &mut Config, bundled: Option<&Path>) {
     }
 }
 
-/// The Discord application the presence is shown as: the settings' own, or OpenRAC's.
+/// The Discord application the presence is shown as: the settings' own, or DeadRAC's.
 fn discord_client_id(config: &Config) -> String {
     config.discord_client_id.clone().unwrap_or_else(|| deadrac_launcher_core::discord::DEFAULT_CLIENT_ID.to_string())
 }

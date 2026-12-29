@@ -459,11 +459,11 @@ mod tests {
         // The game's own file, as it writes it: switching keeps every other line.
         let file = settings_file(home.path(), "rac1", "pal");
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(&file, "# OpenRAC\naspect = 16:9\nfix_wide_liquids = 1\nvolume = 80\n").unwrap();
+        std::fs::write(&file, "# DeadRAC\naspect = 16:9\nfix_wide_liquids = 1\nvolume = 80\n").unwrap();
         let after = set_fix(root.as_deref(), home.path(), "rac1", "pal", "wide-liquids", false).unwrap();
         assert_eq!(after.entries.iter().find(|e| e.id == "wide-liquids").unwrap().on, Some(false));
         let text = std::fs::read_to_string(&file).unwrap();
-        assert_eq!(text, "# OpenRAC\naspect = 16:9\nfix_wide_liquids = 0\nvolume = 80\n");
+        assert_eq!(text, "# DeadRAC\naspect = 16:9\nfix_wide_liquids = 0\nvolume = 80\n");
         // A key that is not there yet is added.
         set_fix(root.as_deref(), home.path(), "rac1", "pal", "wide-moby-effects", false).unwrap();
         assert!(std::fs::read_to_string(&file).unwrap().ends_with("fix_wide_moby_effects = 0\n"));

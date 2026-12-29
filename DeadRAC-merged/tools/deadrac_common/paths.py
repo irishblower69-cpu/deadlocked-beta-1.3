@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
 """
-Where the repository is: the one way a tool finds OpenRAC's top directory.
+Where the repository is: the one way a tool finds DeadRAC's top directory.
 
   from deadrac_common import paths
   root = paths.repo_root()              # from this package's own place
@@ -27,7 +27,7 @@ so a module tools/ holds is not shadowed by one installed under the same name.
 """
 from pathlib import Path
 
-# A checkout of OpenRAC has CONTRIBUTING.md at its top, beside games/.
+# A checkout of DeadRAC has CONTRIBUTING.md at its top, beside games/.
 CHECKOUT_MARKER = "CONTRIBUTING.md"
 
 # The launcher's bundled copy of the tools (tools/bundle_standalone.py) has no CONTRIBUTING.md: its
@@ -47,19 +47,19 @@ BOOTSTRAP = ('sys.path.insert(1, str(next(p for p in Path(__file__).resolve().pa
 
 
 def is_root(directory: Path) -> bool:
-    """Whether DIRECTORY is the top of a checkout of OpenRAC or of the launcher's bundled copy."""
+    """Whether DIRECTORY is the top of a checkout of DeadRAC or of the launcher's bundled copy."""
     if not (directory / "games").is_dir():
         return False
     return (directory / CHECKOUT_MARKER).is_file() or (directory / STANDALONE_MARKER).is_file()
 
 
 def repo_root(start: Path | str | None = None) -> Path:
-    """OpenRAC's top directory: START (a file or directory; default this package) or the nearest
+    """DeadRAC's top directory: START (a file or directory; default this package) or the nearest
     directory above it that is_root accepts. Raises FileNotFoundError when there is none."""
     here = Path(start if start is not None else __file__).resolve()
     for directory in (here, *here.parents):
         if is_root(directory):
             return directory
     raise FileNotFoundError(
-        f"{here} is not inside OpenRAC: no directory above it holds games/ and "
+        f"{here} is not inside DeadRAC: no directory above it holds games/ and "
         f"{CHECKOUT_MARKER} or {STANDALONE_MARKER}")

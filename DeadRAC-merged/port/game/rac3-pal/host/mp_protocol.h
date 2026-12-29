@@ -5,7 +5,7 @@
  * in port/game/rac3-pal/docs/MP_PROTOCOL.md ("Naming", "Opcode index"). Every name is ALL UPPERCASE
  * with underscores and carries its layer's prefix:
  *
- * - PACKET_*, PARTY_*, ERROR_*, DATAGRAM_*   layer 1, the OpenRAC server's wire
+ * - PACKET_*, PARTY_*, ERROR_*, DATAGRAM_*   layer 1, the DeadRAC server's wire
  * - TRANSPORT_*  layer 2, SCE-RT frame ids
  * - LOBBY_*      layer 3, Medius lobby exchanges as (class << 8 | type); a request and its answer
  * - ROOM_*       layer 4, DME room message ids

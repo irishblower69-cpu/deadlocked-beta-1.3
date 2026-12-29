@@ -13,8 +13,8 @@ export const PART_TEXT: Record<ResetPart, { title: string; line: string }> = {
     line: "Read from your disc again straight after. Its enhanced lighting is made again too.",
   },
   projects: {
-    title: "Levels opened in OpenRAC Editor",
-    line: "Changes you saved in OpenRAC Editor but did not pack are lost.",
+    title: "Levels opened in DeadRAC Editor",
+    line: "Changes you saved in DeadRAC Editor but did not pack are lost.",
   },
   exports: {
     title: "Models and textures you exported",
@@ -41,7 +41,7 @@ export const RESET = {
   noDisc: "Set the game up from your disc first.",
   checking: "Looking at what is there…",
   nothing: "There is nothing to remove.",
-  closeEditor: "Close OpenRAC Editor first if a level is open in it.",
+  closeEditor: "Close DeadRAC Editor first if a level is open in it.",
   removes: "To delete",
   inAll: (bytes: string) => `In all: ${bytes}`,
   keeps: "Kept",
@@ -54,9 +54,9 @@ export const RESET = {
   previewFailed:
     "The launcher could not look in the editor's folders. Check the install folder in Settings.",
   refused:
-    "Nothing was deleted: one of these folders is not one of OpenRAC's own, so it was left alone.",
+    "Nothing was deleted: one of these folders is not one of DeadRAC's own, so it was left alone.",
   failed:
-    "Some files could not be deleted. Close OpenRAC Editor and any window showing them, then try again.",
+    "Some files could not be deleted. Close DeadRAC Editor and any window showing them, then try again.",
   levelsStopped: "Reading the levels stopped. The activity log says why.",
   levelsDone: "The game's levels were repaired from your disc.",
   reading: "Reading the levels from your disc…",
@@ -65,7 +65,7 @@ export const RESET = {
 /** What a reset keeps, in a line under its list: so that nobody wonders about their own work. */
 export function keptLine(kind: ResetKind, withEdits: boolean): string {
   if (kind === "levels") {
-    return "Your levels in OpenRAC Editor, your packs and edits, the models and textures you exported, and your saves.";
+    return "Your levels in DeadRAC Editor, your packs and edits, the models and textures you exported, and your saves.";
   }
 
   return withEdits

@@ -23,7 +23,7 @@ describe("news", () => {
     });
 
     expect(list.map((n) => n.key)).toEqual(["update", "mods-rac1", "mods-rac3", "crash-rac1"]);
-    expect(list[0]?.title).toBe("OpenRAC 0.10.0 is ready");
+    expect(list[0]?.title).toBe("DeadRAC 0.10.0 is ready");
     expect(list[1]).toMatchObject({
       title: "2 mod updates",
       text: "Ratchet & Clank",

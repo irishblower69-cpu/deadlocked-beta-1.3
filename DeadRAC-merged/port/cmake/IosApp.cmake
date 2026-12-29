@@ -10,7 +10,7 @@ set(OPENRAC_IOS_MOLTENVK_FRAMEWORK "" CACHE PATH "iOS MoltenVK.framework, not th
 set(OPENRAC_IOS_PYTHON_XCFRAMEWORK "" CACHE PATH "Python 3.14 iOS XCFramework for local disc preparation")
 set(OPENRAC_IOS_LAUNCHER_LIBRARY "" CACHE FILEPATH "iOS launcher Rust adapter, built for aarch64-apple-ios")
 
-option(OPENRAC_IOS_STORE_ARTWORK "Use original OpenRAC catalogue illustrations in Store bundles" OFF)
+option(OPENRAC_IOS_STORE_ARTWORK "Use original DeadRAC catalogue illustrations in Store bundles" OFF)
 
 function(deadrac_ios_app target)
   set(artwork_args)
@@ -52,7 +52,7 @@ function(deadrac_ios_app target)
     "${PROJECT_SOURCE_DIR}/../launcher/src-tauri/icons/icon.png" "${PROJECT_SOURCE_DIR}/../launcher/actions.json")
   set_target_properties(${target} PROPERTIES
     MACOSX_BUNDLE TRUE
-    OUTPUT_NAME OpenRAC
+    OUTPUT_NAME DeadRAC
     BUILD_WITH_INSTALL_RPATH TRUE
     INSTALL_RPATH "@executable_path/Frameworks"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${ios_version}"

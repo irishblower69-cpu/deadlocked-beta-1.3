@@ -53,7 +53,7 @@ describe("multiplayer server", () => {
   it("writes the address the game gets, and knows the official server", () => {
     expect(serverAddress(OFFICIAL_HOST, OFFICIAL_PORT)).toBe("hub.openrac.dev:7177");
     expect(serverAddress(" ::1 ", 7000)).toBe("[::1]:7000");
-    expect(isOfficial("Hub.OpenRAC.dev", 7177)).toBe(true);
+    expect(isOfficial("Hub.DeadRAC.dev", 7177)).toBe(true);
     expect(isOfficial("hub.openrac.dev", 7770)).toBe(false);
     expect(isOfficial("game.openrac.dev", 7770)).toBe(false);
     expect(isOfficial("localhost", 7177)).toBe(false);

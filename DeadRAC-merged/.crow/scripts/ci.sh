@@ -328,7 +328,7 @@ PY
 job_repo_tests() {
     need repository
     decomp_sources
-    say "OpenRAC tools"
+    say "DeadRAC tools"
     python3 -m unittest discover -b -s tools -v
     say "PAL and NTSC rendering host-hook parity"
     python3 -m unittest discover -b -s port/tools/hostgen -p test_host_hook_parity.py -v
@@ -719,7 +719,7 @@ job_sdk_build() {
     for mod in template examples/frame-counter examples/vendor-prompt; do
         src=$build/$(basename "$mod")
         cp -r "$sdk/$mod" "$src"
-        cmake -S "$src" -B "$src/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DOpenRACMod_DIR="$sdk/cmake" "${toolchain[@]}"
+        cmake -S "$src" -B "$src/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DDeadRACMod_DIR="$sdk/cmake" "${toolchain[@]}"
         cmake --build "$src/build"
         "$(python_tools)" "$sdk/tools/package_mod.py" -o "$build/dist" "$src"/build/package/*
     done
@@ -809,7 +809,7 @@ job_dev_release() {
     # The sdk-v tags fetched above: git alone has no sign-in to list them on the private repo.
     OPENRAC_SDK_OFFLINE=1 python3 sdk/tools/bump_api.py --check
     git checkout -q -B release/dev release/develop
-    git -c user.name="OpenRAC CI" -c user.email="ci@openrac.dev" \
+    git -c user.name="DeadRAC CI" -c user.email="ci@openrac.dev" \
         merge -q -s ours --no-edit -m "chore(release): develop for master" release/master
     python3 - "$count" > "$out/body.md" <<'PY'
 import re, subprocess, sys

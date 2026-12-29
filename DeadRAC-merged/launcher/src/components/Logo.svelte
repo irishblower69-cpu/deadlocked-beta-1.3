@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  // The OpenRAC logo (src/assets/deadrac-logo.svg), its paths as drawn, in the file's own units
+  // The DeadRAC logo (src/assets/deadrac-logo.svg), its paths as drawn, in the file's own units
   // (a tenth of a point, y up: the group's transform). The mark is the first letter: the lombax's
   // head and the bowl of the "O" it makes (`.first`, which a page may colour on its own); the name is
   // the rest (`.rest`), "pen" and "RAC".
@@ -34,7 +34,7 @@
   let {
     mark = false,
     height = 32,
-    label = "OpenRAC",
+    label = "DeadRAC",
     hat = false,
   }: { mark?: boolean; height?: number; label?: string; hat?: boolean } = $props();
   const view = $derived(mark ? VIEW.mark : VIEW.full);

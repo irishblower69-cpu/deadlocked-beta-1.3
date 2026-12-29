@@ -1,6 +1,6 @@
-//! The OpenRAC launcher's logic, without a window.
+//! The DeadRAC launcher's logic, without a window.
 //!
-//! Everything here reads the OpenRAC checkout the user points the launcher
+//! Everything here reads the DeadRAC checkout the user points the launcher
 //! at, or runs its tools; nothing is hard-coded about a game that its
 //! `games/<game>/game.json` already says. The desktop app (`src-tauri/`)
 //! exposes these functions as Tauri commands; this crate builds and tests on
@@ -13,7 +13,7 @@
 //! - [`status`]: what is in place for a version (disc, inputs, build output).
 //! - [`config`]: the launcher's own settings file.
 //! - [`detect`]: finding the checkout, Python and Docker.
-//! - [`editor_install`]: OpenRAC Editor, the level editor, downloaded from its releases.
+//! - [`editor_install`]: DeadRAC Editor, the level editor, downloaded from its releases.
 //! - [`desktop`]: the Linux desktop's menu entries and icons for the launcher and the games.
 //! - [`install`]: setting a game up from the player's disc, OpenGOAL's way.
 //! - [`installed_copy`]: a checkout playing the games the installed launcher carries, instead of building them.
@@ -34,7 +34,7 @@
 //! - [`index`]: the signed mod index (deadrac-mods), fetched, checked and cached; [`resolver`]: what
 //!   installing mods from it takes; [`index_apply`]: doing it; [`deeplink`]: `deadrac://` links;
 //!   [`mod_error`]: their errors, with the fix the page offers.
-//! - [`reset`]: starting the level editor over: what it removes, checked to stay in OpenRAC's folders.
+//! - [`reset`]: starting the level editor over: what it removes, checked to stay in DeadRAC's folders.
 //! - [`editor_state`]: where a player is with the level editor: outdated projects, edits not packed, the last update's notes.
 //! - [`library`]: all of the above, put together for the UI.
 //! - [`multiplayer`]: the player's name for online mods, and the variable the game gets it in.
@@ -120,7 +120,7 @@ pub mod window;
 
 use std::path::{Path, PathBuf};
 
-/// Whether `dir` looks like an OpenRAC checkout: it has `games/*/game.json`
+/// Whether `dir` looks like an DeadRAC checkout: it has `games/*/game.json`
 /// and `tools/deadrac.py`.
 pub fn is_deadrac_root(dir: &Path) -> bool {
     dir.join("tools").join("deadrac.py").is_file() && dir.join("games").is_dir()
@@ -218,7 +218,7 @@ mod program_tests {
 pub(crate) mod testing {
     use std::path::PathBuf;
 
-    /// The OpenRAC checkout this crate is part of (launcher/core/../..).
+    /// The DeadRAC checkout this crate is part of (launcher/core/../..).
     pub fn checkout() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
     }

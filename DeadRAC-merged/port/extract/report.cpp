@@ -50,9 +50,9 @@ std::string_view error_text(ErrorCode code) {
             return "the image has no boot executable (no SYSTEM.CNF, or the file it names is "
                    "missing)";
         case ErrorCode::UnknownVersion:
-            return "the image is not a version of this game that OpenRAC knows";
+            return "the image is not a version of this game that DeadRAC knows";
         case ErrorCode::UnknownBuild:
-            return "the boot executable is not the build OpenRAC knows for this serial (a "
+            return "the boot executable is not the build DeadRAC knows for this serial (a "
                    "different revision, or a damaged image)";
         case ErrorCode::WrongFileCount:
             return "the image does not hold the files this build should have";
@@ -156,7 +156,7 @@ void Reporter::disc(const DiscReport& d) {
     } else if (!d.version.empty()) {
         line(m_out, std::format("{}: {} ({}, {})", d.serial, d.title, d.region, d.version));
     } else {
-        line(m_out, std::format("{}: {}, a build OpenRAC does not know", d.serial, d.title));
+        line(m_out, std::format("{}: {}, a build DeadRAC does not know", d.serial, d.title));
     }
 }
 

@@ -63,7 +63,7 @@
       {#if problem}{problem}
       {:else if testing}Connecting…
       {:else if shown}{shown.text}
-      {:else if official}The official OpenRAC server for online play.
+      {:else if official}The official DeadRAC server for online play.
       {:else}Your own server. Everyone you play with uses the same one.{/if}
     </small>
   </span>

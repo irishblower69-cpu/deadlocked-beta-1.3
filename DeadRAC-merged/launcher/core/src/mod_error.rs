@@ -234,7 +234,7 @@ mod tests {
             "This mod is for another game.",
             "This mod has no Android version. It is made for: Linux, Windows.",
             "Mods that run code don't work on this system.",
-            "This mod needs a newer OpenRAC. Update the launcher (it needs mod interface 1.99, yours is 1.1).",
+            "This mod needs a newer DeadRAC. Update the launcher (it needs mod interface 1.99, yours is 1.1).",
             "No release yet: a native mod is installed built, from a release.",
             "Its release has m-v1.0.0-android-arm64.zip, which must be named m-1.0.0-android-arm64.zip: no \"v\" before the version.",
         ] {
@@ -247,7 +247,7 @@ mod tests {
     #[test]
     fn a_broken_mod_is_not_the_launchers_bug() {
         for text in [
-            "there is no openrac-mod.json at its top: it is not an OpenRAC mod",
+            "there is no openrac-mod.json at its top: it is not an DeadRAC mod",
             "/home/me/a.zip is not a .zip (invalid Zip archive)",
             "The release has no SHA256SUMS: a.zip cannot be checked, so it is not installed.",
             "Seeker Fix names a library it does not hold (lib/a.so)",

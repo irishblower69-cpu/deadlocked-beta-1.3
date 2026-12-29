@@ -190,11 +190,11 @@ pub unsafe extern "C" fn deadrac_ios_launcher_init(
 ) {
     let root = PathBuf::from(CStr::from_ptr(root).to_string_lossy().as_ref());
     let documents = PathBuf::from(CStr::from_ptr(documents).to_string_lossy().as_ref());
-    let home = documents.parent().unwrap_or(Path::new(".")).join("Library/Application Support/OpenRAC");
+    let home = documents.parent().unwrap_or(Path::new(".")).join("Library/Application Support/DeadRAC");
     let config_file = home.join("launcher.json");
     let mut config = config::load(&config_file);
     config.root = Some(root);
-    config.install_dir = Some(documents.join("OpenRAC"));
+    config.install_dir = Some(documents.join("DeadRAC"));
     config.setup_complete = true;
     config.developer = false;
     config.discord_rpc = false;

@@ -829,7 +829,7 @@ void mp_net_lobby_reply_locations(void) {
          * server is listed again. */
         if (!lobby.no_cities_told && !net_login.direct) {
             lobby.no_cities_told = 1;
-            rac3_mp_ui_notice("No OpenRAC game server is online right now. Try again later.");
+            rac3_mp_ui_notice("No DeadRAC game server is online right now. Try again later.");
         }
     } else {
         lobby.no_cities_told = 0;
@@ -1371,7 +1371,7 @@ void mp_net_lobby_request(int cls, int type, const uint8_t* req, size_t size) {
                  * gives for slot 0. */
                 if (from == &srv && from->stream != NULL) {
                     put32(reply + 0x18, 40);
-                    put_text(reply + M_BODY, "OpenRAC", 64);
+                    put_text(reply + M_BODY, "DeadRAC", 64);
                     put32(reply + 0x5C, M_SUCCESS);
                     put32(reply + 0x60, 1);
                     break;

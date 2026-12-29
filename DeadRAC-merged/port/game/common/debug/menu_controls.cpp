@@ -418,7 +418,7 @@ void status_panel(controls::Store& store) {
     if (store.file(scope()).read_only()) {
         line(
             std::format(
-                "{} was written by a newer OpenRAC: read, not changed.",
+                "{} was written by a newer DeadRAC: read, not changed.",
                 store.path(scope()).filename().string()
             ),
             ui().err

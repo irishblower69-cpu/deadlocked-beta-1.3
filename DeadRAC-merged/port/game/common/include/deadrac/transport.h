@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (c) 2026 the OpenRAC contributors
  *
- * The game thread's nonblocking TCP stream for an OpenRAC service. A stream owns its socket and
+ * The game thread's nonblocking TCP stream for an DeadRAC service. A stream owns its socket and
  * TLS state. No packet framing or login data belongs here. */
 #ifndef OPENRAC_TRANSPORT_H
 #define OPENRAC_TRANSPORT_H
@@ -30,11 +30,28 @@ deadrac_transport* deadrac_transport_connect(
     deadrac_ticket** ticket
 );
 
+/* Like connect, with DNS and TCP on a worker. Reads and writes return -1 while connecting,
+ * 0 on failure. Close cancels without waiting. The ticket stays on the caller's thread. */
+deadrac_transport* deadrac_transport_start(
+    const char* host,
+    const char* port,
+    int timeout_ms,
+    const char* plain_server,
+    deadrac_ticket** ticket
+);
+
 /* Require this SHA-256 SPKI fingerprint before any application data or new pin. */
 void deadrac_transport_expect_key(deadrac_transport* stream, const char* key);
 
+/* SHA-256 of the entire authenticated leaf certificate, or NULL on a plain link. */
+const char* deadrac_transport_certificate(const deadrac_transport* stream);
+
 /* The authenticated peer's TLS public key fingerprint, or NULL without TLS. */
 const char* deadrac_transport_peer_key(const deadrac_transport* stream);
+
+/* Writes the SHA-256 of `size` bytes at `data` as 64 lowercase hex digits and a zero. Returns 0 when
+ * it cannot be computed. */
+int deadrac_transport_hash(const void* data, size_t size, char out[65]);
 
 /* Erases a link's saved ticket and clears its slot. */
 void deadrac_transport_forget(deadrac_ticket** ticket);

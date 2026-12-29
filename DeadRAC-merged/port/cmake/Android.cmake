@@ -7,7 +7,7 @@
 #   deadrac_android_compat  what bionic lacks below the APIs the port's code assumes (android/compat)
 #   deadrac_gpu_driver      the player's own Vulkan driver package, loaded on Adreno through
 #                           libadrenotools (android/gpu_driver.cpp; platform/gpu_driver.h)
-#   deadrac-python          the Python the launcher runs OpenRAC's tools with, when
+#   deadrac-python          the Python the launcher runs DeadRAC's tools with, when
 #                           OPENRAC_ANDROID_PYTHON names an unpacked CPython Android release
 #
 # The games are shared libraries here, loaded by SDL's activity (cmake/Games.cmake), and SDL3 is
@@ -16,13 +16,13 @@
 include_guard(GLOBAL)
 
 if(NOT CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
-  message(FATAL_ERROR "OpenRAC's Android build is arm64-v8a only (game memory is a 4 GB reservation)")
+  message(FATAL_ERROR "DeadRAC's Android build is arm64-v8a only (game memory is a 4 GB reservation)")
 endif()
 
 # ---- calls inside a library ----
 # The game is a shared library here, not a program: a call from one of its functions to another, by
 # default, goes through the procedure linkage table, in case another library replaces the callee.
-# Nothing replaces OpenRAC's functions, and translated code makes many small calls: each binds to
+# Nothing replaces DeadRAC's functions, and translated code makes many small calls: each binds to
 # its own library's function, directly: -fno-semantic-interposition lets the compiler call and
 # inline it as in a program, and the game's library is linked with -Bsymbolic-functions
 # (cmake/Games.cmake) for the linker to bind what is left. The runtime's hot globals are hidden for

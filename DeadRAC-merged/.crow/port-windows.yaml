@@ -27,7 +27,7 @@ variables:
     description: Server for the sources, configure and hostgen tars (tools/tar_cache.py); empty for none
     default: http://GATEWAY:8780
 
-# Only OpenRAC: the job checks out the decomps itself, shallow and with LF endings.
+# Only DeadRAC: the job checks out the decomps itself, shallow and with LF endings.
 clone:
   - name: clone
     # Windows' own image: Crow does not add the Windows tag to an image pinned by digest.

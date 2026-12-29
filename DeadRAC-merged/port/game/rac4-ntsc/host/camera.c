@@ -6,6 +6,7 @@
 #include "deadrac/coop.h"
 #include "deadrac/game_host.h"
 #include "deadrac/guest.h"
+#include "deadrac/play_camera.h"
 
 #define REST_CAMERAS 0x0022E010u /* 0xB0 bytes a player: the camera at rest */
 #define CAMERA_BYTES 0xB0u
@@ -16,12 +17,25 @@
 #define DISTANCE_SET 0x3Cu     /* a target was set this frame */
 #define DISTANCE_TARGET 0x40u
 
+#define EYE 0x30u /* where the camera is, after its three axes */
 #define ORBIT_OFFSET 0xC0u /* from the point the camera turns about to its eye, in its own axes */
 
 /* Places the camera that turns with the right stick, on foot, in vehicles and at turrets: its eye goes
  * back by an offset, which the game shortens at walls and eases out again. The offset is longer or
  * shorter for this one call, so nothing else of the game sees another one. */
 float func_L00_005C2EA0__game(int camera, int eye, int pivot);
+
+/* Keeps where the camera was put, to tell its picture from a scene's (deadrac/play_camera.h). The eye the
+ * function is given is a vector in a register, no address, and the camera does not end up there. */
+static float placed(int camera, float result) {
+    float* kept = deadrac_play_eye[deadrac_play_eye_count++ % OPENRAC_PLAY_EYES];
+
+    for (uint32_t i = 0; i < 3u; ++i) {
+        kept[i] = GREF(float, (gaddr)camera + EYE + i * 4u);
+    }
+    return result;
+}
+
 float func_L00_005C2EA0(int camera, int eye, int pivot) {
     const float times = deadrac_coop_on() ? 1.0f : deadrac_game_camera_times;
     const gaddr offset = (gaddr)camera + ORBIT_OFFSET;
@@ -29,7 +43,7 @@ float func_L00_005C2EA0(int camera, int eye, int pivot) {
     float result;
 
     if (times == 1.0f) {
-        return func_L00_005C2EA0__game(camera, eye, pivot);
+        return placed(camera, func_L00_005C2EA0__game(camera, eye, pivot));
     }
     for (uint32_t i = 0; i < 3u; ++i) {
         own[i] = GREF(float, offset + i * 4u);
@@ -39,7 +53,7 @@ float func_L00_005C2EA0(int camera, int eye, int pivot) {
     for (uint32_t i = 0; i < 3u; ++i) {
         GREF(float, offset + i * 4u) = own[i];
     }
-    return result;
+    return placed(camera, result);
 }
 
 /* The follow camera's springs, once a frame for each player: the arm's length eases to this frame's

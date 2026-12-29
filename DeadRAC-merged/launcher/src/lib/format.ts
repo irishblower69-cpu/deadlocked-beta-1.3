@@ -1,4 +1,4 @@
-// Numbers as the OpenRAC website writes them (deadrac-site
+// Numbers as the DeadRAC website writes them (deadrac-site
 // src/components/Progress.tsx): two decimals with a decimal comma, like
 // decomp.dev's figures, and byte counts grouped with thin spaces so the
 // groups cannot be mistaken for that comma.

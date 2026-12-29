@@ -14,7 +14,7 @@ url: string,
  */
 label: string, 
 /**
- * "github", "forge" (OpenRAC's Forgejo) or "git".
+ * "github", "forge" (DeadRAC's Forgejo) or "git".
  */
 host: "github" | "forge" | "git", 
 /**

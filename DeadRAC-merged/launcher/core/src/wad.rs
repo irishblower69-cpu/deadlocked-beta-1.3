@@ -3,7 +3,7 @@
 //! level's core and gameplay files are WAD streams, packed again here.
 //!
 //! [`decode`] reads a stream as `extractor/formats.py` `wad` does; [`compress`] writes one byte
-//! for byte as OpenRAC Editor's `wadpack.py` does, so the file a map makes is the file its maker
+//! for byte as DeadRAC Editor's `wadpack.py` does, so the file a map makes is the file its maker
 //! made (the map holds its SHA-256).
 
 /// A stream's header: "WAD", then the stream's size at +3.
@@ -342,7 +342,7 @@ mod tests {
 
     #[test]
     fn the_stream_is_the_editors_byte_for_byte() {
-        // wadpack.compress(sample()) in OpenRAC Editor (deadrac/tools/wadpack.py): its SHA-256.
+        // wadpack.compress(sample()) in DeadRAC Editor (deadrac/tools/wadpack.py): its SHA-256.
         use sha2::{Digest, Sha256};
         let packed = compress(&sample(), None).unwrap();
         let digest: String = Sha256::digest(&packed).iter().map(|b| format!("{b:02x}")).collect();

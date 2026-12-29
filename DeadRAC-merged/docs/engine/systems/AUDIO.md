@@ -5,7 +5,7 @@ frame (distance, pan, Doppler, occlusion), batched commands to 989snd on the
 IOP, a music state machine of start and loop streams with stingers, sound
 instances in the level, and reverb zones. ReRAC's reading of the NTSC-U code
 (`SCUS_971.99`, mostly the level 01 program); the data formats are in
-[SOUND_BANKS.md](../formats/SOUND_BANKS.md). For OpenRAC's port the RPC layer
+[SOUND_BANKS.md](../formats/SOUND_BANKS.md). For DeadRAC's port the RPC layer
 is not needed: what matters is what the game asks 989snd to do
 ([docs/port/DESIGN.md](../../port/DESIGN.md) replaces 989snd at its API).
 

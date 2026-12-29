@@ -247,7 +247,7 @@ void emit(Level level, std::string_view message) {
                          : level == Level::Info ? ANDROID_LOG_INFO
                                                 : ANDROID_LOG_DEBUG;
     __android_log_print(
-        priority, "OpenRAC", "%.*s", static_cast<int>(message.size()), message.data()
+        priority, "DeadRAC", "%.*s", static_cast<int>(message.size()), message.data()
     );
 #endif
     // The line kept in memory and written to the file has the home folder as ~.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The intro a play the launcher started opens with: OpenRAC's logo on black, faded in and out
+// The intro a play the launcher started opens with: DeadRAC's logo on black, faded in and out
 // while the launcher hides behind the game's window (docs/port/LAUNCHER_SESSION.md). This file is
 // the picture and the timing; frontend::play_intro shows it.
 #pragma once

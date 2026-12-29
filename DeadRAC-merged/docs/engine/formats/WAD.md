@@ -6,7 +6,7 @@ global textures). "WAD" is the three-byte magic of a compressed stream, not
 an archive.
 
 **Games.** RAC1, measured: ReRAC decodes every one of the 4,674 streams on
-the NTSC-U disc, and OpenRAC's extractor every stream it reads on PAL, where
+the NTSC-U disc, and DeadRAC's extractor every stream it reads on PAL, where
 the game's decoder is `func_0020C468` (NTSC-U 0x20B618)
 ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#wad-compression)). The
 sequels use the same magic: RAC2's prerelease level data holds `"WAD"`

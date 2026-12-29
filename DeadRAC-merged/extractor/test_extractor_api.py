@@ -1,4 +1,4 @@
-"""extractor_api.json: what OpenRAC Editor's tools may import from this folder. Every module it
+"""extractor_api.json: what DeadRAC Editor's tools may import from this folder. Every module it
 lists is here, and no module here imports one that is not (the level editor's modules left with
 the editor: a leftover import would only fail on a player's computer)."""
 

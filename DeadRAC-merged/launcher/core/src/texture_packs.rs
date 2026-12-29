@@ -938,7 +938,7 @@ pub fn export(
         game: Some(id.clone()),
         name: None,
         textures,
-        made_with: Some(format!("OpenRAC launcher {launcher_version}")),
+        made_with: Some(format!("DeadRAC launcher {launcher_version}")),
     };
     let write = || -> Result<(), String> {
         let file = std::fs::File::create(out).map_err(|e| format!("{}: {e}", out.display()))?;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The decomps under games/ and OpenRAC's patches to them (docs/SOURCES.md).
+The decomps under games/ and DeadRAC's patches to them (docs/SOURCES.md).
 
 Each decomp is a git submodule, pinned to the commit its game.json records:
 
@@ -8,11 +8,11 @@ Each decomp is a git submodule, pinned to the commit its game.json records:
                                   (game.json "decomp"; each version built from it says "shared": "decomp")
   games/rac1/ntsc-decomp/         a third-party decomp of one version (that version's "dir" and "source")
 
-Nothing is committed inside a decomp. OpenRAC's changes to it sit beside it, in <folder>-patches/
+Nothing is committed inside a decomp. DeadRAC's changes to it sit beside it, in <folder>-patches/
 (games/<game>/decomp-patches/, games/rac1/ntsc-decomp-patches/):
 
   NNNN-<what>.patch      one change each, its reason in its message (git format-patch), applied in order
-  files/<path>           OpenRAC's own files, copied to <path> in the decomp
+  files/<path>           DeadRAC's own files, copied to <path> in the decomp
   README.md              what the folder holds; its list of patches is written by `save`
 
 A decomp is named by its folder under games/ (rac1/decomp, rac1/ntsc-decomp) or by any version
@@ -98,7 +98,7 @@ class Tree:
             path.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
 
     def pinned(self) -> str | None:
-        """The commit OpenRAC's index pins the submodule to (None if it is not a submodule)."""
+        """The commit DeadRAC's index pins the submodule to (None if it is not a submodule)."""
         parts = proc.git(self.root, "ls-files", "-s", "--", self.rel, check=False).split()
         return parts[1] if parts and parts[0] == "160000" else None
 
@@ -230,7 +230,7 @@ def write_readme(tree: Tree) -> None:
     block.append(END)
     readme = tree.patches / "README.md"
     text = readme.read_text(encoding="utf-8") if readme.exists() else (
-        f"# OpenRAC's changes to {tree.source['name']}\n\n"
+        f"# DeadRAC's changes to {tree.source['name']}\n\n"
         f"Applied to [{tree.source['name']}]({tree.source['repo']}) (`{tree.rel}`) by "
         f"`python3 tools/sources.py apply`; how to change them: [docs/SOURCES.md]"
         f"({os.path.relpath(tree.root / 'docs/SOURCES.md', tree.patches).replace(os.sep, '/')}).\n\n"

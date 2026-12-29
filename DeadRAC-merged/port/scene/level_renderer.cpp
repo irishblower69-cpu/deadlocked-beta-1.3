@@ -3897,8 +3897,9 @@ void LevelScene::begin_visible_layer(VisibleLayer& drawn) const {
     }
 
     // The ties drop the triangles TieProc's clipping program could not project (mesh.vert
-    // tie_vertex_off_band); a driver without clip planes draws them whole.
-    drawn.tie_band = layer == Layer::Ties
+    // tie_vertex_off_band); a driver without clip planes draws them whole, and so does a camera that
+    // follows the hero (FrameInput::whole_scenery).
+    drawn.tie_band = layer == Layer::Ties && !input.whole_scenery
                      && (!gl::is_es() || gl::has_extension("GL_EXT_clip_cull_distance"));
 
     if (drawn.tie_band) {

@@ -28,7 +28,7 @@ use crate::resolver::{InstallPlan, PlannedMod};
 pub struct Options<'a> {
     /// The disc's serial (`SCES-50916`): whose saves to back up. None: no backup.
     pub serial: Option<&'a str>,
-    /// OpenRAC's data folder (`saves::data_home()`), where memory cards and backups are.
+    /// DeadRAC's data folder (`saves::data_home()`), where memory cards and backups are.
     pub data_home: &'a Path,
     /// Mods to turn off first: the ones a conflict's "Replace" chose.
     pub turn_off: &'a [String],

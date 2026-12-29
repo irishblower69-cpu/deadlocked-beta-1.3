@@ -50,7 +50,7 @@ uint32_t buttons() {
 }
 }  // namespace
 
-@interface OpenRACControllerNavigation () {
+@interface DeadRACControllerNavigation () {
     deadrac::ios::ControllerInput input;
 }
 
@@ -59,7 +59,7 @@ uint32_t buttons() {
 @property(nonatomic, strong) NSTimer* timer;
 @end
 
-@implementation OpenRACControllerNavigation
+@implementation DeadRACControllerNavigation
 
 - (instancetype)initWithWebView:(WKWebView*)web owner:(UIViewController*)owner {
     self = [super init];
@@ -102,7 +102,7 @@ uint32_t buttons() {
 
 - (void)start {
     [self stop];
-    __weak OpenRACControllerNavigation* weakSelf = self;
+    __weak DeadRACControllerNavigation* weakSelf = self;
     self.timer = [NSTimer timerWithTimeInterval:1.0 / 60.0
                                         repeats:YES
                                           block:^(NSTimer*) {

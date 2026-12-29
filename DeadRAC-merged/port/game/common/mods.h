@@ -303,7 +303,7 @@ HotkeySavestateResult take_hotkey_savestate_result();
 // next tick boundary like F8's; its result is told through take_hotkey_savestate_result too.
 void request_mark_savestate(const std::string& file);
 
-// The mods' tabs in OpenRAC's menu (developer_menu).
+// The mods' tabs in DeadRAC's menu (developer_menu).
 const std::vector<DeveloperMenu>& developer_menus();
 // Queues `action` of `mod`'s tab for the mod to take, as the menu does on a press.
 void queue_developer_menu_action(deadrac_mod* mod, std::uint32_t action);

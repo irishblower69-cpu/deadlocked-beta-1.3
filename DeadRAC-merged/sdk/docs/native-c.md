@@ -2,7 +2,7 @@
 
 A native mod is a shared library (`.dylib`, `.so`, `.dll`) that the game opens
 at start. It talks to the game only through one table of functions, so it is
-built against the SDK's headers alone and links against nothing of OpenRAC's.
+built against the SDK's headers alone and links against nothing of DeadRAC's.
 The C++ layer ([native-cpp.md](native-cpp.md)) is the same thing with less
 code; this page is what is underneath.
 
@@ -43,7 +43,7 @@ static void my_velocity(float angle) {
 
 /* in deadrac_mod_load: */
 if (OPENRAC_RAC1_HOOK(api, mod, Hero_SetPlanarVelocity, my_velocity, &s_original) != OPENRAC_HOOK_OK) {
-    api->fail(mod, "no Hero_SetPlanarVelocity in this OpenRAC");
+    api->fail(mod, "no Hero_SetPlanarVelocity in this DeadRAC");
     return 1;
 }
 ```
@@ -142,7 +142,7 @@ The SDK's CMake package builds the library with only the entry points visible
 and no undefined symbols:
 
 ```cmake
-find_package(OpenRACMod 1.1 REQUIRED)
+find_package(DeadRACMod 1.1 REQUIRED)
 deadrac_add_mod(my_mod MANIFEST openrac-mod.json SOURCES src/mod.c)
 ```
 
@@ -153,7 +153,7 @@ a newer one). To use another SDK,
 point CMake at it:
 
 ```sh
-cmake -S . -B build -G Ninja -DOPENRAC_SDK=<SDK>   # or -DOpenRACMod_DIR=<SDK>/cmake
+cmake -S . -B build -G Ninja -DOPENRAC_SDK=<SDK>   # or -DDeadRACMod_DIR=<SDK>/cmake
 cmake --build build
 ```
 

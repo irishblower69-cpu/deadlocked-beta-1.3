@@ -47,7 +47,7 @@ pub struct VersionView {
     pub version: Version,
     pub status: VersionStatus,
     pub actions: Vec<ActionView>,
-    /// The game is built, but from an older OpenRAC than the checkout holds now (an update): it is
+    /// The game is built, but from an older DeadRAC than the checkout holds now (an update): it is
     /// built again from scratch before it is played (port_build.rs).
     pub port_outdated: bool,
     /// Set when the game is outdated and only a build from scratch is safe, with why (a sentence
@@ -257,7 +257,7 @@ mod tests {
 
     /// The Mods page offers "Make your own" for a version whose levels are read for packs
     /// (Mods.svelte, editable): its models and textures export, and adding a pack, on this
-    /// platform. The level editor's own steps come with OpenRAC Editor (editor_install.rs).
+    /// platform. The level editor's own steps come with DeadRAC Editor (editor_install.rs).
     fn assert_the_editor_is_offered(library: &Library, editable: &[String]) {
         for key in editable {
             let version = library.games.iter().flat_map(|g| &g.versions).find(|v| &v.version.key == key);
@@ -277,7 +277,7 @@ mod tests {
         let err = direct_play(&config, "rac1/pal").unwrap_err();
         assert!(err.starts_with("Play:"), "{err}");
         assert!(direct_play(&config, "nope/pal").unwrap_err().contains("no Play"));
-        assert!(direct_play(&Config::default(), "rac1/pal").is_err(), "no OpenRAC folder");
+        assert!(direct_play(&Config::default(), "rac1/pal").is_err(), "no DeadRAC folder");
     }
 
     #[test]
@@ -478,7 +478,7 @@ mod tests {
         dir
     }
 
-    /// OpenRAC Editor brings the level editor's actions (editor_install.rs): none without it,
+    /// DeadRAC Editor brings the level editor's actions (editor_install.rs): none without it,
     /// and once it is downloaded its preview opens the level asked for, in the checkout's assets/.
     #[test]
     fn previews_a_level_once_the_editor_and_the_project_exist() {
@@ -527,7 +527,7 @@ mod tests {
             assert!(plan.detached);
             // Compared as paths: on Windows the placeholders add '/' after the root's backslashes.
             assert_eq!(std::path::Path::new(&plan.args[1]), project);
-            assert!(plan.env.iter().any(|(k, _)| k == "OPENRAC_ROOT"), "the editor's tools find OpenRAC by it");
+            assert!(plan.env.iter().any(|(k, _)| k == "OPENRAC_ROOT"), "the editor's tools find DeadRAC by it");
 
             // An editor written for another extractor is not run.
             std::fs::write(dir.path().join("extractor/extractor_api.json"), r#"{"version": 2}"#).unwrap();

@@ -255,7 +255,7 @@ pub fn checked(path: &Path, roots: &[&Path]) -> Result<Option<PathBuf>, String> 
         Err(e) => return Err(format!("{}: {e}", path.display())),
     };
     if meta.file_type().is_symlink() {
-        return Err(format!("{} is a link, not a folder of OpenRAC's: left alone", path.display()));
+        return Err(format!("{} is a link, not a folder of DeadRAC's: left alone", path.display()));
     }
     if !meta.is_dir() {
         return Err(format!("{} is not a folder: left alone", path.display()));
@@ -267,7 +267,7 @@ pub fn checked(path: &Path, roots: &[&Path]) -> Result<Option<PathBuf>, String> 
         let real = std::fs::canonicalize(path).ok()?;
         (real != real_root && real.starts_with(&real_root)).then_some(real)
     });
-    under.map(Some).ok_or_else(|| format!("{} is outside OpenRAC's folders: left alone", path.display()))
+    under.map(Some).ok_or_else(|| format!("{} is outside DeadRAC's folders: left alone", path.display()))
 }
 
 /// The size of the folder `dir` and how many files it holds, without following a link.
@@ -358,7 +358,7 @@ mod tests {
     impl World {
         fn new() -> World {
             let tmp = tempfile::tempdir().unwrap();
-            let root = tmp.path().join("OpenRAC");
+            let root = tmp.path().join("DeadRAC");
             let install = tmp.path().join("install");
             let data = crate::install::data_dir(&install, "rac1");
             for (rel, n) in [

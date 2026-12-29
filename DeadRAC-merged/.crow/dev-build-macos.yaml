@@ -33,7 +33,7 @@ variables:
     description: ccache server; GATEWAY is the machine that runs the VM (empty for none)
     default: http://GATEWAY:8780/cc
 
-# The clone takes only OpenRAC, without Git LFS (unused here; agents may lack it). The decomps
+# The clone takes only DeadRAC, without Git LFS (unused here; agents may lack it). The decomps
 # come in the sources command, shallow and with LF endings.
 clone:
   - name: clone
@@ -85,7 +85,7 @@ steps:
     commands:
       - bash .crow/scripts/dev-build.sh installer macos
 
-  # The compiler warnings the build saw in OpenRAC's own files (tools/ci_warnings.py). A warning
+  # The compiler warnings the build saw in DeadRAC's own files (tools/ci_warnings.py). A warning
   # turns this step red but never stops the upload.
   - name: warnings
     image: bash

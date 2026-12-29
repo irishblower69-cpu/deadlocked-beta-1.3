@@ -20,7 +20,7 @@ namespace deadrac::program {
 
 namespace {
 
-// `name` in the folder the player's own files go: OpenRAC's data folder, or on Android the app's
+// `name` in the folder the player's own files go: DeadRAC's data folder, or on Android the app's
 // own files (HOME, which the launcher sets; FilesProvider.kt shows its folders by name).
 std::filesystem::path own_folder(const char* name) {
 #if defined(__ANDROID__)

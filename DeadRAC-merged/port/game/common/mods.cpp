@@ -2457,8 +2457,8 @@ std::vector<Candidate> enabled_candidates(
 
         // An older copy of a mod the port now carries (the keyboard-mouse mod): not loaded.
         if (std::find(built_in.begin(), built_in.end(), e.id) != built_in.end()) {
-            log::info("mod {} not loaded: it is built into OpenRAC now", e.id);
-            outcomes.push_back({e.id, "", "refused", "it is built into OpenRAC now", {}});
+            log::info("mod {} not loaded: it is built into DeadRAC now", e.id);
+            outcomes.push_back({e.id, "", "refused", "it is built into DeadRAC now", {}});
             continue;
         }
 

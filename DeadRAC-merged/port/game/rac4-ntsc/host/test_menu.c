@@ -808,11 +808,24 @@ static int bot_covered(int target) {
 
 float func_L00_005E8490__game(int a0, int a1, int a2, int a3, int a4, float a5);
 int func_L00_005E8398__game(int a0, int a1);
+/* host/mp_hits.c: whether a hit is still the game's to queue; always, but for an online match. */
+int rac4_mp_hit_queue(gaddr moby, gaddr record);
+int rac4_mp_hit_add(gaddr moby, gaddr source, int flags, float strength);
 
 float func_L00_005E8490(int a0, int a1, int a2, int a3, int a4, float a5) {
     if (bot_covered(deadrac_guest_quad_pending ? (int)deadrac_guest_quad_args[0] : a0)) {
         deadrac_guest_quad_pending = 0;
         deadrac_guest_hi_pending = 0;
+        deadrac_guest_quad_result[0] = deadrac_guest_quad_result[1] = 0;
+        return 0.0f;
+    }
+    const int whole = deadrac_guest_quad_pending;
+    if (!rac4_mp_hit_add(
+            (gaddr)(whole ? (uint32_t)deadrac_guest_quad_args[0] : (uint32_t)a0),
+            (gaddr)(whole ? (uint32_t)deadrac_guest_quad_args[1] : (uint32_t)a1),
+            whole ? (int)deadrac_guest_quad_args[2] : a2,
+            a5
+        )) {
         deadrac_guest_quad_result[0] = deadrac_guest_quad_result[1] = 0;
         return 0.0f;
     }
@@ -823,6 +836,9 @@ int func_L00_005E8398(int a0, int a1) {
     if (bot_covered(a0)) {
         deadrac_guest_quad_pending = 0;
         deadrac_guest_hi_pending = 0;
+        return 0;
+    }
+    if (!rac4_mp_hit_queue((gaddr)(uint32_t)a0, (gaddr)(uint32_t)a1)) {
         return 0;
     }
     return func_L00_005E8398__game(a0, a1);

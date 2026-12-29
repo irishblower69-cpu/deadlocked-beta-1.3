@@ -929,7 +929,7 @@ int main(int argc, char** argv) {
     host::Window window;
 
     // The window could not be opened; the window reports why.
-    if (!headless && !window.open("OpenRAC software GS", 960, 720)) {
+    if (!headless && !window.open("DeadRAC software GS", 960, 720)) {
         return 1;
     }
 #endif

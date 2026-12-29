@@ -1,7 +1,7 @@
 # The game's MCP server
 
-`tools/game_mcp.py` lets an AI assistant play and look at a level in OpenRAC's port, through the
-[Model Context Protocol](https://modelcontextprotocol.io) over stdio. OpenRAC Editor's own MCP
+`tools/game_mcp.py` lets an AI assistant play and look at a level in DeadRAC's port, through the
+[Model Context Protocol](https://modelcontextprotocol.io) over stdio. DeadRAC Editor's own MCP
 server edits a level (its `docs/MCP.md`); this one shows the result in the game: start the port
 on the level with the editor's packed levels, step it a tick at a time with the pad held, take
 pictures, list the mobys, put the hero somewhere, start a cutscene, move the camera.

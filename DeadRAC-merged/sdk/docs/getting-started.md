@@ -4,12 +4,12 @@ From nothing to a mod a player installs by pasting a link. Pick a track.
 
 ## Script mod (no compiler)
 
-1. **Get the SDK.** The SDK is the `sdk/` folder of OpenRAC, in git. Take
+1. **Get the SDK.** The SDK is the `sdk/` folder of DeadRAC, in git. Take
    only that folder:
 
    ```sh
    git clone --depth 1 --filter=blob:none --sparse https://git.openrac.dev/OpenRAC/OpenRAC.git
-   git -C OpenRAC sparse-checkout set sdk
+   git -C DeadRAC sparse-checkout set sdk
    ```
 
    Script mods need SDK 1.1 or later.

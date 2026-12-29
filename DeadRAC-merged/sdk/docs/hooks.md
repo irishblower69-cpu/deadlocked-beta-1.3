@@ -1,7 +1,7 @@
 # Hooks
 
 A mod changes what the game does at **hook points**: functions of the game that
-OpenRAC lets mods take over. With no mod on a hook point, the game's own code
+DeadRAC lets mods take over. With no mod on a hook point, the game's own code
 runs, exactly as on the console.
 
 ## Four ways to use a hook point
@@ -56,7 +56,7 @@ game calls there: calling it runs the chain from the mod loaded last down to the
 game's own code, as when the game calls it. It takes an id or an alias and the
 same signature as `hook`, so it is the same on every disc, where `function()`
 needs the disc's own name of the function. It is null for a hook point this
-OpenRAC lacks or another signature.
+DeadRAC lacks or another signature.
 
 ```cpp
 // C++: typed by the hook point, asked by its id.
@@ -75,7 +75,7 @@ own call apart (a flag set around it) when the replacement must not act on it.
 ## Stable ids
 
 Every hook point has a permanent **id** of the form
-`<game>.<area>.<name>`. Ids never change, even when OpenRAC renames the game
+`<game>.<area>.<name>`. Ids never change, even when DeadRAC renames the game
 function behind them (the decompilation renames functions as it learns what
 they do, and the port's code is moving to C++). Write ids in new mods.
 
@@ -93,7 +93,7 @@ decompilation) stay as **aliases**: a mod written with one keeps loading.
 | `rac1.player.update` | `Hero_Update` | the hero's whole update, once a tick (interface 1.12) |
 
 The [reference](reference/hooks-rac1.md) lists every hook point with its
-signature and parameters, generated from OpenRAC's table.
+signature and parameters, generated from DeadRAC's table.
 
 Ratchet & Clank: Going Commando has hook points of its own, `rac2.<area>.<name>`
 on its three discs (NTSC-U v1.01 `ntsc`, PAL `pal` and NTSC-U v2.00 `ntsc2`),
@@ -115,7 +115,7 @@ job it has the same `<area>.<name>` (`rac3.item.give`).
 The behaviour catalogue lists the game's moby classes (crates, enemies, ...),
 their update functions and their per-class variables (pvars). A class's update
 is a hook point with the id `rac1.moby.<class>.update` (alias
-`Moby_<Class>_Update`), once OpenRAC has made it one. Several classes may share
+`Moby_<Class>_Update`), once DeadRAC has made it one. Several classes may share
 one update function: check the moby's class in your hook. This part names the
 game's internals and is **experimental**: names, fields and signatures may
 change as the decompilation goes on.
@@ -163,7 +163,7 @@ preview); it changes all those mobys for every player running the mod, so a slot
 
 ## What a hook cannot do
 
-- Hook a function OpenRAC has not made a hook point. Ask for one in an
+- Hook a function DeadRAC has not made a hook point. Ask for one in an
   [issue](https://github.com/OpenRAC/OpenRAC/issues): adding a hook point
   changes nothing for players without mods.
 - Take a hook point after load, or let go of one.

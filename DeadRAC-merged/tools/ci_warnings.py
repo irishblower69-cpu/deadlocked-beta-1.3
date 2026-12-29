@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
-"""List the compiler warnings a CI build log has in OpenRAC's own files (.crow/scripts).
+"""List the compiler warnings a CI build log has in DeadRAC's own files (.crow/scripts).
 
   ci_warnings.py LOG...           print them, grouped by file; exit 0
   ci_warnings.py --fail LOG...    the same, but exit 1 when there is one
@@ -83,7 +83,7 @@ def own_path(path, root, tracked):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--fail", action="store_true", help="exit 1 when OpenRAC's files have a warning")
+    parser.add_argument("--fail", action="store_true", help="exit 1 when DeadRAC's files have a warning")
     parser.add_argument("logs", nargs="*", type=Path)
     args = parser.parse_args()
     root = Path.cwd()
@@ -100,12 +100,12 @@ def main():
                     own[name].add((line, text))
     count = sum(len(found) for found in own.values())
     if count:
-        print(f"{count} compiler warnings in OpenRAC's own files:")
+        print(f"{count} compiler warnings in DeadRAC's own files:")
         for name in sorted(own):
             for line, text in sorted(own[name]):
                 print(f"  {name}:{line}: {text}")
     else:
-        print("No compiler warnings in OpenRAC's own files.")
+        print("No compiler warnings in DeadRAC's own files.")
     if other:
         print(f"({len(other)} more in dependencies and generated files, not counted)")
     return 1 if args.fail and count else 0

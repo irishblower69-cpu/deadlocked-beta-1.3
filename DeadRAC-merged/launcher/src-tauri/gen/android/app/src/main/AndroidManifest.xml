@@ -99,7 +99,7 @@
             android:name=".UpdateReceiver"
             android:exported="false" />
 
-        <!-- OpenRAC's files in the system's Files app (FilesProvider.kt). -->
+        <!-- DeadRAC's files in the system's Files app (FilesProvider.kt). -->
         <provider
             android:name=".FilesProvider"
             android:authorities="${applicationId}.files"

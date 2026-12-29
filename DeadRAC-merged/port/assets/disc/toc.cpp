@@ -86,7 +86,7 @@ constexpr DiscLayout kRac1 = {
     19,
     kRac1LevelHeaderSize,
     kRac1GlobalFields,
-    "NTSC-U: ReRAC's docs/formats/disc_layout.md; PAL: OpenRAC's extractor/disc.py",
+    "NTSC-U: ReRAC's docs/formats/disc_layout.md; PAL: DeadRAC's extractor/disc.py",
 };
 
 // No table of contents is read for these yet. games/rac4/decomp/docs/RESEARCH.md

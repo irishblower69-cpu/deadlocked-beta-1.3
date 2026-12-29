@@ -2,7 +2,7 @@
  * Copyright (c) 2026 the OpenRAC contributors
  *
  * Imported moby classes on Up Your Arsenal's multiplayer maps: a class of another map placed on
- * this one by OpenRAC Editor (deadrac/tools/foreign_maps.py). Its data comes from its own map's
+ * this one by DeadRAC Editor (deadrac/tools/foreign_maps.py). Its data comes from its own map's
  * core; its update is its own map's code, so it runs in that map's program, swapped in over this
  * one's for the call (deadrac_guest_foreign_enter, deadrac/foreign.h), as rac1's do
  * (game/rac1/host/foreign_class.c).

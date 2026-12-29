@@ -4,14 +4,14 @@ How a RAC1 level stores its textures: 8-bit indexed pixels in the core data,
 palettes and small images in a GS memory image (`gs_ram`), and tables in the
 core index that tie them together. Also the standalone PIF images of the
 global data. The layouts are ReRAC's, written from Wrench and checked by
-ReRAC on all 9,104 level textures of the NTSC-U disc; OpenRAC's extractor
+ReRAC on all 9,104 level textures of the NTSC-U disc; DeadRAC's extractor
 reads the same layout on PAL, where the game's upload is `func_00203958`
 (NTSC-U 0x203120) ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#textures)).
 
 **Games.** RAC1, measured. Wrench's code paths say the sequels differ
 (**reference**): RAC2, RAC3 and Deadlocked keep some moby textures resident
 in GS memory (a "stash" appended to the GS RAM table), and Deadlocked's
-pixels are swizzled. Neither is measured in OpenRAC.
+pixels are swizzled. Neither is measured in DeadRAC.
 
 ## 1. Where things are
 
@@ -58,7 +58,7 @@ shrub (+0x48).
   `a < 0x80 ? a × 2 : 255`. Whether RAC1 uses alpha above 0x80 (the later
   games use it for bloom and reflectivity, per Wrench) is unknown.
 - The GS RAM table (core index +0x00) lists palettes (format 0x00 RGBA32;
-  0x01 RGBA16 is declared but never seen) and 8-bit images (0x13). OpenRAC's
+  0x01 RGBA16 is declared but never seen) and 8-bit images (0x13). DeadRAC's
   extractor requires every palette to be a format-0 entry; it holds on all
   19 PAL levels.
 
@@ -137,7 +137,7 @@ CLAMP_1 = 0) and bilinear filtering.
 - RAC1: the `type` values; the retail mip layout and the TEX1 words that
   select mip levels; whether `gs_ram` entries carry real GS addresses; RGBA16
   palettes; the effect slots' roles.
-- RAC2–RAC4: not measured in OpenRAC.
+- RAC2–RAC4: not measured in DeadRAC.
 
 Sources: ReRAC (https://github.com/re-rac/rerac, ISC, Copyright (c) 2026
 ReRAC contributors), `docs/formats/textures_rac1.md` and

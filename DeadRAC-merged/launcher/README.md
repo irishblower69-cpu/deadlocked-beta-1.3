@@ -1,12 +1,12 @@
-# OpenRAC Launcher
+# DeadRAC Launcher
 
 [![checks](https://ci.openrac.dev/api/v1/badges/1/status.svg?branch=develop)](https://ci.openrac.dev/repos/1)
 [![openrac.dev](https://img.shields.io/badge/community-openrac.dev-e8a317)](https://openrac.dev/)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/Sfd2B54PDG)
 
-The launcher for OpenRAC's Ratchet & Clank games. It sets a game up from your
-own disc, plays its native PC port, and opens its levels in OpenRAC Editor for
-editing. It is OpenRAC's version of
+The launcher for DeadRAC's Ratchet & Clank games. It sets a game up from your
+own disc, plays its native PC port, and opens its levels in DeadRAC Editor for
+editing. It is DeadRAC's version of
 [OpenGOAL's launcher](https://github.com/open-goal/launcher) for Jak and
 Daxter. Nothing here emulates the console.
 
@@ -25,7 +25,7 @@ An installed launcher needs only your disc image. Its installer carries the
 game built for your system, the set-up and level tools, and a Python to run
 them ([tools/bundle_standalone.py](../tools/bundle_standalone.py), put
 together by the [dev build](../.crow/scripts/dev-build.sh)). The
-launcher uses this copy when it finds no OpenRAC checkout; a contributor's
+launcher uses this copy when it finds no DeadRAC checkout; a contributor's
 checkout comes first. With the copy there is nothing to build: pick the
 disc, prepare the levels, Play.
 
@@ -48,7 +48,7 @@ after [openrac.dev](https://openrac.dev).
 | Know where the native port stands                              | [docs/port](../docs/port/README.md)          |
 | Build, package and publish a new launcher release              | [docs/RELEASING.md](docs/RELEASING.md)       |
 
-OpenRAC's own rules apply here too ([CONTRIBUTING.md](../CONTRIBUTING.md),
+DeadRAC's own rules apply here too ([CONTRIBUTING.md](../CONTRIBUTING.md),
 [SOURCING.md](../docs/policy/SOURCING.md)):
 the launcher never downloads, uploads or bundles a game.
 
@@ -84,7 +84,7 @@ the game you used last.
 
 - **Saves**: the port's memory card, in `memcard/<serial>/` of the data
   folder: `%LOCALAPPDATA%\deadrac` on Windows,
-  `~/Library/Application Support/OpenRAC` on macOS, `$XDG_DATA_HOME/deadrac`
+  `~/Library/Application Support/DeadRAC` on macOS, `$XDG_DATA_HOME/deadrac`
   or `~/.local/share/deadrac` on Linux. Each slot shows its planet, bolts and
   save time, with backups you can restore. Its folder is in Settings,
   **Files**. **Edit** opens a slot in the save editor: planet, bolts, health
@@ -103,12 +103,12 @@ the game you used last.
   `_pcsx2_superblock`) onto the card, after a backup of what was there.
   Ratchet & Clank and Going Commando also offer **PCSX2 folder card (.zip)**
   in the Export dialog. It includes all save slots and the PS2 card files
-  while keeping OpenRAC metadata on the source card. Close both games, back up
+  while keeping DeadRAC metadata on the source card. Close both games, back up
   the existing PCSX2 folder card, and extract the game's folder into it. Replace
   that game's old folder with
   the exported folder rather than merging files, which can leave old metadata.
   This is a one-time copy, not live synchronization, a `.ps2` image, or an
-  OpenRAC import file. Keep the source card and its mod data in OpenRAC.
+  DeadRAC import file. Keep the source card and its mod data in DeadRAC.
   Normal **Export** and **Import** carry saves and their mod data to another
   computer or phone: Export puts all saves, or one slot, in one `.zip` where
   you choose; Import on the other device shows the file's slots, planets and
@@ -145,7 +145,7 @@ the game you used last.
   the one the page uses. Each disc keeps its own set-up, levels and build.
   Switching moves the other aside as `iso_data/<game>@<version>` and never
   deletes it ([core/src/disc_choice.rs](core/src/disc_choice.rs)).
-- **Files**: Settings, Files lists every folder OpenRAC keeps your files in
+- **Files**: Settings, Files lists every folder DeadRAC keeps your files in
   (screenshots, saves, settings, controls, mod files, recordings, and the
   picked game's texture packs, mods, exports and logs), each with an Open
   button. No other page opens a folder; the game menu's Files tab has the
@@ -167,7 +167,7 @@ for publishing lists and setting up local play.
 
 Settings, General, has a **Multiplayer server**: the address of the hub
 online play starts at, a host name or an IP address and a port,
-`hub.openrac.dev` and `7177` (the official OpenRAC hub) unless changed. The
+`hub.openrac.dev` and `7177` (the official DeadRAC hub) unless changed. The
 hub logs players in to their accounts and lists the game servers they pick
 from. Anyone can host one (the
 [OpenRAC/Server](https://github.com/OpenRAC/Server) repository, "The hub" and
@@ -255,7 +255,7 @@ still looks whenever you ask.
 
 **Level editing** has three steps for each editable game:
 
-1. **Download OpenRAC Editor** on the Level editor tab (once: the launcher carries
+1. **Download DeadRAC Editor** on the Level editor tab (once: the launcher carries
    no editor), then **open** a level. Each level is its own project under
    `assets/levels/<game>`.
 2. **Pack** the edits into `assets/packed/<game>`.
@@ -263,7 +263,7 @@ still looks whenever you ask.
 
 The disc image is never changed. With developer tools on, the page also shows
 the folders and commands behind the buttons
-([OpenRAC Editor's guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md)).
+([DeadRAC Editor's guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md)).
 
 **Audio** exports the game's music, speech and effects as WAV files, and imports
 edited ones back as a pack ([extractor/AUDIO_MODDING.md](../extractor/AUDIO_MODDING.md)).
@@ -286,9 +286,9 @@ uses the bundled Python and Zig tools to build the remaining code locally
 few GB of memory. Repeat it when an update changes the kit. Both Play actions
 use the same library for that disc.
 
-Up Your Arsenal and Deadlocked levels open in OpenRAC Editor. **Models and
+Up Your Arsenal and Deadlocked levels open in DeadRAC Editor. **Models and
 textures** works, but level edits are not packed back yet. Their packs wait
-in Your mods ([OpenRAC Editor's guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md)).
+in Your mods ([DeadRAC Editor's guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md)).
 Deadlocked is not playable yet.
 
 ## Develop
@@ -380,8 +380,8 @@ What the launcher writes, and when it goes online:
   figures from [openrac.dev](https://openrac.dev/progress.json), kept for the next start
   without a network. The launcher never writes the checkout's
   `progress/summary.json`.
-- **Game installs**: the install folder (Settings; by default `~/OpenRAC` or
-  `%USERPROFILE%\OpenRAC`), with `active/<game>/data/` laid out as OpenGOAL
+- **Game installs**: the install folder (Settings; by default `~/DeadRAC` or
+  `%USERPROFILE%\DeadRAC`), with `active/<game>/data/` laid out as OpenGOAL
   does. A developer's other disc waits beside it as
   `iso_data/<game>@<version>`.
 - **Saves and game settings**: `memcard/` and `settings/` in the data folder
@@ -404,7 +404,7 @@ What the launcher writes, and when it goes online:
   which opens that import's output directly. With developer tools on it opens
   Develop's console. This output is kept for the current launcher session, until
   Clear finished or closing the launcher; it is not saved in `launcher.log`.
-- **Reports**: `OpenRAC-<report>.zip` in your Downloads folder, only when you
+- **Reports**: `DeadRAC-<report>.zip` in your Downloads folder, only when you
   press Save report.
 - **Memory card**: backups (`.backup_<time>…` beside the game's folder in the
   card), restored backups and edited slots, always after a backup of the
@@ -421,7 +421,7 @@ What the launcher writes, and when it goes online:
 
 Online:
 
-- **openrac.dev**, at start-up: `progress.json`, the progress the OpenRAC
+- **openrac.dev**, at start-up: `progress.json`, the progress the DeadRAC
   site shows, read from each project's own report. Without a network the
   cached figures are used.
 - **GitHub**, only when adding a mod from a link or checking for updates:
@@ -440,12 +440,12 @@ Online:
 
 ## License and credits
 
-The launcher is under the GNU GPL v3 or later, like the rest of OpenRAC's top
+The launcher is under the GNU GPL v3 or later, like the rest of DeadRAC's top
 level ([LICENSE.md](../LICENSE.md), [COPYING](../COPYING)). Credits, all in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
 
-- its look follows the OpenRAC website (MIT); its logo and icons are
-  OpenRAC's own;
+- its look follows the DeadRAC website (MIT); its logo and icons are
+  DeadRAC's own;
 - it bundles three fonts (SIL Open Font License);
 - its design follows the T3SDK launcher for Thief: Deadly Shadows (MIT), and
   two small helpers are adapted from it;

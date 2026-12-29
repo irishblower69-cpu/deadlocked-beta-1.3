@@ -60,7 +60,7 @@ Members: `sharp_cells`.
 
 ## 1.35
 
-What OpenRAC Editor's levels need: the pack's folder, the game's language, the camera's field of view, the HUD hidden, the music's volume, any moby's joints and sounds, the picture's air, slow motion, ties hidden, animated props and a moby's spawn id.
+What DeadRAC Editor's levels need: the pack's folder, the game's language, the camera's field of view, the HUD hidden, the music's volume, any moby's joints and sounds, the picture's air, slow motion, ties hidden, animated props and a moby's spawn id.
 
 Members: `pack_folder`, `game_language`, `camera_fov`, `hud_hide`, `music_volume`, `moby_set_joints`, `moby_joint_position`, `moby_sound_play`, `moby_sound_stop`, `scene_air`, `time_stretch`, `tie_hide`, `prop_animate`, `moby_joint_frame`, `moby_set_joint_poses`, `moby_uid`.
 
@@ -102,7 +102,7 @@ Members: `on_weapon_fire`, `weapon_refire`, `on_shot_end`, `moby_spawn_live`, `w
 
 ## 1.28
 
-Rows of a mod's tab in OpenRAC's menu to read, locked, with a value, a progress bar or an icon (developer_menu_look).
+Rows of a mod's tab in DeadRAC's menu to read, locked, with a value, a progress bar or an icon (developer_menu_look).
 
 Members: `developer_menu_look`.
 

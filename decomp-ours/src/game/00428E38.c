@@ -1,4 +1,4 @@
-/* Adapted from OpenRAC's matched PAL func_004290A0, integrated in #277. */
+/* Adapted from DeadRAC's matched PAL func_004290A0, integrated in #277. */
 #include "common.h"
 #include "vu0.h"
 

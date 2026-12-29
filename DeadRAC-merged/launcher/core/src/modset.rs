@@ -3,11 +3,11 @@
 //! change, and applies it (docs/port/MODS.md, section 12).
 //!
 //! A set travels two ways, read by one parser: a short code of 8 characters (`K7M2-9QXR`), which
-//! names a set stored on the OpenRAC Server's HTTP side-port, and a long code (`ORMS1.` + base64url
+//! names a set stored on the DeadRAC Server's HTTP side-port, and a long code (`ORMS1.` + base64url
 //! of the zlib-compressed JSON), which is the set itself, for when there is no server.
 //!
 //! What keeps this safe. A set never carries an address to download from: `source.url` is only
-//! which catalogue repository a mod comes from, on GitHub, and one outside OpenRAC's asks the player
+//! which catalogue repository a mod comes from, on GitHub, and one outside DeadRAC's asks the player
 //! first. A mod is pinned to a release by the hash of its `SHA256SUMS` (a retag is refused) or to a
 //! commit; it is never replaced by a newer version. Nothing changes before the player's Apply, a
 //! way back is kept ([`crate::profile`]), and a failure half way puts everything back. The code is
@@ -49,7 +49,7 @@ pub const TRUSTED: &str = "trusted_sources.json";
 pub const DEFAULT_STORE: &str = "game.openrac.dev:7771";
 /// The variable that points the launcher at another store (a test server, a private one).
 pub const STORE_ENV: &str = "OPENRAC_MODSET_SERVER";
-/// A release younger than this from outside OpenRAC is flagged in the review: compromised accounts
+/// A release younger than this from outside DeadRAC is flagged in the review: compromised accounts
 /// are found out in days.
 const FRESH_SECONDS: u64 = 48 * 60 * 60;
 /// Repositories trusted without asking.
@@ -150,7 +150,7 @@ pub struct ModSet {
     pub game: String,
     /// The discs every mod of it runs on.
     pub discs: Vec<String>,
-    /// The OpenRAC it was made with.
+    /// The DeadRAC it was made with.
     pub deadrac: String,
     pub mods: Vec<SetMod>,
     /// Input and cosmetic mods the sharer suggests; each player's choice.
@@ -247,7 +247,7 @@ impl ModSet {
     pub fn validate(&self) -> Result<(), String> {
         let bad = || NOT_A_CODE.to_string();
         if self.format != FORMAT {
-            return Err("That code was made by a newer launcher. Update OpenRAC, then enter it again.".into());
+            return Err("That code was made by a newer launcher. Update DeadRAC, then enter it again.".into());
         }
         if !plain_text(&self.name, MAX_TEXT)
             || !plain_text(&self.created, MAX_TEXT)
@@ -294,7 +294,7 @@ impl ModSet {
         let probe: Value = serde_json::from_slice(bytes).map_err(|_| NOT_A_CODE.to_string())?;
         // A newer format's keys are not an error of this one: say what it is.
         if probe.get("format").and_then(Value::as_u64).is_some_and(|f| f > u64::from(FORMAT)) {
-            return Err("That code was made by a newer launcher. Update OpenRAC, then enter it again.".into());
+            return Err("That code was made by a newer launcher. Update DeadRAC, then enter it again.".into());
         }
         let set: ModSet = serde_json::from_slice(bytes).map_err(|_| NOT_A_CODE.to_string())?;
         set.validate()?;
@@ -503,7 +503,7 @@ pub fn resolve(store: &dyn Store, text: &str) -> Result<(ModSet, Option<String>)
                 StoreError::NotFound => "That code isn't known, or it expired. Ask for a new one.".to_string(),
                 StoreError::Refused => "The server is busy. Try again in a minute.".to_string(),
                 StoreError::Unreachable => {
-                    "The OpenRAC server can't be reached. Ask your friend for the full code, which works offline."
+                    "The DeadRAC server can't be reached. Ask your friend for the full code, which works offline."
                         .to_string()
                 }
             })?;
@@ -632,7 +632,7 @@ fn carried_name(name: &str) -> String {
     name.replace("://", " ").chars().filter(|c| !c.is_control()).take(MAX_TEXT).collect()
 }
 
-/// The OpenRAC that last ran these mods, from the port's `status.json`; "" before its first start.
+/// The DeadRAC that last ran these mods, from the port's `status.json`; "" before its first start.
 pub fn port_version(dir: &Path) -> String {
     std::fs::read(dir.join(plugins::STATUS))
         .ok()
@@ -643,7 +643,7 @@ pub fn port_version(dir: &Path) -> String {
 }
 
 /// The set of this game's enabled mods. `extras`: the optional mods the sharer ticked. `name`: who
-/// shares it. `deadrac`: the version of OpenRAC.
+/// shares it. `deadrac`: the version of DeadRAC.
 pub fn build(
     ctx: &Context,
     extras: &[String],
@@ -786,7 +786,7 @@ pub struct ReviewMod {
     pub why: Option<String>,
     /// An unavailable mod whose version is gone: the newest there is.
     pub nearest: Option<String>,
-    /// A release from outside OpenRAC, younger than two days.
+    /// A release from outside DeadRAC, younger than two days.
     pub fresh: bool,
     pub published: Option<String>,
 }
@@ -838,7 +838,7 @@ pub struct Review {
     pub packs: Vec<String>,
     /// Sources to say yes to first.
     pub ask: Vec<ReviewSource>,
-    /// The OpenRAC of the set, when it is another one than this.
+    /// The DeadRAC of the set, when it is another one than this.
     pub other_deadrac: Option<String>,
     /// Some of the set cannot be applied: Apply does the rest.
     pub partial: bool,
@@ -872,7 +872,7 @@ fn write_trusted(dir: &Path, urls: Vec<String>) -> Result<(), String> {
     std::fs::write(dir.join(TRUSTED), text).map_err(|e| format!("{TRUSTED}: {e}"))
 }
 
-/// Whether a repository needs asking: not OpenRAC's, nothing installed from it, never said yes to.
+/// Whether a repository needs asking: not DeadRAC's, nothing installed from it, never said yes to.
 fn needs_asking(url: &str, sources: &remote::Sources, trusted: &[String]) -> bool {
     let same = |a: &str| a.eq_ignore_ascii_case(url);
     !is_own(url) && !sources.mods.values().any(|s| same(&s.url)) && !trusted.iter().any(|t| same(t))
@@ -1119,7 +1119,7 @@ fn make_plan(ctx: &Context, set: &ModSet, code: Option<String>, deadrac: &str) -
     Ok(Plan { review, planned, disable })
 }
 
-/// What a set would do here, with nothing changed. `deadrac`: this OpenRAC's version, "" unknown.
+/// What a set would do here, with nothing changed. `deadrac`: this DeadRAC's version, "" unknown.
 pub fn review(ctx: &Context, set: &ModSet, code: Option<String>, deadrac: &str) -> Result<Review, String> {
     Ok(make_plan(ctx, set, code, deadrac)?.review)
 }
@@ -1832,7 +1832,7 @@ mod tests {
         assert_eq!(r.packs, ["hd-pack"]);
         assert_eq!(r.other_deadrac.as_deref(), Some("0.10.1"));
         assert!(r.partial && !r.nothing);
-        assert!(r.ask.is_empty(), "OpenRAC's own repositories are not asked about");
+        assert!(r.ask.is_empty(), "DeadRAC's own repositories are not asked about");
     }
 
     #[test]
@@ -2124,8 +2124,8 @@ mod tests {
         let own_text = String::from_utf8(fx.files[&own_url].clone()).unwrap().replace("2020-01-01T00:00:00Z", &young);
         fx.put(&own_url, own_text);
         let r = review(&ctx(t.path(), &fx), &set_of(vec![m, own]), None, "").unwrap();
-        assert!(r.mods[0].fresh, "from outside OpenRAC");
-        assert!(!r.mods[1].fresh, "OpenRAC's own");
+        assert!(r.mods[0].fresh, "from outside DeadRAC");
+        assert!(!r.mods[1].fresh, "DeadRAC's own");
     }
 
     #[test]

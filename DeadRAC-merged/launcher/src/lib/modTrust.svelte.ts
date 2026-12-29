@@ -29,6 +29,6 @@ export function loadTrust(): Promise<void> {
 /** A mod's label: "deadrac", "verified", "trusted", "unchecked", or "" when the list has none. */
 export const trustOf = (id: string): string => modTrust.byId[id]?.trust ?? "";
 
-/** Whether the "Checked by OpenRAC only" filter hides a row: only Not checked ones go. */
+/** Whether the "Checked by DeadRAC only" filter hides a row: only Not checked ones go. */
 export const hiddenByCheck = (id: string, checkedOnly: boolean): boolean =>
   checkedOnly && trustOf(id) === "unchecked";

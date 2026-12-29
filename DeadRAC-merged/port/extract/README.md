@@ -16,7 +16,7 @@ deadrac-extractor IMAGE --game rac1 [--proj-path DIR] [--extract] [--validate] \
 | Step | What it does |
 |---|---|
 | `--extract` | copies the disc's files into `DIR/iso_data/GAME/`, hashing each as it is copied, and keeps the image there as `disc.iso` (a hard link where it can). Writes `buildinfo.json` as tools/extractor.py does. It does not write the lumps and sector map (`sectors.tsv`) the port reads: set a game up to play with tools/extractor.py (tools/deadrac_common/disc_files.py) |
-| `--validate` | refuses an image whose boot executable is not a build OpenRAC knows (the table in [assets/version.h](../assets/version.h), written from `games/*/game.json`); implied by `--extract`. It runs the whole of `--extract`, so it copies too. An unknown build prints the line a maintainer would add |
+| `--validate` | refuses an image whose boot executable is not a build DeadRAC knows (the table in [assets/version.h](../assets/version.h), written from `games/*/game.json`); implied by `--extract`. It runs the whole of `--extract`, so it copies too. An unknown build prints the line a maintainer would add |
 | `--decompile` | turns the disc into what the port reads, in `DIR/decompiler_out/GAME/`: `toc.bin`, every level's own files (`levels/NN/level_header.bin`, `overlay.bin`, `core_data.bin`, ...), their WAD-compressed lumps unpacked (`levels/NN/unpacked/`), and `lumps.tsv`, the place in `disc.iso` of every other lump (movies, music, speech, global lumps), which stay where they are. Needs the game's disc layout ([assets/disc](../assets/disc/README.md)): RAC1 today |
 | `--compile` | builds the native port: not available yet (4060) |
 
@@ -66,13 +66,13 @@ Each step throws an `ExtractError` with one of the numbers below; `run` catches 
 | Code | |
 |---|---|
 | 4000 | no boot executable (no `SYSTEM.CNF`, or the file it names is missing) |
-| 4001 | not a version of this game OpenRAC knows (another game, or another game of the series) |
+| 4001 | not a version of this game DeadRAC knows (another game, or another game of the series) |
 | 4002 | the serial is known, its boot executable is not (another revision, or a damaged image) |
 | 4020 | not an ISO 9660 image |
 | 4030 | the disc's data is not what its layout says |
 | 4040, 4041 | not a `.iso` file; too small for a PS2 disc |
-| 4060 | a step that does not exist yet for this game (OpenRAC's own) |
-| 4061, 4062, 4063 | not enough free space; cannot write; cannot read the image or it is truncated (OpenRAC's own) |
+| 4060 | a step that does not exist yet for this game (DeadRAC's own) |
+| 4061, 4062, 4063 | not enough free space; cannot write; cannot read the image or it is truncated (DeadRAC's own) |
 
 ## Configuration
 

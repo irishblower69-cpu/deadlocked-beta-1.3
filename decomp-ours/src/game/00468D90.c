@@ -1,4 +1,4 @@
-/* NTSC-U save-slot record import. Layout derived from OpenRAC PAL src/pal/game/00469620.c at 3181de05; U.S. bindings verified separately. */
+/* NTSC-U save-slot record import. Layout derived from DeadRAC PAL src/pal/game/00469620.c at 3181de05; U.S. bindings verified separately. */
 #include "common.h"
 
 typedef struct {

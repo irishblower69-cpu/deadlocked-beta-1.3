@@ -52,7 +52,7 @@
     },
     {
       "id": "tool-tests",
-      "label": "Test OpenRAC's tools",
+      "label": "Test DeadRAC's tools",
       "description": "The unit tests of tools/ (no disc or toolchain needed).",
       "kind": "check",
       "state": "connected",
@@ -71,8 +71,8 @@
     },
     {
       "id": "update",
-      "label": "Update OpenRAC",
-      "description": "Brings the checkout up to date with the published OpenRAC.",
+      "label": "Update DeadRAC",
+      "description": "Brings the checkout up to date with the published DeadRAC.",
       "kind": "setup",
       "state": "planned",
       "todo": "Decide how players get updates: git pull in a checkout (refuse when the tree has local changes) or a bundled release of the tools. See docs/INTEGRATION.md, 'Open decisions'."
@@ -186,7 +186,7 @@
       {
         "id": "port-rebuild",
         "label": "Rebuild the game from scratch",
-        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older OpenRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
+        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older DeadRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -239,7 +239,7 @@
       {
         "id": "port-levels-visibility",
         "label": "Add the levels' visibility",
-        "description": "Adds the game's own record of what can be seen from each spot to levels read before OpenRAC kept it, so the game draws only what you can see. A few seconds, from your disc, once.",
+        "description": "Adds the game's own record of what can be seen from each spot to levels read before DeadRAC kept it, so the game draws only what you can see. A few seconds, from your disc, once.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -344,7 +344,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -917,7 +917,7 @@
       {
         "id": "port-rebuild",
         "label": "Rebuild the game from scratch",
-        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older OpenRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
+        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older DeadRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -970,7 +970,7 @@
       {
         "id": "port-levels-visibility",
         "label": "Add the levels' visibility",
-        "description": "Adds the game's own record of what can be seen from each spot to levels read before OpenRAC kept it, so the game draws only what you can see. A few seconds, from your NTSC-U disc, once.",
+        "description": "Adds the game's own record of what can be seen from each spot to levels read before DeadRAC kept it, so the game draws only what you can see. A few seconds, from your NTSC-U disc, once.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -1075,7 +1075,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -1521,7 +1521,7 @@
       {
         "id": "port-levels-visibility",
         "label": "Add the levels' visibility",
-        "description": "Adds the game's own record of what can be seen from each spot to levels read before OpenRAC kept it, so the game draws only what you can see. A few seconds, from your PAL v1.00 disc, once.",
+        "description": "Adds the game's own record of what can be seen from each spot to levels read before DeadRAC kept it, so the game draws only what you can see. A few seconds, from your PAL v1.00 disc, once.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -1769,7 +1769,7 @@
       {
         "id": "port-rebuild",
         "label": "Rebuild the game from scratch",
-        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older OpenRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
+        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older DeadRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -1830,7 +1830,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -1928,7 +1928,7 @@
       {
         "id": "port-levels-visibility",
         "label": "Add the levels' visibility",
-        "description": "Adds the game's own record of what can be seen from each spot to levels read before OpenRAC kept it, so the game draws only what you can see. A few seconds, from your Japanese disc, once.",
+        "description": "Adds the game's own record of what can be seen from each spot to levels read before DeadRAC kept it, so the game draws only what you can see. A few seconds, from your Japanese disc, once.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -2176,7 +2176,7 @@
       {
         "id": "port-rebuild",
         "label": "Rebuild the game from scratch",
-        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older OpenRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
+        "description": "Deletes everything built before and compiles the game again from the start, keeping the decompilation and disc it was built from. The launcher offers this after an update, when the game was built by an older DeadRAC (developers with Incremental builds on in Settings get the incremental Build the game instead, unless the build folder is unusable). A few minutes.",
         "kind": "build",
         "area": "port",
         "state": "unverified",
@@ -2237,7 +2237,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -2744,7 +2744,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "Going Commando as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the levels read from your disc. It boots, plays a new game or a save, and every planet and ship flight can be reached; much is still to fix.",
+        "description": "Going Commando as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the levels read from your disc. It boots, plays a new game or a save, and every planet and ship flight can be reached; much is still to fix.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -3163,7 +3163,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "Going Commando as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the levels read from your disc. It boots, plays a new game or a save, and every planet and ship flight can be reached; much is still to fix.",
+        "description": "Going Commando as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the levels read from your disc. It boots, plays a new game or a save, and every planet and ship flight can be reached; much is still to fix.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -3582,7 +3582,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "Going Commando as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the levels read from your disc. It boots, plays a new game or a save, and every planet and ship flight can be reached; much is still to fix.",
+        "description": "Going Commando as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the levels read from your disc. It boots, plays a new game or a save, and every planet and ship flight can be reached; much is still to fix.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -3999,7 +3999,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "Up Your Arsenal as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the data from your disc. A new game or a save loads its level, which plays with the hero, the HUD, the pause menu and the game's own saving; the multiplayer maps do not play yet.",
+        "description": "Up Your Arsenal as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the data from your disc. A new game or a save loads its level, which plays with the hero, the HUD, the pause menu and the game's own saving; the multiplayer maps do not play yet.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -4521,7 +4521,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "Up Your Arsenal as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the data from your disc. A new game or a save loads its level, which plays with the hero, the HUD, the pause menu and the game's own saving; the multiplayer maps do not play yet.",
+        "description": "Up Your Arsenal as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the data from your disc. A new game or a save loads its level, which plays with the hero, the HUD, the pause menu and the game's own saving; the multiplayer maps do not play yet.",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -4918,7 +4918,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "Deadlocked as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the data from your disc. The main menu starts a new game or loads a save; Boot Camp, the DreadZone station and the first planets play with the hero, the HUD, the pause menu, the game's own saving, a gamepad or the keyboard and mouse (Mods, Keyboard and mouse).",
+        "description": "Deadlocked as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the data from your disc. The main menu starts a new game or loads a save; Boot Camp, the DreadZone station and the first planets play with the hero, the HUD, the pause menu, the game's own saving, a gamepad or the keyboard and mouse (Mods, Keyboard and mouse).",
         "kind": "play",
         "area": "port",
         "state": "unverified",
@@ -5113,7 +5113,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "planned",
@@ -5178,7 +5178,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "planned",
@@ -5243,7 +5243,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "planned",
@@ -5308,7 +5308,7 @@
       {
         "id": "play",
         "label": "Play",
-        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by OpenRAC's own renderer, with the assets from your disc.",
+        "description": "The game as a native PC program: its decompiled C built for this computer, drawn by DeadRAC's own renderer, with the assets from your disc.",
         "kind": "play",
         "area": "port",
         "state": "planned",

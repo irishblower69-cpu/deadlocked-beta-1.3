@@ -138,7 +138,7 @@
             "long long"
           ]
         ],
-        "credit": "Adapted from rac1-decomp (GPL-3.0), the PAL decompilation, by OpenRAC's tools/port.py: {file}, {name}.",
+        "credit": "Adapted from rac1-decomp (GPL-3.0), the PAL decompilation, by DeadRAC's tools/port.py: {file}, {name}.",
         "allow": {
           "func_00116168": [
             "do/while (0)"
@@ -261,7 +261,7 @@
           "vs64": "volatile s64",
           "vu64": "volatile u64"
         },
-        "credit": "Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: {file}, {name}.",
+        "credit": "Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: {file}, {name}.",
         "phrases": [
           [
             "\\blong\\s+long\\b",

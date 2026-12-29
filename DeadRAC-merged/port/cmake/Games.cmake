@@ -80,6 +80,10 @@ set(OPENRAC_GAME_C_FLAGS -fno-strict-aliasing -fwrapv -fsigned-char -ffp-contrac
 # The library replacements every game shares (port/game/common/lib).
 file(GLOB deadrac_game_common_sources CONFIGURE_DEPENDS "${OPENRAC_GAME_DIR}/common/lib/*.c"
      "${OPENRAC_GAME_DIR}/common/lib/*.cpp")
+# The movement and hits of the online matches; the transport is a library of its own (Transport.cmake).
+foreach(part compact frame hits playback pulse repeat replay stream timeline wanted)
+  list(APPEND deadrac_game_common_sources "${OPENRAC_GAME_DIR}/common/net/${part}.c")
+endforeach()
 add_library(deadrac_game_common STATIC ${deadrac_game_common_sources})
 # The 2D layer every game shares (port/ui, deadrac/ui.h): built in, as its quads go through the
 # recorder these replacements hold.
@@ -119,7 +123,7 @@ deadrac_add_test(snd_client SOURCES tests/snd_client_test.cpp tests/snd_client_r
 
 # The decomps are git submodules (docs/SOURCES.md). A build folder made before that keeps its old
 # cached OPENRAC_<ID>_SOURCE; a submodule is empty until it is checked out, and upstream's own
-# until OpenRAC's patches go on. hostgen then fails far from the cause (no units read: every
+# until DeadRAC's patches go on. hostgen then fails far from the cause (no units read: every
 # libraries.tsv row "no function of this program"). Each is put right here: the path reset to the
 # default, and the one tree checked out and patched as tools/sources.py init does (init itself
 # also unapplies every other tree, which would undo work in progress in them).
@@ -169,7 +173,7 @@ function(deadrac_fix_source id ID default)
       return()
     endif()
   endif()
-  message(STATUS "deadrac-${id}: applying OpenRAC's patches to games/${rel}")
+  message(STATUS "deadrac-${id}: applying DeadRAC's patches to games/${rel}")
   execute_process(COMMAND "${Python3_EXECUTABLE}" tools/sources.py apply "${rel}"
                   WORKING_DIRECTORY "${repo}" RESULT_VARIABLE failed OUTPUT_QUIET ERROR_VARIABLE err)
   if(failed)
@@ -568,6 +572,13 @@ function(deadrac_add_game config)
       include(Transport)
     endif()
     target_link_libraries(deadrac_${target_id}_game PUBLIC deadrac_transport)
+    # Deadlocked's online lobby (port/lobby).
+    if(target_id STREQUAL "rac4_ntsc")
+      if(NOT TARGET deadrac_lobby)
+        add_subdirectory("${PROJECT_SOURCE_DIR}/lobby" "${CMAKE_BINARY_DIR}/lobby")
+      endif()
+      target_link_libraries(deadrac_${target_id}_game PUBLIC deadrac_lobby)
+    endif()
     # Supply the build target only to the card writer, including its generated regional copy.
     foreach(source IN LISTS host)
       if(source MATCHES "(^|/)mp_chat[.]c$")
@@ -623,7 +634,7 @@ function(deadrac_add_game config)
   file(GLOB debug_sources CONFIGURE_DEPENDS "${OPENRAC_GAME_DIR}/common/debug/*.cpp")
   string(JSON program_title GET "${json}" title)
   foreach(target IN LISTS targets)
-    deadrac_windows_version_info(${target} "OpenRAC - ${program_title}")
+    deadrac_windows_version_info(${target} "DeadRAC - ${program_title}")
     if(OPENRAC_${ID}_ASM_PART)
       set_target_properties(${target} PROPERTIES ENABLE_EXPORTS ON)
       # program/asm_part.cpp: this program looks for the part (a build with the disc has none).
@@ -759,13 +770,13 @@ function(deadrac_add_game config)
 endfunction()
 
 # The window's icon as a C array (deadrac_icon_png, deadrac_icon_png_size): the game's icon if
-# present in port/game/<id>/icon.png, or OpenRAC's launcher icon as a fallback. On macOS the
+# present in port/game/<id>/icon.png, or DeadRAC's launcher icon as a fallback. On macOS the
 # window's icon is the Dock's, which macOS draws as given, so there it is icon-macos.png: the same
 # picture in Apple's shape (launcher/src-tauri/icons/make_macos_icon.py --picture).
 function(deadrac_window_icon game_dir target_id out)
   set(png "${game_dir}/icon.png")
   if(OPENRAC_IOS)
-    # The distributed app carries OpenRAC branding, never a retail game's artwork.
+    # The distributed app carries DeadRAC branding, never a retail game's artwork.
     set(png "${PROJECT_SOURCE_DIR}/../launcher/src-tauri/icons/128x128.png")
   elseif(APPLE AND EXISTS "${game_dir}/icon-macos.png")
     set(png "${game_dir}/icon-macos.png")
@@ -787,7 +798,7 @@ const unsigned int deadrac_icon_png_size = ${size}u;
 endfunction()
 
 # The logo the launcher play's intro draws, as bytes (deadrac_intro_logo_svg,
-# deadrac_intro_logo_svg_size): OpenRAC's logo for dark backgrounds, docs/assets/deadrac-logo-dark.svg.
+# deadrac_intro_logo_svg_size): DeadRAC's logo for dark backgrounds, docs/assets/deadrac-logo-dark.svg.
 function(deadrac_intro_logo out)
   set(svg "${OPENRAC_REPO_DIR}/docs/assets/deadrac-logo-dark.svg")
   set(c "${CMAKE_BINARY_DIR}/generated/deadrac_intro_logo.cpp")
@@ -808,7 +819,7 @@ endfunction()
 # built_in_mods_none.cpp for a game with none. Ratchet & Clank and Going Commando share one
 # manifest (game/common/keyboard_mouse/openrac-mod.json), embedded as a C++ string
 # (deadrac_keyboard_mouse_manifest). A game with game/<game>/editor_runtime also carries the player
-# of what OpenRAC Editor packs with a map (its cutscenes and behaviours), with its manifest
+# of what DeadRAC Editor packs with a map (its cutscenes and behaviours), with its manifest
 # (deadrac_editor_runtime_manifest).
 function(deadrac_built_in_mods target game_name)
   set(dir "${OPENRAC_GAME_DIR}/${game_name}")

@@ -1479,7 +1479,7 @@ static void vblank_count(void) {
 
 /* dme_get_time(out): the room's clock in milliseconds, which the net tick (0x001959F8) copies to
  * net + 0x128 each frame and the start barrier of a map compares with GameSettings +0x170 and
- * +0x174. DME's own (0x0014C6B0) is synchronised by its server; here it is the OpenRAC server's
+ * +0x174. DME's own (0x0014C6B0) is synchronised by its server; here it is the DeadRAC server's
  * clock, the same on every console of the room.
  *
  * Replaces the game's func_0014B008 (rac3-decomp, src/mp_core/dme/api.c). */

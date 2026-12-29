@@ -395,7 +395,7 @@ RAC2).
     in an amd64 Linux machine. Lombyte's `--docker` image is `linux/amd64`
     with `wine32:i386` ([setup.sh](../../games/rac1/ntsc-decomp/setup.sh)), and its
     Wine 9 fails on Apple Silicon under Rosetta and under QEMU. Measured in
-    OpenRAC on 2026-10-04: with the Wine 8 of PAL's `linux/386` image run in
+    DeadRAC on 2026-10-04: with the Wine 8 of PAL's `linux/386` image run in
     its place, Lombyte's boot ELF and all 1,540 of its overlay functions match
     ([games/rac1/ntsc-decomp/host](../../games/rac1/ntsc-decomp/host/README.md)).
 

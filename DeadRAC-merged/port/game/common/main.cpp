@@ -488,7 +488,7 @@ void open_session(int argc, char** argv) {
     // The header names the log level and, below debug, how to get more.
     const char* level = log_level_name();
 
-    log::header("==== OpenRAC session ====");
+    log::header("==== DeadRAC session ====");
     // As a C string: libc++ formats a whole char array, past its NUL.
     log::header(std::format("session   {}", static_cast<const char*>(started)));
     log::header(
@@ -1593,7 +1593,7 @@ bool open_window() {
         frontend::debug_overlay::request();
     }
 
-    // A play the launcher started opens with OpenRAC's logo while the launcher hides.
+    // A play the launcher started opens with DeadRAC's logo while the launcher hides.
     frontend::play_intro();
     start_sound();
 

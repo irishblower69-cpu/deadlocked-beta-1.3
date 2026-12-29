@@ -24,7 +24,7 @@ the same setup, build and play.
 |---|---|
 | [game.json](game.json) | the discs, their checksums, and the decomp's pinned commit |
 | [decomp/](decomp/README.md) | [rac2-decomp](https://github.com/OpenRAC/rac2-decomp), our decomp (git submodule): every release, the same C with each release's own functions in `src/pal/` and `src/us2/` ([decomp/docs/VERSIONS.md](decomp/docs/VERSIONS.md)) |
-| [decomp-patches/](decomp-patches/README.md) | OpenRAC-only changes to `decomp/`, each with its reason |
+| [decomp-patches/](decomp-patches/README.md) | DeadRAC-only changes to `decomp/`, each with its reason |
 
 The port's code for each release is in `port/game/rac2-<version>/` (the table above), with what
 they share in [port/game/rac2/](../../port/game/rac2/README.md). How to check the decomp out,

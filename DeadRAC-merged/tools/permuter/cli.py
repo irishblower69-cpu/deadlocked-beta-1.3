@@ -9,7 +9,7 @@
   python3 tools/permuter score PROFILE FUNC OBJECT          aligned diffs of one object
   python3 tools/permuter queue ...                          the box runner (runner.py)
 
-Results go to OUT (default build/permuter/<profile>/<func>/ in OpenRAC); see engine.py.
+Results go to OUT (default build/permuter/<profile>/<func>/ in DeadRAC); see engine.py.
 """
 from __future__ import annotations
 

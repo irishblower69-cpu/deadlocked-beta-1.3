@@ -41,7 +41,7 @@ class MainActivity : TauriActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
-    // The environment the Rust side reads, before it starts; OpenRAC's tools are unpacked beside
+    // The environment the Rust side reads, before it starts; DeadRAC's tools are unpacked beside
     // it when they have to be (the page waits for them: toolsReady).
     DeadracSetup.prepare(this)
     super.onCreate(savedInstanceState)

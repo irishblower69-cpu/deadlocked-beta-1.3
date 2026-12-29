@@ -1,5 +1,5 @@
 //! The player's folder of PlayStation 2 disc images: which of them are games
-//! OpenRAC knows. An image is told by the name of its boot program (the
+//! DeadRAC knows. An image is told by the name of its boot program (the
 //! `BOOT2` line of its `SYSTEM.CNF`, the disc's serial), read from the image
 //! itself, so its file name does not matter. Nothing is changed and nothing
 //! leaves the machine; the set-up checks the boot program's bytes afterwards
@@ -19,7 +19,7 @@ const SECTOR: u64 = 2048;
 const DEPTH: usize = 2;
 const MOST: usize = 2000;
 
-/// A disc image of a game OpenRAC knows.
+/// A disc image of a game DeadRAC knows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct FoundDisc {

@@ -23,7 +23,7 @@ chosen: boolean,
  */
 version: string | null, 
 /**
- * Why it cannot be used with this OpenRAC, when it cannot.
+ * Why it cannot be used with this DeadRAC, when it cannot.
  */
 problem: string | null, 
 /**

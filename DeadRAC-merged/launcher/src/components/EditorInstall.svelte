@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Level editor tab's OpenRAC Editor section, under Your levels (EditorFlow): which editor is
+  // The Level editor tab's DeadRAC Editor section, under Your levels (EditorFlow): which editor is
   // there (a download, a Mac app or a folder the player picked; core/src/editor_install.rs), a newer
   // one, and download, choose or remove. The level projects are never touched here.
   import { onMount } from "svelte";
@@ -87,7 +87,7 @@
 <section class="program" aria-labelledby="editor-install-title">
   <div class="setting">
     <span class="text">
-      <strong id="editor-install-title">OpenRAC Editor</strong>
+      <strong id="editor-install-title">DeadRAC Editor</strong>
       <small class="status">
         {#if installed}
           {#if app.editor?.chosen}{installed}, from
@@ -115,7 +115,7 @@
           />{newer ? `Update to ${newest}` : "Download"}{/if}
       </button>
     {/if}
-    <Menu label="OpenRAC Editor: more" {items} />
+    <Menu label="DeadRAC Editor: more" {items} />
   </div>
 </section>
 

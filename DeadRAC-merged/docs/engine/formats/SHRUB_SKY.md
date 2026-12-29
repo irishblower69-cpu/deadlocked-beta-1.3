@@ -6,7 +6,7 @@ eight shells of indexed triangles the EE draws itself. Layouts are Wrench's
 as ReRAC describes them; the draw rules are ReRAC's reading of the NTSC-U
 code (`SCUS_971.99`) and VU1 programs 56467 and 912339. ReRAC checked them on
 all 19 NTSC-U levels (551 shrub classes, 5,374 packets, 25,572 instances, 83
-billboards; 75 sky shells, 1,700 clusters). OpenRAC's editor reads shrubs
+billboards; 75 sky shells, 1,700 clusters). DeadRAC's editor reads shrubs
 and the sky on PAL ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#shrubs)).
 
 **Games.** RAC1, measured. Per Wrench (**reference**): the sky header is the
@@ -195,7 +195,7 @@ offsets of the vertices, texture coordinates and faces in the data, data size
   alpha (textured shells: the vertex alpha, 0x80 = 1).
 - **Second array**, four bytes per vertex: textured shells, u16 s and t
   (/4096); **Gouraud shells, the vertex colour** R, G, B, A (Wrench reads it
-  as texture coordinates; OpenRAC found the same on PAL).
+  as texture coordinates; DeadRAC found the same on PAL).
 - **Face**: three u8 indices and a texture (0xFF in Gouraud shells). The
   winding is the opposite of the other geometry; the GS does not cull.
 

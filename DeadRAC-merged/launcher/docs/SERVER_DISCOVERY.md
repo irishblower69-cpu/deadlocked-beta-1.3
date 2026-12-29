@@ -57,7 +57,7 @@ carries approved cities to the game. Removing one leaves the others in their ori
 
 ## Publishing a list
 
-The built-in list uses the OpenRAC index minisign public key and the following mirror paths.
+The built-in list uses the DeadRAC index minisign public key and the following mirror paths.
 
 - `https://git.openrac.dev/OpenRAC/servers/raw/branch/main/servers.json`
 - `https://raw.githubusercontent.com/OpenRAC/servers/main/servers.json`

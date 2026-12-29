@@ -25,7 +25,7 @@ pub const API_MINOR: u32 = header_define(b"OPENRAC_MOD_API_MINOR");
 /// The interface a script mod needs at least: 1.1, the first with scripts (MODS.md, section 11).
 pub const SCRIPT_API_MINOR: u32 = 1;
 
-/// OpenRAC Editor's mod that plays a map's cutscenes and behaviours: built into Ratchet & Clank now.
+/// DeadRAC Editor's mod that plays a map's cutscenes and behaviours: built into Ratchet & Clank now.
 const EDITOR_RUNTIME: &str = "editor-runtime";
 const MOD_HEADER: &[u8] = include_bytes!("../../../sdk/include/deadrac/deadrac_mod.h");
 
@@ -533,7 +533,7 @@ impl Manifest {
         }
         for (platform, path) in &self.plugin {
             if !PLATFORMS.contains(&platform.as_str()) {
-                return Err(format!("{platform:?} is not a platform OpenRAC knows"));
+                return Err(format!("{platform:?} is not a platform DeadRAC knows"));
             }
             if !safe_relative(path) {
                 return Err(format!("its library for {platform} is not a path inside the mod"));
@@ -639,7 +639,7 @@ impl Manifest {
         }
         if major > API_MAJOR || minor > API_MINOR {
             return Err(format!(
-                "This mod needs a newer OpenRAC. Update the launcher \
+                "This mod needs a newer DeadRAC. Update the launcher \
                  (it needs mod interface {major}.{minor}, yours is {API_MAJOR}.{API_MINOR})."
             ));
         }
@@ -896,7 +896,7 @@ pub fn list(dir: &Path, game: &str, version: &str) -> Result<Vec<PluginView>, St
     let mods = read_list(dir)?;
     let manifests: Vec<Result<Manifest, String>> =
         mods.iter().map(|e| read_manifest(&dir.join(&e.id)).and_then(|m| m.validate().map(|()| m))).collect();
-    // An answer from a port with another interface (OpenRAC updated since its last start) says
+    // An answer from a port with another interface (DeadRAC updated since its last start) says
     // nothing about this one: a mod it refused as too new may load now.
     let status = read_status(dir).filter(|s| s.api.is_empty() || s.api == format!("{API_MAJOR}.{API_MINOR}"));
     let platform = platform_key();
@@ -995,7 +995,7 @@ pub fn list(dir: &Path, game: &str, version: &str) -> Result<Vec<PluginView>, St
     }
     // The old keyboard-mouse mod is built into the port now, so a copy of it is never listed.
     out.retain(|v| v.id != crate::keyboard_mouse::ID);
-    // So is OpenRAC Editor's editor-runtime mod (the player of a map's cutscenes and behaviours).
+    // So is DeadRAC Editor's editor-runtime mod (the player of a map's cutscenes and behaviours).
     if game == "rac1" {
         out.retain(|v| v.id != EDITOR_RUNTIME);
     }
@@ -1467,7 +1467,7 @@ pub(crate) fn manifest_root(folder: &Path) -> Result<PathBuf, String> {
         .collect();
     match entries.as_slice() {
         [one] if one.is_dir() && one.join(MANIFEST).is_file() => Ok(one.clone()),
-        _ => Err(format!("there is no {MANIFEST} at its top: it is not an OpenRAC mod")),
+        _ => Err(format!("there is no {MANIFEST} at its top: it is not an DeadRAC mod")),
     }
 }
 
@@ -1493,7 +1493,7 @@ pub fn mod_folders(source: &Path) -> Result<Vec<PathBuf>, String> {
     }
     let found = mods_in(source);
     if found.is_empty() {
-        return Err(format!("there is no {MANIFEST} at its top or in a folder at its top: it holds no OpenRAC mod"));
+        return Err(format!("there is no {MANIFEST} at its top or in a folder at its top: it holds no DeadRAC mod"));
     }
     Ok(found)
 }
@@ -2382,11 +2382,11 @@ mod tests {
         assert_eq!(view(&views, "fine").state, "failed");
         assert!(view(&views, "fine").reason.ends_with("deadrac_mod_load returned 3"));
         assert_eq!(read_status(dir).unwrap().hook_points, ["Pad_ProcessReport"]);
-        // Written by a port with another interface (OpenRAC updated since): no longer said.
+        // Written by a port with another interface (DeadRAC updated since): no longer said.
         std::fs::write(
             dir.join(STATUS),
             r#"{"format": 1, "time": "t", "api": "1.0", "mods": [{"id": "fine", "version": "1.1.0",
-                 "state": "refused", "reason": "needs interface 1.12; this OpenRAC has 1.0"}]}"#,
+                 "state": "refused", "reason": "needs interface 1.12; this DeadRAC has 1.0"}]}"#,
         )
         .unwrap();
         assert_eq!(view(&list(dir, "rac1", "pal").unwrap(), "fine").state, "ready", "an older port's answer");
@@ -2657,7 +2657,7 @@ mod tests {
         assert_eq!(mod_folders(&r.join("mods")).unwrap(), [r.join("mods/build/package/one"), r.join("mods/swap")]);
         // No mod anywhere: said.
         std::fs::create_dir_all(r.join("empty/x")).unwrap();
-        assert!(mod_folders(&r.join("empty")).unwrap_err().contains("holds no OpenRAC mod"));
+        assert!(mod_folders(&r.join("empty")).unwrap_err().contains("holds no DeadRAC mod"));
         // A native mod's source folder (no library named) is refused, and nothing is replaced.
         let src = r.join("src/lock-strafe");
         std::fs::create_dir_all(&src).unwrap();
@@ -2709,7 +2709,7 @@ mod tests {
         // Not a mod at all.
         let empty = tmp.path().join("empty.zip");
         zip_of(&empty, &[("a/readme.txt", b"hi"), ("b/readme.txt", b"hi")]);
-        assert!(install(&dir, "rac1", "pal", &empty).unwrap_err().contains("not an OpenRAC mod"));
+        assert!(install(&dir, "rac1", "pal", &empty).unwrap_err().contains("not an DeadRAC mod"));
         assert!(install(&dir, "rac1", "pal", &tmp.path().join("file.txt")).is_err());
     }
 

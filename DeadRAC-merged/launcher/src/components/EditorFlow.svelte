@@ -1,6 +1,6 @@
 <script lang="ts">
   // The Level editor tab's one panel: where the player is with this disc's levels, in a sentence,
-  // and the step that comes next as the main button (Open in OpenRAC Editor beside it where it applies), how
+  // and the step that comes next as the main button (Open in DeadRAC Editor beside it where it applies), how
   // far along a running step is, and under it Your levels, always in view: add a level as a new
   // planet, rebuild the level projects, repair the game's levels and delete the level projects. The state is the core's look at the editor's folders
   // (core/src/editor_state.rs), asked again when the tab opens, when the window comes back into
@@ -60,7 +60,7 @@
   const pack = $derived(action("editor-pack"));
   const newPlanet = $derived(action("editor-new-planet"));
   const early = $derived(!pack);
-  /** Null when OpenRAC Editor is downloaded and fits this OpenRAC; else why not ("" when it is not
+  /** Null when DeadRAC Editor is downloaded and fits this DeadRAC; else why not ("" when it is not
    *  downloaded): the panel then offers the download. */
   const lacksEditor = $derived(
     app.editor === null
@@ -331,7 +331,7 @@
     step === "open" && stage.kind === "needs-update"
       ? OPEN_ANYWAY
       : step === "get-editor" && app.editor?.version
-        ? "Update OpenRAC Editor"
+        ? "Update DeadRAC Editor"
         : STEP_LABEL[step];
 
   const backup = $derived(found?.backups[0] ?? null);
@@ -340,7 +340,7 @@
 
   let levelsHeading = $state<HTMLHeadingElement | null>(null);
   let resets = $state<ReturnType<typeof EditorReset> | null>(null);
-  /** The discs of this game OpenRAC Editor makes planets for: the row stays in view on the others
+  /** The discs of this game DeadRAC Editor makes planets for: the row stays in view on the others
    *  and says which disc it needs, so that it never just disappears. */
   const planetDiscs = $derived(
     game.versions.filter((v) =>

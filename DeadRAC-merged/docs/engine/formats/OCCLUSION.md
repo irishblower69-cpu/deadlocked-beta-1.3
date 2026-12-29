@@ -9,7 +9,7 @@ agrees, its reading of the mappings does not (section 3). How the game uses
 them each frame: [OCCLUSION.md (systems)](../systems/OCCLUSION.md).
 
 **Games.** RAC1, measured. Wrench describes the same 4 × 4 × 4 octants and
-128-byte masks for the sequels (**reference**); not measured in OpenRAC. RAC1
+128-byte masks for the sequels (**reference**); not measured in DeadRAC. RAC1
 also keeps a sector-padded copy of the mappings as the level header's
 `occlusion` range ([DISC.md](DISC.md#5-the-level-header-0x2434-bytes)).
 

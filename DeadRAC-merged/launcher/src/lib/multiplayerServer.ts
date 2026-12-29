@@ -1,7 +1,7 @@
 // The multiplayer server, as the launcher's core checks it (core/src/multiplayer.rs): what Settings
 // tells the player while it is typed, so the save bar never sends a server the core refuses.
 
-/** The official OpenRAC hub (the OpenRAC/Server repository), the default: players log in there and
+/** The official DeadRAC hub (the OpenRAC/Server repository), the default: players log in there and
  *  pick a game server from its list. */
 export const OFFICIAL_HOST = "hub.openrac.dev";
 

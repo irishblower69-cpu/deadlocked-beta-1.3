@@ -20,14 +20,14 @@ use std::time::{Duration, Instant};
 use crate::actions::{Action, ActionFile, Need, Requirement};
 use crate::port_build;
 
-/// The installed launcher's copy of OpenRAC on this computer, if there is one: the folder its
+/// The installed launcher's copy of DeadRAC on this computer, if there is one: the folder its
 /// installer put the resources in (tauri.conf.json "productName", bundle "resources").
 pub fn find() -> Option<PathBuf> {
     places().into_iter().find(|dir| is_copy(dir))
 }
 
 fn places() -> Vec<PathBuf> {
-    const NAME: &str = "OpenRAC Launcher";
+    const NAME: &str = "DeadRAC Launcher";
     let mut out = Vec::new();
     if let Some(dir) = std::env::var_os("OPENRAC_INSTALLED_COPY") {
         out.push(PathBuf::from(dir));

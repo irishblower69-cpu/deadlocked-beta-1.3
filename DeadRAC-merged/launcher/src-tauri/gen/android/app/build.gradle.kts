@@ -37,7 +37,7 @@ android {
         applicationId = System.getenv("OPENRAC_ANDROID_APPLICATION_ID")?.takeIf { it.isNotEmpty() }
             ?: "dev.deadrac.launcher"
         manifestPlaceholders["appLabel"] = System.getenv("OPENRAC_ANDROID_APP_LABEL")?.takeIf { it.isNotEmpty() }
-            ?: "OpenRAC Launcher"
+            ?: "DeadRAC Launcher"
         // Android 9: libadrenotools' driver loading starts there, so a custom Vulkan driver (and
         // with it Enhanced graphics) works on every supported version. Newer APIs are checked at
         // run time (docs/port/ANDROID.md).

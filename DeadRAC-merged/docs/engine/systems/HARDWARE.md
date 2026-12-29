@@ -4,7 +4,7 @@ RAC1's code and data assume the console's arithmetic, graphics chip, timing
 and libraries in ways a native port has to decide about one by one: keep the
 result, or drop it. This page collects what ReRAC found on the NTSC-U disc
 (`SCUS_971.99`) while writing a native port, with the PCSX2 comparisons it
-made, as engine facts. OpenRAC's own choices for the port are in
+made, as engine facts. DeadRAC's own choices for the port are in
 [docs/port/DESIGN.md](../../port/DESIGN.md) (open decision 4, floating point)
 and [PORTABILITY.md](../../port/PORTABILITY.md); [RENDERER.md, section 5](../../port/RENDERER.md#5-the-graphics-chips-conventions-the-shaders-reproduce)
 lists the GS conventions measured on PAL, which agree with what follows.

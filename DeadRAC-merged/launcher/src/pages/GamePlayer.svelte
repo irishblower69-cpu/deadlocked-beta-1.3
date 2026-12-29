@@ -66,7 +66,7 @@
   const playWarning = $derived(action("play")?.warning ?? null);
 
   const next = $derived(v && game ? playerState(game, v) : null);
-  /** Built by an OpenRAC from before an update that changed it (port_build.rs), and nothing runs. */
+  /** Built by an DeadRAC from before an update that changed it (port_build.rs), and nothing runs. */
   const update = $derived(v ? updateStep(v, app.config?.incrementalBuilds ?? false) : null);
   const updateReady = $derived(!!v?.portOutdated && !!update && next?.kind === "play");
   const setUp = $derived(game?.install?.extracted ?? null);
@@ -159,7 +159,7 @@
 <GamesFrame>
   {#if !v || !game || !next}
     <div class="page">
-      <p class="muted">That game is not in this OpenRAC folder.</p>
+      <p class="muted">That game is not in this DeadRAC folder.</p>
       <button
         onclick={() => {
           app.version = null;
@@ -341,7 +341,7 @@
           <section class="panel coming" aria-labelledby="coming-title" in:fly|global={arrive(90)}>
             <h2 id="coming-title">Not playable yet</h2>
             <p class="muted">
-              OpenRAC is rebuilding {v.title} so it runs natively on your computer. Play appears here
+              DeadRAC is rebuilding {v.title} so it runs natively on your computer. Play appears here
               when it is ready{setUp
                 ? "; your setup is already done."
                 : ". You can run Setup now, so it is ready too."}

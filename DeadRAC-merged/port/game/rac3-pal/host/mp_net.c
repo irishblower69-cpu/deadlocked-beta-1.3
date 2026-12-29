@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (c) 2026 the OpenRAC contributors
  *
- * Up Your Arsenal's online play (the multiplayer executable, I5BOOTN.ELF) over the OpenRAC server
+ * Up Your Arsenal's online play (the multiplayer executable, I5BOOTN.ELF) over the DeadRAC server
  * (the OpenRAC/Server repository) instead of the retail servers.
  *
  * The retail game goes online through SCE-RT's libraries in its core: the network adaptor's IOP
@@ -13,7 +13,7 @@
  * (mp/libraries.tsv, the rows naming host/mp_*.c):
  *
  * - the network adaptor and its configuration: present, one combination, the interface up;
- * - DNAS: passed at once, its signature empty; the servers' names resolve to the OpenRAC server;
+ * - DNAS: passed at once, its signature empty; the servers' names resolve to the DeadRAC server;
  * - SCE-RT's platform sockets: started without libnet (nothing below the lobby and the room uses
  *   them once the next two cuts are in);
  * - Medius at the message level: the game's requests (MediusSendLobbyMessage, class, type and the

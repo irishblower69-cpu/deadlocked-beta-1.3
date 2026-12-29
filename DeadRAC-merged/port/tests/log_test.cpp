@@ -116,7 +116,7 @@ void times_and_names() {
 // with the largest values and then the test's own entries.
 void fill_session_and_trails(const fs::path& dir) {
     CHECK(log::open_session(dir, "deadrac-report", 5));
-    log::header("==== OpenRAC session ====");
+    log::header("==== DeadRAC session ====");
     log::header("game     rac1-pal");
 
     // More lines than the report keeps, so the oldest fall out.
@@ -300,7 +300,7 @@ void check_reports_without_moby_or_camera(const fs::path& dir, crash::GameState 
 void check_report_tail(const std::string& text) {
     CHECK(text.find("[info] line 49\n") == std::string::npos);  // 200 lines kept: 50..249
     CHECK(text.find("game     rac1-pal") != std::string::npos);
-    CHECK(text.find("OpenRAC ") != std::string::npos);
+    CHECK(text.find("DeadRAC ") != std::string::npos);
     CHECK(text.find("==== end of the report ====") != std::string::npos);
 }
 

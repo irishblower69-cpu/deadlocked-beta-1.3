@@ -7,7 +7,7 @@
  * multiplied on the left (v' = v m), as the game's own matrix code does.
  *
  * To check against the game: the order (rotation applied before or after
- * m1) is read from how the callers use the result; it is the one OpenRAC's
+ * m1) is read from how the callers use the result; it is the one DeadRAC's
  * tests should pin once a level loads. */
 #include <math.h>
 

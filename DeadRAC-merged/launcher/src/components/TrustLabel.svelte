@@ -1,5 +1,5 @@
 <script lang="ts">
-  // How much OpenRAC checked a mod (the index's `trust`): an icon and a word, its meaning in the
+  // How much DeadRAC checked a mod (the index's `trust`): an icon and a word, its meaning in the
   // tooltip. Not checked is the one label in colour (--err), so it stands out in a list.
   import { TRUST_HINT, TRUST_LABEL, trustKey } from "$lib/modsText";
 

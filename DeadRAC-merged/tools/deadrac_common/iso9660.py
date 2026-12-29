@@ -137,7 +137,7 @@ def walk(f: BinaryIO, lba: int, size: int, prefix: str = "", depth: int = 0) -> 
             continue
         name = plain_name(raw)
         if not SAFE_NAME.fullmatch(name) or name in (".", ".."):
-            raise IsoError(f"a file name OpenRAC will not write: {name!r}")
+            raise IsoError(f"a file name DeadRAC will not write: {name!r}")
         if flags & FLAG_DIRECTORY:
             out += walk(f, extent, length, prefix + name + "/", depth + 1)
         else:

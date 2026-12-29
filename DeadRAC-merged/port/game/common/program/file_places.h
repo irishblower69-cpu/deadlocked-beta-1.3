@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The folders OpenRAC writes the player's files to, in one list: the menu's Storage tab shows
+// The folders DeadRAC writes the player's files to, in one list: the menu's Storage tab shows
 // them, and nothing else in the game opens a folder. The launcher's Storage tile lists the same
 // places (launcher/core/src/files.rs).
 
@@ -28,7 +28,7 @@ struct FilePlace {
 // ones every game shares. The launcher's Storage tile hides the same ones (StorageBlock.svelte).
 std::vector<FilePlace> file_places();
 
-// Where screenshots go: screenshots/ in OpenRAC's data folder (on Android the app's own files,
+// Where screenshots go: screenshots/ in DeadRAC's data folder (on Android the app's own files,
 // which the Files app shows as "Screenshots"). Made if missing.
 std::filesystem::path screenshots_dir();
 

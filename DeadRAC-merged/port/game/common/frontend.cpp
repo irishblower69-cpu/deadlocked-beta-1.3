@@ -104,7 +104,7 @@ extern const unsigned int deadrac_icon_png_size;
 
 // The game's name and version, "Ratchet & Clank (PAL)" (cmake/Games.cmake).
 #ifndef OPENRAC_GAME_TITLE
-#define OPENRAC_GAME_TITLE "OpenRAC"
+#define OPENRAC_GAME_TITLE "DeadRAC"
 #endif
 
 namespace deadrac::frontend {
@@ -381,7 +381,7 @@ void present(unsigned framebuffer, int width, int height, const PicturePlace& pl
     }
 }
 
-// OpenRAC's icon on the window (the taskbar's, and the title bar's where there is one): the
+// DeadRAC's icon on the window (the taskbar's, and the title bar's where there is one): the
 // launcher's picture, embedded by cmake/Games.cmake.
 void set_window_icon(platform::Window& window) {
     int width = 0;
@@ -547,7 +547,7 @@ std::string desktop_entry(
     entry += OPENRAC_GAME_TITLE;
     entry += "\nComment=Play ";
     entry += OPENRAC_GAME_TITLE;
-    entry += " with OpenRAC\n";
+    entry += " with DeadRAC\n";
     entry += "Exec=\"";
     entry += exe_path.string();
     entry += "\"\n";
@@ -1010,6 +1010,7 @@ void mobys_drawn(std::span<const std::uint8_t> ram, std::uint32_t first, int cou
         State::MobyCamera entry;
         entry.address = address;
         entry.camera = camera;
+        entry.over_2d = g->render.profile->model_over_2d(ram, level, address);
         // Stack-allocated temporary moby arrays (e.g. Deadlocked's multi-moby cutscene Jumbotron
         // render-to-texture pass) live on the game stack in GUEST_PORT (0xE0000000) rather than
         // EE RAM and are popped before capture runs at frame end.

@@ -74,6 +74,25 @@ static void registers_again(const Registers* r) {
     deadrac_guest_hi_pending = r->high_set;
 }
 
+/* The map's frame is one of the game's shapes, which lie at 6.5 across. On a wide screen with two players
+ * the game draws whatever lies at exactly 6.5 at 10.136 instead (func_00510668), for views 11/16 of the
+ * screen wide. Both are as wide as the screen here (render.c), so the frame went far off to the right and
+ * its edges came back round as lines across the picture. A hair beside 6.5 the game leaves it in place. */
+#define ELEMENT_X 0x14u
+#define SHAPE_X   0x40D00000u /* 6.5f */
+
+static int draw_own(int element, int parent, float alpha) {
+    const gaddr x = (gaddr)element + ELEMENT_X;
+
+    if (s_page == 0 || deadrac_coop_on() || s_right - s_left < 0.99f || GREF(uint32_t, x) != SHAPE_X) {
+        return func_L00_006A47A0__game(element, parent, alpha);
+    }
+    GREF(uint32_t, x) = SHAPE_X + 1u;
+    const int result = func_L00_006A47A0__game(element, parent, alpha);
+    GREF(uint32_t, x) = SHAPE_X;
+    return result;
+}
+
 /* Draws `element` `side` of the way out in its view (-1 left, 1 right). */
 static int draw_piece(int element, int parent, float alpha, float side, const Registers* r) {
     const float width = s_right - s_left;
@@ -83,7 +102,7 @@ static int draw_piece(int element, int parent, float alpha, float side, const Re
     s_open = 1;
     func_L00_00679210(GS_NOP, HUD_PIECE | (uint32_t)(int32_t)(part * 256.0f), 0);
     registers_again(r);
-    const int result = func_L00_006A47A0__game(element, parent, alpha);
+    const int result = draw_own(element, parent, alpha);
     func_L00_00679210(GS_NOP, HUD_PIECE, 0);
     s_open = 0;
     return result;
@@ -94,7 +113,7 @@ static int draw_panel(int element, int parent, float alpha, const Registers* r) 
     s_open = 1;
     func_L00_00679210(GS_NOP, HUD_PIECE | HUD_PANEL, 0);
     registers_again(r);
-    const int result = func_L00_006A47A0__game(element, parent, alpha);
+    const int result = draw_own(element, parent, alpha);
     func_L00_00679210(GS_NOP, HUD_PIECE | HUD_PANEL, 0);
     s_open = 0;
     return result;
@@ -114,7 +133,7 @@ static float map_side(void) {
 
 int func_L00_006A47A0(int element, int parent, float alpha) {
     if (s_page == 0 || s_open) {
-        return func_L00_006A47A0__game(element, parent, alpha);
+        return draw_own(element, parent, alpha);
     }
 
     const Registers r = registers_now();
@@ -139,7 +158,7 @@ int func_L00_006A47A0(int element, int parent, float alpha) {
     s_in_middle = 1;
     func_L00_00679210(GS_NOP, HUD_PIECE | HUD_PANEL, 0);
     registers_again(&r);
-    const int result = func_L00_006A47A0__game(element, parent, alpha);
+    const int result = draw_own(element, parent, alpha);
     func_L00_00679210(GS_NOP, HUD_PIECE, 0);
     s_in_middle = 0;
     return result;

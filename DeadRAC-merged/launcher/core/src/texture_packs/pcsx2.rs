@@ -291,7 +291,7 @@ impl Counts {
             Some(if unused == 0 {
                 "No PCSX2 pictures found here.".to_string()
             } else {
-                format!("OpenRAC can't use this pack yet ({reasons}).")
+                format!("DeadRAC can't use this pack yet ({reasons}).")
             })
         } else if unused > 0 {
             Some(format!("{unused} of {} pictures can't be used yet ({reasons}).", self.usable + unused))

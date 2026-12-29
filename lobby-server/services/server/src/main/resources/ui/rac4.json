@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "Deadlocked",
+  "revision": 1,
+  "text": {
+    "announcements": [
+      "Welcome to DeadRAC USA! Up to 8 players in a match. Your IP address is never shown to other players.",
+      "The lobby is free software. Its source: github.com/irishblower69-cpu/deadlocked-beta-1.40"
+    ]
+  },
+  "screens": [
+    {
+      "id": "game_list",
+      "columns": [ { "field": "name", "width": 100 } ],
+      "items": [ { "kind": "table", "key": "games", "action": "game:join" } ]
+    }
+  ]
+}

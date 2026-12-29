@@ -8,7 +8,7 @@ describe("a pasted hub link", () => {
     for (const link of [
       "https://openrac.dev/mods/lock-strafe",
       "https://www.openrac.dev/mods/lock-strafe/",
-      "http://OpenRAC.dev/mods/lock-strafe?from=x#top",
+      "http://DeadRAC.dev/mods/lock-strafe?from=x#top",
       "  openrac.dev/mods/lock-strafe ",
     ]) {
       expect(hubLink(link)).toBe("deadrac://install/lock-strafe");

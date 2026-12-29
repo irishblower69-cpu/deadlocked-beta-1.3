@@ -3,7 +3,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=OPENRAC_LAUNCHER_BUILD");
     println!("cargo:rerun-if-env-changed=OPENRAC_LAUNCHER_COMMIT");
     // tauri-build copies the bundle's resources next to the program in target/, for `tauri dev`;
-    // an installer's resources are the whole copy of OpenRAC (resources/deadrac: the games, a Python
+    // an installer's resources are the whole copy of DeadRAC (resources/deadrac: the games, a Python
     // and the tools, tools/bundle_standalone.py), which the bundler takes from resources/ itself.
     // A release build copied them all again, and watched every one of them for changes, each time
     // it built: they are left out of what tauri-build sees there.

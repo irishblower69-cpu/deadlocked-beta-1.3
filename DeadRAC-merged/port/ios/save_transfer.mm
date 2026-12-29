@@ -34,12 +34,12 @@ NSDictionary* invoke(NSString* command, NSDictionary* args) {
 
 }  // namespace
 
-@interface OpenRACSaveTransfer ()
+@interface DeadRACSaveTransfer ()
 @property(nonatomic, weak) UIViewController* owner;
 @property(nonatomic, copy) void (^pickerReply)(BOOL, id);
 @end
 
-@implementation OpenRACSaveTransfer
+@implementation DeadRACSaveTransfer
 
 - (instancetype)initWithOwner:(UIViewController*)owner {
     self = [super init];

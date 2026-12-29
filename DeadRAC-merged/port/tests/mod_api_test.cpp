@@ -221,7 +221,7 @@ void test_hook_refuses_unknown_points_and_signatures() {
     g_loading = &mod;
     CHECK(api_hook(&mod, "draw", "void(i32)", replacement, &original) == OPENRAC_HOOK_UNKNOWN);
     CHECK(mod.hook_refused);
-    CHECK(mod.failure == "this OpenRAC has no hook point draw for game/disc");
+    CHECK(mod.failure == "this DeadRAC has no hook point draw for game/disc");
     CHECK(api_hook(&mod, "tick", "void(f32)", replacement, &original) == OPENRAC_HOOK_SIGNATURE);
     CHECK(mod.failure == "hook point tick is void(i32) here, not void(f32)");
     CHECK(api_hook(&mod, "tick", nullptr, replacement, &original) == OPENRAC_HOOK_SIGNATURE);

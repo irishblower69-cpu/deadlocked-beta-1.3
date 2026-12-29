@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Puts together the copy of OpenRAC an installed launcher carries, so that a
+Puts together the copy of DeadRAC an installed launcher carries, so that a
 player needs nothing but the image of their own disc: no checkout, no Python,
 no compiler.
 
@@ -83,7 +83,7 @@ LEVELS_STAMP = f"levels-{levels_format()}.json"
 PLAY = ("disc-files", "port-levels", "port-levels-check", "probe-bake", "play")
 # Mods: models and textures, sounds, packs, and playing with them. In a checkout they work in its
 # assets/; the carried copy is read-only, so they work in the data folder instead (MOD_FOLDERS). The
-# level editor's own steps come with OpenRAC Editor, which the launcher downloads (its
+# level editor's own steps come with DeadRAC Editor, which the launcher downloads (its
 # deadrac/editor.json; launcher/core/src/editor_install.rs puts its folders in the same places).
 MODS = ("assets-export", "assets-import", "audio-export", "audio-export-all", "audio-import", "overrides-add",
         "overrides-stack", "play-edited", "interface-export", "interface-run")
@@ -295,7 +295,7 @@ def player_actions(android: bool = False, android_games: set[str] | None = None,
 
 
 def extractor_file(rel: Path) -> bool:
-    """Whether the copy takes extractor/REL: the extractor's modules and tables (OpenRAC Editor's
+    """Whether the copy takes extractor/REL: the extractor's modules and tables (DeadRAC Editor's
     tools import them: extractor_api.json), without their tests."""
     if rel.as_posix() in ("extractor_api.json", "AUDIO_MODDING.md"):
         return True  # AUDIO_MODDING.md: the Audio tab's "How it works" opens it
@@ -523,7 +523,7 @@ def main() -> int:
     commit = proc.git(ROOT, "rev-parse", "HEAD", check=False)
     version = json.loads((ROOT / "launcher/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
     (out / "STANDALONE").write_text(
-        "The copy of OpenRAC an installed launcher carries (tools/bundle_standalone.py).\n"
+        "The copy of DeadRAC an installed launcher carries (tools/bundle_standalone.py).\n"
         f"version: {version}\ncommit: {commit or 'unknown'}\ncarries: {', '.join(carried) or 'no game, no Python'}\n"
         + ("for: Android (the games and Python are the APK's libraries)\n" if args.android else ""))
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

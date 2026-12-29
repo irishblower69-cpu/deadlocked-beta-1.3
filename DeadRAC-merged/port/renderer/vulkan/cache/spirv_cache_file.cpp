@@ -19,7 +19,7 @@ namespace deadrac::vkgl {
 
 namespace {
 
-// The SPIR-V cache file's magic: OpenRAC Vulkan SPIR-V cache. Its data says its format.
+// The SPIR-V cache file's magic: DeadRAC Vulkan SPIR-V cache. Its data says its format.
 constexpr CacheMagic kMagic{'O', 'R', 'V', 'K', 'S', 'P', 'V', 'C'};
 
 // Appends bytes to a buffer, little-endian.

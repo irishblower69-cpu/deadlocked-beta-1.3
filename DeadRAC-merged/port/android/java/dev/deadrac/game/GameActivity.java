@@ -57,7 +57,7 @@ public class GameActivity extends SDLActivity {
     /** NAME=VALUE pairs set before the game starts: HOME, the GPU driver's (platform/gpu_driver.h). */
     public static final String EXTRA_ENVIRONMENT = "dev.deadrac.game.ENVIRONMENT";
 
-    private static final String TAG = "OpenRAC";
+    private static final String TAG = "DeadRAC";
     /** How long a game asked to quit has to end its process (onDestroy). */
     private static final long QUIT_WAIT_MS = 3000;
 
@@ -477,7 +477,7 @@ public class GameActivity extends SDLActivity {
 
     /**
      * Opens the Files app at `path`, one of the app's folders the launcher shows there (a
-     * screenshot's, a recording's), else at OpenRAC's own place; false when no Files app takes it.
+     * screenshot's, a recording's), else at DeadRAC's own place; false when no Files app takes it.
      */
     public static boolean showFiles(final String path) {
         if (mSingleton == null) {

@@ -2,7 +2,7 @@
 
 Positions stay in game axes; the editor's scene rotates the whole level
 once. Textures are referenced by relative URI so that meshes share one
-set of PNGs, which OpenRAC Editor imports as ordinary textures.
+set of PNGs, which DeadRAC Editor imports as ordinary textures.
 """
 
 import json
@@ -30,7 +30,7 @@ class Gltf:
 
     def __init__(self):
         self.buffer = bytearray()
-        self.doc = {"asset": {"version": "2.0", "generator": "OpenRAC editor"},
+        self.doc = {"asset": {"version": "2.0", "generator": "DeadRAC editor"},
                     "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [],
                     "materials": [], "textures": [], "images": [], "accessors": [], "bufferViews": [],
                     "samplers": [{"magFilter": LINEAR, "minFilter": LINEAR_MIPMAP_LINEAR,

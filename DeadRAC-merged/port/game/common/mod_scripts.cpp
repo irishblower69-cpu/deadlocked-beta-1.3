@@ -906,7 +906,7 @@ int api_on_settings(lua_State* lua) {
 
     // A loader without on_settings cannot tell the script of changes.
     if (s->services.on_settings == nullptr) {
-        luaL_error(lua, "this OpenRAC cannot tell a mod of its settings' changes");
+        luaL_error(lua, "this DeadRAC cannot tell a mod of its settings' changes");
     }
 
     auto c = std::make_unique<Callback>();
@@ -1741,7 +1741,7 @@ bool load(
 ) {
     // A game with no binding has no hook points or fields for a script.
     if (binding == nullptr) {
-        reason = "this OpenRAC runs no scripts for this game";
+        reason = "this DeadRAC runs no scripts for this game";
         return false;
     }
 

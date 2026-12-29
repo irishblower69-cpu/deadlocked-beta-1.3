@@ -3,7 +3,7 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/deadrac-logo-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/assets/deadrac-logo-light.svg">
-      <img src="docs/assets/deadrac-logo-dark.svg" alt="OpenRAC" width="440">
+      <img src="docs/assets/deadrac-logo-dark.svg" alt="DeadRAC" width="440">
     </picture>
   </a>
 </h1>
@@ -29,18 +29,18 @@
 </p>
 
 > [!IMPORTANT]
-> **OpenRAC has moved to [git.openrac.dev](https://git.openrac.dev/OpenRAC/OpenRAC)**
+> **DeadRAC has moved to [git.openrac.dev](https://git.openrac.dev/OpenRAC/OpenRAC)**
 >
 > - **Pull requests:** [sign in](https://git.openrac.dev/user/login) with your Discord or GitHub account
 > - **Downloads:** [releases on git.openrac.dev](https://git.openrac.dev/OpenRAC/OpenRAC/releases)
 
 <p align="center">
-  <img src="docs/assets/launcher.gif" alt="The OpenRAC launcher in use: Ratchet &amp; Clank's page with its saves and help, the Mods tab and a mod's settings, and Settings" width="720">
+  <img src="docs/assets/launcher.gif" alt="The DeadRAC launcher in use: Ratchet &amp; Clank's page with its saves and help, the Mods tab and a mod's settings, and Settings" width="720">
 </p>
 
-## What is OpenRAC?
+## What is DeadRAC?
 
-OpenRAC brings the PlayStation 2 Ratchet & Clank games to PC as real native games. No emulator.
+DeadRAC brings the PlayStation 2 Ratchet & Clank games to PC as real native games. No emulator.
 
 - **Playable now:** Ratchet & Clank (PAL / NTSC).
 - **Playable, not yet tried by players:** Ratchet & Clank's PAL v1.00 and Japanese discs, each built from the same C as PAL v2.00.
@@ -84,10 +84,10 @@ How much of each game's code is decompiled so far. More on [openrac.dev](https:/
 
 ## Make mods
 
-The launcher's **Mods** tab adds mods and opens your levels in [OpenRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) to edit them.
+The launcher's **Mods** tab adds mods and opens your levels in [DeadRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) to edit them.
 
 <p>
-  <img src="docs/assets/mods.jpg" alt="The OpenRAC launcher's Mods tab: add mods, switch them on and play" width="720">
+  <img src="docs/assets/mods.jpg" alt="The DeadRAC launcher's Mods tab: add mods, switch them on and play" width="720">
 </p>
 
 **Guides:** [Level editor](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md) · [Mod SDK](docs/port/MODS.md)
@@ -98,8 +98,8 @@ Test and report bugs, decompile functions, or work on the launcher, the port or 
 To work from a checkout:
 
 ```sh
-git clone https://git.openrac.dev/OpenRAC/OpenRAC.git && cd OpenRAC
-python3 tools/sources.py init      # each game's decomp at its pinned commit, with OpenRAC's patches
+git clone https://git.openrac.dev/OpenRAC/OpenRAC.git && cd DeadRAC
+python3 tools/sources.py init      # each game's decomp at its pinned commit, with DeadRAC's patches
 ```
 
 Run `python3 tools/sources.py init` again after every pull. What the decomps are and how to change
@@ -111,12 +111,12 @@ them: [docs/SOURCES.md](docs/SOURCES.md). Open pull requests on
 ## Star History
 
 <a href="https://www.repostars.dev/?repos=OpenRAC/OpenRAC&theme=noir&palette=ember&colors=OpenRAC/OpenRAC:e8a217&marks=true">
-  <img src="https://repostars.dev/api/embed?repo=OpenRAC%2FOpenRAC&theme=noir" alt="OpenRAC's GitHub stars over time" width="720">
+  <img src="https://repostars.dev/api/embed?repo=DeadRAC%2FDeadRAC&theme=noir" alt="DeadRAC's GitHub stars over time" width="720">
 </a>
 
 ## Credits and license
 
-OpenRAC brings several decompilation projects together.
+DeadRAC brings several decompilation projects together.
 
 **See:** [Credits](CREDITS.md) · [Sources](docs/SOURCES.md) · [Licenses](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 

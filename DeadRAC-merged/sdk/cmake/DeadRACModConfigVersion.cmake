@@ -3,7 +3,7 @@
 # include/deadrac/deadrac_mod.h: a request for M.x is met by any M.y with y >= x, never by another
 # major.
 #
-# CMake reads this file for each find_package(OpenRACMod <version>) and sets PACKAGE_VERSION_* from
+# CMake reads this file for each find_package(DeadRACMod <version>) and sets PACKAGE_VERSION_* from
 # what it says.
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../include/deadrac/deadrac_mod.h" _deadrac_api
      REGEX "^#define OPENRAC_MOD_API_(MAJOR|MINOR) [0-9]+$")

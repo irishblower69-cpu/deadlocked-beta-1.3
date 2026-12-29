@@ -17,7 +17,7 @@
 //! - whether the game's copy of the levels was read at all (`levels-*.json`; the page compares it
 //!   with the stamp its actions expect).
 //!
-//! What a project should be is OpenRAC Editor's `deadrac/project/project_format.json` (`schema`,
+//! What a project should be is DeadRAC Editor's `deadrac/project/project_format.json` (`schema`,
 //! and the gameplay copy per version), the file its tools write projects by; without the editor no
 //! project is called outdated.
 
@@ -32,7 +32,7 @@ use crate::reset::Layout;
 /// A scene saved this long after its level.json is an edit: the extractor writes both at once.
 const SAME_WRITE_MS: u64 = 2_000;
 
-/// What a level project of this editor is (OpenRAC Editor's `deadrac/project/project_format.json`).
+/// What a level project of this editor is (DeadRAC Editor's `deadrac/project/project_format.json`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct ProjectFormat {
     pub schema: u32,
@@ -42,10 +42,10 @@ pub struct ProjectFormat {
 }
 
 impl ProjectFormat {
-    /// Where it is in OpenRAC Editor's folder.
+    /// Where it is in DeadRAC Editor's folder.
     pub const FILE: &'static str = "deadrac/project/project_format.json";
 
-    /// The editor's, from OpenRAC Editor's folder `editor`; None when it has none or it cannot be
+    /// The editor's, from DeadRAC Editor's folder `editor`; None when it has none or it cannot be
     /// read, and then nothing is called outdated.
     pub fn load(editor: &Path) -> Option<ProjectFormat> {
         let text = std::fs::read_to_string(crate::under(editor, Self::FILE)).ok()?;
@@ -79,7 +79,7 @@ pub struct Outdated {
     pub reason: Reason,
 }
 
-/// What the last update carried over for one level (OpenRAC Editor's carry.py, `carried.json`).
+/// What the last update carried over for one level (DeadRAC Editor's carry.py, `carried.json`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct Carried {
@@ -298,7 +298,7 @@ mod tests {
     impl World {
         fn new() -> World {
             let tmp = tempfile::tempdir().unwrap();
-            let root = tmp.path().join("OpenRAC");
+            let root = tmp.path().join("DeadRAC");
             let install = tmp.path().join("install");
             std::fs::create_dir_all(&root).unwrap();
             World { _tmp: tmp, root, install }

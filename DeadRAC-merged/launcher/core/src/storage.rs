@@ -53,7 +53,7 @@ pub struct Inputs<'a> {
 
 /// The parts of the game folder: (id, label, help, the top-level folders in it).
 const PARTS: [(&str, &str, &str, &[&str]); 8] = [
-    ("levels", "Game levels", "The levels from your disc, changed into the format OpenRAC plays.", &["port"]),
+    ("levels", "Game levels", "The levels from your disc, changed into the format DeadRAC plays.", &["port"]),
     ("built", "Built game", "The game built on this computer.", &["out", "decompiler_out"]),
     ("lighting", "Enhanced lighting", "Lighting baked for Enhanced graphics.", &["probes", "probe"]),
     ("textures", "Texture packs", "Texture and model packs.", &["texture_packs", "overrides"]),
@@ -178,7 +178,7 @@ fn entry_size(path: &Path) -> u64 {
 /// HOME, or USERPROFILE on Windows; `xdg` is XDG_CACHE_HOME.
 pub fn cache_folder(home: &Path, xdg: Option<&Path>) -> PathBuf {
     if cfg!(any(target_os = "macos", target_os = "ios")) {
-        return home.join("Library/Caches/OpenRAC");
+        return home.join("Library/Caches/DeadRAC");
     }
     if cfg!(target_os = "android") {
         return home.join("cache");

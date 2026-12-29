@@ -75,7 +75,7 @@
     {#if !onAndroid}
       <PathField
         label="Source code"
-        hint="Your OpenRAC checkout: the folder with games/ and tools/ in it."
+        hint="Your DeadRAC checkout: the folder with games/ and tools/ in it."
         folder
         bind:value={draft.root}
         candidates={found?.roots}
@@ -84,7 +84,7 @@
       />
       <PathField
         label="Python"
-        hint="Runs OpenRAC's tools. 3.10 or newer."
+        hint="Runs DeadRAC's tools. 3.10 or newer."
         bind:value={draft.python}
         candidates={found?.pythons}
         detail
@@ -102,7 +102,7 @@
         <span class="text">
           <strong>Discord application ID</strong>
           <small class={{ err: !!idError }}>
-            {idError ?? "Your own name and art in Discord. Empty: OpenRAC's own."}
+            {idError ?? "Your own name and art in Discord. Empty: DeadRAC's own."}
           </small>
         </span>
         <input
@@ -110,7 +110,7 @@
           class="mono id"
           aria-label="Discord application ID"
           aria-invalid={!!idError}
-          placeholder="OpenRAC's own"
+          placeholder="DeadRAC's own"
           bind:value={draft.discordClientId}
         />
       </div>

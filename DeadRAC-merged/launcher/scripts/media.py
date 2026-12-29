@@ -5,7 +5,7 @@
     python3 scripts/media.py thumbs
 
 `still` writes a game's picture, public/img/<name>-bg.webp, from the frame at that second of a
-recording of your own play, and its thumbnail. GAME is OpenRAC's id (rac1 to rac6); <name> is the
+recording of your own play, and its thumbnail. GAME is DeadRAC's id (rac1 to rac6); <name> is the
 site's name for the game (rac1, gc, uya, deadlocked, size-matters, sac), so the files match
 src/lib/media.ts.
 
@@ -104,7 +104,7 @@ def main(argv: list[str]) -> int:
     sub = p.add_subparsers(dest="command", required=True)
     c = sub.add_parser("still", help="a game's picture from a recording of your own play")
     c.add_argument("recording", type=Path, help="a video of your own play (mp4, mkv, webm…)")
-    c.add_argument("game", choices=sorted(NAMES), help="OpenRAC's id for the game")
+    c.add_argument("game", choices=sorted(NAMES), help="DeadRAC's id for the game")
     c.add_argument("--at", type=float, required=True, help="the second of the frame to take")
     c.add_argument("--out", type=Path, default=IMG, help="where to write (default public/img)")
     t = sub.add_parser("thumbs", help="every game's thumbnail from its picture")

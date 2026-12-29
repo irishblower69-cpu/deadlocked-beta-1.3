@@ -21,12 +21,12 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 /// The name the entry carries, and how it is found again.
-pub const NAME: &str = "OpenRAC";
+pub const NAME: &str = "DeadRAC";
 /// What `add` says when the only Steam is Flathub's.
-pub const FLATPAK_STEAM: &str = "Flatpak Steam can't start OpenRAC. Use Steam's normal package to add it.";
+pub const FLATPAK_STEAM: &str = "Flatpak Steam can't start DeadRAC. Use Steam's normal package to add it.";
 /// What `add` says when Steam started this launcher.
 pub const STARTED_BY_STEAM: &str =
-    "Steam started OpenRAC, so Steam can't be changed now. Start OpenRAC outside Steam to add it.";
+    "Steam started DeadRAC, so Steam can't be changed now. Start DeadRAC outside Steam to add it.";
 
 /// How long a closing Steam is waited for.
 const CLOSE_WAIT: std::time::Duration = std::time::Duration::from_secs(40);
@@ -428,7 +428,7 @@ fn state_of(user: &Path, program: &Path, target: &Target) -> State {
         _ => None,
     };
     let pictured = !target.pictures || id.is_some_and(|id| has_cover(&grid, id));
-    // And one whose pictures are ones OpenRAC has since made anew.
+    // And one whose pictures are ones DeadRAC has since made anew.
     let current =
         id.is_none_or(|id| !art_names(id).iter().any(|(stem, ext)| retired(&grid.join(format!("{stem}.{ext}")))));
     match get(fields, "Exe") {
@@ -437,10 +437,10 @@ fn state_of(user: &Path, program: &Path, target: &Target) -> State {
     }
 }
 
-/// The SHA-256 of every picture OpenRAC put in Steam before its current ones (steam_retired.txt).
+/// The SHA-256 of every picture DeadRAC put in Steam before its current ones (steam_retired.txt).
 const RETIRED: &str = include_str!("steam_retired.txt");
 
-/// Whether the file at `path` is a picture OpenRAC put there and has since made anew: such a
+/// Whether the file at `path` is a picture DeadRAC put there and has since made anew: such a
 /// picture is replaced, never one the player chose.
 fn retired(path: &Path) -> bool {
     use sha2::{Digest, Sha256};
@@ -619,7 +619,7 @@ fn art_names(id: u32) -> [(String, &'static str); 5] {
     ]
 }
 
-/// Puts each picture Steam does not have yet, and replaces OpenRAC's old ones. A picture the
+/// Puts each picture Steam does not have yet, and replaces DeadRAC's old ones. A picture the
 /// player chose, in any format, stays.
 fn write_art(grid: &Path, id: u32, art: &Art) -> std::io::Result<()> {
     std::fs::create_dir_all(grid)?;
@@ -699,7 +699,7 @@ fn add_waiting(
         return Err(FLATPAK_STEAM.into());
     }
     if program.to_string_lossy().contains('"') {
-        return Err("Steam can't start a program whose path has a \" in it. Move OpenRAC, then try again.".into());
+        return Err("Steam can't start a program whose path has a \" in it. Move DeadRAC, then try again.".into());
     }
     let user = user_dir(root).ok_or("Sign in to Steam once, then try again.")?;
     let open = steam.running(root);
@@ -873,7 +873,7 @@ mod tests {
         let user = steam(dir.path());
         let mut list = Vec::new();
         list.extend_from_slice(b"\x00shortcuts\x00\x000\x00\x02appid\x00\xfe\xff\xff\xff");
-        list.extend_from_slice(b"\x01AppName\x00OpenRAC\x00\x01Exe\x00\"/opt/deadrac\"\x00\x08\x08\x08");
+        list.extend_from_slice(b"\x01AppName\x00DeadRAC\x00\x01Exe\x00\"/opt/deadrac\"\x00\x08\x08\x08");
         std::fs::write(user.join("config/shortcuts.vdf"), &list).unwrap();
         assert_eq!(add(&roots, Path::new("/opt/deadrac"), &ART), Ok(State::Added));
         assert!(user.join("config/grid/4294967294_icon.png").exists());
@@ -890,7 +890,7 @@ mod tests {
         for key in [&b"0"[..], b"1"] {
             list.push(0);
             list.extend_from_slice(key);
-            list.extend_from_slice(b"\x00\x01AppName\x00OpenRAC\x00\x01Exe\x00\"/old\"\x00\x08");
+            list.extend_from_slice(b"\x00\x01AppName\x00DeadRAC\x00\x01Exe\x00\"/old\"\x00\x08");
         }
         list.extend_from_slice(b"\x08\x08");
         let (out, _) = with_entry(Some(&list), Path::new("/new"), &Target::launcher(), |_| PathBuf::new()).unwrap();
@@ -910,7 +910,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let roots = [dir.path().to_path_buf()];
         let user = steam(dir.path());
-        for program in ["/home/zółw/My Games/deadrac launcher", r"C:\Program Files\OpenRAC\launcher.exe"] {
+        for program in ["/home/zółw/My Games/deadrac launcher", r"C:\Program Files\DeadRAC\launcher.exe"] {
             let program = Path::new(program);
             assert_eq!(add(&roots, program, &ART), Ok(State::Added));
             let entries = entries_of(&user.join("config/shortcuts.vdf"));
@@ -1193,7 +1193,7 @@ mod tests {
         let user = steam(dir.path());
         let list = user.join("config/shortcuts.vdf");
         std::fs::write(&list, steams_list()).unwrap();
-        let program = Path::new("/opt/OpenRAC.AppImage");
+        let program = Path::new("/opt/DeadRAC.AppImage");
         let game = Target::game("Ratchet & Clank (PAL)", "rac1-pal");
         let other = Target::game("Ratchet & Clank (NTSC)", "rac1-ntsc");
 
@@ -1211,7 +1211,7 @@ mod tests {
         };
         assert_eq!(get(&fields(1), "AppName"), Some(&Value::Text(b"Ratchet & Clank (PAL)".to_vec())));
         assert_eq!(get(&fields(1), "LaunchOptions"), Some(&Value::Text(b"--play rac1-pal".to_vec())));
-        assert_eq!(get(&fields(1), "Exe"), Some(&Value::Text(b"\"/opt/OpenRAC.AppImage\"".to_vec())));
+        assert_eq!(get(&fields(1), "Exe"), Some(&Value::Text(b"\"/opt/DeadRAC.AppImage\"".to_vec())));
         assert_eq!(get(&fields(2), "LaunchOptions"), Some(&Value::Text(Vec::new())));
         assert_ne!(get(&fields(1), "appid"), get(&fields(2), "appid"));
         // Adding again changes no entry's count.
@@ -1223,7 +1223,7 @@ mod tests {
     fn a_launcher_entry_with_the_players_own_options_is_still_found() {
         let mut list = Vec::new();
         list.extend_from_slice(
-            b"\x00shortcuts\x00\x000\x00\x01AppName\x00OpenRAC\x00\x01LaunchOptions\x00-x\x00\x08\x08\x08",
+            b"\x00shortcuts\x00\x000\x00\x01AppName\x00DeadRAC\x00\x01LaunchOptions\x00-x\x00\x08\x08\x08",
         );
         let (out, _) = with_entry(Some(&list), Path::new("/p"), &Target::launcher(), |_| PathBuf::new()).unwrap();
         let file = parse(&out).unwrap();
@@ -1236,7 +1236,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let roots = [dir.path().to_path_buf()];
         let user = steam(dir.path());
-        let program = Path::new("/opt/OpenRAC.AppImage");
+        let program = Path::new("/opt/DeadRAC.AppImage");
         let before = Target::game("Ratchet & Clank (PAL)", "rac1-pal");
         let now = before.clone().with_pictures();
 
@@ -1291,7 +1291,7 @@ mod tests {
             Open { started_us: false, closes: true, list: list.to_path_buf(), seen: RefCell::new(Vec::new()) }
         }
         fn note(&self, what: &str) {
-            let has = std::fs::read(&self.list).is_ok_and(|b| b.windows(7).any(|w| w == b"OpenRAC"));
+            let has = std::fs::read(&self.list).is_ok_and(|b| b.windows(7).any(|w| w == b"DeadRAC"));
             self.seen.borrow_mut().push(format!("{what} {}", if has { "with" } else { "without" }));
         }
     }
@@ -1397,8 +1397,8 @@ mod tests {
         assert!(launcher.matches(&entry("R&C launcher", ""), "\"/opt/deadrac\""));
         assert!(!launcher.matches(&entry("R&C launcher", ""), "\"/elsewhere\""));
         assert!(!launcher.matches(&entry("Going Commando", "--rac2"), "\"/opt/deadrac\""));
-        assert!(!launcher.matches(&entry("OpenRAC", "--play rac1-pal"), "\"/opt/deadrac\""));
-        assert!(launcher.matches(&entry("OpenRAC", "--update-mods"), "\"/x\""));
+        assert!(!launcher.matches(&entry("DeadRAC", "--play rac1-pal"), "\"/opt/deadrac\""));
+        assert!(launcher.matches(&entry("DeadRAC", "--update-mods"), "\"/x\""));
     }
 
     #[test]

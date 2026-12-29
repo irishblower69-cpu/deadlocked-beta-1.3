@@ -67,7 +67,7 @@ If nothing changes
 - The pack must be for the US disc, SCUS-97465. This is the usual reason.
 - .rar and .7z files must be unpacked first. The game reads pictures, not archives.
 - .jpg pictures are not read. Save them as .png.
-- "texture_pack" must be 1 in %LOCALAPPDATA%\OpenRAC\settings\rac4-ntsc.ini. With 0 every texture pack is off.
+- "texture_pack" must be 1 in %LOCALAPPDATA%\DeadRAC\settings\rac4-ntsc.ini. With 0 every texture pack is off.
 - Many packs only cover part of the game. Look at the weapons, characters and menus first.
 - A picture may appear a moment late the first time, because it is read while you play.
 - Very large packs use more memory. If the game stutters, try a smaller version of the pack.

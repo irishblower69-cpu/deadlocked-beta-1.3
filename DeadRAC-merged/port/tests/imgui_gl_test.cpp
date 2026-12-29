@@ -182,7 +182,7 @@ int main() {
     ImGui::SetNextWindowSize(ImVec2(100.0f, 60.0f));
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
     ImGui::Begin("test", nullptr, ImGuiWindowFlags_NoDecoration);
-    ImGui::TextUnformatted("OpenRAC");
+    ImGui::TextUnformatted("DeadRAC");
     ImGui::End();
     ImGui::PopStyleColor();
     ImGui::Render();

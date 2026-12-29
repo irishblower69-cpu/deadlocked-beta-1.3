@@ -82,10 +82,10 @@ review (`lib/modCodes.ts`, `looksLikeCode`). So does `deadrac://modset/CODE`, fr
 | Review state                                       | Words                               | Apply          |
 | -------------------------------------------------- | ----------------------------------- | -------------- |
 | Everything matches                                 | `T.already`                         | none, Close    |
-| A source neither OpenRAC's nor used before         | `T.trustTitle`, `trustLine`, a tick | after the tick |
+| A source neither DeadRAC's nor used before         | `T.trustTitle`, `trustLine`, a tick | after the tick |
 | The game is running                                | `T.running`                         | when it closes |
 | Some of it cannot be had (gone, changed, no build) | `T.partial`, each with its reason   | does the rest  |
-| Another OpenRAC                                    | `T.otherOpenrac`                    | yes            |
+| Another DeadRAC                                    | `T.otherOpenrac`                    | yes            |
 | Another game, and that game is not set up          | `T.otherGame`                       | none, Close    |
 
 The Share window with no server gives no short code: `T.offline`, and the full code to send.
@@ -114,7 +114,7 @@ With six or more rows the toolbar shows:
 - kinds with counts: All, Gameplay, Graphics and sound, Tools (empty kinds
   are hidden),
 - the order: Load order or A to Z,
-- Checked by OpenRAC only (`checkedOnly` in the settings), which hides Not
+- Checked by DeadRAC only (`checkedOnly` in the settings), which hides Not
   checked mods and carries to the hub's list.
 
 In load order with no search, drag a row by its grip (`lib/dragSort.ts`,
@@ -130,8 +130,8 @@ grip, a switch, what it replaces, up, down and remove.
 
 ## Level editor, Models and textures, Audio
 
-- **Level editor:** open a level in OpenRAC Editor, then pack your changes. Each step
-  says what is missing (disc, OpenRAC Editor: downloaded from the tab) or how it went.
+- **Level editor:** open a level in DeadRAC Editor, then pack your changes. Each step
+  says what is missing (disc, DeadRAC Editor: downloaded from the tab) or how it went.
 - **Models and textures:** export a level's assets, import your edits, and the
   texture pack steps.
 - **Audio:** the same for sound ([extractor/AUDIO_MODDING.md](../../extractor/AUDIO_MODDING.md)).
@@ -148,7 +148,7 @@ the update check and the labels, never to show it as a catalog.
 
 ## Labels
 
-Each mod in the list carries how much OpenRAC checked it (`trust`):
+Each mod in the list carries how much DeadRAC checked it (`trust`):
 OpenRAC, Verified, Trusted author or Not checked (`TrustLabel.svelte`, words
 in `T.TRUST_LABEL` and `T.TRUST_HINT`). They show:
 
@@ -188,7 +188,7 @@ Updates go to `plugins/.staging/` first; the old version is kept in
 
 One page, no tabs: Get mods, the toolbar, Gameplay mods (Enhanced graphics
 first), the packs, the texture pack steps (folded), then Add a mod. No level
-editor, models or audio export (they need OpenRAC Editor and a desktop). Native mods
+editor, models or audio export (they need DeadRAC Editor and a desktop). Native mods
 don't load; script mods do. A picked `.zip` is copied into the app first.
 
 ## Developer view

@@ -219,7 +219,7 @@ extern void func_001F9CA0_62DF0(OvlVec4 *, OvlVec4 *, OvlVec4 *) __asm__("func_0
 extern f32 func_001F9CB8_62DF0(OvlVec4 *) __asm__("func_001F9CB8");
 extern void func_L00_001FF4B0_62DF0(OvlVec4 *, OvlVec4 *, f32) __asm__("func_L00_001FF4B0");
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/state/00261968.c, FUN_L00_00261d78. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/gameplay/state/00261968.c, FUN_L00_00261d78. */
 s32 func_L00_00262DF0(f32 distance, s32 path_index, OvlVec4 *point, OvlVec4 *out) {
     OvlVec4 difference;
     OvlVec4 scaled_difference;
@@ -291,7 +291,7 @@ extern void func_001F9CA0_630A8(OvlVec4_630A8 *, OvlVec4_630A8 *, OvlVec4_630A8 
 extern f32 func_001F9CB8_630A8(OvlVec4_630A8 *) __asm__("func_001F9CB8");
 extern void func_L00_001FF4B0_630A8(f32, OvlVec4_630A8 *, OvlVec4_630A8 *) __asm__("func_L00_001FF4B0");
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/state/00261968.c, FUN_L00_00262030. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/gameplay/state/00261968.c, FUN_L00_00262030. */
 s32 func_L00_002630A8(f32 distance, s32 path_index, OvlVec4_630A8 *point, OvlVec4_630A8 *out) {
     OvlVec4_630A8 difference;
     OvlVec4_630A8 scaled_difference;
@@ -380,7 +380,7 @@ extern void func_L00_001FF4B0(void *, void *, f32);
 extern void func_001F9BD8(void *, void *, void *);
 
 /* Samples path at distance dist (points spacing apart): stores the segment, the distance into it and the point.
-   Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/state/00261968.c, FUN_L00_00262360. */
+   Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/gameplay/state/00261968.c, FUN_L00_00262360. */
 void func_L00_002633D8(PointPath *path, s32 *seg_out, f32 *along, Vec4 *out, f32 dist, f32 spacing) {
     Vec4 tmp;
     s32 seg;
@@ -645,7 +645,7 @@ typedef struct {
 } MobySeq;
 
 /* Picks the best auto-aim target moby (kind 5) for a shot from pos along dir: writes yaw/pitch toward it and its aim height, returns the moby or 0.
-   Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/entities/002630b8.c, FUN_L00_002630c8. */
+   Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/gameplay/entities/002630b8.c, FUN_L00_002630c8. */
 struct Moby *func_L00_00264140(void *ignore, Vec4 *pos_in, Vec4 *dir_in, f32 *yaw, f32 *pitch,
                               f32 *height, f32 max_angle) {
     Vec4 pos, dir, target, probe;
@@ -822,7 +822,7 @@ extern s32 func_001F9850(s32);
 extern Effect_2637f8 *func_L00_0026DEA0(void *, f32, f32, f32, s32, void *, f32, u32);
 extern u8 D_L00_0015F660_64870[] __asm__("D_L00_0015F660") MACRO_ADDR;
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/entities/002630b8.c, FUN_L00_002637f8. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/gameplay/entities/002630b8.c, FUN_L00_002637f8. */
 void func_L00_00264870(u8 *m) {
     Vec4_2634f8 vectors[4];
     Vec4_2634f8 pos;

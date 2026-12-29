@@ -22,7 +22,7 @@ describe("a release without a build for this system", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("is announced from GitHub's release, with nothing to install", async () => {
-    const body = JSON.stringify({ tag_name: "launcher-v0.9.0", name: "OpenRAC Launcher 0.9.0" });
+    const body = JSON.stringify({ tag_name: "launcher-v0.9.0", name: "DeadRAC Launcher 0.9.0" });
 
     vi.stubGlobal(
       "fetch",
@@ -36,7 +36,7 @@ describe("a release without a build for this system", () => {
   });
 
   it("is nothing when GitHub's release is not newer either", async () => {
-    const body = JSON.stringify({ tag_name: "launcher-v0.8.0", name: "OpenRAC Launcher 0.8.0" });
+    const body = JSON.stringify({ tag_name: "launcher-v0.8.0", name: "DeadRAC Launcher 0.8.0" });
 
     vi.stubGlobal(
       "fetch",

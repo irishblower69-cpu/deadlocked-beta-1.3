@@ -283,7 +283,7 @@ bool parse_setting_type(const json::Value& v, Setting& s, std::string& type, std
     } else if (type == "keybind") {
         s.type = SettingType::Keybind;
     } else {
-        // Any other word is a type this OpenRAC does not know.
+        // Any other word is a type this DeadRAC does not know.
         error = std::format("setting \"{}\": unknown type \"{}\"", s.key, type);
         return false;
     }
@@ -778,7 +778,7 @@ bool read_format(const json::Value& v, Manifest& m, std::string& error) {
     // Only format 2 is a native mod; a later format needs a newer port.
     if (m.format != 2) {
         error = std::format(
-            "format {} is not known to this OpenRAC (it reads 2): update OpenRAC", m.format
+            "format {} is not known to this DeadRAC (it reads 2): update DeadRAC", m.format
         );
         return false;
     }
@@ -1366,7 +1366,7 @@ bool parse_list(std::string_view source, std::vector<ListEntry>& out, std::strin
     // Only format 1 is known; a later list needs a newer port.
     if (v["format"].number() != 1) {
         error = std::format(
-            "the list is of format {} (this OpenRAC reads 1): update OpenRAC", v["format"].number()
+            "the list is of format {} (this DeadRAC reads 1): update DeadRAC", v["format"].number()
         );
         return false;
     }
@@ -1593,13 +1593,13 @@ void refuse_for_build(
         // A format-2 mod with no library and no script is a data mod in the wrong place.
         refuse(d, "it has no library: data mods are packs (extractor/MODDING.md)");
     } else if (m.script && !target.scripts) {
-        refuse(d, std::format("this OpenRAC runs no scripts for {}", target.game));
+        refuse(d, std::format("this DeadRAC runs no scripts for {}", target.game));
     } else if (m.api_major != target.api_major) {
         // A different major interface breaks mods built for the other.
         refuse(
             d,
             std::format(
-                "needs interface {}.{}; this OpenRAC has {}.{}",
+                "needs interface {}.{}; this DeadRAC has {}.{}",
                 m.api_major,
                 m.api_minor,
                 target.api_major,
@@ -1607,11 +1607,11 @@ void refuse_for_build(
             )
         );
     } else if (m.api_minor > target.api_minor) {
-        // A newer minor interface needs functions this OpenRAC does not have.
+        // A newer minor interface needs functions this DeadRAC does not have.
         refuse(
             d,
             std::format(
-                "needs interface {}.{}; this OpenRAC has {}.{}: update OpenRAC",
+                "needs interface {}.{}; this DeadRAC has {}.{}: update DeadRAC",
                 m.api_major,
                 m.api_minor,
                 target.api_major,

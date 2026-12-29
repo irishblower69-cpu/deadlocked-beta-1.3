@@ -3,7 +3,7 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 
-@interface OpenRACControllerNavigation : NSObject
+@interface DeadRACControllerNavigation : NSObject
 - (instancetype)initWithWebView:(WKWebView*)web owner:(UIViewController*)owner;
 - (void)start;
 - (void)stop;

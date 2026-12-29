@@ -174,7 +174,7 @@ One of the mod's pages of the game's own menus (Mod::ui_page): set what it shows
 | `Mod(const deadrac_api* api, deadrac_mod* handle)` | Wraps the port's table and this mod's handle, as deadrac_mod_load received them. |
 | `const deadrac_api& api() const` | Returns the C table, for what the layer does not wrap. |
 | `deadrac_mod* handle() const` | Returns the port's handle for this mod, the first argument of the table's own functions. |
-| `std::string_view game() const` | Return where the mod runs: the game's id ("rac1"), the disc's version ("pal", "ntsc"), the platform ("macos-arm64", ...) and OpenRAC's version. Valid for the life of the program. |
+| `std::string_view game() const` | Return where the mod runs: the game's id ("rac1"), the disc's version ("pal", "ntsc"), the platform ("macos-arm64", ...) and DeadRAC's version. Valid for the life of the program. |
 | `std::string_view version() const` |  |
 | `std::string_view platform() const` |  |
 | `std::string_view deadrac_version() const` |  |
@@ -223,8 +223,8 @@ One of the mod's pages of the game's own menus (Mod::ui_page): set what it shows
 | `bool has_menu_look() const` | Since 1.28: whether the port has menu_look() (developer_menu_look). |
 | `bool menu_look(std::uint32_t action, std::uint32_t flags, const char* value = nullptr, float progress = -1.0f, const char* icon = nullptr) const` | Since 1.28: how the mod's tab row `action` looks besides its label: `flags` (OPENRAC_DEVELOPER_MENU_INFO, _LOCKED), text at its right (`value`, null or "" for none), a progress bar (0 to 1, negative for none) and an icon added with touch_icon (null or "" for none). Strings are copied. Only during load (after developer_menu) or from the tick boundary. Returns false when refused or the port has no such call. |
 | `bool menu_look_clear(std::uint32_t action) const` | Since 1.28: the row `action` a plain row again. The same times and results as menu_look(). |
-| `bool has_developer_menu() const` | Since 1.10: whether the port has a tab of the mod's own in OpenRAC's menu (developer_menu, take_developer_menu_action, developer_menu_set_label). |
-| `bool developer_menu( const char* title, const deadrac_developer_menu_item* items, std::uint32_t count ) const` | Since 1.10: adds the tab `title` to OpenRAC's menu with `count` rows (copied). Only during load. Returns false when refused (a title or an action taken, a bad row) or the port has none. |
+| `bool has_developer_menu() const` | Since 1.10: whether the port has a tab of the mod's own in DeadRAC's menu (developer_menu, take_developer_menu_action, developer_menu_set_label). |
+| `bool developer_menu( const char* title, const deadrac_developer_menu_item* items, std::uint32_t count ) const` | Since 1.10: adds the tab `title` to DeadRAC's menu with `count` rows (copied). Only during load. Returns false when refused (a title or an action taken, a bad row) or the port has none. |
 | `std::uint32_t take_developer_menu_action() const` | Since 1.10: the next row the player chose in the mod's tab, 0 when none is queued. Call it from the tick boundary until it gives 0. |
 | `bool developer_menu_set_label(std::uint32_t action, const char* label) const` | Since 1.10: the row `action`'s label, copied. False when refused or the port has none. |
 | `bool has_presentation() const` | Since 1.22: whether the port has moby_visuals(), guest_text(), sprite_tint() and pickup_animation(). |

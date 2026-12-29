@@ -118,7 +118,8 @@ void main() {
     v_surface_position = (view * world).xyz;
 #endif
     gl_Position = view_projection * world;
-    bool in_picture = moby_light.w > 1.5 && picture_scale < 1.0;
+    // A menu's model in a window of its own (2.25) is cut to that window alone.
+    bool in_picture = moby_light.w > 1.5 && moby_light.w < 2.125 && picture_scale < 1.0;
     gl_ClipDistance[0] = in_picture ? picture_scale * gl_Position.w - gl_Position.x : 1.0;
     gl_ClipDistance[1] = in_picture ? picture_scale * gl_Position.w + gl_Position.x : 1.0;
     // A tie vertex VU1's clipping program 224979 cannot put on the GS (before the near plane, or

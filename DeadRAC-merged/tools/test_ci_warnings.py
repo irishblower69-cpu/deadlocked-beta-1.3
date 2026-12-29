@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
-"""Tests for ci_warnings.py: which log lines are warnings, and which files are OpenRAC's."""
+"""Tests for ci_warnings.py: which log lines are warnings, and which files are DeadRAC's."""
 
 from pathlib import Path
 import sys

@@ -20,7 +20,7 @@ another), `key = value` a line, `#` for a comment. It is read at start and
 written whenever a setting changes. An unknown value is reported in the log
 and the default used; an unknown key is ignored. `<data home>/deadrac`, where
 the memory cards are too, is `%LOCALAPPDATA%\deadrac` on Windows,
-`~/Library/Application Support/OpenRAC` on macOS and `$XDG_DATA_HOME/deadrac`
+`~/Library/Application Support/DeadRAC` on macOS and `$XDG_DATA_HOME/deadrac`
 (or `~/.local/share/deadrac`) elsewhere. On Windows, older builds kept it in
 `.local/share/deadrac` under `HOME` or the folder the game started in; the
 game copies that folder's cards and settings over once and renames it

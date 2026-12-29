@@ -11,7 +11,7 @@ CI runs it on every push ("Port layering" in `.crow/scripts/ci.sh` lint-repo).
 Run it yourself before you commit a change to the port's includes.
 
 ```sh
-# From the top of OpenRAC.
+# From the top of DeadRAC.
 python3 port/tools/layering/layering.py              # check port/; exit 1 on a new violation
 python3 port/tools/layering/layering.py --edges      # and print every module edge with its count
 python3 -m unittest discover -s port/tools/layering -v   # its tests

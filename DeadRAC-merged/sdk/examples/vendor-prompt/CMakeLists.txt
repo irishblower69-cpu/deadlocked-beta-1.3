@@ -5,10 +5,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(vendor_prompt LANGUAGES C CXX)
 
-# Inside OpenRAC the SDK is two folders up; elsewhere -DOpenRACMod_DIR=<OpenRAC>/sdk/cmake.
-if(NOT OpenRACMod_DIR)
-  set(OpenRACMod_DIR "${CMAKE_CURRENT_LIST_DIR}/../../cmake")
+# Inside DeadRAC the SDK is two folders up; elsewhere -DDeadRACMod_DIR=<DeadRAC>/sdk/cmake.
+if(NOT DeadRACMod_DIR)
+  set(DeadRACMod_DIR "${CMAKE_CURRENT_LIST_DIR}/../../cmake")
 endif()
-find_package(OpenRACMod 1.31 REQUIRED)
+find_package(DeadRACMod 1.31 REQUIRED)
 
 deadrac_add_mod(vendor_prompt MANIFEST openrac-mod.json SOURCES src/vendor_prompt.cpp)

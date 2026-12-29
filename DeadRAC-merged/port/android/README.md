@@ -50,7 +50,7 @@ system's driver).
 
 ```sh
 adb install -r app-universal-debug.apk
-adb logcat -s OpenRAC SDL SDL/APP deadrac
+adb logcat -s DeadRAC SDL SDL/APP deadrac
 adb shell run-as dev.deadrac.launcher ls files   # the app's files, on a debug build
 ```
 
@@ -94,7 +94,7 @@ give the device, its GPU (Settings, GPU driver shows the model and SoC) and the
 game's log.
 
 1. **Install and start.** The launcher opens on the library and says it is
-   preparing its tools; logcat says "unpacked OpenRAC's tools" and how long it
+   preparing its tools; logcat says "unpacked DeadRAC's tools" and how long it
    took.
 2. **Add the disc.** "Choose disc image" opens the picker. Pick your image
    (.iso, or a .chd from `chdman createdvd` or `chdman createcd`).
@@ -162,11 +162,11 @@ game's log.
     launcher's colour (rac2 light blue, rac3 yellow, rac4 red, Size Matters
     blue, Secret Agent Clank sky blue), pages slide in as the tabs change, and
     the drawer in the game wears the theme picked in Settings.
-15. **Your files.** The Files app's sidebar lists OpenRAC with the free space,
+15. **Your files.** The Files app's sidebar lists DeadRAC with the free space,
     holding Saves and settings, Games, Disc images, GPU drivers and
     Screenshots; Settings' Open Files opens it there. Uninstall and keep the
     data, reinstall the same build: games, saves and settings are back with no
-    set-up. A build that kept its games in shared storage's OpenRAC folder has
+    set-up. A build that kept its games in shared storage's DeadRAC folder has
     them moved into the app at the first start.
 16. **The game covers the screen, in landscape.** With auto-rotate on, on a
     phone with a camera notch and one without: start a play from the launcher,

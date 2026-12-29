@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The behaviour presets of editor-runtime: simple behaviours given in OpenRAC Editor to mobys of a
+// The behaviour presets of editor-runtime: simple behaviours given in DeadRAC Editor to mobys of a
 // level (spin, bob, patrol, orbit, face the hero, follow the hero, wander), played through the
-// port's mod interface only. It reads <pack>/level_NN/behaviours.json when a level loads (OpenRAC
+// port's mod interface only. It reads <pack>/level_NN/behaviours.json when a level loads (DeadRAC
 // Editor's docs/BEHAVIOUR_FORMAT.md), drives each moby named there (its own update no longer runs)
 // and poses it every tick; one of another level's class brought for its look (an entry with a
 // class in place of a spawn id) it makes, driven from the start.
@@ -403,7 +403,7 @@ void load(deadrac::Mod& mod) {
     // pack_folder came with interface 1.35 (deadrac_mod.h); moby_drive and moby_pose are older.
     if (g_api->api_minor < 35 || !OPENRAC_API_HAS(pack_folder) || !OPENRAC_API_HAS(moby_drive)
         || !OPENRAC_API_HAS(moby_pose)) {
-        throw deadrac::Error("behaviour presets need a newer OpenRAC (one with pack_folder)");
+        throw deadrac::Error("behaviour presets need a newer DeadRAC (one with pack_folder)");
     }
 
     mod.on_frame(frame);

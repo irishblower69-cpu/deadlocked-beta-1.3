@@ -1,4 +1,4 @@
-// Each game's picture (public/img), under OpenRAC's game ids, with the site's file names: under
+// Each game's picture (public/img), under DeadRAC's game ids, with the site's file names: under
 // its page's band and faintly behind the page. Where these come from is in docs/STYLE.md.
 // A picture that is not there is left out where it is shown, and the game's colours carry it.
 const GAME_ART: Record<string, string> = {
@@ -21,7 +21,7 @@ const GAME_THUMB: Record<string, string> = {
   rac6: "/img/sac-thumb.webp",
 };
 
-/** Store bundles use original OpenRAC illustrations; desktop/dev keeps its existing artwork. */
+/** Store bundles use original DeadRAC illustrations; desktop/dev keeps its existing artwork. */
 /** Whether the build shows the store's own drawings in place of the games' art. */
 export function storeArtwork(): boolean {
   const host =

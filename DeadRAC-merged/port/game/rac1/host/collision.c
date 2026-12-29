@@ -847,7 +847,7 @@ typedef struct {
     gaddr m, blob;
     int joints;               /* the joint count the query takes (+0 with flag 0x4, else +2) */
     int32_t vb;               /* the mesh's vertex bytes (+0xC) */
-    uint32_t primitive_bytes; /* low 31 bits are the size; high bit selects OpenRAC's u16 indices */
+    uint32_t primitive_bytes; /* low 31 bits are the size; high bit selects DeadRAC's u16 indices */
     int extended_indices;
     V3 pos;     /* +0x10 x1024 */
     V3 rows[3]; /* +0xC0, +0xD0, +0xE0 */

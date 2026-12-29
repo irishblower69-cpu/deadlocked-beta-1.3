@@ -8,7 +8,7 @@ games/<game>/
                        and where the port's code for it lives (port/game/<game>-<version>/)
   game.json            the discs, their checksums, which decomp each version is built from, its pin
   decomp/              our decomp of the game (git submodule): every version of it
-  decomp-patches/      OpenRAC-only changes to decomp/: NNNN-<what>.patch, files/, README.md
+  decomp-patches/      DeadRAC-only changes to decomp/: NNNN-<what>.patch, files/, README.md
 ```
 
 Ratchet & Clank (rac1) also has `ntsc-decomp/` and `ntsc-decomp-patches/`: the third-party NTSC

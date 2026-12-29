@@ -45,7 +45,7 @@ chip put it.
 
 ## 3. Texture packs
 
-- **OpenRAC packs** name a texture by the hash of its size and RGBA texels
+- **DeadRAC packs** name a texture by the hash of its size and RGBA texels
   (`texture_pack::image_hash`), which is already a content id: a game image decodes to the same
   texels its upload converted to, so a pack made from the old path replaces the native one too.
   `TexturePool::ui_image` asks the pack before it makes the texture, and dumps under the same name.

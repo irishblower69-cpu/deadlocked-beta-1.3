@@ -34,9 +34,9 @@ OUT = ROOT / "build/versions"
 
 
 def variant_dir(key: str) -> Path:
-    """OpenRAC's own files for building version KEY (rac1/ntsc) from another version's tree: its
+    """DeadRAC's own files for building version KEY (rac1/ntsc) from another version's tree: its
     variants' C under src/, at the path of FROM's file that holds them, and splat.yaml for its own
-    disassembly (games/rac1/variants/ntsc/; games/rac1/VERSIONS.md). They are OpenRAC's, not the
+    disassembly (games/rac1/variants/ntsc/; games/rac1/VERSIONS.md). They are DeadRAC's, not the
     decomp's: nothing of them is written into the decomp's tree but under its ignored build-sn/."""
     game, version = key.split("/")
     return ROOT / "games" / game / "variants" / version
@@ -153,7 +153,7 @@ def place(obj: dict, obj_path: str, names: list, funcs: list, sym: dict, address
 
 
 LEVEL_RUNNER = """\
-# Written and run by OpenRAC's tools/versions.py: builds variant level-code files the way
+# Written and run by DeadRAC's tools/versions.py: builds variant level-code files the way
 # tools/gen_progress_report.py builds level files (try_func's "text" pipeline, the original
 # file's path and flags, the variant's text spliced over all of it).
 import sys

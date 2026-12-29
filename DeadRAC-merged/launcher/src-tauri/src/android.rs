@@ -423,9 +423,9 @@ pub async fn gpu_driver_remove<R: Runtime>(app: AppHandle<R>, id: String) -> Res
     }
 }
 
-/// Shows a folder of the player's files in the system's Files app, through OpenRAC's place there
+/// Shows a folder of the player's files in the system's Files app, through DeadRAC's place there
 /// (FilesProvider.kt): the saves, the settings, the games' set-up, the disc images. A folder outside
-/// those, or none, shows OpenRAC's place itself. What Storage opens on Android.
+/// those, or none, shows DeadRAC's place itself. What Storage opens on Android.
 pub fn show_folder<R: Runtime>(app: &AppHandle<R>, path: Option<&str>) -> Result<(), String> {
     #[cfg(target_os = "android")]
     {
@@ -565,7 +565,7 @@ pub async fn update_install<R: Runtime>(app: AppHandle<R>, url: String, signatur
         use std::sync::Arc;
 
         let (_, key) = updater_config(&app)?;
-        let apk = updates_dir(&app)?.join("OpenRAC-Launcher.apk");
+        let apk = updates_dir(&app)?.join("DeadRAC-Launcher.apk");
         let _ = std::fs::remove_file(&apk);
         // The download runs in Kotlin; its progress is read from there four times a second.
         let done = Arc::new(AtomicBool::new(false));

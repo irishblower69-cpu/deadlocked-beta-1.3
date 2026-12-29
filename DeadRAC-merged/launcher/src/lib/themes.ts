@@ -1,6 +1,6 @@
-// Each game's card gradient, from the OpenRAC website's game cards
+// Each game's card gradient, from the DeadRAC website's game cards
 // (deadrac-site src/lib/projects.ts, `theme`). The site
-// names the games by their own ids; OpenRAC by release order:
+// names the games by their own ids; DeadRAC by release order:
 //   rac1 = "rac1", rac2 = "gc", rac3 = "uya", rac4 = "deadlocked", rac5 = "sm", rac6 = "sac".
 // Keep the values in step with the site (docs/STYLE.md).
 import palettes from "./palettes.json";

@@ -799,7 +799,7 @@ bool read_matrix(const json::Value& value, Mat4& out) {
 }
 
 // A colour per class number, for boxes: the golden-ratio hue walk the
-// OpenRAC Editor's level export uses for its markers.
+// DeadRAC Editor's level export uses for its markers.
 std::array<float, 4> class_colour(int class_id) {
     const double hue = std::fmod(class_id * 0.618034, 1.0) * 6.0;
     const double s = 0.65;
@@ -1105,7 +1105,7 @@ void add_indices(
 }
 
 // Sets `out`'s terrain fragment and chunk from a node named Terrain_MMM, or Terrain_cN_MMM for a
-// streamed chunk's (OpenRAC Editor's deadrac/tools/godot.py chunk_terrain).
+// streamed chunk's (DeadRAC Editor's deadrac/tools/godot.py chunk_terrain).
 void read_terrain_name(const char* name, Primitive& out) {
     const char* at = name + 8;
     long chunk = 0;

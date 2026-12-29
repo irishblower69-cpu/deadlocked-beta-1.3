@@ -1,4 +1,4 @@
-# OpenRAC's changes to rac2-decomp
+# DeadRAC's changes to rac2-decomp
 
 Applied to [rac2-decomp](https://github.com/OpenRAC/rac2-decomp) (`games/rac2/decomp`) by `python3 tools/sources.py apply`; how to change them: [docs/SOURCES.md](../../../docs/SOURCES.md).
 

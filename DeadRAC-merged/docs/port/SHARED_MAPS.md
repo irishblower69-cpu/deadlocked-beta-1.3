@@ -1,6 +1,6 @@
 # Shared maps
 
-A shared map (`.deadrac-map`) is a level someone made in OpenRAC Editor, ready to play. It holds
+A shared map (`.deadrac-map`) is a level someone made in DeadRAC Editor, ready to play. It holds
 no bytes of the game: those come from the player's own disc and extracted levels.
 
 **Adding one.** In **Mods**, pick or drop the file, on a computer or on Android (a file saved as
@@ -55,4 +55,4 @@ unpacked (`wad`). Each file of the pack is its parts, in order:
 
 The point, normal, slot and index parts place a model of the disc in the level, as the editor's
 bake writes it into the terrain. Every source and every file made is checked against its SHA-256:
-a map made from another disc, or from levels another OpenRAC extracted, is refused with what to do.
+a map made from another disc, or from levels another DeadRAC extracted, is refused with what to do.

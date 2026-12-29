@@ -1,6 +1,6 @@
 """What the extractor's two level writers share: textures, glTF models, the scene text and
-level.json. The port's writer (port.py) writes the game's data from it; the level editor's (OpenRAC
-Editor's tools/godot.py) an OpenRAC Editor level project.
+level.json. The port's writer (port.py) writes the game's data from it; the level editor's (DeadRAC
+Editor's tools/godot.py) an DeadRAC Editor level project.
 """
 
 from dataclasses import replace
@@ -35,7 +35,7 @@ class Raw(str):
 
 
 def number(x: float) -> str:
-    """The shortest text that reads back as the same float32, as OpenRAC Editor writes it."""
+    """The shortest text that reads back as the same float32, as DeadRAC Editor writes it."""
     target = struct.pack("<f", x)
     for digits in range(1, 10):
         shortest = float(f"{x:.{digits}g}")
@@ -109,7 +109,7 @@ def collision_glb(data: Collision) -> bytes:
 
 class LevelWriter:
     """Textures, meshes and the scene for one level: what the port's writer (port.py) and the level
-    editor's (OpenRAC Editor) share. The scene text it builds is only written by the editor's."""
+    editor's (DeadRAC Editor) share. The scene text it builds is only written by the editor's."""
 
     # level.json's "schema" (stats): the editor's writer sets its project format's; the port's
     # manifest keeps 3, the value it has always carried.
@@ -249,7 +249,7 @@ class LevelWriter:
         return f"{self.res}/{path}"
 
     def scale(self, value) -> list[float]:
-        """A joint's scale as OpenRAC Editor can import it. The game hides a part by scaling its joint to
+        """A joint's scale as DeadRAC Editor can import it. The game hides a part by scaling its joint to
         zero; the editor's importer cannot take a rotation out of a zero basis and reports an error for
         each, so the editor's models get MIN_SCALE instead, too small to see (the same picture).
         The port's models keep the game's zeros (PortLevelWriter)."""

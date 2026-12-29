@@ -15,7 +15,7 @@ import java.util.zip.ZipInputStream
 
 /**
  * What the desktop launcher finds in its installer's resources, put where the Android launcher
- * finds it (docs/port/ANDROID.md): the copy of OpenRAC it carries (tools/bundle_standalone.py
+ * finds it (docs/port/ANDROID.md): the copy of DeadRAC it carries (tools/bundle_standalone.py
  * --android, the APK's assets/deadrac.zip) unpacked into files/deadrac, and the environment the
  * launcher's Rust side and the programs it runs read.
  *
@@ -31,7 +31,7 @@ import java.util.zip.ZipInputStream
  * unpacks it again at its next start.
  */
 object DeadracSetup {
-  private const val TAG = "OpenRAC"
+  private const val TAG = "DeadRAC"
   private const val BUNDLE = "deadrac.zip"
 
   private val started = AtomicBoolean(false)
@@ -72,8 +72,8 @@ object DeadracSetup {
       try {
         unpack(app, stamp)
       } catch (e: Exception) {
-        Log.e(TAG, "cannot unpack OpenRAC's tools: $e")
-        failure = "OpenRAC's tools could not be unpacked: ${e.message}"
+        Log.e(TAG, "cannot unpack DeadRAC's tools: $e")
+        failure = "DeadRAC's tools could not be unpacked: ${e.message}"
       }
       finish(app)
     }, "deadrac-unpack").start()
@@ -162,7 +162,7 @@ object DeadracSetup {
     if (!fresh.renameTo(root)) throw IllegalStateException("cannot move $fresh to $root")
     old.deleteRecursively()
     val ms = (System.nanoTime() - started) / 1_000_000
-    Log.i(TAG, "unpacked OpenRAC's tools into $root in $ms ms (${Build.MODEL})")
+    Log.i(TAG, "unpacked DeadRAC's tools into $root in $ms ms (${Build.MODEL})")
   }
 
   private fun link(target: File, link: File) {

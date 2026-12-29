@@ -62,7 +62,7 @@ pub fn version_to_play(config: &crate::config::Config, catalog: &Catalog, arg: &
 /// A shortcut's `.desktop` file: `title`, the icon `icon`, starting `program --play <id>`.
 pub fn shortcut_entry(title: &str, icon: &str, program: &Path, id: &str) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName={title}\nComment=Play {title} with OpenRAC\nExec={} {}\nIcon={icon}\nTerminal=false\nCategories=Game;\n",
+        "[Desktop Entry]\nType=Application\nName={title}\nComment=Play {title} with DeadRAC\nExec={} {}\nIcon={icon}\nTerminal=false\nCategories=Game;\n",
         detect::desktop_exec(program),
         play_options(id)
     )
@@ -194,8 +194,8 @@ mod tests {
 
     #[test]
     fn the_entry_starts_the_launcher_with_the_game() {
-        let text = shortcut_entry("Game (PAL)", "dev.deadrac.g-pal", Path::new("/a b/OpenRAC.AppImage"), "g-pal");
-        assert!(text.contains("Exec=\"/a b/OpenRAC.AppImage\" --play g-pal\n"), "{text}");
+        let text = shortcut_entry("Game (PAL)", "dev.deadrac.g-pal", Path::new("/a b/DeadRAC.AppImage"), "g-pal");
+        assert!(text.contains("Exec=\"/a b/DeadRAC.AppImage\" --play g-pal\n"), "{text}");
         assert!(text.contains("Name=Game (PAL)\n") && text.contains("Icon=dev.deadrac.g-pal\n"));
     }
 

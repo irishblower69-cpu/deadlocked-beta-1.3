@@ -21,7 +21,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * The player's OpenRAC files in the system's Files app: "OpenRAC" in its list of places, with the
+ * The player's DeadRAC files in the system's Files app: "DeadRAC" in its list of places, with the
  * space left on the device, as emulators show theirs (Dolphin, Eden). The files stay in the app's
  * own storage, where the launcher and the game read them; the Files app copies, adds, renames and
  * deletes them through here. These folders, and not the tools the APK unpacks (DeadracSetup.kt):
@@ -76,7 +76,7 @@ class FilesProvider : DocumentsProvider() {
       return null
     }
 
-    /** Opens the Files app at `file` (one of its folders, or one inside them), else at OpenRAC's
+    /** Opens the Files app at `file` (one of its folders, or one inside them), else at DeadRAC's
      *  own place; false when the device has no Files app that takes it. */
     fun show(context: Context, file: File?): Boolean {
       val authority = authority(context)
@@ -119,7 +119,7 @@ class FilesProvider : DocumentsProvider() {
     cursor.newRow().apply {
       add(Root.COLUMN_ROOT_ID, ROOT)
       add(Root.COLUMN_DOCUMENT_ID, ROOT)
-      add(Root.COLUMN_TITLE, "OpenRAC")
+      add(Root.COLUMN_TITLE, "DeadRAC")
       add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
       add(Root.COLUMN_FLAGS, Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_CREATE or Root.FLAG_SUPPORTS_IS_CHILD)
       // What the Files app shows under the name: "12 GB free".
@@ -161,7 +161,7 @@ class FilesProvider : DocumentsProvider() {
   }
 
   override fun createDocument(parentId: String, mimeType: String, displayName: String): String {
-    if (place(parentId) == null) throw UnsupportedOperationException("OpenRAC's place holds only its folders")
+    if (place(parentId) == null) throw UnsupportedOperationException("DeadRAC's place holds only its folders")
     val name = plainName(displayName)
     val parent = file(parentId)
     var made = File(parent, name)
@@ -238,7 +238,7 @@ class FilesProvider : DocumentsProvider() {
     cursor.newRow().apply {
       add(Document.COLUMN_DOCUMENT_ID, ROOT)
       add(Document.COLUMN_MIME_TYPE, Document.MIME_TYPE_DIR)
-      add(Document.COLUMN_DISPLAY_NAME, "OpenRAC")
+      add(Document.COLUMN_DISPLAY_NAME, "DeadRAC")
       add(Document.COLUMN_FLAGS, 0)
       add(Document.COLUMN_SIZE, null)
     }

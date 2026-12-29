@@ -487,7 +487,7 @@ struct Texa {
     bool operator==(const Texa&) const = default;
 };
 
-// OpenRAC's host-generated packets mark runtime texture data in a reserved BITBLTBUF bit.
+// DeadRAC's host-generated packets mark runtime texture data in a reserved BITBLTBUF bit.
 inline constexpr u64 kGeneratedTextureUpload = u64{1} << 63;
 
 // BITBLTBUF: the source and destination buffers of a transfer (documented).

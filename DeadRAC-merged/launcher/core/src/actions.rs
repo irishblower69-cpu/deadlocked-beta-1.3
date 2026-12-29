@@ -236,7 +236,7 @@ pub enum Requirement {
     /// The shared toolchains/ folder holds a compiler.
     Toolchains,
     Python,
-    /// OpenRAC Editor is downloaded and fits this OpenRAC (editor_install.rs).
+    /// DeadRAC Editor is downloaded and fits this DeadRAC (editor_install.rs).
     Editor,
     Docker,
     /// `artifact` exists (a build to play).
@@ -330,7 +330,7 @@ pub struct Inputs {
     pub option: Option<String>,
 }
 
-/// The checkout's actions, and the level editor's when OpenRAC Editor is downloaded
+/// The checkout's actions, and the level editor's when DeadRAC Editor is downloaded
 /// (editor_install.rs): it brings its own, beside each version's. A checkout plays the games the
 /// installed launcher carries when it has not built them itself (installed_copy.rs).
 pub fn load(root: &Path) -> Result<ActionFile, String> {
@@ -532,7 +532,7 @@ impl Action {
                 Requirement::Python => ctx.config.python.is_none().then_some("Python (Settings)"),
                 Requirement::Editor => {
                     match crate::editor_install::find() {
-                        None => out.push("needs OpenRAC Editor (Mods, Level editor: Download)".to_string()),
+                        None => out.push("needs DeadRAC Editor (Mods, Level editor: Download)".to_string()),
                         Some(editor) => out.extend(editor.problem(ctx.root)),
                     }
                     None
@@ -637,7 +637,7 @@ impl Action {
         let mut env = Vec::new();
         // The bake transcript identifies the running launcher even when it uses another checkout.
         if self.area == Area::Editor {
-            // OpenRAC Editor's tools find this OpenRAC's extractor by it (deadrac_root.py).
+            // DeadRAC Editor's tools find this DeadRAC's extractor by it (deadrac_root.py).
             env.push(("OPENRAC_ROOT".to_string(), crate::detect::plain(ctx.root).display().to_string()));
         }
         if self.id == crate::enhanced::BAKE_ACTION {
@@ -834,9 +834,9 @@ fn value(name: &str, ctx: &Context) -> Result<String, String> {
         "python" => path(&ctx.config.python, "Python")?,
         "editor" | "editor_tools" => {
             let editor =
-                crate::editor_install::find().ok_or("OpenRAC Editor is not downloaded (Mods, Level editor)")?;
+                crate::editor_install::find().ok_or("DeadRAC Editor is not downloaded (Mods, Level editor)")?;
             let path = if name == "editor" {
-                editor.program().ok_or("OpenRAC Editor has no program for this system")?
+                editor.program().ok_or("DeadRAC Editor has no program for this system")?
             } else {
                 editor.tools()
             };
@@ -910,7 +910,7 @@ mod tests {
 
     /// Going Commando plays (prebuilt, like rac1): none of its actions call it early access or
     /// say the game is not playable. It plays its edited levels with its mods; packing them back
-    /// is OpenRAC Editor's action (editor_install.rs), not the checkout's.
+    /// is DeadRAC Editor's action (editor_install.rs), not the checkout's.
     #[test]
     fn going_commando_is_not_early_access() {
         let file = load_own(&checkout()).unwrap();

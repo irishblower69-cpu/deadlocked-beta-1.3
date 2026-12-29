@@ -110,7 +110,7 @@ if(OPENRAC_PROBE_BAKER)
     target_compile_definitions(deadrac-enhanced-baker PRIVATE OPENRAC_VULKAN=1)
   endif()
   deadrac_warnings(deadrac-enhanced-baker)
-  deadrac_windows_version_info(deadrac-enhanced-baker "OpenRAC Enhanced graphics baker")
+  deadrac_windows_version_info(deadrac-enhanced-baker "DeadRAC Enhanced graphics baker")
   if(Python3_FOUND AND NOT ANDROID)
     add_test(NAME enhanced_original_texture_cache COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/enhanced/tools/baker/test_original_texture_cache.py"

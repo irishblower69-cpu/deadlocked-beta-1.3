@@ -1,5 +1,5 @@
 /* cflags: @ee296 -Os -G0 */
-/* NTSC-U port of the existing OpenRAC PAL text-layout match. */
+/* NTSC-U port of the existing DeadRAC PAL text-layout match. */
 #include "common.h"
 typedef struct {
     u16 start, end, number;

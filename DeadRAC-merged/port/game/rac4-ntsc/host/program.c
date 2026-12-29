@@ -31,6 +31,12 @@
 #define BOT_UPGRADES 0x00171B80u
 
 static int loaded_overlay = OPENRAC_OVERLAY_EXE;
+static uint32_t program_loads;
+
+/* How many programs were loaded: what the host keeps of a level goes with the next one. */
+uint32_t rac4_program_loads(void) {
+    return program_loads;
+}
 
 static const char* const level_names[LEVELS] = {
     [0] = "Multiplayer Menu",
@@ -248,6 +254,7 @@ int func_001579A0(void) {
     const int entry = func_001579A0__game();
     const int level = word(CURRENT_LEVEL);
     loaded_overlay = level >= 0 && level < LEVELS ? level : OPENRAC_OVERLAY_EXE;
+    program_loads++;
     rac4_test_menu_program_loaded(); /* a test-menu pick's challenge index, from the program's start */
     fprintf(
         stderr,

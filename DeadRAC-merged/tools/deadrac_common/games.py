@@ -26,7 +26,7 @@ from .paths import repo_root
 
 
 def games_dir(root: Path | str | None = None) -> Path:
-    """The games/ folder under ROOT, the top of OpenRAC (default: the checkout holding this package)."""
+    """The games/ folder under ROOT, the top of DeadRAC (default: the checkout holding this package)."""
     return (Path(root) if root is not None else repo_root()) / "games"
 
 
@@ -37,7 +37,7 @@ def manifest_path(game: str, root: Path | str | None = None) -> Path:
 
 def load(game: str, root: Path | str | None = None) -> dict:
     """GAME's manifest (games/<game>/game.json), parsed. Raises FileNotFoundError for a game
-    OpenRAC does not have."""
+    DeadRAC does not have."""
     return json.loads(manifest_path(game, root).read_text(encoding="utf-8"))
 
 
@@ -68,7 +68,7 @@ def shipped(system: str | None = None, root: Path | str | None = None) -> list[s
 
 
 def version_dir(game: dict, name: str) -> str:
-    """Version NAME's directory, relative to the top of OpenRAC: its "dir" in game.json (the game's
+    """Version NAME's directory, relative to the top of DeadRAC: its "dir" in game.json (the game's
     decompilation, games/<game>/decomp, for a version built from it), else games/<game>/<version>."""
     return game["versions"][name].get("dir", f"games/{game['id']}/{name}")
 
@@ -79,7 +79,7 @@ DECOMP = "decomp"
 
 
 def decomp_dir(game: dict) -> str | None:
-    """The game's decompilation, relative to the top of OpenRAC (games/<game>/decomp), or None when
+    """The game's decompilation, relative to the top of DeadRAC (games/<game>/decomp), or None when
     the game has none of its own (every version then has its own source, or none)."""
     decomp = game.get(DECOMP)
     return decomp.get("dir", f"games/{game['id']}/{DECOMP}") if decomp else None
@@ -95,12 +95,12 @@ def source_variable(game_id: str, version_name: str) -> str:
 def source_checkout(game_id: str, version_name: str, root: Path | str | None = None) -> Path | None:
     """Where version VERSION_NAME of game GAME_ID has its source project checked out, or None when
     its game.json names no source project: the variable source_variable names, when it is set and
-    not empty (a full clone kept elsewhere), else the version's directory, a git submodule of OpenRAC
+    not empty (a full clone kept elsewhere), else the version's directory, a git submodule of DeadRAC
     (docs/SOURCES.md). A version built from the game's decompilation ("shared": "decomp", every
     version of rac1-decomp, rac2-decomp and the others) gives that tree: the version's own variable,
     else the game's (OPENRAC_SOURCE_<GAME>_DECOMP), else games/<game>/decomp. One built from
     another version's tree ("shared": that version) gives that version's. Not checked to exist: the
-    caller says what is missing. Raises FileNotFoundError for a game OpenRAC does not have and
+    caller says what is missing. Raises FileNotFoundError for a game DeadRAC does not have and
     KeyError for a version it does not have."""
     game = load(game_id, root)
     source = game["versions"][version_name].get("source")

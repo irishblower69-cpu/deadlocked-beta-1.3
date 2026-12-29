@@ -45,7 +45,7 @@ packs: Array<string>,
  */
 ask: Array<ReviewSource>, 
 /**
- * The OpenRAC of the set, when it is another one than this.
+ * The DeadRAC of the set, when it is another one than this.
  */
 otherOpenrac: string | null, 
 /**

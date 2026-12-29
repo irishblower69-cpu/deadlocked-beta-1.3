@@ -543,7 +543,7 @@ describe("A controller", () => {
 
   it("reaches every theme, not only the one on", async () => {
     await open("page=settings");
-    await page.getByRole("radio", { name: "OpenRAC" }).focus();
+    await page.getByRole("radio", { name: "DeadRAC" }).focus();
     await press("right");
     expect(await focused()).toBe("OLED black");
     await press("accept");

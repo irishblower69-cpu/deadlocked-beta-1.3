@@ -209,13 +209,13 @@ const actions = actionsFile as {
   versions: Record<string, RawAction[] | undefined>;
 };
 
-/** OpenRAC Editor in the preview: downloaded unless ?noeditor (core/src/editor_install.rs). */
+/** DeadRAC Editor in the preview: downloaded unless ?noeditor (core/src/editor_install.rs). */
 let editorChosen = false;
 let editorInstalled = !(
   typeof location !== "undefined" && new URLSearchParams(location.search).has("noeditor")
 );
 
-/** The steps OpenRAC Editor's manifest (deadrac/editor.json, in its own repository) brings a
+/** The steps DeadRAC Editor's manifest (deadrac/editor.json, in its own repository) brings a
  *  version, as the preview has them: the levels read, opened and, for Ratchet & Clank's two main
  *  discs, packed back. */
 function editorActions(key: string): RawAction[] {
@@ -240,7 +240,7 @@ function editorActions(key: string): RawAction[] {
     {
       ...base,
       id: "editor-preview",
-      label: "Preview a level in OpenRAC Editor",
+      label: "Preview a level in DeadRAC Editor",
       program: "{editor}",
       detached: true,
       requires: ["editor", "artifact"],
@@ -249,7 +249,7 @@ function editorActions(key: string): RawAction[] {
     {
       ...base,
       id: "editor-import",
-      label: "Import a level into OpenRAC Editor",
+      label: "Import a level into DeadRAC Editor",
       program: "{editor}",
       requires: ["editor", "artifact"],
       artifact: `${projects}/level_{level}/project.godot`,
@@ -257,7 +257,7 @@ function editorActions(key: string): RawAction[] {
     {
       ...base,
       id: "editor-open",
-      label: "Open a level in OpenRAC Editor",
+      label: "Open a level in DeadRAC Editor",
       program: "{editor}",
       detached: true,
       requires: ["editor", "artifact"],
@@ -287,7 +287,7 @@ function editorActions(key: string): RawAction[] {
   return list;
 }
 
-/** A version's actions: its own and OpenRAC Editor's. */
+/** A version's actions: its own and DeadRAC Editor's. */
 const versionActions = (key: string): RawAction[] => [
   ...(actions.versions[key] ?? []),
   ...editorActions(key),
@@ -350,11 +350,11 @@ let gpu: GpuDrivers = {
 };
 
 // The launcher's update channels (core/src/update.rs): a release's build, and develop's development
-// builds. ?fork: a fork's launcher (someone/OpenRAC), which may follow any of its branches.
+// builds. ?fork: a fork's launcher (someone/DeadRAC), which may follow any of its branches.
 const REPOSITORY = new URLSearchParams(typeof location === "undefined" ? "" : location.search).has(
   "fork",
 )
-  ? "someone/OpenRAC"
+  ? "someone/DeadRAC"
   : "OpenRAC/OpenRAC";
 const STABLE = {
   repository: REPOSITORY,
@@ -374,10 +374,10 @@ const DEV = {
 export const MOCK_DEV_BRANCHES = ["develop", "feature-launcher-logo", "fix-pad-navigation"];
 
 let config: Config = {
-  // ?setup: a first start where no OpenRAC folder was found, so the welcome screen asks for one.
+  // ?setup: a first start where no DeadRAC folder was found, so the welcome screen asks for one.
   root: new URLSearchParams(typeof location === "undefined" ? "" : location.search).has("setup")
     ? null
-    : "/home/you/OpenRAC",
+    : "/home/you/DeadRAC",
   python: "/usr/bin/python3",
   docker: "/usr/bin/docker",
   // ?developer shows the contributor's pages.
@@ -600,7 +600,7 @@ function mockPlaces(): InstallPlace[] {
             problem: null,
           }
         : {
-            path: "/media/you/Games/OpenRAC",
+            path: "/media/you/Games/DeadRAC",
             label: "Games",
             free: 640 * gb,
             removable: true,
@@ -613,7 +613,7 @@ function mockPlaces(): InstallPlace[] {
     // A small FAT32 stick: the dialog's warnings.
     if (!onAndroid) {
       places.push({
-        path: "/media/you/STICK/OpenRAC",
+        path: "/media/you/STICK/DeadRAC",
         label: "STICK",
         free: 3 * gb,
         removable: true,
@@ -627,7 +627,7 @@ function mockPlaces(): InstallPlace[] {
   // ?longplace: folders picked before, shown by their path: a deep one, and one that went read only.
   if (query.has("longplace") && !onAndroid) {
     const deep =
-      "/home/you/Documents/Very long folder names happen/Ratchet and Clank collection 2002 to 2005/OpenRAC games";
+      "/home/you/Documents/Very long folder names happen/Ratchet and Clank collection 2002 to 2005/DeadRAC games";
 
     places.push(
       {
@@ -669,7 +669,7 @@ function mockStorage(game: string): StorageView {
         part(
           "levels",
           "Game levels",
-          "The levels from your disc, changed into the format OpenRAC plays.",
+          "The levels from your disc, changed into the format DeadRAC plays.",
           950,
         ),
         part(
@@ -787,7 +787,7 @@ function view(action: RawAction, st: VersionStatus | null, version?: string): Ac
         inputs: "the inputs Place inputs puts in the game",
         toolchains: "the compilers in toolchains/",
         python: "Python (Settings)",
-        editor: "OpenRAC Editor (Mods, Level editor: Download)",
+        editor: "DeadRAC Editor (Mods, Level editor: Download)",
         docker: "Docker",
         artifact: `${action.artifact ?? "its artifact"}, which an earlier step makes`,
       };
@@ -1329,7 +1329,7 @@ function mockPreview(url: string): RemotePreview {
       ? "OpenRAC/openrac-mods"
       : url.replace(/^https?:\/\/(www\.)?github\.com\//, ""),
     host: "github",
-    owner: "OpenRAC",
+    owner: "DeadRAC",
     reference: "v1.1.0",
     commit: "7c11ca00e36c814b8e56d8d331df47852c3af271",
     note: null,
@@ -2106,7 +2106,7 @@ let mockPlugins: PluginView[] = query.has("nomods")
         license: "",
         enabled: true,
         state: "refused",
-        reason: "Needs OpenRAC with mod interface 2.0; this one has 1.0.",
+        reason: "Needs DeadRAC with mod interface 2.0; this one has 1.0.",
         blocked: "",
         settings: [
           {
@@ -3683,7 +3683,7 @@ export async function mockCall(
       return delay<Detected>({
         roots: query.has("setup")
           ? []
-          : [{ path: "/home/you/OpenRAC", source: "next to the launcher" }],
+          : [{ path: "/home/you/DeadRAC", source: "next to the launcher" }],
         pythons: [{ path: "/usr/bin/python3", source: "PATH" }],
         dockers: [{ path: "/usr/bin/docker", source: "PATH" }],
       });
@@ -3718,8 +3718,8 @@ export async function mockCall(
     }
 
     case "library":
-      // ?nolib: the OpenRAC folder cannot be read, as when none is set.
-      if (query.has("nolib")) throw new Error("No OpenRAC folder is set: choose it in Settings.");
+      // ?nolib: the DeadRAC folder cannot be read, as when none is set.
+      if (query.has("nolib")) throw new Error("No DeadRAC folder is set: choose it in Settings.");
 
       return delay<Library>(library());
     case "install_game":
@@ -3930,7 +3930,7 @@ export async function mockCall(
         theirs,
         bytes: there ? bytes : 0,
         files: there ? files : 0,
-        folders: there ? [`/home/player/OpenRAC/${part}`] : [],
+        folders: there ? [`/home/player/DeadRAC/${part}`] : [],
       });
       const parts =
         args.reset === "levels"
@@ -4026,7 +4026,7 @@ export async function mockCall(
 
       mockPacks.push({
         id,
-        name: "OpenRAC Museum",
+        name: "DeadRAC Museum",
         author: "OpenRAC",
         description: "A new planet in the ship's menu.",
         enabled: true,
@@ -4649,7 +4649,7 @@ export async function mockCall(
     case "import_pcsx2_saves":
       return delay({ folders: ["BESCES-50916RATCHET"], files: 8, backup: null });
 
-    // An OpenRAC saves file (core/src/save_transfer.rs). `?saves=other` previews another game's
+    // An DeadRAC saves file (core/src/save_transfer.rs). `?saves=other` previews another game's
     // file, `?saves=damaged` a damaged one.
     case "export_saves": {
       const serial = typeof args.serial === "string" ? args.serial : "SCES_509.16";
@@ -4659,7 +4659,7 @@ export async function mockCall(
       ].filter((s) => args.slot == null || s.slotIndex === args.slot);
 
       return delay<ExportedSaves>({
-        saved: `~/Downloads/OpenRAC saves ${serial} 2026-11-02.zip`,
+        saved: `~/Downloads/DeadRAC saves ${serial} 2026-11-02.zip`,
         slots,
       });
     }
@@ -4783,11 +4783,11 @@ export async function mockCall(
       );
     case "report_text":
       return delay(
-        "**OpenRAC: the game stopped unexpectedly**\n\n- What happened: access (SIGSEGV) at game address 0x0F000000, which is not mapped\n- Where: Batalia (level 6)\n- OpenRAC: 0.7.1, commit ceffee00; launcher 0.7.1\n\n```\n4 Ratchet & Clank (PAL) 0x0000000104f1b3c0 func_0012DB18 + 68\n```\n",
+        "**DeadRAC: the game stopped unexpectedly**\n\n- What happened: access (SIGSEGV) at game address 0x0F000000, which is not mapped\n- Where: Batalia (level 6)\n- DeadRAC: 0.7.1, commit ceffee00; launcher 0.7.1\n\n```\n4 Ratchet & Clank (PAL) 0x0000000104f1b3c0 func_0012DB18 + 68\n```\n",
       );
     case "report_save":
       return delay(
-        `~/Downloads/OpenRAC-${String(args.file)
+        `~/Downloads/DeadRAC-${String(args.file)
           .split("/")
           .pop()
           ?.replace(/\.(txt|log)$/, "")}.zip`,
@@ -4968,7 +4968,7 @@ export async function mockCall(
     case "pick_disc":
       return delay("/data/user/0/dev.deadrac.launcher/files/discs/game.iso");
     case "tools_ready":
-      // The APK's copy of OpenRAC, unpacked by the time the preview asks.
+      // The APK's copy of DeadRAC, unpacked by the time the preview asks.
       return delay(null);
     case "gpu_drivers":
       return delay(structuredClone(gpu));
@@ -5046,7 +5046,7 @@ export function mockUpdate(
     commit: "",
     tag: `v${version}`,
     url: "https://git.openrac.dev/OpenRAC/OpenRAC/releases",
-    name: `OpenRAC Launcher v${version}`,
+    name: `DeadRAC Launcher v${version}`,
     body: [
       "- Every game has the same page; the list on the left switches between them.",
       "- Develop: the checkout, each version's decompilation and the console in one tab.",

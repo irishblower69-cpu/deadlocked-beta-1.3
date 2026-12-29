@@ -60,7 +60,7 @@ by merging `develop`; `program.py` is identical to upstream.
 
 Native hostgen output was compared with upstream `2fa98d071` using the same
 Clang, game configurations, header paths and pinned sources (the same standard
-OpenRAC decomp patch series applied to RAC1). Both generators ran
+DeadRAC decomp patch series applied to RAC1). Both generators ran
 with `OPENRAC_HOSTGEN_NO_DISC=1`. All emitted `.c` and `.h` files were compared
 byte for byte, excluding prepared input copies; no path or content normalization
 was applied.

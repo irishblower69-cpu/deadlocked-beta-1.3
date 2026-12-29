@@ -49,8 +49,8 @@ set *Button icons* to *Always keys* or *Always gamepad*.
   "look at" steps) takes the camera from the mouse.
 - Deadlocked's vehicles and turrets are turned directly the same way (116
   degrees for 1000 pixels at sensitivity 1, at any speed): the hovership and
-  the hoverbike by their heading (their camera swings after it; up and down on
-  the hovership stay the stick's), the Landstalker and the mounted turrets by
+  the hoverbike by their heading (their camera swings after it; on the hovership
+  up and down turn its nose too, and it stays where you leave it), the Landstalker and the mounted turrets by
   their own camera, tilt included. A vehicle or turret not known keeps the
   mouse as the stick.
 - In Deadlocked's Puma the wrench key (F) fires the cannon (L1); Forward is the gas. In its
@@ -188,6 +188,11 @@ strafe keeps no key: Ratchet strafes while you fire), X takes the last weapon.
 | Key icons on screen | on | Icons show your keys |
 | Button icons | Last used | Or always keys, or always the gamepad |
 | Mouse in menus | on | Point and click in menus |
+
+Deadlocked has a second set, **Vehicles** (forward, back, left, right, fire, second weapon,
+up, down, jump, get out). A key set there does only that while Ratchet drives, flies or
+mans a turret, and keeps its own job on foot. A row left as it is uses the key on foot, and
+shows it ("W (as on foot)").
 
 ## Code
 

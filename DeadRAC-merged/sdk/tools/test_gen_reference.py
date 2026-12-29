@@ -168,7 +168,7 @@ class Docs(unittest.TestCase):
                 path, _, anchor = target.partition("#")
                 file = (page.parent / path).resolve() if path else page
                 if page.parent == SDK and path.startswith("../"):
-                    continue  # the README's links into OpenRAC, outside the archive
+                    continue  # the README's links into DeadRAC, outside the archive
                 if not file.exists() or SDK not in file.parents and file != SDK:
                     broken.append(f"{page.relative_to(SDK)}: {target}")
                 elif anchor and file.suffix == ".md" and anchor not in anchors(file.read_text()):

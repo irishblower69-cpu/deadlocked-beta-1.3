@@ -31,7 +31,7 @@ extern "C" const char* deadrac_env_string(const char* name) {
 
 int main() {
     char answer[1025];
-    std::string challenge = "deadrac-challenge-v1:GAME:" + std::string(64, 'b') + ":"
+    std::string challenge = "openrac-challenge-v1:GAME:" + std::string(64, 'b') + ":"
                             + std::string(64, 'c') + ":100:" + std::string(128, 'd');
     if (deadrac_player_answer(0, challenge.data(), challenge.size(), answer, sizeof answer)
         != OPENRAC_LOGIN_GUEST) {

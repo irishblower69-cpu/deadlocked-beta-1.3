@@ -1,4 +1,4 @@
-//! The launcher's own settings: where the OpenRAC checkout and the programs
+//! The launcher's own settings: where the DeadRAC checkout and the programs
 //! it runs are. Stored as `launcher.json` in the per-user config folder (the
 //! app decides where; see `src-tauri/src/lib.rs`), never in the checkout.
 
@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Config {
-    /// The OpenRAC checkout (holds games/, tools/ and baserom/).
+    /// The DeadRAC checkout (holds games/, tools/ and baserom/).
     pub root: Option<PathBuf>,
     /// Python 3.10+, for tools/deadrac.py, the editor and the games' Python tools.
     pub python: Option<PathBuf>,
@@ -22,9 +22,9 @@ pub struct Config {
     /// The save editor's Advanced tab: story flags, and raw bytes where a game has them. Off, the
     /// player's safe set only.
     pub save_editor_advanced: bool,
-    /// For developers: after a change to OpenRAC, build the game again incrementally (`port-build`)
+    /// For developers: after a change to DeadRAC, build the game again incrementally (`port-build`)
     /// instead of from scratch (`port-rebuild`). A build folder that is unusable (no stamp from
-    /// OpenRAC's build, another OpenRAC version) is still built from scratch. Default off.
+    /// DeadRAC's build, another DeadRAC version) is still built from scratch. Default off.
     pub incremental_builds: bool,
     /// Where games are set up from the player's discs (OpenGOAL's install
     /// directory); unset: the launcher's per-user data folder.
@@ -32,7 +32,7 @@ pub struct Config {
     /// The place the player last put a game in (places.rs): offered first next time. Unset: the
     /// install folder.
     pub install_place: Option<PathBuf>,
-    /// The player's folder of PlayStation 2 disc images, looked through for the games OpenRAC
+    /// The player's folder of PlayStation 2 disc images, looked through for the games DeadRAC
     /// knows (discs.rs): with it nobody picks an image by hand.
     #[serde(default)]
     pub discs_dir: Option<PathBuf>,
@@ -215,7 +215,7 @@ impl Config {
     }
 
     pub fn root(&self) -> Result<&Path, String> {
-        self.root.as_deref().ok_or_else(|| "the OpenRAC folder is not set (Settings)".to_string())
+        self.root.as_deref().ok_or_else(|| "the DeadRAC folder is not set (Settings)".to_string())
     }
 
     /// The renderer `game` starts with on the desktops: its own pick, else the default.
@@ -332,7 +332,7 @@ mod tests {
         let path = dir.path().join("sub").join("launcher.json");
         assert_eq!(load(&path), Config::default());
         let config = Config {
-            root: Some("/somewhere/OpenRAC".into()),
+            root: Some("/somewhere/DeadRAC".into()),
             setup_complete: true,
             last_version: Some("rac1/pal".into()),
             ..Config::default()

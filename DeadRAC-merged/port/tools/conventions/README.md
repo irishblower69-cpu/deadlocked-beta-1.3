@@ -7,7 +7,7 @@ of [ci.sh lint-repo](../../../.crow/scripts/ci.sh)); run it yourself before
 you commit.
 
 ```sh
-# From the top of OpenRAC.
+# From the top of DeadRAC.
 python3 port/tools/conventions/check_conventions.py                          # every file
 python3 port/tools/conventions/check_conventions.py --since origin/master    # + new files
 python3 port/tools/conventions/check_conventions.py --since origin/master --touched

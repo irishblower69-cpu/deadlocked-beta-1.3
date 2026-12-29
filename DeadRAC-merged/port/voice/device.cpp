@@ -229,7 +229,7 @@ bool Devices::open(bool input, int key) {
 
 CaptureLease::CaptureLease() {
 #ifdef _WIN32
-    lock_ = CreateMutexW(nullptr, FALSE, L"Local\\OpenRACVoiceCapture");
+    lock_ = CreateMutexW(nullptr, FALSE, L"Local\\DeadRACVoiceCapture");
     owned_ = lock_ && GetLastError() != ERROR_ALREADY_EXISTS;
 #elif defined(__ANDROID__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
     owned_ = true;  // Mobile activities have a single game process.

@@ -94,7 +94,7 @@ describe("switching channel", () => {
 
 describe("checkRelease", () => {
   const source = {
-    repository: "someone/OpenRAC",
+    repository: "someone/DeadRAC",
     fork: true,
     channel: "launcher-dev-main",
     manifest: "",
@@ -131,7 +131,7 @@ describe("checkRelease", () => {
   it("reads a branch's version from the release's title", async () => {
     const body = JSON.stringify({
       tag_name: "launcher-dev-main",
-      name: "OpenRAC Launcher 0.8.0-dev.4 (main)",
+      name: "DeadRAC Launcher 0.8.0-dev.4 (main)",
     });
 
     vi.stubGlobal(
@@ -170,7 +170,7 @@ describe("checkRelease", () => {
 
   it("passes over a latest release that is not the launcher's", async () => {
     const stable = {
-      repository: "someone/OpenRAC",
+      repository: "someone/DeadRAC",
       fork: true,
       channel: null,
       manifest: "",
@@ -180,7 +180,7 @@ describe("checkRelease", () => {
     const list = JSON.stringify([
       { tag_name: "sdk-v1.0.1", name: "Mod SDK 1.0.1" },
       { tag_name: "launcher-v0.9.0", name: "draft", draft: true },
-      { tag_name: "launcher-v0.8.4", name: "OpenRAC Launcher v0.8.4" },
+      { tag_name: "launcher-v0.8.4", name: "DeadRAC Launcher v0.8.4" },
     ]);
 
     vi.stubGlobal(
@@ -221,7 +221,7 @@ describe("updateSourceOf", () => {
   });
 
   it("follows the branch a fork's player named", () => {
-    const fork = sources("someone/OpenRAC");
+    const fork = sources("someone/DeadRAC");
     const branch = updateSourceOf(fork, config("dev", " feature/x "));
 
     expect(branch.channel).toBe("launcher-dev-feature-x");
@@ -233,7 +233,7 @@ describe("updateSourceOf", () => {
   });
 
   it("follows a branch on Forgejo", () => {
-    const fork = sources("someone/OpenRAC");
+    const fork = sources("someone/DeadRAC");
     const forge = "https://git.openrac.dev/someone/OpenRAC/releases";
 
     fork.updateChannels.dev = { ...fork.updateChannels.dev, page: forge };
@@ -243,7 +243,7 @@ describe("updateSourceOf", () => {
     expect(branch.page).toBe(forge);
   });
 
-  it("keeps OpenRAC's own launcher on its own branch", () => {
+  it("keeps DeadRAC's own launcher on its own branch", () => {
     const upstream = sources("OpenRAC/OpenRAC");
 
     expect(updateSourceOf(upstream, config("dev", "feature/x"))).toBe(upstream.updateChannels.dev);

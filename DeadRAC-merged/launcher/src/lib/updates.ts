@@ -1,4 +1,4 @@
-// In-app release updater for OpenRAC Launcher. On a desktop it is Tauri's updater; on
+// In-app release updater for DeadRAC Launcher. On a desktop it is Tauri's updater; on
 // Android the launcher's own (src-tauri/src/android.rs): the release's APK, checked against the
 // same key, handed to Android's installer.
 import { type DownloadEvent, Update } from "@tauri-apps/plugin-updater";
@@ -118,14 +118,14 @@ export function isNewerVersion(current: string, latest: string): boolean {
   return lPre === null || lPre > cPre;
 }
 
-/** OpenRAC's Forgejo, where the releases are (core/src/update.rs, FORGE). Launchers built before
+/** DeadRAC's Forgejo, where the releases are (core/src/update.rs, FORGE). Launchers built before
  *  the move read GitHub's. */
 export const FORGE = "https://git.openrac.dev";
 
 /** The release that holds a Forgejo repository's Stable `latest.json` (core/src/update.rs). */
 const STABLE_TAG = "launcher-stable";
 
-/** The releases of the repository that built this launcher (OpenRAC's when it is not known). */
+/** The releases of the repository that built this launcher (DeadRAC's when it is not known). */
 const DEFAULT_SOURCE: UpdateSource = {
   repository: "OpenRAC/OpenRAC",
   fork: false,
@@ -379,7 +379,7 @@ export async function checkForUpdate(
       tag: `v${release.version}`,
       url:
         older && !source.channel ? `${source.page}/tag/launcher-v${release.version}` : source.page,
-      name: `OpenRAC Launcher v${release.version}`,
+      name: `DeadRAC Launcher v${release.version}`,
       body: release.notes,
       publishedAt: release.date,
       canInstallDirectly: !older,
@@ -404,7 +404,7 @@ export async function checkForUpdate(
           commit: typeof update.rawJson.commit === "string" ? update.rawJson.commit : "",
           tag: `v${update.version}`,
           url: source.page,
-          name: `OpenRAC Launcher v${update.version}`,
+          name: `DeadRAC Launcher v${update.version}`,
           body: update.body ?? "",
           publishedAt: update.date ?? "",
           canInstallDirectly: true,
@@ -432,7 +432,7 @@ export async function checkForUpdate(
 async function checkBundledPython() {
   if (await api.launcherPythonBusy()) {
     throw new Error(
-      "OpenRAC's Python is still in use. Finish or close mod tools such as Import Looks before updating",
+      "DeadRAC's Python is still in use. Finish or close mod tools such as Import Looks before updating",
     );
   }
 }

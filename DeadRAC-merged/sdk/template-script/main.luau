@@ -1,5 +1,5 @@
 --!strict
--- A script mod for OpenRAC's native port (docs/port/MODS.md, section 11). The game runs this file
+-- A script mod for DeadRAC's native port (docs/port/MODS.md, section 11). The game runs this file
 -- once at start, in a sandbox of its own: `deadrac` is all it sees of the game. Hooks and callbacks
 -- are taken here, while it first runs.
 

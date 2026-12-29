@@ -58,7 +58,7 @@ These come on top of [CONTRIBUTING.md](../../CONTRIBUTING.md).
 | [patches/README.md](../../games/rac1/ntsc-decomp/patches/README.md) | The patched EE-GCC: lineage, rules, hashes |
 | [docs/build/overlays.md](../../games/rac1/ntsc-decomp/docs/build/overlays.md) | Level programs in the US build |
 | [docs/game/engine-source-layout.md](../../games/rac1/ntsc-decomp/docs/game/engine-source-layout.md), [docs/game/moby-selector-scratch-path.md](../../games/rac1/ntsc-decomp/docs/game/moby-selector-scratch-path.md), [docs/README.md](../../games/rac1/ntsc-decomp/docs/README.md) | Engine source layout (from prerelease builds), a moby data path, the names catalog |
-| [docs/contributing/commit-messages.md](../../games/rac1/ntsc-decomp/docs/contributing/commit-messages.md) | What a good commit summary and body say (OpenRAC's convention applies) |
+| [docs/contributing/commit-messages.md](../../games/rac1/ntsc-decomp/docs/contributing/commit-messages.md) | What a good commit summary and body say (DeadRAC's convention applies) |
 | [config/README.md](../../games/rac1/ntsc-decomp/config/README.md), [src/README.md](../../games/rac1/ntsc-decomp/src/README.md) | Directory notes |
 
 ### Ratchet & Clank: Going Commando ([games/rac2/decomp](../../games/rac2/decomp))

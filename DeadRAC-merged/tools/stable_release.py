@@ -81,7 +81,7 @@ def notes_text(version: str, subjects: list[str]) -> str:
     for subject in subjects:
         kind = re.match(r"(\w+)(\([^)]*\))?!?:", subject)
         groups[KINDS.get(kind.group(1) if kind else "", "Other")].append(subject)
-    out = [f"OpenRAC Launcher {version}.", ""]
+    out = [f"DeadRAC Launcher {version}.", ""]
     for title, items in groups.items():
         if items:
             out += [f"## {title}", ""] + [f"- {item}" for item in items] + [""]

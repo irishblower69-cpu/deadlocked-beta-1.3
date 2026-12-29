@@ -19,7 +19,7 @@ namespace {
 // Format 2 retires driver data saved by builds with unsafe swapchain synchronization.
 constexpr CacheMagic kCacheMagic{'O', 'R', 'V', 'K', 'P', 'C', '0', '2'};
 
-// The manifest's magic: OpenRAC Vulkan pipeline manifest. Its data says its format.
+// The manifest's magic: DeadRAC Vulkan pipeline manifest. Its data says its format.
 constexpr CacheMagic kManifestMagic{'O', 'R', 'V', 'K', 'P', 'M', 'A', 'N'};
 
 // The bytes of the manifest's header (format, key size, count) and of an entry's numbers.

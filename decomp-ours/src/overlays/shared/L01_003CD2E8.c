@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* NTSC-U port of matched PAL func_L01_003CD5D0 in
- * src/pal/overlays/shared/L01_003CD5D0.c at OpenRAC 3181de05. */
+ * src/pal/overlays/shared/L01_003CD5D0.c at DeadRAC 3181de05. */
 extern u8 D_00390450[];
 extern void *D_00220B70;
 

@@ -1,6 +1,6 @@
 # Runtime and renderer: design
 
-How OpenRAC gets from decompiled games to games that run on a PC, starting
+How DeadRAC gets from decompiled games to games that run on a PC, starting
 with a renderer on macOS. This page records what is decided, what is proposed
 and why. The evidence is in [RAC1_PAL_SURVEY.md](../../../docs/port/RAC1_PAL_SURVEY.md) (what
 the game does) and [OpenGOAL](https://github.com/open-goal/jak-project) (how a comparable
@@ -15,7 +15,7 @@ current plan, open to change), **open** (needs a decision or a measurement).
    Clank running on a Mac, from the user's own disc image, without a
    PlayStation 2 emulator or BIOS.
 2. One runtime and one renderer for all four games (**decided**: the work
-   lives in OpenRAC, not in one game's tree).
+   lives in DeadRAC, not in one game's tree).
 3. A path from there to the long-term goal in [CONTRIBUTING.md](../../../CONTRIBUTING.md): C
    that compiles and runs on a PC, with the matching decompilation as the
    proof that the C is the game.
@@ -38,7 +38,7 @@ current plan, open to change), **open** (needs a decision or a measurement).
   assembly using VU0 macro instructions, the scratchpad and DMA channels 8
   and 9; 171 functions use COP2 and 107 more use the 128-bit integer set, and
   none of them is compiled C. The arithmetic of the nine VU1 programs is not
-  documented in any OpenRAC project (survey, sections 3 and 4).
+  documented in any DeadRAC project (survey, sections 3 and 4).
 - **The main menu needs all of it.** The title screen is in the boot
   executable and draws a 3D world through the full renderer stack; 128
   functions reachable from the title loop are not decompiled (survey, section

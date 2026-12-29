@@ -1,6 +1,6 @@
 # Native multiplayer screens
 
-How OpenRAC draws the multiplayer menus' lists, staging room and scoreboards as native screens
+How DeadRAC draws the multiplayer menus' lists, staging room and scoreboards as native screens
 that look like the game's own, and how a server can change them. The core is
 [port/mpui](../../port/mpui/README.md); the games reach it through
 [deadrac/mp_ui.h](../../port/game/common/include/deadrac/mp_ui.h).
@@ -142,7 +142,7 @@ layout for the session.
 
 ```json
 {
-  "schema": 1, "name": "OpenRAC", "revision": 4,
+  "schema": 1, "name": "DeadRAC", "revision": 4,
   "limits": { "max_players": 24 },
   "text": { "motd": "Welcome", "announcements": ["Double XP weekend"] },
   "screens": [
@@ -239,7 +239,7 @@ teardown to cover reconnects that reuse the same numeric session without an inte
 
 ## Online edge cases (rac3, `host/mp_lobby.c`, `host/mp_cities.c`, `host/mp_packets.c`)
 
-The OpenRAC server answers some of the game's requests differently from Sony's, or not at all;
+The DeadRAC server answers some of the game's requests differently from Sony's, or not at all;
 each case ends in an answer the game already handles, never a wait without end:
 
 | Case | What the player sees |
@@ -719,7 +719,7 @@ to exercise guest READY and START with a dialog open. `mp-quit` and `mp-abort` c
 screens after quitting from local and online play respectively.
 
 The fixture walks need more than a server, and a plain run skips them. `--server-jar
-PATH/server.jar` (the OpenRAC Server's jar, with its `.env.defaults` beside it; `--java` names the
+PATH/server.jar` (the DeadRAC Server's jar, with its `.env.defaults` beside it; `--java` names the
 program that runs it) lets the walker raise what each needs on loopback ports of its own, and
 drop it afterwards, so `--only` is not needed:
 

@@ -19,7 +19,7 @@
     if (picked.free !== null && picked.free < NEEDS_BYTES)
       return `Only ${freeText(picked.free)}. A game needs up to 8 GB.`;
     if (onAndroid && picked.removable)
-      return "Android may delete games on the SD card when you uninstall OpenRAC. Saves stay in the app.";
+      return "Android may delete games on the SD card when you uninstall DeadRAC. Saves stay in the app.";
 
     return "";
   });

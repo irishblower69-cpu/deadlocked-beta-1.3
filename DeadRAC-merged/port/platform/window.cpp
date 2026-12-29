@@ -404,7 +404,7 @@ void set_app_metadata(const char* name, const char* id) {
     }
 #if defined(__APPLE__) && !defined(OPENRAC_IOS)
     // Outside its bundle the menu bar would show the program file's name (deadrac-rac1-pal).
-    macos_set_app_name("OpenRAC");
+    macos_set_app_name("DeadRAC");
 #endif
 }
 
@@ -895,7 +895,7 @@ void report_no_opengl(const WindowConfig& config, SDL_Window* parent, std::strin
     const GlRequest gl = gl_request(config.gl_api);
 
     error = std::format(
-        "{} {}.{}{} is not available: {}. OpenRAC draws with {} {}.{}; "
+        "{} {}.{}{} is not available: {}. DeadRAC draws with {} {}.{}; "
         "update the graphics driver, or check that the graphics card supports it.",
         gl.name,
         gl.major,
@@ -909,7 +909,7 @@ void report_no_opengl(const WindowConfig& config, SDL_Window* parent, std::strin
 
     // A hidden window is a headless check with no one to read a box.
     if (!config.hidden) {
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenRAC", error.c_str(), parent);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "DeadRAC", error.c_str(), parent);
     }
 }
 
@@ -1124,7 +1124,7 @@ bool Window::accept_software(const WindowConfig& config, std::string& error) con
 
         // A hidden window is a headless check with no one to read a box.
         if (!config.hidden) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenRAC", what.c_str(), m_window);
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "DeadRAC", what.c_str(), m_window);
         }
 
         return false;

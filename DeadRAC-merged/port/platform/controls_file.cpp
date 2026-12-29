@@ -100,7 +100,7 @@ void ControlsFile::set(std::string_view key, std::string_view value) {
     // A file with no format line gets one, and a header comment above it, before its first key.
     if (key != "format" && !get("format")) {
         m_lines.insert(m_lines.begin(), "format = " + std::to_string(kControlsFormat));
-        m_lines.insert(m_lines.begin(), "# OpenRAC controls (docs/port/CONTROLS.md)");
+        m_lines.insert(m_lines.begin(), "# DeadRAC controls (docs/port/CONTROLS.md)");
     }
 
     const std::string line = std::string(key) + " = " + std::string(value);

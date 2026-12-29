@@ -768,7 +768,7 @@ public:
     deadrac_mod* handle() const { return m_handle; }
 
     // Return where the mod runs: the game's id ("rac1"), the disc's version ("pal", "ntsc"), the
-    // platform ("macos-arm64", ...) and OpenRAC's version. Valid for the life of the program.
+    // platform ("macos-arm64", ...) and DeadRAC's version. Valid for the life of the program.
     std::string_view game() const { return m_api->game; }
 
     std::string_view version() const { return m_api->version; }
@@ -1219,14 +1219,14 @@ public:
              m_api->developer_menu_look(m_handle, action, nullptr) == OPENRAC_HOOK_OK;
     }
 
-    // Since 1.10: whether the port has a tab of the mod's own in OpenRAC's menu (developer_menu,
+    // Since 1.10: whether the port has a tab of the mod's own in DeadRAC's menu (developer_menu,
     // take_developer_menu_action, developer_menu_set_label).
     bool has_developer_menu() const {
         return m_api->api_minor >= 10
                && m_api->size >= offsetof(deadrac_api, developer_menu_set_label) + sizeof(void*);
     }
 
-    // Since 1.10: adds the tab `title` to OpenRAC's menu with `count` rows (copied). Only during
+    // Since 1.10: adds the tab `title` to DeadRAC's menu with `count` rows (copied). Only during
     // load. Returns false when refused (a title or an action taken, a bad row) or the port has
     // none.
     bool developer_menu(
@@ -3372,7 +3372,7 @@ private:
         // Each OPENRAC_HOOK_* failure has its own words; any other code is the port's and unnamed.
         switch (result) {
             case OPENRAC_HOOK_UNKNOWN:
-                return "this OpenRAC has no such hook point on this disc";
+                return "this DeadRAC has no such hook point on this disc";
             case OPENRAC_HOOK_SIGNATURE:
                 return "the hook point's signature is another";
             case OPENRAC_HOOK_TOO_LATE:

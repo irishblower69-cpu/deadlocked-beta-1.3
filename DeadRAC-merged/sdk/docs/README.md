@@ -1,8 +1,8 @@
-# Making mods for OpenRAC
+# Making mods for DeadRAC
 
-OpenRAC plays Ratchet & Clank natively on a PC. A **mod** changes how the game
+DeadRAC plays Ratchet & Clank natively on a PC. A **mod** changes how the game
 behaves: a new way to strafe, swapped buttons, a tweak to an enemy. Players
-install mods from the OpenRAC launcher's **Mods** tab, by pasting the address
+install mods from the DeadRAC launcher's **Mods** tab, by pasting the address
 of your repository, and switch them on and off there.
 
 There are two kinds of behaviour mod:
@@ -12,7 +12,7 @@ There are two kinds of behaviour mod:
 | Written in | [Luau](https://luau.org) (a typed Lua) | C or C++ |
 | You need | a text editor | a C/C++ compiler and CMake |
 | Runs on | every platform, Android included | the platforms you build it for (the template's workflow builds Windows, Linux, macOS and Android) |
-| Safety | sandboxed: it sees only what OpenRAC gives it | runs as code on the player's computer |
+| Safety | sandboxed: it sees only what DeadRAC gives it | runs as code on the player's computer |
 | Since | interface 1.1 (SDK 1.1) | interface 1.0 |
 
 Start with a script mod unless you need the speed or the reach of native code.
@@ -35,15 +35,15 @@ Mods of textures, models and levels are made with the level editor instead
 9. [Troubleshooting](troubleshooting.md): a mod that does not load, purist mode, crash reports.
 10. [Views of the game](views.md): extra views for a VR headset or another display, with OpenGL or Vulkan (native mods, interface 1.4).
 11. [Props](props.md): a mod's own models in the level, on a moby's joint (a weapon in the hero's hand), and the limits to know (native mods, interfaces 1.12 and 1.18).
-12. [Developer menus](developer-menus.md): a mod's own tab in OpenRAC's menu, with rows, switches and choices, and why it pauses the game (native mods, interfaces 1.10 and 1.19).
-13. [Menu options](menu-options.md): grey out an option of OpenRAC's menu, or make it usable again, by name (native mods, interface 1.37).
+12. [Developer menus](developer-menus.md): a mod's own tab in DeadRAC's menu, with rows, switches and choices, and why it pauses the game (native mods, interfaces 1.10 and 1.19).
+13. [Menu options](menu-options.md): grey out an option of DeadRAC's menu, or make it usable again, by name (native mods, interface 1.37).
 14. [Mods that work together](mods-together.md): see which other mods are loaded, and offer or use a mod's services (interface 1.42).
 15. [Ratchet & Clank weapons, item ids and ammo panels](rac1-weapons.md): item id reservation, native ammo panel offsets, and native-backed custom weapons (native mods, interface 1.33, experimental).
 16. [Effects](effects.md): overlay blends, camera shake and particles (native mods, interface 1.33, experimental).
 
 ## Reference
 
-Generated from the SDK's headers, tables and type files by OpenRAC's
+Generated from the SDK's headers, tables and type files by DeadRAC's
 [sdk/tools/gen_reference.py](https://github.com/OpenRAC/OpenRAC/blob/master/sdk/tools/gen_reference.py);
 never edited by hand:
 
@@ -56,7 +56,7 @@ never edited by hand:
 
 ## What is stable
 
-Stable, and kept working by every OpenRAC of the same interface major version:
+Stable, and kept working by every DeadRAC of the same interface major version:
 the C interface, the manifest, packaging, install from a link, the repository
 templates, hook **ids**, and the `deadrac` script API.
 
@@ -66,6 +66,6 @@ to scripts, and the game functions and addresses a native mod looks up itself.
 They follow the decompilation and may change. A hook **id** stays, even when
 the function behind it is renamed ([hooks](hooks.md#stable-ids)).
 
-How OpenRAC is built inside will get guides of its own after the port's move to
+How DeadRAC is built inside will get guides of its own after the port's move to
 C++. The design notes are in
 [docs/port/MODS.md](https://github.com/OpenRAC/OpenRAC/blob/master/docs/port/MODS.md).

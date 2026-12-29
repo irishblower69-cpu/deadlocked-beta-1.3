@@ -141,7 +141,7 @@ pub const SCHEME_MIME: &str = "x-scheme-handler/deadrac";
 /// one can never be read as an option (deeplink::link_from_args takes only that one argument).
 pub fn launcher_entry(program: &Path, wm_class: &str, hidden: bool) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName=OpenRAC Launcher\nComment={LAUNCHER_COMMENT}\nExec={} -- %u\nIcon=dev.deadrac.launcher\nTerminal=false\nCategories=Game;Development;\nMimeType={SCHEME_MIME};\nStartupNotify=true\nStartupWMClass={}\n{}",
+        "[Desktop Entry]\nType=Application\nName=DeadRAC Launcher\nComment={LAUNCHER_COMMENT}\nExec={} -- %u\nIcon=dev.deadrac.launcher\nTerminal=false\nCategories=Game;Development;\nMimeType={SCHEME_MIME};\nStartupNotify=true\nStartupWMClass={}\n{}",
         detect::desktop_exec(program),
         wm_class,
         no_display(hidden)
@@ -285,7 +285,7 @@ pub fn game_title(catalog: &Catalog, game_id: &str) -> String {
 /// window class `wm_class`; `hidden` keeps it out of the menu.
 pub fn game_entry(title: &str, icon: &str, program: &Path, wm_class: &str, hidden: bool) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName={title}\nComment=Play {title} with OpenRAC\nExec={}\nIcon={icon}\nTerminal=false\nCategories=Game;\nStartupNotify=true\nStartupWMClass={wm_class}\n{}",
+        "[Desktop Entry]\nType=Application\nName={title}\nComment=Play {title} with DeadRAC\nExec={}\nIcon={icon}\nTerminal=false\nCategories=Game;\nStartupNotify=true\nStartupWMClass={wm_class}\n{}",
         detect::desktop_exec(program),
         no_display(hidden)
     )
@@ -392,7 +392,7 @@ mod tests {
     fn the_launcher_gets_its_icons_and_two_entries() {
         let home = tempfile::tempdir().unwrap();
         let places = Places::in_home(home.path());
-        let program = LauncherProgram { path: PathBuf::from("/opt/OpenRAC Launcher/run"), packaged: false };
+        let program = LauncherProgram { path: PathBuf::from("/opt/DeadRAC Launcher/run"), packaged: false };
         assert_eq!(write_launcher(&places, ICONS, &program), Changed { icons: true, entries: true });
 
         for (size, bytes) in ICONS {
@@ -401,9 +401,9 @@ mod tests {
                 assert_eq!(std::fs::read(&path).unwrap(), *bytes, "{}", path.display());
             }
         }
-        let shown = "[Desktop Entry]\nType=Application\nName=OpenRAC Launcher\n\
+        let shown = "[Desktop Entry]\nType=Application\nName=DeadRAC Launcher\n\
             Comment=Play the Ratchet & Clank games from your own discs\n\
-            Exec=\"/opt/OpenRAC Launcher/run\" -- %u\nIcon=dev.deadrac.launcher\nTerminal=false\n\
+            Exec=\"/opt/DeadRAC Launcher/run\" -- %u\nIcon=dev.deadrac.launcher\nTerminal=false\n\
             Categories=Game;Development;\nMimeType=x-scheme-handler/deadrac;\nStartupNotify=true\n\
             StartupWMClass=dev.deadrac.launcher\n";
         assert_eq!(read(places.applications.join("dev.deadrac.launcher.desktop")), shown);
@@ -446,10 +446,10 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let places = Places::in_home(home.path());
         let program =
-            LauncherProgram { path: PathBuf::from("/home/p/Apps/OpenRAC Launcher.AppImage"), packaged: false };
+            LauncherProgram { path: PathBuf::from("/home/p/Apps/DeadRAC Launcher.AppImage"), packaged: false };
         std::fs::create_dir_all(&places.applications).unwrap();
         let theirs = places.applications.join("gearlever_deadrac.desktop");
-        let text = "[Desktop Entry]\nName=OpenRAC Launcher\nExec=\"/home/p/Apps/OpenRAC Launcher.AppImage\" %U\n";
+        let text = "[Desktop Entry]\nName=DeadRAC Launcher\nExec=\"/home/p/Apps/DeadRAC Launcher.AppImage\" %U\n";
         std::fs::write(&theirs, text).unwrap();
         write_launcher(&places, ICONS, &program);
         assert!(read(places.applications.join("dev.deadrac.launcher.desktop")).ends_with("\nNoDisplay=true\n"));
@@ -463,10 +463,10 @@ mod tests {
 
     #[test]
     fn an_entry_for_another_program_changes_nothing() {
-        let program = Path::new("/home/p/OpenRAC.AppImage");
+        let program = Path::new("/home/p/DeadRAC.AppImage");
         assert!(!entry_starts("[Desktop Entry]\nExec=/home/p/Other.AppImage\n", program));
-        assert!(!entry_starts("[Desktop Action x]\nExec=/home/p/OpenRAC.AppImage\n", program));
-        assert!(entry_starts("[Desktop Entry]\nExec=env A=1 /home/p/OpenRAC.AppImage -- %u\n", program));
+        assert!(!entry_starts("[Desktop Action x]\nExec=/home/p/DeadRAC.AppImage\n", program));
+        assert!(entry_starts("[Desktop Entry]\nExec=env A=1 /home/p/DeadRAC.AppImage -- %u\n", program));
     }
 
     #[test]
@@ -478,7 +478,7 @@ mod tests {
     #[test]
     fn the_entry_starts_the_appimage_when_there_is_one() {
         let dir = tempfile::tempdir().unwrap();
-        let appimage = dir.path().join("OpenRAC.AppImage");
+        let appimage = dir.path().join("DeadRAC.AppImage");
         std::fs::write(&appimage, b"").unwrap();
         let mount = PathBuf::from("/tmp/.mount_OpenRA/usr/bin/deadrac-launcher");
         assert_eq!(
@@ -525,7 +525,7 @@ mod tests {
         let exec = detect::desktop_exec(&root.path().join("port/build/release/deadrac-rac9-pal"));
         let shown = format!(
             "[Desktop Entry]\nType=Application\nName=Nine (PAL)\n\
-             Comment=Play Nine (PAL) with OpenRAC\nExec={exec}\nIcon=dev.deadrac.rac9-pal\n\
+             Comment=Play Nine (PAL) with DeadRAC\nExec={exec}\nIcon=dev.deadrac.rac9-pal\n\
              Terminal=false\nCategories=Game;\nStartupNotify=true\nStartupWMClass=dev.deadrac.rac9-pal\n"
         );
         assert_eq!(read(places.applications.join("dev.deadrac.rac9-pal.desktop")), shown);

@@ -26,7 +26,7 @@ Without --server no route connects to a real endpoint. --server opts into a disp
 game server with fresh profiles. --list shows extra fixture routes run only with --only. The
 multiplayer checks compare the manager, popup, focus and room state recorded in the frame log.
 
---server-jar JAR (the OpenRAC Server's server.jar, run with --java) makes the walker raise the
+--server-jar JAR (the DeadRAC Server's server.jar, run with --java) makes the walker raise the
 fixtures the fixture routes need and drop them afterwards, on loopback ports of its own: one server
 for the routes that need only a server, and one for each route that needs a listed game, with the
 host of that game beside it (the companion route mp-fixture-host, started first and ended by pid when
@@ -361,7 +361,7 @@ def multiplayer_routes(boot: list[Step], version: str = "pal") -> list[Route]:
     # A disposable direct server, empty card and the automatic LOGIN in
     # mp_standins.c. First login asks for a city, then the licence and news.
     # ONLINE PLAY opens the game's NETWORK STARTUP page. It lists the one configuration (the
-    # OpenRAC server) and waits for Cross, then brings the stand-in link up (about 900 frames).
+    # DeadRAC server) and waits for Cross, then brings the stand-in link up (about 900 frames).
     login = [*entry, Step("network configurations", "cross", 150, expect=["Select a network configuration"],
                           changes=False),
              page("login and city picker", "cross", profiles, 1050, popup=0x24),
@@ -396,7 +396,7 @@ def multiplayer_routes(boot: list[Step], version: str = "pal") -> list[Route]:
             page("ready again", "circle", stage, 120, ready=2)]
     # Leaving goes back to the city whose channel the game joined, else the hub (func_L39_006C3778).
     # On a direct server PAL's walks join no city channel and come back to the hub; NTSC-U joins the
-    # one city the port lists for it (OpenRAC) on the way into a game and comes back to its lobby.
+    # one city the port lists for it (DeadRAC) on the way into a game and comes back to its lobby.
     left_to = ("return to city", city) if version == "ntsc" else ("return to hub", hub)
     leave = [page("leave confirmation", "triangle", stage, popup=message, focus=2),
              page("cancel leave", "cross", stage, same_ready=True),
@@ -899,7 +899,7 @@ def free_port_block(base: int = 20000) -> int:
 
 
 class LocalServer:
-    """The OpenRAC Server's jar, run on loopback ports of its own (hub and game server in one
+    """The DeadRAC Server's jar, run on loopback ports of its own (hub and game server in one
     process, no accounts) with fresh state, and ended by its pid. UI is a lobby description for
     its UI_DIRECTORY, or None for the server's own."""
 
@@ -1025,7 +1025,7 @@ def main() -> int:
     ap.add_argument("--server", type=local_server, default=None, metavar="127.0.0.1:PORT",
                     help="include direct-server multiplayer walks against this local game server")
     ap.add_argument("--server-jar", type=Path, default=None, metavar="server.jar",
-                    help="the OpenRAC Server's jar (with its .env.defaults beside it): the walker runs its own "
+                    help="the DeadRAC Server's jar (with its .env.defaults beside it): the walker runs its own "
                          "servers and the hosts of listed games for the routes that need them")
     ap.add_argument("--java", default="java", help="the program that runs --server-jar")
     ap.add_argument("--no-catalog", dest="catalog", action="store_false",

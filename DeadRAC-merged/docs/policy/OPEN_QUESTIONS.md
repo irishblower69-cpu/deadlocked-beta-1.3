@@ -36,7 +36,7 @@ The projects disagree:
 - rac3's pull-request rules ([docs/wiki/Pull-Requests.md](../../games/rac3/decomp/docs/wiki/Pull-Requests.md))
   ask contributors to strip AI co-author lines.
 
-OpenRAC's own commits so far keep the trailer. To decide: one rule for the
+DeadRAC's own commits so far keep the trailer. To decide: one rule for the
 repository, written into [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## 3. Names that come from prerelease builds
@@ -86,7 +86,7 @@ EE-GCC 2.9 ([docs/decomp/TOOLCHAINS.md](../decomp/TOOLCHAINS.md)).
 
 Each project had its own workflows; they are kept, inert, under
 `games/*/*/.github/` (GitHub only runs workflows at the repository root).
-To decide: which checks run for OpenRAC, how each game's report reaches
+To decide: which checks run for DeadRAC, how each game's report reaches
 decomp.dev from one repository, and what happens to Lombyte's progress
 branch and its private scoring repository.
 
@@ -130,10 +130,10 @@ and wait on this.
 - rac3 builds on Windows, or on Linux and macOS with wibo; several tools
   default to `C:\tools\...` paths.
 
-To decide: whether OpenRAC aims for one container image that builds every
+To decide: whether DeadRAC aims for one container image that builds every
 game on any host.
 
 ## 8. Project names and branding
 
 The imported directories keep their projects' names and artwork (Lombyte's
-logo, the rac2 logo). To decide: whether they stay as they are inside OpenRAC.
+logo, the rac2 logo). To decide: whether they stay as they are inside DeadRAC.

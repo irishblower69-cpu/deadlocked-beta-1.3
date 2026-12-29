@@ -22,5 +22,5 @@
 # SDL's Java and the game's activity are called from native code by name (JNI).
 -keep class org.libsdl.app.** { *; }
 -keep class dev.deadrac.game.** { *; }
-# OpenRAC's Tauri plugin is found by name (src-tauri/src/android.rs).
+# DeadRAC's Tauri plugin is found by name (src-tauri/src/android.rs).
 -keep class dev.deadrac.launcher.DeadracPlugin { *; }

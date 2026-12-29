@@ -128,12 +128,12 @@ class PackTests(unittest.TestCase):
             self.assertEqual(any("levels of format" in p for p in problems), flagged, made)
 
     def test_wrong_game_or_nothing_inside_is_refused(self):
-        # Deadlocked is read from its NTSC-U and PAL discs, not a Japanese one; a game OpenRAC does
+        # Deadlocked is read from its NTSC-U and PAL discs, not a Japanese one; a game DeadRAC does
         # not know at all.
         for game, version in (("rac4", "jp"), ("rac9", "ntsc")):
             other = write_pack(self.root / f"{game}-{version}", "Other", {"level_00/textures/a.png": rgb_png(2, 2, (0, 0, 0))},
                                game=game, version=version)
-            with self.assertRaisesRegex(overrides.PackError, "not a pack for a game OpenRAC reads"):
+            with self.assertRaisesRegex(overrides.PackError, "not a pack for a game DeadRAC reads"):
                 overrides.check(other)
         empty = write_pack(self.root / "empty", "Empty", {"README.txt": b"x"})
         with self.assertRaisesRegex(overrides.PackError, "replaces nothing"):
@@ -252,7 +252,7 @@ class PackTests(unittest.TestCase):
         (packed / "level_02").mkdir(parents=True)
         (packed / overrides.PACKED).write_text(json.dumps({"format": overrides.PACKED_FORMAT + 1, "game": "rac1",
                                                            "version": "ntsc"}))
-        with self.assertRaisesRegex(overrides.PackError, "newer OpenRAC Editor"):
+        with self.assertRaisesRegex(overrides.PackError, "newer DeadRAC Editor"):
             overrides.stack(None, self.root / "mods", packed, levels(self.root / "us", "ntsc"))
 
     def test_later_games_packs_hold_textures_and_models(self):
@@ -411,7 +411,7 @@ if __name__ == "__main__":
 
 
 class PreviewTests(unittest.TestCase):
-    """A modder's textures shown in OpenRAC Editor's level projects, and taken back out."""
+    """A modder's textures shown in DeadRAC Editor's level projects, and taken back out."""
 
     def test_preview_and_undo(self):
         with tempfile.TemporaryDirectory() as temp:

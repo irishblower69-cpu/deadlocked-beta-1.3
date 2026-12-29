@@ -154,11 +154,11 @@ build_installer() {
     CARGO_HOME="$fresh" logged installer "$@"
 }
 
-# The compiler warnings in OpenRAC's own files from the logs logged kept (tools/ci_warnings.py).
+# The compiler warnings in DeadRAC's own files from the logs logged kept (tools/ci_warnings.py).
 # --fail makes a warning fail the step. The logs are removed after.
 build_warnings() {
     local logs=("$out"/build-log/*.log) status=0
-    say "Compiler warnings in OpenRAC's own files"
+    say "Compiler warnings in DeadRAC's own files"
     if [ ! -e "${logs[0]}" ]; then
         echo "no build log kept"
         return 0
@@ -264,7 +264,7 @@ python_tools() {
     command -v python3 || command -v python
 }
 
-# The decomps at their pins, with LF endings, and OpenRAC's patches (tools/sources.py init).
+# The decomps at their pins, with LF endings, and DeadRAC's patches (tools/sources.py init).
 decomp_sources() {
     retry git -c core.autocrlf=false submodule --quiet update --init --depth 1 --jobs 4
     "$(python_tools)" tools/sources.py apply

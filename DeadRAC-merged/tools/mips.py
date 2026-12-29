@@ -1,5 +1,5 @@
 """
-R5900 code helpers shared by OpenRAC's tools: finding function boundaries in a
+R5900 code helpers shared by DeadRAC's tools: finding function boundaries in a
 block of code, and fingerprints that say when two functions are the same code
 at different addresses. Standard library only.
 

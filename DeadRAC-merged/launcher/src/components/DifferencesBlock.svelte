@@ -156,7 +156,7 @@
                       {#if open[entry.id]}
                         <div {id} class="explain" transition:slide={fold}>
                           <p><strong>On a PlayStation 2</strong>{entry.original}</p>
-                          <p><strong>In OpenRAC</strong>{entry.port}</p>
+                          <p><strong>In DeadRAC</strong>{entry.port}</p>
                           {#if developer && entry.refs.length}
                             <p class="refs mono">
                               {#if entry.setting}{entry.setting.key} ·

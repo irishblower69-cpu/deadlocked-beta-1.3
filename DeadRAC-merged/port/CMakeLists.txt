@@ -110,14 +110,14 @@ enable_testing()
 deadrac_add_c_test(rac1_hud_panels INCLUDES tests/hud_panels_stub)
 
 # ---- common: the log, crash reports, JSON, PS2 float arithmetic, helpers; no dependencies ----
-# OpenRAC's version and the checkout's commit (common/build_info.h), written at every build and
+# DeadRAC's version and the checkout's commit (common/build_info.h), written at every build and
 # replaced only when they change (cmake/BuildInfo.cmake).
 set(OPENRAC_BUILD_INFO "${CMAKE_BINARY_DIR}/generated/build_info.cpp")
 add_custom_target(deadrac_build_info
   COMMAND "${CMAKE_COMMAND}" "-DREPO=${PROJECT_SOURCE_DIR}/.." "-DOUT=${OPENRAC_BUILD_INFO}"
           -P "${PROJECT_SOURCE_DIR}/cmake/BuildInfo.cmake"
   BYPRODUCTS "${OPENRAC_BUILD_INFO}"
-  COMMENT "OpenRAC's version and commit"
+  COMMENT "DeadRAC's version and commit"
   VERBATIM)
 add_library(deadrac_common STATIC
   common/breadcrumbs.cpp

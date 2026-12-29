@@ -51,7 +51,7 @@ pub(crate) fn checked(key: &str, text: &str, signature: &str) -> bool {
 
 /// Signed changes are ordered per account. Work covers the exact name and version.
 fn event(key: &SigningKey, root: &str, version: u64, kind: &str, value: &str) -> String {
-    let prefix = format!("deadrac-id-v1:{root}:{version}:{kind}:{}:{value}:", public(key));
+    let prefix = format!("openrac-id-v1:{root}:{version}:{kind}:{}:{value}:", public(key));
     let mut work = 0u64;
     if matches!(kind, "start" | "claim" | "migrate") {
         let sha = Sha256::new_with_prefix(prefix.as_bytes());
@@ -153,7 +153,7 @@ impl Device {
         for (i, record) in path.split('~').enumerate() {
             let (body, sig) = record.rsplit_once(':').ok_or(invalid)?;
             let fields: Vec<_> = body.split(':').collect();
-            let ["deadrac-id-v1", root, revision, kind, author, next, work] = fields.as_slice() else {
+            let ["openrac-id-v1", root, revision, kind, author, next, work] = fields.as_slice() else {
                 return Err(invalid.into());
             };
             let revision = revision.parse::<u64>().map_err(|_| invalid)?;
@@ -190,12 +190,12 @@ impl Device {
 
     pub(crate) fn storage_key(&self) -> Zeroizing<[u8; 32]> {
         let mut mac = Hmac::<Sha256>::new_from_slice(self.key.as_bytes()).expect("HMAC accepts a 32-byte key");
-        mac.update(b"deadrac-local-social-v1");
+        mac.update(b"openrac-local-social-v1");
         Zeroizing::new(mac.finalize().into_bytes().into())
     }
 
     pub fn pair_code(&self) -> String {
-        digest(&format!("deadrac-pair-v1:{}", self.id()))[..12].to_owned()
+        digest(&format!("openrac-pair-v1:{}", self.id()))[..12].to_owned()
     }
 
     /// A game may ask only for a fresh login, never for a profile or name signature.
@@ -205,7 +205,7 @@ impl Device {
             return Err(invalid.into());
         }
         let fields = challenge.split(':').collect::<Vec<_>>();
-        let ["deadrac-challenge-v1", service, server, nonce, time, sig] = fields.as_slice() else {
+        let ["openrac-challenge-v1", service, server, nonce, time, sig] = fields.as_slice() else {
             return Err(invalid.into());
         };
         let (body, _) = challenge.rsplit_once(':').ok_or(invalid)?;
@@ -220,7 +220,7 @@ impl Device {
         mac.update(server.as_bytes());
         let scoped = hex::encode(mac.finalize().into_bytes());
         let data = format!("{}:{}:{scoped}:{}", self.root, self.id(), u8::from(replace));
-        let message = format!("deadrac-login-v1:{challenge}:{data}:{}", digest(&self.certificate));
+        let message = format!("openrac-login-v1:{challenge}:{data}:{}", digest(&self.certificate));
         Ok(format!("{data}:{}:{}", signed(&self.key, &message), self.certificate))
     }
 }
@@ -270,12 +270,12 @@ mod tests {
     fn login_only_signs_a_fresh_server_challenge() {
         let server = SigningKey::from_bytes(&[1; 32]);
         let device = Device::new("ab".repeat(32)).unwrap();
-        let body = format!("deadrac-challenge-v1:GAME:{}:{}:100", public(&server), "ef".repeat(32));
+        let body = format!("openrac-challenge-v1:GAME:{}:{}:100", public(&server), "ef".repeat(32));
         let challenge = format!("{body}:{}", signed(&server, &body));
         let install = "dd".repeat(16);
         let answer = device.answer("GAME", &challenge, &install, false, 101).unwrap();
         let fields = answer.splitn(6, ':').collect::<Vec<_>>();
-        let text = format!("deadrac-login-v1:{challenge}:{}:{}", fields[..4].join(":"), digest(fields[5]));
+        let text = format!("openrac-login-v1:{challenge}:{}:{}", fields[..4].join(":"), digest(fields[5]));
         assert!(checked(&device.id(), &text, fields[4]));
         assert!(!answer.contains(&install));
         assert!(device.answer("HUB", &challenge, &install, false, 101).is_err());

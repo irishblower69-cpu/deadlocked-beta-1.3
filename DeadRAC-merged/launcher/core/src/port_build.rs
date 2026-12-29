@@ -1,7 +1,7 @@
 //! Whether a built game is older than the checkout it would be built from now.
 //!
 //! tools/build_port.py leaves `deadrac-build.json` in the build folder after each build that
-//! succeeds: the OpenRAC version (launcher/src-tauri/tauri.conf.json) and the commit it built, and
+//! succeeds: the DeadRAC version (launcher/src-tauri/tauri.conf.json) and the commit it built, and
 //! the games it built. An update changes one of them (a new launcher carries a checkout of its own
 //! version; `git pull` moves the commit), and the game built before it is then outdated: the
 //! launcher has it built again from scratch (`build_port.py --clean`) before it is played.
@@ -32,7 +32,7 @@ struct Stamp {
     games: Vec<String>,
 }
 
-/// The OpenRAC version of the checkout at `root`, as the port's build reads it.
+/// The DeadRAC version of the checkout at `root`, as the port's build reads it.
 pub fn checkout_version(root: &Path) -> Option<String> {
     let text = std::fs::read_to_string(root.join("launcher/src-tauri/tauri.conf.json")).ok()?;
     let json: serde_json::Value = serde_json::from_str(&text).ok()?;
@@ -139,7 +139,7 @@ pub fn outdated(root: &Path, game: &str) -> bool {
 pub enum Why {
     /// No readable stamp: the build folder was not left by build_port.py, so what is in it is unknown.
     NoStamp,
-    /// Built with another OpenRAC version (a release update): its toolchain or build format may differ.
+    /// Built with another DeadRAC version (a release update): its toolchain or build format may differ.
     Version,
     /// The game was not among those the build folder was configured for.
     GameMissing,
@@ -152,8 +152,8 @@ impl Why {
     /// The text says why, for the player.
     pub fn clean_reason(self) -> Option<&'static str> {
         match self {
-            Why::NoStamp => Some("its build folder was not left by OpenRAC's build, so what is in it is unknown"),
-            Why::Version => Some("it was built by another OpenRAC version, whose build format or toolchain may differ"),
+            Why::NoStamp => Some("its build folder was not left by DeadRAC's build, so what is in it is unknown"),
+            Why::Version => Some("it was built by another DeadRAC version, whose build format or toolchain may differ"),
             Why::GameMissing | Why::Commit => None,
         }
     }

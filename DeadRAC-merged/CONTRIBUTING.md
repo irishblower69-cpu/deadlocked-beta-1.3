@@ -1,4 +1,4 @@
-# Contributing to OpenRAC
+# Contributing to DeadRAC
 
 Thanks for helping. Most work happens in the native PC port (`port/`) and the
 launcher (`launcher/`); the decompilations the port is built from live in
@@ -31,7 +31,7 @@ launcher (`launcher/`); the decompilations the port is built from live in
   someone's request.
 - **Leave other people's work alone**: their files, their uncommitted
   changes, and pushed history. Do not install a game's own git hooks:
-  `.git/hooks` serves all of OpenRAC.
+  `.git/hooks` serves all of DeadRAC.
 - **Open questions are decided together.** If your change depends on one
   ([docs/policy/OPEN_QUESTIONS.md](docs/policy/OPEN_QUESTIONS.md)), raise it.
 - **Keep docs short and plain.** Write for a person reading: plain English,

@@ -360,7 +360,7 @@ def parse(block: bytes) -> Block:
 
 
 def requires_expanded_collision(block: bytes) -> bool:
-    """Whether a collision block uses an OpenRAC-only collision extension."""
+    """Whether a collision block uses an DeadRAC-only collision extension."""
     return block[8:12] == EXT_INDEX_MAGIC or block[16:20] == EXT_SLAB_MAGIC \
         or any(leaf.extended for leaf in parse(block).cells.values())
 

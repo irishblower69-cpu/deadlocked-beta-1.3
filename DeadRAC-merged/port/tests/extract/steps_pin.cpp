@@ -313,10 +313,10 @@ void test_an_unknown_build_prints_the_line_a_maintainer_adds() {
 
     CHECK(r.status == 1);
     CHECK(lines.size() == 4);
-    CHECK(lines.at(0) == "SCUS_971.99: Ratchet & Clank, a build OpenRAC does not know");
+    CHECK(lines.at(0) == "SCUS_971.99: Ratchet & Clank, a build DeadRAC does not know");
     CHECK(
         lines.at(1)
-        == "If this is a genuine disc OpenRAC does not know yet, a maintainer can add it to "
+        == "If this is a genuine disc DeadRAC does not know yet, a maintainer can add it to "
            "games/<game>/game.json:"
     );
     CHECK(
@@ -325,7 +325,7 @@ void test_an_unknown_build_prints_the_line_a_maintainer_adds() {
     );
     CHECK(
         lines.at(3)
-        == "error 4002: the boot executable is not the build OpenRAC knows for this serial (a "
+        == "error 4002: the boot executable is not the build DeadRAC knows for this serial (a "
            "different revision, or a damaged image) (SCUS_971.99 with a boot executable of "
            "SHA-1 "
                + f.sha1() + ")"
@@ -352,7 +352,7 @@ void test_an_unsafe_file_name_is_refused() {
 
     CHECK(r.status == 1);
     CHECK(r.output.ends_with(
-        "error 4020: the image is not an ISO 9660 disc image (a file name OpenRAC will not "
+        "error 4020: the image is not an ISO 9660 disc image (a file name DeadRAC will not "
         "write: A$B.TXT)\n"
     ));
     CHECK(!fs::exists(o.proj / "iso_data" / "_temp"));

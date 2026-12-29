@@ -22,7 +22,7 @@
  └──────────────────────────────┬──────────────────────────────────────┘
                                 ▼
        the checkout's own tools: tools/extractor.py, tools/deadrac.py,
-       each game's build, extractor/extract.py, OpenRAC Editor (never through a shell)
+       each game's build, extractor/extract.py, DeadRAC Editor (never through a shell)
 ```
 
 ## The rules it keeps
@@ -68,7 +68,7 @@ gets focus, and when settings change.
 
 **Running an action.** `run(scope, action)` in `lib/app.svelte.ts`:
 
-- A _detached_ action (the game, OpenRAC Editor) is started at once through
+- A _detached_ action (the game, DeadRAC Editor) is started at once through
   `run_action`, which returns id 0. The launcher does not follow it.
 - Anything else joins the queue (`lib/queue.ts`). Jobs run one at a time in
   order, so two builds never share the build container or a folder. When it
@@ -103,7 +103,7 @@ Every command run and every exit is written to `launcher.log`
 (`core/src/launcher_log.rs`), which goes in the report's .zip.
 
 **The switch to the game.** Play gives the game `OPENRAC_SESSION`
-(`core/src/session.rs`). The game opens with the OpenRAC logo on black and
+(`core/src/session.rs`). The game opens with the DeadRAC logo on black and
 writes `deadrac-session: shown <id>` once its window draws: the launcher's
 window hides then (`src-tauri/src/play_window.rs`). It
 comes back on `leaving <id>` (the player quit) or when the job ends (a crash).
@@ -133,9 +133,9 @@ camelCase) and generated from there into `src/lib/generated/` (below).
 | `launcher_python_busy`                                                                             |                                                                                    | whether a tool is using the bundled Python on Windows, checked before downloading and installing an update                                                                  |
 | `get_config` / `save_config`                                                                       | `{config}`                                                                         | `Config` (`core/src/config.rs`)                                                                                                                                             |
 | `detect`                                                                                           |                                                                                    | candidates for the checkout, Python, Docker                                                                                                                                 |
-| `check_root`                                                                                       | `{path}`                                                                           | `{ok, version, message}`: is it an OpenRAC checkout                                                                                                                         |
+| `check_root`                                                                                       | `{path}`                                                                           | `{ok, version, message}`: is it an DeadRAC checkout                                                                                                                         |
 | `check_tool`                                                                                       | `{tool, path}`                                                                     | the same, after running the tool's version flag                                                                                                                             |
-| `editor_install_status`                                                                            |                                                                                    | `EditorInstall`: OpenRAC Editor as downloaded (core `editor_install.rs`): its version, and why it cannot be used here                                                       |
+| `editor_install_status`                                                                            |                                                                                    | `EditorInstall`: DeadRAC Editor as downloaded (core `editor_install.rs`): its version, and why it cannot be used here                                                       |
 | `editor_newest` / `install_editor` / `remove_editor`                                               |                                                                                    | the newest release's version; downloads it (checked) in place of the one there; removes it                                                                                  |
 | `library`                                                                                          |                                                                                    | `Library` (`core/src/library.rs`)                                                                                                                                           |
 | `install_game`                                                                                     | `{game, image}`                                                                    | the extractor's job, `{id, title, command, detached}`                                                                                                                       |
@@ -180,7 +180,7 @@ camelCase) and generated from there into `src/lib/generated/` (below).
 | `game_discs` / `set_disc_image`                                                                    | `{game}` / `{game, image}`                                                         | Storage: a game's known discs by region with where each image is (core `disc_choice.rs`), and remembers a picked image as its region's                                      |
 | `file_places` / `open_file_place`                                                                  | `{game?, version?}` / `{id, game?, version?}`                                      | Storage, on a game's page: every folder of the player's files (core `files.rs`), and opens one by its id, made if missing; no other command opens a folder                  |
 | `shortcuts_view` / `shortcuts_set` / `shortcuts_reset`                                             | none / `{id, keys}` (null: the default) / none                                     | Settings, Controls: the game's keyboard shortcuts in the global controls file (core `key_shortcuts.rs`)                                                                     |
-| `export_saves`                                                                                     | `{serial, slot, pcsx2?}` (null: all; pcsx2: complete Ratchet 1 or 2 folder ZIP)    | an OpenRAC saves file (`core/src/save_transfer.rs`) where the player chooses; `{saved, slots}`                                                                              |
+| `export_saves`                                                                                     | `{serial, slot, pcsx2?}` (null: all; pcsx2: complete Ratchet 1 or 2 folder ZIP)    | an DeadRAC saves file (`core/src/save_transfer.rs`) where the player chooses; `{saved, slots}`                                                                              |
 | `preview_save_import` / `import_saves`                                                             | `{serial, source}` / `{serial, source, choice}`                                    | what a saves file holds (`SaveImportPreview`); imports it after a backup, replacing or merging slots                                                                        |
 | `save_copy_sources` / `preview_save_copy` / `copy_saves`                                           | `{serial}` / `{from, serial}` / `{from, serial, choice}`                           | the game's other discs with saves (`SaveCopySource`); what copying one's saves would do (`SaveImportPreview`); the copy, after a backup                                     |
 | `read_save`                                                                                        | `{serial, slot}`                                                                   | one slot for the save editor (`core/src/save_edit.rs`, `SaveView`)                                                                                                          |
@@ -537,9 +537,9 @@ non-Steam game with its pictures (`core/src/steam.rs`). Steam keeps its own copy
 of `shortcuts.vdf` while it runs and writes it back when it closes, so an open
 Steam is closed (`-shutdown`), the list written, and Steam opened again. A
 Steam that started the launcher can't be closed: then nothing is added (Start
-OpenRAC outside Steam; Desktop Mode on a Steam Deck). Other entries stay byte
+DeadRAC outside Steam; Desktop Mode on a Steam Deck). Other entries stay byte
 for byte, and each write keeps a dated copy (the last three). A picture or icon
-the player chose stays; OpenRAC's own old pictures (`steam_retired.txt`) are
+the player chose stays; DeadRAC's own old pictures (`steam_retired.txt`) are
 replaced. Flathub's Steam is refused: its sandbox has no way to start a program
 outside it.
 

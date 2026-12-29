@@ -67,7 +67,7 @@ def disc_identity(game: str, version: str) -> dict:
     parenthesis), label ("PAL v2.00": the region and the disc's version), executable (the boot
     executable's file name, which is the serial), executable_size and executable_sha1 (its size
     and SHA-1). The manifest is games.load's, from the checkout or bundled copy the editor is in.
-    Raises FileNotFoundError for a game OpenRAC does not have and KeyError for a version its
+    Raises FileNotFoundError for a game DeadRAC does not have and KeyError for a version its
     manifest does not list."""
     entry = games.load(game)["versions"][version]
     region = entry["region"].split(" (")[0]

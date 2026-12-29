@@ -1,4 +1,4 @@
-"""The copy of OpenRAC an installed launcher carries: its actions and its files."""
+"""The copy of DeadRAC an installed launcher carries: its actions and its files."""
 import hashlib
 import json
 import re
@@ -86,7 +86,7 @@ class PlayerActions(unittest.TestCase):
                            ("rac4/ntsc", 4)):
             with self.subTest(key):
                 actions = {a["id"]: a for a in self.actions["versions"][key]}
-                # The level editor's steps come with OpenRAC Editor, not in the copy.
+                # The level editor's steps come with DeadRAC Editor, not in the copy.
                 self.assertFalse([i for i in actions if i.startswith("editor-")])
                 levels = actions["port-levels"]
                 self.assertEqual(levels["args"][-3:], ["{data}/port/ntsc", "--anywhere", "--replace"])
@@ -323,7 +323,7 @@ class PlayerActions(unittest.TestCase):
 
 class Bundle(unittest.TestCase):
     def test_the_extractor_is_copied_without_the_editor(self):
-        # OpenRAC Editor's tools import the extractor's modules (extractor_api.json lists them).
+        # DeadRAC Editor's tools import the extractor's modules (extractor_api.json lists them).
         api = json.loads((bundle.ROOT / "extractor/extractor_api.json").read_text())
         for name in api["modules"]:
             self.assertTrue(bundle.extractor_file(Path(f"{name}.py")), name)

@@ -43,6 +43,7 @@ struct TickFacts {
     std::size_t before_world = 0;  // of those, the bytes before the world
     bool has_picture = false;      // a frame has been drawn to stand or go over
     int level = -1;                // the level program loaded (-1: the boot program)
+    bool models_over_2d = false;   // the only mobys drawn are a menu's models over its 2D
 };
 
 // Decides each tick's start from it and the ticks before. A value, used by the game's thread.
@@ -94,7 +95,8 @@ public:
 
         // A drawn tick's picture is a world's when it drew one; the others keep the picture shown.
         if (picture == TickPicture::Draw) {
-            m_world_shown = world;
+            // A menu's models over its 2D are no world: the page after them starts cleared.
+            m_world_shown = world && !tick.models_over_2d;
         }
 
         return picture;

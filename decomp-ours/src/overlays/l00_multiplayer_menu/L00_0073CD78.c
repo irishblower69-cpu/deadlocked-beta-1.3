@@ -5,7 +5,7 @@ extern Roster D_001E0D78;
 extern void func_0011A518(void *, s32, s32);
 extern s32 D_003D3B60[10];
 
-/* Adapted from the matched US roster accumulator L00_007459C8, OpenRAC #293. */
+/* Adapted from the matched US roster accumulator L00_007459C8, DeadRAC #293. */
 void func_L00_0073CD78(void)
 {
     f32 acc[10];

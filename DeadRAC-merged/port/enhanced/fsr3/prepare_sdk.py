@@ -51,7 +51,7 @@ def core_float16_support(backend):
     needle = 'deviceCapabilities->fp16Supported = false;'
     if backend.count(needle) != 1:
         raise ValueError('the pinned SDK FP16 capability query is not the expected one')
-    return backend.replace(needle, '''// OpenRAC: Float16 is core in Vulkan 1.2; the extension need not be advertised.
+    return backend.replace(needle, '''// DeadRAC: Float16 is core in Vulkan 1.2; the extension need not be advertised.
     VkPhysicalDeviceVulkan12Features deadracCore12 = {};
     deadracCore12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     VkPhysicalDeviceFeatures2 deadracFeatures = {};
@@ -111,7 +111,7 @@ def prepare(source, output):
     backend = (source / 'sdk/src/backends/vk/ffx_vk.cpp').read_text(encoding='utf-8-sig')
     start = backend.index('uint32_t findMemoryTypeIndex(')
     end = backend.index('\nVkBufferUsageFlags ', start)
-    replacement = '''// OpenRAC: retain invisible-device-local preference, with a unified-memory fallback.
+    replacement = '''// DeadRAC: retain invisible-device-local preference, with a unified-memory fallback.
 uint32_t findMemoryTypeIndex(VkPhysicalDevice device, VkMemoryRequirements requirements,
                             VkMemoryPropertyFlags requested, VkMemoryPropertyFlags& selected)
 {

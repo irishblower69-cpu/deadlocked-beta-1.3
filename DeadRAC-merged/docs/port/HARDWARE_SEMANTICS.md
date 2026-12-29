@@ -4,7 +4,7 @@ The games' code silently relies on behaviour of the console's processors that a 
 share: how the EE's FPU rounds, that its floats have no infinities, that registers are 128
 bits wide, and so on. This page goes through a list of seventeen such behaviours, from notes
 from a static recompilation of Ratchet: Deadlocked PAL (the same engine family; each item broke
-something visible there), and says for each how OpenRAC's native port stands.
+something visible there), and says for each how DeadRAC's native port stands.
 
 The port does not emulate the console ([DESIGN.md](DESIGN.md)): the decompiled C is compiled
 for the PC, and the functions that still have no C are translated from their assembly into C

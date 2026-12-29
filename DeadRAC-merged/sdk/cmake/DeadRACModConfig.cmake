@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the OpenRAC contributors
 #
-# The OpenRAC mod SDK as a CMake package (docs/port/MODS.md, section 8; sdk/README.md).
+# The DeadRAC mod SDK as a CMake package (docs/port/MODS.md, section 8; sdk/README.md).
 #
-#   find_package(OpenRACMod 1.0 REQUIRED)        # -DOpenRACMod_DIR=<OpenRAC>/sdk/cmake
+#   find_package(DeadRACMod 1.0 REQUIRED)        # -DDeadRACMod_DIR=<DeadRAC>/sdk/cmake
 #   deadrac_add_mod(my_mod MANIFEST openrac-mod.json SOURCES src/mod.cpp)   # C or C++ sources
 #
 # gives:
 #
-#   OpenRAC::mod                the interface's headers (deadrac/deadrac_mod.h, deadrac/games/*.h) and
+#   DeadRAC::mod                the interface's headers (deadrac/deadrac_mod.h, deadrac/games/*.h) and
 #                               its C++ layer (deadrac/mod.hpp, deadrac/games/*.hpp)
 #   OPENRAC_MOD_PLATFORM        this build's platform key: macos-arm64, macos-x86_64, linux-x86_64,
 #                               linux-aarch64, windows-x86_64, windows-arm64 or android-arm64
@@ -26,9 +26,9 @@ cmake_minimum_required(VERSION 3.20)
 
 get_filename_component(OPENRAC_MOD_SDK_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
-if(NOT TARGET OpenRAC::mod)
-  add_library(OpenRAC::mod INTERFACE IMPORTED)
-  set_target_properties(OpenRAC::mod PROPERTIES
+if(NOT TARGET DeadRAC::mod)
+  add_library(DeadRAC::mod INTERFACE IMPORTED)
+  set_target_properties(DeadRAC::mod PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${OPENRAC_MOD_SDK_DIR}/include")
 endif()
 
@@ -71,7 +71,7 @@ function(_deadrac_mod_platform out)
     set(system android)
     set(arch "${CMAKE_SYSTEM_PROCESSOR}")
   else()
-    message(FATAL_ERROR "deadrac_add_mod: OpenRAC mods are built for macOS, Linux, Windows or Android, "
+    message(FATAL_ERROR "deadrac_add_mod: DeadRAC mods are built for macOS, Linux, Windows or Android, "
                         "not ${CMAKE_SYSTEM_NAME}")
   endif()
   # Fold the spellings of each processor into the platform keys the manifest and the launcher use.
@@ -86,7 +86,7 @@ function(_deadrac_mod_platform out)
       set(arch arm64)
     endif()
   else()
-    message(FATAL_ERROR "deadrac_add_mod: no OpenRAC platform for the processor ${arch} on ${system}")
+    message(FATAL_ERROR "deadrac_add_mod: no DeadRAC platform for the processor ${arch} on ${system}")
   endif()
   set(${out} "${system}-${arch}" PARENT_SCOPE)
 endfunction()
@@ -115,7 +115,7 @@ function(deadrac_add_mod target)
   endif()
 
   add_library(${target} SHARED ${MOD_SOURCES})
-  target_link_libraries(${target} PRIVATE OpenRAC::mod)
+  target_link_libraries(${target} PRIVATE DeadRAC::mod)
   set_target_properties(${target} PROPERTIES
     PREFIX ""
     C_STANDARD 11

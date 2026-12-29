@@ -130,7 +130,7 @@ dark only, as the site is. A mod's check label (`TrustLabel.svelte`) is an amber
 icon and plain text; only "Not checked" is in `--err`, on a faint `--err`
 fill, so it stands out in a list (the site does the same).
 
-These are the "OpenRAC" theme. The other themes (Settings → General: OLED
+These are the "DeadRAC" theme. The other themes (Settings → General: OLED
 black, Nord, Catppuccin Mocha) live in `src/lib/palettes.json`, read by
 `src/lib/palettes.ts` and the core (`core/src/theme.rs`). A theme sets the
 page, panel, control, text, line and status tokens, never the
@@ -232,9 +232,9 @@ border and 8 px corners.
 ## A game's colours
 
 `src/lib/themes.ts` holds each game's `theme` from the site's
-`src/lib/projects.ts`, under OpenRAC's ids:
+`src/lib/projects.ts`, under DeadRAC's ids:
 
-| OpenRAC | Site         |
+| DeadRAC | Site         |
 | ------- | ------------ |
 | `rac1`  | `rac1`       |
 | `rac2`  | `gc`         |
@@ -251,7 +251,7 @@ gold); the tests fail until every game in `games/` has one.
 
 **Game colours** (Settings, General, a switch under the themes, on by
 default) puts each game's own colours on: its bar, buttons and gold
-(`--bar-*`, `--amber`, `--gold`, `--brand`) and, on the OpenRAC theme only,
+(`--bar-*`, `--amber`, `--gold`, `--brand`) and, on the DeadRAC theme only,
 its coal (`--tint-*`, the launcher's ladder at the same OKLCH lightness in the
 game's hue). They live in palettes.json `game_colors`; `applyAccent` sets them
 with `data-game-colors` on the page, and the core hands them to the game's menu
@@ -369,11 +369,11 @@ picture, its tile (without a logo) and its thumbnail from a frame of a
 recording of your own play. `node scripts/steam_art.mjs` makes Steam's pictures
 (`src-tauri/steam/`) again after a game's name, a colour or the logo changes.
 They look like openrac.dev, with no game pictures (user decision): the
-launcher's coal with the game's light (`--glow`) soft from the top, OpenRAC's
+launcher's coal with the game's light (`--glow`) soft from the top, DeadRAC's
 logo, the lombax faint behind, and the game's name as the site writes a
 headline (Audiowide, its first part in gold). Only these pictures use
 Audiowide (`scripts/fonts/`); the launcher stays Inter only. A hero is the
-ground alone (Steam puts the logo picture on it: OpenRAC's logo over the
+ground alone (Steam puts the logo picture on it: DeadRAC's logo over the
 game's name); a game's icon is the gold lombax on its ground. The script lists the old
 pictures' hashes in `core/src/steam_retired.txt`, so a player's Steam gets the new ones.
 

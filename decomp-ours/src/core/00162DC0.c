@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* NTSC-U port of the matched PAL routine in src/pal/core/00163308.c,
- * OpenRAC main at 3181de05afb49aabc7a3d5777d76111f76c09b3c. */
+ * DeadRAC main at 3181de05afb49aabc7a3d5777d76111f76c09b3c. */
 
 s32 D_0021E0D8[3] = {0};
 extern u8 D_0021DC18[];

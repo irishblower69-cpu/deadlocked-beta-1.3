@@ -4,7 +4,7 @@
 //! Saves carried between devices: one game's saves exported to a single file, and imported again
 //! on another computer or phone.
 //!
-//! The file is a `.zip` (an "OpenRAC saves file"), so any system can open it and look inside:
+//! The file is a `.zip` (an "DeadRAC saves file"), so any system can open it and look inside:
 //!
 //! ```text
 //! deadrac-saves.json            the manifest (SaveArchiveManifest)
@@ -245,7 +245,7 @@ pub struct ExportedSaves {
     pub slots: Vec<SaveArchiveSlot>,
 }
 
-/// An OpenRAC saves file, read and checked: its manifest and its files by path.
+/// An DeadRAC saves file, read and checked: its manifest and its files by path.
 #[derive(Debug, Clone)]
 pub struct SaveArchive {
     pub manifest: SaveArchiveManifest,
@@ -313,20 +313,20 @@ fn now_secs() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// The name an export is offered under: `OpenRAC saves SCES_509.16 2026-11-02.zip`, with the
+/// The name an export is offered under: `DeadRAC saves SCES_509.16 2026-11-02.zip`, with the
 /// slot when it is one (`... slot 2 ...`).
 pub fn export_name(serial: &str, slot: Option<usize>) -> String {
     let day = &utc_stamp(now_secs())[..10];
     let serial: String = serial.chars().filter(|c| c.is_ascii_alphanumeric() || "._-".contains(*c)).collect();
     match slot {
-        Some(i) => format!("OpenRAC saves {serial} slot {} {day}.zip", i + 1),
-        None => format!("OpenRAC saves {serial} {day}.zip"),
+        Some(i) => format!("DeadRAC saves {serial} slot {} {day}.zip", i + 1),
+        None => format!("DeadRAC saves {serial} {day}.zip"),
     }
 }
 
 /// A complete Ratchet & Clank or Going Commando save folder for an existing
 /// PCSX2 folder card. The ZIP includes the retail card files, using each game's
-/// own slot count. The source card and its OpenRAC mod metadata stay intact.
+/// own slot count. The source card and its DeadRAC mod metadata stay intact.
 pub fn export_pcsx2_folder(card_dir: &Path, serial: &str, dest: &Path) -> Result<Vec<SaveArchiveSlot>, String> {
     if !matches!(serial, "SCUS_971.99" | "SCES_509.16" | "SCPS_150.37" | "SCUS_972.68" | "SCES_516.07") {
         return Err("PCSX2 folder export supports Ratchet & Clank and Going Commando".into());
@@ -522,10 +522,10 @@ pub fn export_card(
     written.map(|()| manifest)
 }
 
-/// Reads and checks an OpenRAC saves file: its manifest, then every file it names, by size and
+/// Reads and checks an DeadRAC saves file: its manifest, then every file it names, by size and
 /// SHA-256. Nothing in a file that fails is used.
 pub fn read_archive(path: &Path) -> Result<SaveArchive, String> {
-    const NOT_OURS: &str = "is not an OpenRAC saves file, or it is damaged";
+    const NOT_OURS: &str = "is not an DeadRAC saves file, or it is damaged";
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let file = fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut zip = zip::ZipArchive::new(file).map_err(|_| format!("{name} {NOT_OURS}"))?;
@@ -1062,7 +1062,7 @@ mod tests {
         assert!(zip.by_name(MANIFEST).is_err());
         assert_eq!(fs::read(dir.join("save0.bin.mods")).unwrap(), b"host data to keep at source");
         assert_eq!(fs::read(dir.join("save0.bin.moddata")).unwrap(), b"host data to keep at source");
-        // The existing OpenRAC format must still carry mod data and its manifest.
+        // The existing DeadRAC format must still carry mod data and its manifest.
         let normal = output.path().join("deadrac.zip");
         export_card(source.path(), serial, None, "test", &normal, &RecordFiles::default()).unwrap();
         let archive = read_archive(&normal).unwrap();
@@ -1533,7 +1533,7 @@ mod tests {
         fs::write(&junk, b"not a zip at all").unwrap();
         assert!(import_into(&to, PAL, &junk, &all, &RecordFiles::default())
             .unwrap_err()
-            .contains("not an OpenRAC saves file"));
+            .contains("not an DeadRAC saves file"));
 
         let cut = tmp.path().join("cut.zip");
         fs::write(&cut, &good[..good.len() / 2]).unwrap();
@@ -1755,7 +1755,7 @@ mod tests {
     #[test]
     fn export_names() {
         let all = export_name(PAL, None);
-        assert!(all.starts_with("OpenRAC saves SCES_509.16 ") && all.ends_with(".zip"), "{all}");
+        assert!(all.starts_with("DeadRAC saves SCES_509.16 ") && all.ends_with(".zip"), "{all}");
         assert!(export_name(PAL, Some(1)).contains(" slot 2 "));
         assert!(!export_name("a/b\\c", None).contains(['/', '\\']));
     }

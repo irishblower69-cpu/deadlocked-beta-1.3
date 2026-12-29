@@ -798,12 +798,12 @@ void a_library_of_another_id(const fs::path& plugins) {
 }
 
 // A player's install, with no checkout anywhere: the launcher's per-user install folder
-// (~/OpenRAC by default), the game's set-up folder in it, a mod as the launcher installs one from its
+// (~/DeadRAC by default), the game's set-up folder in it, a mod as the launcher installs one from its
 // .zip (the SDK's layout, lib/<platform>/<file>), the list named on the command line as the launcher
 // names it, and the program started in an unrelated folder. Nothing is looked for beside the program
 // or in a source tree: an installed launcher's own folder (an AppImage, an .app) is read-only.
 void an_installed_launchers_layout(const fs::path& root) {
-    const fs::path data = root / "home" / "OpenRAC" / "active" / "test" / "data";
+    const fs::path data = root / "home" / "DeadRAC" / "active" / "test" / "data";
     const fs::path plugins = data / "plugins";
     const fs::path mod = plugins / "test-a";
     const fs::path lib = fs::path("lib") / mods::platform_key() / library_name();
@@ -3848,7 +3848,7 @@ void test_status_json_is_written_in_its_layout(const fs::path& plugins) {
         R"x(    {"id": "test-b", "version": "1.0.0", "state": "loaded", "hooks": ["Test_Add"]},
     {"id": "test-a", "version": "1.0.0", "state": "loaded", "hooks": ["Test_Add"]},
     {"id": "test-c", "state": "refused", "reason": "it is not installed (no openrac-mod.json in its folder)"},
-    {"id": "test-d", "state": "refused", "reason": "its openrac-mod.json: format 3 is not known to this OpenRAC (it reads 2): update OpenRAC"})x"
+    {"id": "test-d", "state": "refused", "reason": "its openrac-mod.json: format 3 is not known to this DeadRAC (it reads 2): update DeadRAC"})x"
     );
     const std::string got = read(plugins / "status.json");
 
@@ -4057,7 +4057,7 @@ void test_built_ins_load_before_the_list(const fs::path& plugins) {
     );
     CHECK(
         (status_of(plugins, "test-built")
-         == std::pair<std::string, std::string>{"refused", "it is built into OpenRAC now"})
+         == std::pair<std::string, std::string>{"refused", "it is built into DeadRAC now"})
     );
     CHECK(mods::loaded("test-built") && mods::loaded_count() == 1);
     CHECK(

@@ -147,7 +147,7 @@ def footprint(a, b, c, width: int, height: int):
 
 
 def panorama(data: Sky, width: int = 2048, height: int = 1024) -> bytes:
-    """The sky as an equirectangular RGB image, as OpenRAC Editor's PanoramaSkyMaterial reads it.
+    """The sky as an equirectangular RGB image, as DeadRAC Editor's PanoramaSkyMaterial reads it.
 
     Pixel (x, y) looks along game direction (sin t sin p, sin t cos p, cos t)
     with p = 2 pi (x + 1/2) / width and t = pi (y + 1/2) / height: the top row

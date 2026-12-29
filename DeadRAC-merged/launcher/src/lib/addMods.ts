@@ -33,7 +33,7 @@ function whyStopped(): string {
 
 const nameOf = (path: string) => path.split(/[\\/]/).at(-1) ?? path;
 
-/** A shared map made in OpenRAC Editor (docs/port/SHARED_MAPS.md), also when a download saved it
+/** A shared map made in DeadRAC Editor (docs/port/SHARED_MAPS.md), also when a download saved it
  *  with ".zip" after its name (Android's downloads do: the file is a zip). */
 export const isMap = (path: string) => /\.deadrac-map(\.zip)?$/i.test(path);
 

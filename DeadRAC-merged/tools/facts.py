@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decomp build facts: the few files of a decomp's finished build that OpenRAC's table tools read,
+"""Decomp build facts: the few files of a decomp's finished build that DeadRAC's table tools read,
 packed once by whoever builds, and downloaded by everyone else (docs/SOURCES.md, "Build facts").
 
 Some port tables are made from a decomp's build (rac2's derived names and its PAL and v2.00
@@ -14,7 +14,7 @@ addresses, sizes and hashes only; pack refuses anything else, so no retail bytes
   python3 tools/facts.py check DECOMP [VERSION...] [--commit SHA]         is every bundle published?
 
 DECOMP is a folder under games/ (rac2/decomp). The commit is the source's HEAD (default: the pin).
-Bundles are assets of the GitHub release DECOMP_FACTS_TAG of OpenRAC: <decomp>-<commit>-<version>.zip
+Bundles are assets of the GitHub release DECOMP_FACTS_TAG of DeadRAC: <decomp>-<commit>-<version>.zip
 (rac2-decomp-4ea93cea...-pal.zip). OPENRAC_FACTS_URL replaces the download address (a file:// URL
 works); GH_TOKEN or GITHUB_TOKEN (else `gh auth token`) is used to upload.
 
@@ -102,7 +102,7 @@ def head(source: Path) -> str:
 
 
 def pinned(decomp: str) -> str:
-    """The commit OpenRAC's index pins games/DECOMP to."""
+    """The commit DeadRAC's index pins games/DECOMP to."""
     parts = git(ROOT, "ls-files", "-s", "--", f"games/{decomp}").split()
     if not parts or parts[0] != "160000":
         raise FactsError(f"facts: games/{decomp} is not a submodule")

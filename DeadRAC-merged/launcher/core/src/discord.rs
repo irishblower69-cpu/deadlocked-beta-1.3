@@ -37,7 +37,7 @@ type Connection = std::fs::File;
 
 pub const DEFAULT_CLIENT_ID: &str = "1558096324602363955";
 
-/// OpenRAC's wrench on its orange, an art asset of the Discord application (docs/discord/deadrac.png):
+/// DeadRAC's wrench on its orange, an art asset of the Discord application (docs/discord/deadrac.png):
 /// the launcher's image, and the small one while a game plays.
 pub const OPENRAC_IMAGE: &str = "deadrac";
 
@@ -79,7 +79,7 @@ pub struct ActivityButton {
 /// The links every activity carries.
 fn buttons() -> Option<Vec<ActivityButton>> {
     Some(vec![
-        ActivityButton { label: "OpenRAC".into(), url: "https://openrac.dev".into() },
+        ActivityButton { label: "DeadRAC".into(), url: "https://openrac.dev".into() },
         ActivityButton { label: "Source code".into(), url: "https://git.openrac.dev/OpenRAC/OpenRAC".into() },
     ])
 }
@@ -351,7 +351,7 @@ impl DiscordIpc {
                 timestamps: Some(ActivityTimestamps { start: Some(app_start), end: None }),
                 assets: Some(ActivityAssets {
                     large_image: Some(OPENRAC_IMAGE.into()),
-                    large_text: Some("OpenRAC Launcher".into()),
+                    large_text: Some("DeadRAC Launcher".into()),
                     small_image: None,
                     small_text: None,
                 }),
@@ -370,7 +370,7 @@ impl DiscordIpc {
                         large_image: Some(game_image_url(game_id)),
                         large_text: Some(format!("{title} ({region})")),
                         small_image: Some(OPENRAC_IMAGE.into()),
-                        small_text: Some("OpenRAC".into()),
+                        small_text: Some("DeadRAC".into()),
                     }),
                     ..Default::default()
                 }
@@ -407,7 +407,7 @@ impl DiscordIpc {
                         large_image: Some(game_image_url(game_id)),
                         large_text: Some(format!("{title} ({region})")),
                         small_image: Some(OPENRAC_IMAGE.into()),
-                        small_text: Some("OpenRAC".into()),
+                        small_text: Some("DeadRAC".into()),
                     }),
                     ..Default::default()
                 }
@@ -420,7 +420,7 @@ impl DiscordIpc {
                     large_image: Some(game_image_url(game_id)),
                     large_text: Some(title.clone()),
                     small_image: Some(OPENRAC_IMAGE.into()),
-                    small_text: Some("OpenRAC".into()),
+                    small_text: Some("DeadRAC".into()),
                 }),
                 ..Default::default()
             },
@@ -525,7 +525,7 @@ fn thousands(n: u32) -> String {
 
 /// The large image while a game plays: the game's logo, an art asset of the Discord application
 /// named after the game (Developer Portal, Rich Presence, Art Assets: `rac1` to `rac4`), so no
-/// logo is kept in OpenRAC. Another game shows OpenRAC's wrench.
+/// logo is kept in DeadRAC. Another game shows DeadRAC's wrench.
 pub fn game_image_url(game_id: &str) -> String {
     match game_id {
         "rac1" | "rac2" | "rac3" | "rac4" => game_id.to_string(),
@@ -763,7 +763,7 @@ mod tests {
                 large_image: Some(game_image_url("rac1")),
                 large_text: Some("Ratchet & Clank".into()),
                 small_image: Some(OPENRAC_IMAGE.into()),
-                small_text: Some("OpenRAC".into()),
+                small_text: Some("DeadRAC".into()),
             }),
         };
 
@@ -773,7 +773,7 @@ mod tests {
         assert!(!json.contains("\"state\""));
         assert!(json.contains("\"party\":{\"size\":[3,8]}"));
         assert!(json.contains("\"large_image\":\"rac1\""));
-        assert!(json.contains("\"buttons\":[{\"label\":\"OpenRAC\",\"url\":\"https://openrac.dev\"}"));
+        assert!(json.contains("\"buttons\":[{\"label\":\"DeadRAC\",\"url\":\"https://openrac.dev\"}"));
     }
 
     #[test]

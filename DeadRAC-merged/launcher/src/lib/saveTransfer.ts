@@ -12,9 +12,9 @@ export const TRANSFER = {
   exportAll: "All saves",
   exportPcsx2: "PCSX2 folder card (.zip)",
   exportPcsx2Lead:
-    "Exports all save slots with the PS2 card files. Mod metadata stays in OpenRAC. This is a copy, not live sharing.",
+    "Exports all save slots with the PS2 card files. Mod metadata stays in DeadRAC. This is a copy, not live sharing.",
   exportPcsx2Instructions:
-    "Close both games and back up your PCSX2 folder card. Extract the game's folder into that existing card. Replace an existing game folder with the exported one; merging could leave old mod metadata behind. This ZIP is not a .ps2 card image or an OpenRAC import file.",
+    "Close both games and back up your PCSX2 folder card. Extract the game's folder into that existing card. Replace an existing game folder with the exported one; merging could leave old mod metadata behind. This ZIP is not a .ps2 card image or an DeadRAC import file.",
   exportButton: "Export…",
   importTitle: "Import saves",
   merge: "Bring in the slots ticked below",

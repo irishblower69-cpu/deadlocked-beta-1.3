@@ -5,7 +5,7 @@ The project builds on Linux and WSL, and on other hosts in the container its
 and its own Wine (Ubuntu 24.04's Wine 9, with `wine32:i386`) cannot start the
 project's Windows tools there: Wine stops with status c0000018, under Rosetta
 and under QEMU alike. The two files here run those tools under another Wine
-instead. They were added in OpenRAC; nothing in the project reads them.
+instead. They were added in DeadRAC; nothing in the project reads them.
 
 On 2026-10-04, at the project's commit `e1db4cd`, with OrbStack and Rosetta
 left on:

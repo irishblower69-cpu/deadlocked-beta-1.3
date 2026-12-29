@@ -90,7 +90,7 @@ pub fn is_newer(current: &str, latest: &str) -> bool {
 
 /// Where a launcher looks for its updates, read from its manifest's address (tauri.conf.json's
 /// `plugins.updater.endpoints`, set by the build to the repository that built it: a fork's
-/// launcher reads the fork's releases). Releases are on OpenRAC's Forgejo ([`FORGE`]); launchers
+/// launcher reads the fork's releases). Releases are on DeadRAC's Forgejo ([`FORGE`]); launchers
 /// built before the move read GitHub's. Shown on the Settings page; a fork's launcher can pick
 /// another branch for its development builds there ([`UpdateSource::chosen`]).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
@@ -109,10 +109,10 @@ pub struct UpdateSource {
     pub page: String,
 }
 
-/// OpenRAC's own repository; a launcher built anywhere else is a fork's.
+/// DeadRAC's own repository; a launcher built anywhere else is a fork's.
 pub const UPSTREAM: &str = "OpenRAC/OpenRAC";
 
-/// OpenRAC's Forgejo, where the releases are.
+/// DeadRAC's Forgejo, where the releases are.
 pub const FORGE: &str = "https://git.openrac.dev";
 
 /// GitHub, where launchers built before the move to Forgejo look.
@@ -186,7 +186,7 @@ pub enum Channel {
     Dev,
 }
 
-/// The branch whose builds the development channel follows: OpenRAC's own launcher always (master
+/// The branch whose builds the development channel follows: DeadRAC's own launcher always (master
 /// is only updated by release PRs, so its builds are the releases'), a fork's when built from no
 /// branch (a release's).
 pub const DEV_BRANCH: &str = "develop";
@@ -201,7 +201,7 @@ impl UpdateSource {
         }
     }
 
-    /// The same repository's `channel`: its Stable releases, or its development builds. OpenRAC's
+    /// The same repository's `channel`: its Stable releases, or its development builds. DeadRAC's
     /// own launcher's are always DEV_BRANCH's, so one built from another branch (master's, before
     /// develop) moves over; a fork's are those of the branch it was built from (DEV_BRANCH when it
     /// was built from none). A source on no known server has no other channel and stays as it is.
@@ -227,7 +227,7 @@ impl UpdateSource {
     }
 
     /// The source for the player's `channel`; on a fork's development channel, `branch` replaces
-    /// the built branch when given. OpenRAC's own launcher ignores `branch`.
+    /// the built branch when given. DeadRAC's own launcher ignores `branch`.
     pub fn chosen(&self, channel: Channel, branch: Option<&str>) -> UpdateSource {
         match branch.map(str::trim).filter(|b| !b.is_empty()) {
             Some(branch) if channel == Channel::Dev && self.fork => self.on_branch(branch),
@@ -334,7 +334,7 @@ pub fn verify(file: &Path, signature: &str, public_key: &str) -> Result<(), Stri
         }
         verifier.update(&buffer[..n]);
     }
-    verifier.finalize().map_err(|_| "the update is not signed with OpenRAC's key: it was not installed".to_string())
+    verifier.finalize().map_err(|_| "the update is not signed with DeadRAC's key: it was not installed".to_string())
 }
 
 #[cfg(test)]
@@ -366,7 +366,7 @@ mod tests {
     // its signature of DATA (`tauri signer sign`).
     const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEEzMzRGOTAwNkNDNzQ4REUKUldUZVNNZHNBUGswbzVDVk5MRCt6ZExLaHNIOWFaN1pFWGF4M3FYOGE4TjFERE83alY5TFplYmwK";
     const SIGNATURE: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZVNNZHNBUGswb3lNeGtLY0YvTm1aTm9DQlVkZlQrVWtWeS9tcW9pNVYvbE1Ndkh5bVd4V0E0L0luMDZ0WDRRam9PcHdTT2NoWFdydmN0SzdqTG5TanZKbllvMFpXYkFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzkyMzIzNTkwCWZpbGU6ZGF0YS5iaW4KUUJjTDRxT0FNVHBhK0Z1VVhoNlIxeUYxRGN5eFJsNkJSVXhJb2g4VW1Fd2JNZ3NUY2V6UEhEcEdvM2NWQkl3U1htMkhuNWJBWk1rNGJNejJReFFpQnc9PQo=";
-    const DATA: &[u8] = b"OpenRAC update test data\n";
+    const DATA: &[u8] = b"DeadRAC update test data\n";
 
     struct Forge;
 
@@ -405,7 +405,7 @@ mod tests {
             release.on(Channel::Dev).manifest,
             "https://github.com/OpenRAC/OpenRAC/releases/download/launcher-dev-develop/latest.json"
         );
-        // OpenRAC's own launcher built from master (before develop) moves to develop's builds, and
+        // DeadRAC's own launcher built from master (before develop) moves to develop's builds, and
         // one built from develop stays.
         let master = source("https://github.com/OpenRAC/OpenRAC/releases/download/launcher-dev-master/latest.json");
         assert_eq!(master.on(Channel::Dev).channel.as_deref(), Some("launcher-dev-develop"));
@@ -436,7 +436,7 @@ mod tests {
         );
         assert_eq!(dev.page, "https://git.openrac.dev/OpenRAC/OpenRAC/releases");
         assert_eq!(dev.on(Channel::Stable), stable);
-        // OpenRAC's own launcher built from another branch moves to develop's.
+        // DeadRAC's own launcher built from another branch moves to develop's.
         let branch = source("https://git.openrac.dev/OpenRAC/OpenRAC/releases/download/launcher-dev-ci-x/latest.json");
         assert_eq!(branch.on(Channel::Dev), dev);
         let fork = source("https://git.openrac.dev/someone/OpenRAC/releases/download/launcher-stable/latest.json");
@@ -466,7 +466,7 @@ mod tests {
         // No branch named: the one it was built from; the releases take no branch.
         assert_eq!(fork.chosen(Channel::Dev, Some("")), fork.on(Channel::Dev));
         assert_eq!(fork.chosen(Channel::Stable, Some("feature/x")), fork);
-        // OpenRAC's own launcher follows its own branch whatever is named.
+        // DeadRAC's own launcher follows its own branch whatever is named.
         assert_eq!(upstream.chosen(Channel::Dev, Some("feature/x")), upstream.on(Channel::Dev));
     }
 
@@ -497,11 +497,11 @@ mod tests {
     #[test]
     fn names_the_source() {
         let latest = source("https://github.com/someone/OpenRAC/releases/latest/download/latest.json");
-        assert_eq!(latest.repository, "someone/OpenRAC");
+        assert_eq!(latest.repository, "someone/DeadRAC");
         assert_eq!(latest.channel, None);
         assert_eq!(latest.page, "https://github.com/someone/OpenRAC/releases");
         let branch = source("https://github.com/someone/OpenRAC/releases/download/launcher-dev-feature-x/latest.json");
-        assert_eq!(branch.repository, "someone/OpenRAC");
+        assert_eq!(branch.repository, "someone/DeadRAC");
         assert_eq!(branch.channel.as_deref(), Some("launcher-dev-feature-x"));
         assert_eq!(branch.page, "https://github.com/someone/OpenRAC/releases/tag/launcher-dev-feature-x");
         assert_eq!(source("https://example.com/latest.json").repository, "https://example.com/latest.json");

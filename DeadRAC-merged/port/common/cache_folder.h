@@ -11,7 +11,7 @@
 
 namespace deadrac {
 
-// The system's folder for a program's caches, with deadrac in it: ~/Library/Caches/OpenRAC on
+// The system's folder for a program's caches, with deadrac in it: ~/Library/Caches/DeadRAC on
 // macOS, $HOME/cache on Android (the app's cache folder), else $XDG_CACHE_HOME/deadrac, or
 // .cache/deadrac in the user's home (%USERPROFILE% on Windows). Not made here.
 std::filesystem::path cache_folder();

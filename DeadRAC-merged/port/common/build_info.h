@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// What this build of the port is: OpenRAC's version (the launcher's, launcher/src-tauri/
+// What this build of the port is: DeadRAC's version (the launcher's, launcher/src-tauri/
 // tauri.conf.json) and the checkout's commit. Written at each build by cmake/BuildInfo.cmake.
 
 #pragma once

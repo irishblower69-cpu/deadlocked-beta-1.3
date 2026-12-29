@@ -151,7 +151,7 @@ class Table(unittest.TestCase):
 
 
 class Committed(unittest.TestCase):
-    """Going Commando's copy covers the C OpenRAC carries (a sync that adds derived names needs
+    """Going Commando's copy covers the C DeadRAC carries (a sync that adds derived names needs
     the copy written again from a build of that commit)."""
 
     def test_rac2_covers_its_c(self):

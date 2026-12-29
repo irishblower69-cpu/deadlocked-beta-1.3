@@ -35,7 +35,7 @@ Both templates are laid out this way already.
    at its tag, and each manifest.
 2. Shows each mod before anything is installed: its name, version and author,
    the repository and its owner, the games and discs it is for, whether this
-   OpenRAC can load it (and why not), and what it runs: **Runs scripts
+   DeadRAC can load it (and why not), and what it runs: **Runs scripts
    (sandboxed)** for a script mod, a warning that it runs code on this computer
    for a native mod.
 3. On **Install**:

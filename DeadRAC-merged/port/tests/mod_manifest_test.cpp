@@ -137,7 +137,7 @@ void bad_manifests_are_refused() {
     );
     CHECK(
         !parse_manifest(R"({"format": 3})", m, error)
-        && error.find("update OpenRAC") != std::string::npos
+        && error.find("update DeadRAC") != std::string::npos
     );
     CHECK(!parse_manifest(manifest("Bad_Id"), m, error));
     CHECK(!parse_manifest(
@@ -511,7 +511,7 @@ void checks_game_disc_interface_and_platform() {
     d = plan_all({candidate(manifest("a", "1.0.0", "", "2.0"))});
     CHECK(!d[0].load && d[0].reason.find("needs interface 2.0") != std::string::npos);
     d = plan_all({candidate(manifest("a", "1.0.0", "", "1.3"))});
-    CHECK(!d[0].load && d[0].reason.find("update OpenRAC") != std::string::npos);
+    CHECK(!d[0].load && d[0].reason.find("update DeadRAC") != std::string::npos);
     Target newer = rac1_pal();
     newer.api_minor = 4;
     CHECK(plan_all({candidate(manifest("a", "1.0.0", "", "1.3"))}, newer)[0].load);
@@ -678,7 +678,7 @@ void script_mods_are_planned() {
 
     old.api_minor = 0;
     d = plan_all({c}, old);
-    CHECK(!d[0].load && d[0].reason.find("update OpenRAC") != std::string::npos);
+    CHECK(!d[0].load && d[0].reason.find("update DeadRAC") != std::string::npos);
 }
 
 // Script mods (MODS.md, section 11): "type": "script", their "scripts", interface 1.1, no library.
@@ -1063,7 +1063,7 @@ void test_top_level_refusals_keep_their_texts() {
         {R"({"format": 2.5})", R"("format" is missing)"},
         {R"({"format": 1})",
          "a format-1 manifest is a data pack (extractor/MODDING.md), not a native mod"},
-        {R"({"format": 3})", "format 3 is not known to this OpenRAC (it reads 2): update OpenRAC"},
+        {R"({"format": 3})", "format 3 is not known to this DeadRAC (it reads 2): update DeadRAC"},
         {head(""), R"("id" must be a non-empty string)"},
         {head(R"(, "id": "a")"), R"("name" must be a non-empty string)"},
         {head(R"(, "id": "a", "name": "A", "version": "")"),
@@ -1399,7 +1399,7 @@ void test_list_refusals_keep_their_texts() {
     // The format is a double, written in its shortest form.
     refused(
         R"({"format": 2, "mods": []})",
-        "the list is of format 2 (this OpenRAC reads 1): update OpenRAC"
+        "the list is of format 2 (this DeadRAC reads 1): update DeadRAC"
     );
     refused(R"({"format": 1})", R"("mods" must be a list)");
     refused(
@@ -1487,13 +1487,13 @@ void test_plan_reasons_keep_their_texts() {
     );
     const std::string script =
         bare(R"(, "type": "script", "api": "1.1", "scripts": ["s1.luau", "s2.luau"])");
-    CHECK(reason_of(candidate(script)) == "this OpenRAC runs no scripts for rac1");
+    CHECK(reason_of(candidate(script)) == "this DeadRAC runs no scripts for rac1");
     CHECK(
-        reason_of(candidate(native_here("a", "2.0"))) == "needs interface 2.0; this OpenRAC has 1.0"
+        reason_of(candidate(native_here("a", "2.0"))) == "needs interface 2.0; this DeadRAC has 1.0"
     );
     CHECK(
         reason_of(candidate(native_here("a", "1.3")))
-        == "needs interface 1.3; this OpenRAC has 1.0: update OpenRAC"
+        == "needs interface 1.3; this DeadRAC has 1.0: update DeadRAC"
     );
     Target amiga = plain_target();
     amiga.platform = "amiga-68k";
@@ -1541,10 +1541,10 @@ void test_plan_checks_run_in_their_order() {
         reason_of(
             candidate(bare(R"(, "type": "script", "api": "1.1", "scripts": ["s.luau"])")), old
         )
-        == "this OpenRAC runs no scripts for rac1"
+        == "this DeadRAC runs no scripts for rac1"
     );
     CHECK(
-        reason_of(candidate(native_here("a", "2.5"))) == "needs interface 2.5; this OpenRAC has 1.0"
+        reason_of(candidate(native_here("a", "2.5"))) == "needs interface 2.5; this DeadRAC has 1.0"
     );
     int asked = 0;
     std::vector<std::string> paths;

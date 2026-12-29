@@ -4,6 +4,6 @@
 /tauri.build.gradle.kts
 /proguard-tauri.pro
 /tauri.properties
-# What tools/build_android.py puts in: SDL's Java and the copy of OpenRAC the launcher unpacks
+# What tools/build_android.py puts in: SDL's Java and the copy of DeadRAC the launcher unpacks
 /src/main/sdl-java
 /src/main/assets/deadrac.zip

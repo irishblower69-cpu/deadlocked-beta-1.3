@@ -1,6 +1,6 @@
 # The native port
 
-The decompiled games built as native PC programs, drawn by OpenRAC's own
+The decompiled games built as native PC programs, drawn by DeadRAC's own
 renderer, the way [OpenGOAL](https://github.com/open-goal/jak-project) ported
 Jak and Daxter. **No emulation**: nothing here runs the retail program or
 models the console's processors, GS, vector units or DMA. Design, studies and
@@ -43,7 +43,7 @@ read the decompilation) and Python 3.
 - On Linux the build uses mold or lld and ccache when installed
   (`-DOPENRAC_PORT_FAST_BUILD=OFF` turns that off).
 - `python3 tools/build_port.py [GAME] [--source DIR]`, run from the top of
-  OpenRAC, builds one game without the steps above. The launcher's "Build the
+  DeadRAC, builds one game without the steps above. The launcher's "Build the
   game" runs it. It configures `build/release` once, then builds only what
   changed. On Windows it sets up Visual Studio's x64 environment and finds
   Clang and Ninja. Missing Windows tools (Visual Studio Build Tools with C++
@@ -84,7 +84,7 @@ Its sources, shaders, tools and tests are in [`enhanced/`](enhanced/README.md).
 | [tools/hostgen/](tools/hostgen/README.md) | Rewrites a decompilation's C for game memory, and reports what the program reaches that has no C |
 | [tools/shader_compiler/](tools/shader_compiler/README.md) | Compiles and embeds built-in Vulkan shader variants during the build |
 | [game/](game/README.md) | One directory per game version, plus [game/common/](game/common): the library replacements (disc, memory card, graphics, kernel, pads, sound) and the program, `deadrac-<id>` |
-| [game/common/net/](game/common/net/README.md) | TLS 1.3 streams for OpenRAC services and the certificate pins shared with the launcher |
+| [game/common/net/](game/common/net/README.md) | TLS 1.3 streams for DeadRAC services and the certificate pins shared with the launcher |
 | [platform/](platform/README.md) | Window, pads, audio output, timing (SDL3) |
 | [renderer/](renderer/README.md) | The OpenGL 4.1 renderer, in OpenGOAL's style. [graph/](renderer/graph/README.md) plans passes and barriers, [ui/](renderer/ui/README.md) draws over the picture, and [vulkan/](renderer/vulkan/README.md) runs it on Vulkan 1.3 through MoltenVK on Apple platforms. |
 | [scene/](scene/README.md) | A level and its live mobys, ready to draw |
@@ -193,7 +193,7 @@ Every option and `OPENRAC_*` variable: [docs/port/DEBUGGING.md](../docs/port/DEB
 
 ## Rules
 
-OpenRAC's rules hold here ([CONTRIBUTING.md](../CONTRIBUTING.md),
+DeadRAC's rules hold here ([CONTRIBUTING.md](../CONTRIBUTING.md),
 [SOURCING.md](../docs/policy/SOURCING.md)):
 
 - Nothing from a disc is committed: no data, code bytes, microcode or media.
@@ -217,4 +217,4 @@ OpenRAC's rules hold here ([CONTRIBUTING.md](../CONTRIBUTING.md),
   stack trace call `deadrac_host_caller`
   ([guest.h](runtime/include/deadrac/guest.h)), not `backtrace`.
 
-GPL-3.0-or-later, as the rest of OpenRAC's top level.
+GPL-3.0-or-later, as the rest of DeadRAC's top level.

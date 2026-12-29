@@ -1,6 +1,6 @@
 # The native port: design
 
-How OpenRAC gets from the decompiled games to games that run natively on a
+How DeadRAC gets from the decompiled games to games that run natively on a
 PC. This page records what is decided, what is proposed and what is still
 open. The evidence is in this folder: [RENDERER.md](RENDERER.md) (what the
 game draws and how), [PORTABILITY.md](PORTABILITY.md) (what the C assumes
@@ -15,21 +15,21 @@ plan, open to change), **open** (needs a decision).
 
 1. **A native port, the way OpenGOAL ported Jak and Daxter** (decided
    2026-10-09). The game's own code, decompiled, is compiled for the PC and
-   runs as a normal program; a renderer of OpenRAC's own draws on the GPU;
+   runs as a normal program; a renderer of DeadRAC's own draws on the GPU;
    the platform services (disc, memory card, pads, sound, timing) are
    replaced at the game's library calls.
-2. **No emulation** (decided 2026-10-09). OpenRAC does not interpret the
+2. **No emulation** (decided 2026-10-09). DeadRAC does not interpret the
    console's processors, run the retail program, or model the GS, the vector
    units, the VIF or the DMA controller, to play a game or as a step towards
    playing one. The `runtime/` experiment, which did, was removed on
    2026-10-09.
 3. **The player's disc is set up once, OpenGOAL's way** (decided
    2026-10-09): the launcher asks for the image of the player's own disc;
-   OpenRAC's extractor copies its files out, checks them against the build
+   DeadRAC's extractor copies its files out, checks them against the build
    it knows, then turns the assets into what the port reads (section 4).
    After that, the port reads extracted files and never the disc image.
 4. **One port per game, one renderer for all where the engines agree.**
-   The work lives at the top of OpenRAC, not in one game's tree.
+   The work lives at the top of DeadRAC, not in one game's tree.
 5. **License**: GPL-3.0-or-later, as the rest of the top level
    ([LICENSE.md](../../LICENSE.md)). Nothing from the games (code bytes,
    data, microcode, media) is ever committed
@@ -106,7 +106,7 @@ decompiled C (games/<game>/<version>/src) ──► the game, built for the PC
 The extractor ([tools/extractor.py](../../tools/extractor.py)) works like
 OpenGOAL's `extractor`, step by step:
 
-| Step | OpenGOAL | OpenRAC |
+| Step | OpenGOAL | DeadRAC |
 |---|---|---|
 | extract | copy every file out of the ISO 9660 image into `iso_data/<game>/`, hash them | the same, into `iso_data/<game>/` |
 | validate | find the boot executable, hash it, look the serial and hash up in its database of known builds; refuse an unknown or damaged image with an error code | the same, against `games/<game>/game.json` (serial, size and SHA-1 of the boot executable); the same error codes |
@@ -128,7 +128,7 @@ The launcher runs these steps for the player, as OpenGOAL's launcher does
 5. ~~Where the port's code lives~~: decided, [port/](../../port/README.md)
    (item 9).
 6. **The asset formats** the extractor writes: OpenGOAL's own (`fr3`, a
-   compressed level of converted geometry), glTF, or formats of OpenRAC's.
+   compressed level of converted geometry), glTF, or formats of DeadRAC's.
 
 ## 5. What the removed experiment leaves
 

@@ -6,7 +6,7 @@
 > errors cross module boundaries as an own `deadrac::Result<T>`, and the C headers are the
 > contracts between C and C++ ([section 14](#14-the-c-boundary)).
 
-The rules for the C++ and C that OpenRAC writes under `port/`: the runtime, the platform layer,
+The rules for the C++ and C that DeadRAC writes under `port/`: the runtime, the platform layer,
 the renderer, the asset and media readers, the host program in `game/common`, the per-game host
 code and the tests. The port is on its way to being C++ throughout (the games' own C stays C), and
 this page is the foundation that conversion builds on: one layout, one way to document, one way to
@@ -123,7 +123,7 @@ macOS, Xcode's `xcrun clang-format` (Apple clang-format 21.0.0) gives the same o
 file (measured on 2026-10-22). When two versions disagree, 21.1.8 decides. clang-tidy needs version
 19 or newer.
 
-From the top of OpenRAC:
+From the top of DeadRAC:
 
 ```sh
 # Layout: apply it to each file you change, then check it (prints nothing when clean).

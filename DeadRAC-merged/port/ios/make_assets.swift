@@ -15,7 +15,7 @@ guard let image = NSImage(contentsOf: source),
       let space = CGColorSpace(name: CGColorSpace.sRGB),
       let context = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8,
           bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else {
-    fatalError("Could not read the OpenRAC icon")
+    fatalError("Could not read the DeadRAC icon")
 }
 // Quartz needs 32-bit RGB storage; the former 24-bit AppKit context was nil and drew nothing.
 // Ignore the fourth component so the App Store image remains opaque.
@@ -26,7 +26,7 @@ context.interpolationQuality = .high
 context.draw(original, in: rect)
 guard let rendered = context.makeImage(),
       let png = NSBitmapImageRep(cgImage: rendered).representation(using: .png, properties: [:]) else {
-    fatalError("Could not encode the OpenRAC icon")
+    fatalError("Could not encode the DeadRAC icon")
 }
 try png.write(to: iconSet.appendingPathComponent("AppIcon.png"))
 let manifest = """

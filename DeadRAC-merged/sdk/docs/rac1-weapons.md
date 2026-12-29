@@ -19,12 +19,12 @@ answers `OPENRAC_HOOK_UNKNOWN`.
 
 ## Native-backed custom weapons
 
-Your mod supplies an `deadrac_rac1_weapon` and a `fire` callback; OpenRAC wires the weapon into the game's systems:
+Your mod supplies an `deadrac_rac1_weapon` and a `fire` callback; DeadRAC wires the weapon into the game's systems:
 
 - **Menus:** enrolled in the **Quick Select ring** and the **pause Weapons grid**, using your `display_name` and icon.
 - **Vendor:** the Gadgetron vendor and PDA sell its ammo using `ammo_price` and `capacity`, and sell the weapon at `weapon_price` when `weapon_price > 0` and there is room in the vendor's 16-row native list.
 - **Presentation and models:** a retail `presentation` weapon supplies stock hand animation, pose, name fallback and default art. Optional mod-relative `.glb` meshes replace the held model and 3D weapon and ammo previews in the vendor and pause menus.
-- **Firing, ammo and HUD:** while held in play, OpenRAC intercepts Circle on pad 0, enforces `repeat_fire` and `cooldown_ticks`, calls `fire`, deducts `ammo_per_shot` when `fire` returns non-zero, and shows the native ammo HUD (2.5 seconds: 125 ticks on PAL, 150 ticks on NTSC-U).
+- **Firing, ammo and HUD:** while held in play, DeadRAC intercepts Circle on pad 0, enforces `repeat_fire` and `cooldown_ticks`, calls `fire`, deducts `ammo_per_shot` when `fire` returns non-zero, and shows the native ammo HUD (2.5 seconds: 125 ticks on PAL, 150 ticks on NTSC-U).
 
 ### Worked example (C)
 
@@ -117,11 +117,11 @@ returns `OPENRAC_HOOK_UNKNOWN`.
 
 ### Granting a weapon in play
 
-Call `rac1_weapon_grant(mod, item_id)` during `OPENRAC_PLAY_PLAYING`. If not yet owned, OpenRAC marks it owned and acquired and sets ammo to `initial_ammo`; if already owned, current ammo is preserved.
+Call `rac1_weapon_grant(mod, item_id)` during `OPENRAC_PLAY_PLAYING`. If not yet owned, DeadRAC marks it owned and acquired and sets ammo to `initial_ammo`; if already owned, current ammo is preserved.
 
 ## How players page through extra weapons
 
-When a player owns more weapons than fit on one page of the retail menus, OpenRAC splits them across pages:
+When a player owns more weapons than fit on one page of the retail menus, DeadRAC splits them across pages:
 
 - **Quick Select ring** (hold Triangle): press **R1** to flip to the next page of overflow weapons (the press is consumed so it does not turn the ring).
 - **Pause Weapons grid**: press **R2** to flip to the next page (start menus already use R1).

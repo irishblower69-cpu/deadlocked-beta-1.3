@@ -228,7 +228,7 @@ A shared pack is a `.zip` of the pack folder's contents, folders kept, with
 `deadrac-texture-pack.json` at its top:
 
 ```json
-{ "format": 1, "game": "rac2-ntsc", "name": "Crisp HUD", "textures": 120, "madeWith": "OpenRAC launcher 0.10.1" }
+{ "format": 1, "game": "rac2-ntsc", "name": "Crisp HUD", "textures": 120, "madeWith": "DeadRAC launcher 0.10.1" }
 ```
 
 The launcher accepts a `.zip` without the manifest, and one whose contents
@@ -259,7 +259,7 @@ its place. The **Textures** switch beside **Mods** on Games turns all texture
 packs on or off.
 
 The launcher checks the pack when you pick it. It refuses a pack made for
-another disc serial and a pack with no picture OpenRAC can use, and it tells
+another disc serial and a pack with no picture DeadRAC can use, and it tells
 you how many pictures it cannot use yet. After a game, it reads the game's log
 and tells you when the pack replaced nothing (for example, a pack made for
 another version or region).
@@ -268,14 +268,14 @@ For a game started outside the launcher, set `OPENRAC_PCSX2_TEXTURE_PACK` to
 the `replacements` folder. A PCSX2 pack is loaded only from an explicitly
 selected folder. Clearing the selection disables it from the next game start.
 
-OpenRAC works out the same names PCSX2 does: for 4-bit and 8-bit textures
+DeadRAC works out the same names PCSX2 does: for 4-bit and 8-bit textures
 with a palette, and for 16, 24 and 32-bit textures without one. A 16 or 24-bit
 name also holds TEXA, so it must match the game's. Region names (`-rWxH`)
 match the part of a texture a draw limits itself to with CLAMP. The picture
 is put over that part, and the rest of the texture stays as it is.
 Old 8-bit names with the source rectangle (`-r<hex>`) are crops. Crops are
 placed back in the interface atlas, so a crop changes only its rectangle.
-OpenRAC loads PNG and DDS replacements (DXT1, DXT3, DXT5, and 32-bit RGB/RGBA).
+DeadRAC loads PNG and DDS replacements (DXT1, DXT3, DXT5, and 32-bit RGB/RGBA).
 A picture the cache lacks is read on another thread, and the original shows until it is
 ready (setting `pcsx2_pack_background`, on by default). The game remembers the pictures that
 showed while playing (HUD, menus, effects) in its cache folder, and reads them ahead at the
@@ -287,7 +287,7 @@ is available, down to 256 MB (512 MB on desktop). `pcsx2_pack_precache`
 fills it at the start, smallest files first. Both switches are also in the Developer tab.
 When the cache is full the log says so once: a DDS (DXT) pack takes 4 to 8 times less memory
 than PNG.
-Regular OpenRAC texture packs take priority. Mip level files (`-mip1`) are
+Regular DeadRAC texture packs take priority. Mip level files (`-mip1`) are
 not needed: the game makes its own. A region that reaches past the texture's
 edge, depth formats, and movie frames keep the original textures. Some older level exports lost raw palette alpha values above
 `0x80`. If a matching level texture is skipped, re-export the levels to

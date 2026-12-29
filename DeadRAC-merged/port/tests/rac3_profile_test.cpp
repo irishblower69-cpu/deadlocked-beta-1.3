@@ -288,7 +288,7 @@ void shares_going_commandos_moby_fields() {
     CHECK(profile.moby_update() == 0x64);
     CHECK(profile.moby_pvars() == 0x68);
     CHECK(profile.moby_rotation() == 0xF0);
-    // The spawn id at +0xB2 names a moby in OpenRAC Editor's skins.json, 0xFFFF none.
+    // The spawn id at +0xB2 names a moby in DeadRAC Editor's skins.json, 0xFFFF none.
     std::array<std::uint8_t, 0x100> moby{};
     moby[0xB2] = 0x34;
     moby[0xB3] = 0x01;

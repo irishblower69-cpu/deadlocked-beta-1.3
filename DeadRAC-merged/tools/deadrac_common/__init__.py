@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
 """
-The helpers OpenRAC's Python tools share: one way to find the repository, read a game's
+The helpers DeadRAC's Python tools share: one way to find the repository, read a game's
 manifest or a table, hash a file, place files, run a program and read a disc image.
 
-  paths     repo_root(): the top of OpenRAC, found by walking up from a path
+  paths     repo_root(): the top of DeadRAC, found by walking up from a path
   games     load(game), load_all(), versions(), version_dir(): games/<game>/game.json
   tables    read_tsv(path, columns=None), header(path): the tab-separated tables
   digest    sha1(path), sha256(path), file_digest(path, algorithm), read in blocks

@@ -33,6 +33,6 @@ why: string | null,
  */
 nearest: string | null, 
 /**
- * A release from outside OpenRAC, younger than two days.
+ * A release from outside DeadRAC, younger than two days.
  */
 fresh: boolean, published: string | null, };

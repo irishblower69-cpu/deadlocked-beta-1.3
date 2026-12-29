@@ -7,7 +7,7 @@ import type { IndexVersion } from "./IndexVersion";
 
 export type IndexMod = { id: string, name: string, author: string, description: string, license: string | null, homepage: string | null, repo: string, path: string, 
 /**
- * "script", "native", "data", "pack" (a set of other mods) or "map" (a level made in OpenRAC
+ * "script", "native", "data", "pack" (a set of other mods) or "map" (a level made in DeadRAC
  * Editor, maps.json only).
  */
 type: "script" | "native" | "data" | "pack" | "map", games: { [key in string]: Array<string> }, tags: Array<string>, 
@@ -28,7 +28,7 @@ discussion: number | null, media: IndexMedia,
  */
 versions: Array<IndexVersion>, 
 /**
- * How much OpenRAC checked it: "deadrac", "verified", "trusted" or "unchecked". Older
+ * How much DeadRAC checked it: "deadrac", "verified", "trusted" or "unchecked". Older
  * indexes leave it out ("").
  */
 trust: "deadrac" | "verified" | "trusted" | "unchecked" | "", 

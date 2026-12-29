@@ -1,16 +1,16 @@
 # The native port
 
-OpenRAC plays the games as a **native PC port**, built the way
+DeadRAC plays the games as a **native PC port**, built the way
 [OpenGOAL](https://github.com/open-goal/jak-project) ported Jak and Daxter:
 
 - the game's own code, decompiled to C, compiled for the PC and run as a
   normal program;
-- OpenRAC's own renderer, which draws what the game asks for on a modern GPU,
+- DeadRAC's own renderer, which draws what the game asks for on a modern GPU,
   one renderer per kind of thing (terrain, ties, shrubs, mobys, sky,
   particles, 2D);
 - the game's assets extracted once from the player's own disc.
 
-**No emulation.** OpenRAC does not interpret the console's processors, run
+**No emulation.** DeadRAC does not interpret the console's processors, run
 the retail program, or model the GS, the vector units or the DMA controller.
 An early emulation experiment was removed in October 2026 (git history keeps
 it); the studies it produced are in this folder.
@@ -45,7 +45,7 @@ in [port/](../../port/README.md).
 | [MODS.md](MODS.md) | Native and script mods, their manifest, hook points, purist mode, the [SDK](../../sdk/README.md) |
 | [MOD_API.md](MOD_API.md) | Adding a call to the mods' interface: where each part goes, naming, tests, the version |
 | [TEXTURE_PACKS.md](TEXTURE_PACKS.md) | Replacing the game's textures with your own pictures |
-| [SHARED_MAPS.md](SHARED_MAPS.md) | Maps made in OpenRAC Editor: adding one in the launcher, the file, the built-in player of their cutscenes ([CUTSCENE_FORMAT.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/CUTSCENE_FORMAT.md)) and moving objects ([BEHAVIOUR_FORMAT.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/BEHAVIOUR_FORMAT.md)) |
+| [SHARED_MAPS.md](SHARED_MAPS.md) | Maps made in DeadRAC Editor: adding one in the launcher, the file, the built-in player of their cutscenes ([CUTSCENE_FORMAT.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/CUTSCENE_FORMAT.md)) and moving objects ([BEHAVIOUR_FORMAT.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/BEHAVIOUR_FORMAT.md)) |
 | [HDR.md](HDR.md) | HDR output |
 | [speedrun/](speedrun/README.md) | Timing, LiveSplit, practice tools, save states, the game's speedrun meta |
 | [ANDROID.md](ANDROID.md) | The port and the launcher on Android; building and device tests in [port/android](../../port/android/README.md) |
@@ -62,7 +62,7 @@ in [port/](../../port/README.md).
 | [BACKFILL.md](BACKFILL.md) | Functions with no matching C yet: which to fill in, and the fcheck gate that checks them |
 | [RAC2_IDENTIFIED.tsv](RAC2_IDENTIFIED.tsv) | Going Commando: functions and data identified during bring-up, for naming later |
 | [GAME_MCP.md](GAME_MCP.md) | The game's MCP server: an AI assistant plays and looks at a level |
-| [MOBY_STATES.md](MOBY_STATES.md) | `--moby-states`: the start state of each moby, for OpenRAC Editor |
+| [MOBY_STATES.md](MOBY_STATES.md) | `--moby-states`: the start state of each moby, for DeadRAC Editor |
 | [RENDER_ORACLE.md](RENDER_ORACLE.md) | Renderer tests against a software model of the PS2's drawing side |
 | [RAC2_NOTES.md](RAC2_NOTES.md) | Going Commando: where its code differs from Ratchet & Clank, and what the port does |
 | [WIDE_SCENES.md](WIDE_SCENES.md) | cutscenes in a wide picture: the frame each game made them for, and how the port keeps it |
@@ -90,4 +90,4 @@ in [port/](../../port/README.md).
 | [HARDWARE_SEMANTICS.md](HARDWARE_SEMANTICS.md) | What the code relies on in the PS2's processors (rounding, no NaN, 128-bit registers, ...) and how the port keeps each |
 | [PORTABILITY.md](PORTABILITY.md) | What the matching C assumes about the console, and the choices for a PC build |
 | [RAC1_PAL_SURVEY.md](RAC1_PAL_SURVEY.md) | The first survey (2026-10-08): disc, memory card, Sony library calls |
-| [tools/extractor.py](../../tools/extractor.py) | The disc extractor (OpenGOAL's `extractor`, for OpenRAC) |
+| [tools/extractor.py](../../tools/extractor.py) | The disc extractor (OpenGOAL's `extractor`, for DeadRAC) |

@@ -535,8 +535,8 @@ bool make_instance(const Config& config, bool validation, std::string& error) {
     const VkInstanceCreateFlags flags = add_optional_instance_extensions(config, extensions);
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
 
-    app.pApplicationName = "OpenRAC";
-    app.pEngineName = "OpenRAC";
+    app.pApplicationName = "DeadRAC";
+    app.pEngineName = "DeadRAC";
     app.apiVersion = VK_API_VERSION_1_3;
     VkInstanceCreateInfo info{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
 
@@ -1518,7 +1518,7 @@ void describe_device() {
     g->software = p.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU;
     g->lavapipe = driver.driverID == VK_DRIVER_ID_MESA_LLVMPIPE;
     g->gl_renderer = std::format("{} (Vulkan)", g->device_name);
-    g->gl_version = std::format("4.1 OpenRAC on Vulkan {}, {}", g->api_version, g->driver_version);
+    g->gl_version = std::format("4.1 DeadRAC on Vulkan {}, {}", g->api_version, g->driver_version);
 }
 
 namespace {

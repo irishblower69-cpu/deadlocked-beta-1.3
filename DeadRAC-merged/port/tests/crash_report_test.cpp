@@ -156,9 +156,9 @@ std::string loaded_line() {
            + "; less that, an address is the one in its symbols)\n";
 }
 
-// Returns "OpenRAC <version>, commit <commit>", as the Program line has it.
+// Returns "DeadRAC <version>, commit <commit>", as the Program line has it.
 std::string version() {
-    return std::string("OpenRAC ") + build_info::version() + ", commit " + build_info::commit();
+    return std::string("DeadRAC ") + build_info::version() + ", commit " + build_info::commit();
 }
 
 // Replaces each backtrace's frames (the lines after its heading, up to an empty line, the load
@@ -288,7 +288,7 @@ int fault_with_everything_set(const fs::path& dir) {
     static const char* script = "scriptmod";
 
     log::open_session(dir, "session", 1);
-    log::header("==== OpenRAC session ====");
+    log::header("==== DeadRAC session ====");
     log::header("game     rac1-pal");
     log::info("first line");
     log::warn("second line");
@@ -359,14 +359,14 @@ void test_a_fault_report_holds_every_section() {
     std::string when;
     const std::string text = normalize(read(file), &when);
 
-    const std::string expected = "==== OpenRAC crash report ====\n" + full_head() + full_trail()
+    const std::string expected = "==== DeadRAC crash report ====\n" + full_head() + full_trail()
                                  + "\nVulkan diagnostics (oldest first):\n"
                                    "  validation: first second\n"
                                    "\nThe log's last lines (the oldest first):\n"
                                    "  [info] first line\n"
                                    "  [warning] second line\n"
                                    "\nThe session:\n"
-                                   "==== OpenRAC session ====\n"
+                                   "==== DeadRAC session ====\n"
                                    "game     rac1-pal\n"
                                    "==== end of the report ====\n";
 
@@ -416,7 +416,7 @@ void test_a_report_with_nothing_set_is_short() {
     CHECK(run_child(stop_with_nothing_set, dir) == 0);
     const std::string text = normalize(read(only_report(dir)));
 
-    const std::string expected = "==== OpenRAC crash report ====\n"
+    const std::string expected = "==== DeadRAC crash report ====\n"
                                  "Reason:   plain stop\n"
                                  "Kind:     fatal error\n"
                                  "When:     <time> +0000\n"
@@ -561,7 +561,7 @@ void test_long_texts_are_cut() {
 
     CHECK(run_child(stop_with_long_texts, dir) == 0);
     const std::string text = read(only_report(dir));
-    const std::string program = "\nProgram:  " + std::string(kProgramKept, 'p') + ", OpenRAC ";
+    const std::string program = "\nProgram:  " + std::string(kProgramKept, 'p') + ", DeadRAC ";
     const std::string session = "(the session began " + std::string(kSessionKept, 's') + ")\n";
 
     const std::string crumb =

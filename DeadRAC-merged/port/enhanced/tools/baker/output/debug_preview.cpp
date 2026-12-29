@@ -616,7 +616,7 @@ std::filesystem::path write_debug_preview(
     page << std::setprecision(std::numeric_limits<double>::max_digits10);
     page << "<!doctype html>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
-            "<title>OpenRAC bake preview</title>\n"
+            "<title>DeadRAC bake preview</title>\n"
          << kDebugPreviewHtml.substr(0, kSplit);
     write_bake_data(page, level, bake, report, failed, render_geometry);
     page << '}' << kDebugPreviewHtml.substr(kSplit + kMarker.size());

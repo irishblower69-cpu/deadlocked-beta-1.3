@@ -10,7 +10,7 @@ pub(super) fn command(device: &Device, action: &str, version: u64, value: &str) 
     if !value.bytes().all(|b| (32..=126).contains(&b) && b != b'|') {
         return Err(INVALID.into());
     }
-    let body = format!("deadrac-social-v1|{}|{}|{action}|{version}|{value}", device.root, device.id());
+    let body = format!("openrac-social-v1|{}|{}|{action}|{version}|{value}", device.root, device.id());
     let record = format!("{body}|{}", device.social_sign(&body));
     if record.len() > if action == "blob" { 18000 } else { 4096 } {
         return Err("This list is too large for a home.".into());
@@ -21,7 +21,7 @@ pub(super) fn command(device: &Device, action: &str, version: u64, value: &str) 
 pub(super) fn verify<'a>(signed: &'a str, root: &str) -> Result<(&'a str, u64, &'a str)> {
     let (body, signature) = signed.rsplit_once('|').ok_or(INVALID)?;
     let fields: Vec<_> = body.split('|').collect();
-    let ["deadrac-social-v1", owner, author, action, version, value] = fields.as_slice() else {
+    let ["openrac-social-v1", owner, author, action, version, value] = fields.as_slice() else {
         return Err(INVALID.into());
     };
     let version = version.parse().map_err(|_| INVALID)?;

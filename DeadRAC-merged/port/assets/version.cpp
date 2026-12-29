@@ -24,7 +24,7 @@ struct SerialGame {
 
 // Every boot executable name (the product serial) of the series' releases:
 // other regions, reprints, demos. A disc with one of these is recognised as
-// the game but is not a build OpenRAC can set up yet. From ReRAC's build
+// the game but is not a build DeadRAC can set up yet. From ReRAC's build
 // table (crates/rc-extract/src/build_db.rs, ISC, THIRD_PARTY_NOTICES.md).
 constexpr SerialGame kOtherSerials[] = {
     {"SCUS_971.99", Game::Rac1}, {"SCUS_972.09", Game::Rac1}, {"SCUS_972.40", Game::Rac1},

@@ -37,7 +37,7 @@ index 0167f91..d8c889b 100644
          int rate=g_level_bolt_scores[g_current_map_index]*3600/g_level_idle_frame_counts[g_current_map_index];
          if (g_player_stats.x0A || g_player_stats.x0B) rate/=2;
 +#ifdef OPENRAC_HOSTGEN
-+        /* OpenRAC: the limit is what the loaded level's copy of this function forms (D_77FCB227 here
++        /* DeadRAC: the limit is what the loaded level's copy of this function forms (D_77FCB227 here
 +           is a placeholder or level 0's): 300 on Aranos, 600 on Barlow. */
 +        #define limit deadrac_rac2_bolt_pickup_limit()
 +#else
@@ -65,7 +65,7 @@ index 791780c..27af612 100644
          int rate=g_level_bolt_scores[g_current_map_index]*3600/g_level_idle_frame_counts[g_current_map_index];
          if (g_player_stats.x0A || g_player_stats.x0B) rate/=2;
 +#ifdef OPENRAC_HOSTGEN
-+        /* OpenRAC: the limit is what the loaded level's copy of this function forms (ref_L00_00321878_01 here
++        /* DeadRAC: the limit is what the loaded level's copy of this function forms (ref_L00_00321878_01 here
 +           is a placeholder or level 0's): 300 on Aranos, 600 on Barlow. */
 +        #define limit deadrac_rac2_bolt_pickup_limit()
 +#else
@@ -93,7 +93,7 @@ index 7866cd6..69ee0eb 100644
          int rate=g_level_bolt_scores[g_current_map_index]*3000/g_level_idle_frame_counts[g_current_map_index];
          if (g_player_stats.x0A || g_player_stats.x0B) rate/=2;
 +#ifdef OPENRAC_HOSTGEN
-+        /* OpenRAC: the limit is what the loaded level's copy of this function forms (D_77FCB227 here
++        /* DeadRAC: the limit is what the loaded level's copy of this function forms (D_77FCB227 here
 +           is a placeholder or level 0's): 300 on Aranos, 600 on Barlow. */
 +        #define limit deadrac_rac2_bolt_pickup_limit()
 +#else
@@ -121,7 +121,7 @@ index ae370eb..600a8e8 100644
          int rate=g_level_bolt_scores[g_current_map_index]*3000/g_level_idle_frame_counts[g_current_map_index];
          if (g_player_stats.x0A || g_player_stats.x0B) rate/=2;
 +#ifdef OPENRAC_HOSTGEN
-+        /* OpenRAC: the limit is what the loaded level's copy of this function forms (ref_L00_00321878_01 here
++        /* DeadRAC: the limit is what the loaded level's copy of this function forms (ref_L00_00321878_01 here
 +           is a placeholder or level 0's): 300 on Aranos, 600 on Barlow. */
 +        #define limit deadrac_rac2_bolt_pickup_limit()
 +#else

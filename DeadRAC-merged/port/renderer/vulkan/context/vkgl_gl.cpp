@@ -44,7 +44,7 @@ namespace {
 #define OPENRAC_VKGL OPENRAC_GLAPI
 
 const GLubyte* OPENRAC_VKGL get_string(GLenum name) {
-    static const char vendor[] = "OpenRAC";
+    static const char vendor[] = "DeadRAC";
     static const char glsl[] = "4.10";
 
     // The strings the game asks for; any other name is an error, as in GL.

@@ -1,6 +1,6 @@
 # tools/permuter
 
-[decomp-permuter](https://github.com/simonlindholm/decomp-permuter) for every game in OpenRAC: one
+[decomp-permuter](https://github.com/simonlindholm/decomp-permuter) for every game in DeadRAC: one
 engine, a small profile per game, and a queue runner for the build machines. It replaces the glue
 each decomp wrote for itself (rac1-decomp's `tools/permuter_*.py`, the rac2 swarm's `permute.py`,
 the boxes' `run_queue.py`, rac3-decomp's `tools/permuter_engine.py`); those stay in their projects
@@ -111,7 +111,7 @@ Use a RAC5 checkout containing `tools/rac5_permuter_backend.py`; an older pinned
 predate this hook. Set `OPENRAC_SOURCE_RAC5_NTSC` to that checkout and `RAC5_BACKEND` to the script.
 Its runtime settings are documented in RAC5's `docs/contributing/permuter.md`, with the private
 configuration based on `config/permuter-runtime.example.json`. No runtime configuration or game
-data belongs in OpenRAC. Follow [RAC5's contribution rules](https://github.com/OpenRAC/rac5-sm-decomp/blob/master/CONTRIBUTING.md).
+data belongs in DeadRAC. Follow [RAC5's contribution rules](https://github.com/OpenRAC/rac5-sm-decomp/blob/master/CONTRIBUTING.md).
 
 Also set `RAC5_MATCH_RUNTIME` to the private configuration, `RAC5_SOURCE_GLOB` to the precise source
 path/glob relative to RAC5, and `RAC5_RETAIL_DIR` to the private retail cache expressed relative to

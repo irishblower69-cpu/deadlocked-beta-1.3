@@ -6,7 +6,7 @@ program draws in three levels of detail with a smooth morph between them.
 The record layouts are Wrench's as ReRAC describes them; what the game does
 with them (texture setup, level-of-detail choice, morph, lighting) is
 ReRAC's reading of the NTSC-U code (`SCUS_971.99`) and of VU1 program 55907,
-checked on all 20,016 tfrags of the 19 NTSC-U levels. OpenRAC's editor reads
+checked on all 20,016 tfrags of the 19 NTSC-U levels. DeadRAC's editor reads
 LOD 0 and 2 on PAL; PAL's `TfragProc` `func_002352C8` confirms the streams
 and DMA sizes ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#terrain-tfrags)).
 

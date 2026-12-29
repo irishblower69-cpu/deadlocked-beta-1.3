@@ -4791,7 +4791,7 @@ int mp_func_L39_005D69C0(int a0) {
 /* A server's description (the online layer hands it on): the screens open again with it. It goes
  * over the vanilla one: the screens it names are the server's, and the ones it leaves out stay the
  * vanilla's, so the staging room and the scoreboard stay the room's under a server that describes
- * only its lists (the OpenRAC server's built-in rac3.json names only the game list; with it, the
+ * only its lists (the DeadRAC server's built-in rac3.json names only the game list; with it, the
  * staging room went back to the game's eight rows, without READY's status line). */
 int rac3_mp_ui_describe(const char* json, size_t size) {
     /* No interface to describe into. */

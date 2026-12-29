@@ -1,12 +1,12 @@
 # Antivirus false positives
 
-OpenRAC's Windows files are not code signed. Some antivirus programs flag new, unsigned files
+DeadRAC's Windows files are not code signed. Some antivirus programs flag new, unsigned files
 by guesswork, not because they found malware. Names like `Gen:Variant...`, "PUA" or
 "potentially unwanted application" usually mean a guess.
 
 ## What to do
 
-1. Restore the file from quarantine and add an exclusion for the OpenRAC folder.
+1. Restore the file from quarantine and add an exclusion for the DeadRAC folder.
 2. Get the file's SHA-256 in PowerShell:
 
    ```powershell

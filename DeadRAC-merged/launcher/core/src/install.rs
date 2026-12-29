@@ -12,9 +12,9 @@
 //! ```
 //!
 //! The install directory is chosen in Settings; by default it is the
-//! `OpenRAC` folder in the user's home, and the launcher's per-user data
+//! `DeadRAC` folder in the user's home, and the launcher's per-user data
 //! folder where that folder cannot be made ([`settle_install_dir`]). Nothing
-//! goes into the OpenRAC checkout.
+//! goes into the DeadRAC checkout.
 
 use std::path::{Path, PathBuf};
 
@@ -321,7 +321,7 @@ fn kept_ones(dir: &Path, game: &str) -> Vec<PathBuf> {
 /// The install folder on a system that keeps it in one place of its own (Android: the folder
 /// the Files app shows, OPENRAC_GAMES_DIR). A set-up made before in another folder (`earlier`:
 /// the install folder the settings name, the launcher's data folder) is moved there when it can
-/// be renamed, on one file system. One that cannot (shared storage's `OpenRAC`, another file
+/// be renamed, on one file system. One that cannot (shared storage's `DeadRAC`, another file
 /// system, where the app may not even rename its own folders) stays where it is, unused: the
 /// install folder is `wanted` all the same, and the game is set up again from its disc. (It once
 /// stayed the install folder, and reading the levels again failed there.) Nothing is moved over a
@@ -346,16 +346,16 @@ pub fn settle_games_dir(wanted: &Path, earlier: &[PathBuf]) -> PathBuf {
 /// The install folder at each start, before anything reads it (src-tauri's `setup`).
 ///
 /// OpenGOAL asks for an install folder at first start; until the player picks one, games are set
-/// up in the `OpenRAC` folder of `home` (`/home/<user>/OpenRAC`, `/Users/<user>/OpenRAC`,
-/// `C:\Users\<user>\OpenRAC`), made here when it is missing and only then. Launchers before that folder kept them
+/// up in the `DeadRAC` folder of `home` (`/home/<user>/DeadRAC`, `/Users/<user>/DeadRAC`,
+/// `C:\Users\<user>\DeadRAC`), made here when it is missing and only then. Launchers before that folder kept them
 /// in `local_data`, the launcher's per-user data folder: a config that still names it, or names
-/// none, is moved to the `OpenRAC` folder, its `active/` renamed there when the `OpenRAC` folder
+/// none, is moved to the `DeadRAC` folder, its `active/` renamed there when the `DeadRAC` folder
 /// has none yet, and the config saved to `config_file`. A folder the player chose is left as it is.
-/// When the `OpenRAC` folder cannot be made (no home, a home that cannot be written), a config
+/// When the `DeadRAC` folder cannot be made (no home, a home that cannot be written), a config
 /// naming no folder takes `local_data`, unsaved, as launchers did before.
 ///
 /// Nothing here fails: a rename or a save that does not go through leaves the files where they are
-/// and the config in memory pointing at the `OpenRAC` folder, as at every start since.
+/// and the config in memory pointing at the `DeadRAC` folder, as at every start since.
 pub fn settle_install_dir(
     config: &mut Config,
     home: Option<&Path>,
@@ -594,7 +594,7 @@ mod tests {
         }
 
         fn deadrac(&self) -> PathBuf {
-            self.home.join("OpenRAC")
+            self.home.join("DeadRAC")
         }
 
         fn settle(&self, config: &mut Config) {
@@ -655,7 +655,7 @@ mod tests {
         set_up_game(&start.deadrac());
         let mut config = Config::default();
         start.settle(&mut config);
-        assert!(set_up_game_is_in(&start.data), "the OpenRAC folder's active/ is never replaced");
+        assert!(set_up_game_is_in(&start.data), "the DeadRAC folder's active/ is never replaced");
         assert!(set_up_game_is_in(&start.deadrac()));
         assert_eq!(config.install_dir, Some(start.deadrac()));
         assert_eq!(crate::config::load(&start.file).install_dir, Some(start.deadrac()));
@@ -670,14 +670,14 @@ mod tests {
         start.settle(&mut config);
         assert_eq!(config.install_dir, Some(chosen));
         assert!(set_up_game_is_in(&start.data));
-        assert!(!start.deadrac().exists(), "no OpenRAC folder appears in the player's home");
+        assert!(!start.deadrac().exists(), "no DeadRAC folder appears in the player's home");
         assert!(!start.file.exists());
     }
 
     #[test]
     fn without_an_deadrac_folder_the_data_folder_is_the_install_folder() {
         let start = Start::new();
-        // A home that is a file: the OpenRAC folder cannot be made in it, on any system.
+        // A home that is a file: the DeadRAC folder cannot be made in it, on any system.
         let home = start.home.join("not a folder");
         std::fs::write(&home, b"").unwrap();
         let mut config = Config::default();
@@ -720,7 +720,7 @@ mod tests {
 
     #[test]
     fn an_installed_launchers_folders_are_in_the_data_folder() {
-        let install = Path::new("/home/me/OpenRAC");
+        let install = Path::new("/home/me/DeadRAC");
         let data = data_dir(install, "rac1");
         assert_eq!(player_folder(install, "assets/levels/rac1/pal"), Some(data.join("levels").join("pal")));
         assert_eq!(player_folder(install, "assets/packed/rac1/ntsc/"), Some(data.join("packed").join("ntsc")));
@@ -762,7 +762,7 @@ mod tests {
     fn a_set_up_that_cannot_move_is_left_behind() {
         use std::os::unix::fs::PermissionsExt;
         let tmp = tempfile::tempdir().unwrap();
-        let (wanted, old) = (tmp.path().join("files/games"), tmp.path().join("shared/OpenRAC"));
+        let (wanted, old) = (tmp.path().join("files/games"), tmp.path().join("shared/DeadRAC"));
         std::fs::create_dir_all(old.join("active/rac1/data")).unwrap();
         std::fs::set_permissions(&old, std::fs::Permissions::from_mode(0o555)).unwrap();
         let stuck = std::fs::rename(old.join("active"), old.join("probe")).is_err();

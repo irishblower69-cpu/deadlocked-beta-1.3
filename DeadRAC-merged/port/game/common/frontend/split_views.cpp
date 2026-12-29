@@ -142,6 +142,11 @@ renderer::FrameInput view_input(
     input.keep_pvs_history = false;
     input.camera = view_camera(frame, v, aspect);
 
+    // The other player's camera says nothing about this one's.
+    if (v.has_camera && v.view < frame.scene.view_follows_hero.size()) {
+        input.whole_scenery = frame.scene.view_follows_hero[v.view];
+    }
+
     return input;
 }
 

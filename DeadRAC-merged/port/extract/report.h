@@ -8,7 +8,7 @@
 // What the extractor tells whoever runs it. Failures carry OpenGOAL's numbers
 // for the same failures (its extractor's ExtractorErrorCode), as
 // tools/extractor.py does, so a player's report reads the same in both
-// projects; 4060 and up are OpenRAC's own. Output is either lines for a
+// projects; 4060 and up are DeadRAC's own. Output is either lines for a
 // person or, with --json, one JSON object per line for the launcher:
 //
 //   {"type":"progress","stage":"identify|copy|decompile","done":N,"total":N,"file":"..."}
@@ -33,10 +33,10 @@
 
 namespace deadrac::extract {
 
-// The numbered failures: OpenGOAL's numbers where it has the same failure, 4060 and up OpenRAC's.
+// The numbered failures: OpenGOAL's numbers where it has the same failure, 4060 and up DeadRAC's.
 enum class ErrorCode : int {
     NoBootExecutable = 4000,  // no SYSTEM.CNF, or the file it names is missing
-    UnknownVersion = 4001,    // not a version of this game OpenRAC knows
+    UnknownVersion = 4001,    // not a version of this game DeadRAC knows
     UnknownBuild = 4002,      // the serial is known, its boot executable is not
     WrongFileCount = 4011,    // the image does not hold the files of its build
     WrongContents = 4012,     // the files are not those of the build
@@ -44,10 +44,10 @@ enum class ErrorCode : int {
     DecompileFailed = 4030,   // the disc's data is not what its layout says
     NotImageFile = 4040,      // not a disc image file (.iso)
     ImageTooSmall = 4041,     // too small for a PS2 disc
-    NotYet = 4060,            // OpenRAC: this step does not exist yet for this game
-    NoSpace = 4061,           // OpenRAC: not enough free space where the files go
-    CannotWrite = 4062,       // OpenRAC: a file or folder could not be written
-    CannotRead = 4063,        // OpenRAC: the image could not be read, or is truncated
+    NotYet = 4060,            // DeadRAC: this step does not exist yet for this game
+    NoSpace = 4061,           // DeadRAC: not enough free space where the files go
+    CannotWrite = 4062,       // DeadRAC: a file or folder could not be written
+    CannotRead = 4063,        // DeadRAC: the image could not be read, or is truncated
 };
 
 // Returns what `code` means, in one sentence for the player.

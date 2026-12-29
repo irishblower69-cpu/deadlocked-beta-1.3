@@ -7,9 +7,9 @@ Settings; by default:
 
 | System | Install folder | A game's mods |
 |---|---|---|
-| Linux | `~/OpenRAC` | `~/OpenRAC/active/rac1/data/plugins/` |
-| macOS | `~/OpenRAC` | `~/OpenRAC/active/rac1/data/plugins/` |
-| Windows | `%USERPROFILE%\OpenRAC` | `%USERPROFILE%\OpenRAC\active\rac1\data\plugins\` |
+| Linux | `~/DeadRAC` | `~/OpenRAC/active/rac1/data/plugins/` |
+| macOS | `~/DeadRAC` | `~/OpenRAC/active/rac1/data/plugins/` |
+| Windows | `%USERPROFILE%\DeadRAC` | `%USERPROFILE%\DeadRAC\active\rac1\data\plugins\` |
 
 (If that folder cannot be made, the launcher's own data folder:
 `~/.local/share/dev.deadrac.launcher`, `~/Library/Application
@@ -65,14 +65,14 @@ this platform until its next release.
 ## A mod's own files
 
 A native mod keeps its own files (a seed, a list of games played) in the folder
-`data_dir` gives it (interface 1.11): `mod-data/<id>/` in OpenRAC's data folder,
+`data_dir` gives it (interface 1.11): `mod-data/<id>/` in DeadRAC's data folder,
 beside the memory cards (`~/.local/share/deadrac`, `~/Library/Application
-Support/OpenRAC`, `%LOCALAPPDATA%\deadrac`). The game makes it on the first ask
+Support/DeadRAC`, `%LOCALAPPDATA%\deadrac`). The game makes it on the first ask
 and never removes it; updating or removing the mod leaves it in place.
 
 Ask `data_dir` for this folder; do not work out a path of your own from `HOME`
 or `XDG_DATA_HOME`. On Android only `data_dir` is a folder the player can
-reach: the Files app shows it as **OpenRAC > Mod files > `<id>`**
+reach: the Files app shows it as **DeadRAC > Mod files > `<id>`**
 (`files/share/deadrac/mod-data/<id>` in the app's storage), where a log or a
 spoiler file can be opened, copied or shared. A folder the mod makes anywhere
 else in the app's storage is hidden from the player.

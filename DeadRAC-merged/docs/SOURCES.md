@@ -1,7 +1,7 @@
 # Where the code comes from
 
-OpenRAC does not hold the decompiled games itself. Each game is decompiled in a repository of its
-own (a "decomp"), and OpenRAC includes it as a git submodule, pinned to one commit. This page
+DeadRAC does not hold the decompiled games itself. Each game is decompiled in a repository of its
+own (a "decomp"), and DeadRAC includes it as a git submodule, pinned to one commit. This page
 says what is under `games/`, and how to set it up, keep it current and change it.
 [CREDITS.md](../CREDITS.md) lists the people behind each decomp.
 
@@ -12,9 +12,9 @@ games/<game>/
   README.md            the game, its versions, which decomp each comes from, where the port's code is
   game.json            the discs, their checksums, which decomp each version is built from, its pin
   decomp/              our decomp of the game (git submodule): every version of it
-  decomp-patches/      OpenRAC-only changes to decomp/
+  decomp-patches/      DeadRAC-only changes to decomp/
     NNNN-<what>.patch    one change each, its reason in the patch's message, applied in order
-    files/               OpenRAC's own files, copied into decomp/ at the same path
+    files/               DeadRAC's own files, copied into decomp/ at the same path
     README.md            the list of patches and files, each with its reason
 ```
 
@@ -36,7 +36,7 @@ decomp of the North American release, kept apart from ours.
 
 The pin is the commit the submodule is checked out at. game.json records it too, with every
 version built from that decomp (top-level `"decomp"`, and each version's `"source"`), and the two
-must agree. Nothing is ever committed inside a decomp folder: OpenRAC's changes are the patches.
+must agree. Nothing is ever committed inside a decomp folder: DeadRAC's changes are the patches.
 
 Commands below name a decomp by its folder under `games/` (`rac1/decomp`, `rac1/ntsc-decomp`), or
 by any version built from it (`rac1/pal` is `rac1/decomp`).
@@ -44,7 +44,7 @@ by any version built from it (`rac1/pal` is `rac1/decomp`).
 ## First setup
 
 ```sh
-git clone https://github.com/OpenRAC/OpenRAC.git && cd OpenRAC
+git clone https://github.com/OpenRAC/OpenRAC.git && cd DeadRAC
 python3 tools/sources.py init
 ```
 
@@ -64,10 +64,10 @@ decomp folder back in line. `python3 tools/sources.py status` shows where each o
 
 A match, a name, a build fix: anything that belongs to the decompilation itself goes to the
 decomp's own repository as a pull request (the table above links each one). Once it is merged
-there, bump the pin here (next section) to bring it into OpenRAC.
+there, bump the pin here (next section) to bring it into DeadRAC.
 
-Only a change OpenRAC needs and the decomp does not (C that only the port relies on, a path for
-OpenRAC's layout) is a patch here (below).
+Only a change DeadRAC needs and the decomp does not (C that only the port relies on, a path for
+DeadRAC's layout) is a patch here (below).
 
 ## Working in a decomp
 
@@ -77,7 +77,7 @@ A decomp with no patches is checked out on its main branch (game.json `"branch"`
 1. In `games/<game>/decomp`, branch off its main branch, commit, push and open a pull request to
    the decomp's own repository.
 2. Once it is merged there, switch the submodule back to its main branch and pull.
-3. In OpenRAC, `python3 tools/sources.py update <game>/decomp` and open a pull request with the
+3. In DeadRAC, `python3 tools/sources.py update <game>/decomp` and open a pull request with the
    new pin and the port's regenerated tables (next section).
 
 A decomp with patches stays detached at the pin, since its patches are changes in its worktree,
@@ -145,14 +145,14 @@ python3 tools/sources.py save rac1/decomp   # the commits become patches again
 ```
 
 Each commit's message is the patch's reason; `save` also rewrites the list in the patches
-folder's README.md. Commit the patches folder. To add a file of OpenRAC's own, put it under
+folder's README.md. Commit the patches folder. To add a file of DeadRAC's own, put it under
 `decomp-patches/files/` at the path it takes in the decomp, run
 `python3 tools/sources.py apply rac1/decomp`, and say why in the README.
 
 `python3 tools/sources.py unapply rac1/decomp` takes the patches out again, leaving the decomp as
 its repository has it.
 
-## Other projects OpenRAC builds on
+## Other projects DeadRAC builds on
 
 These are credited where their work is used, and in
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md):

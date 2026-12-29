@@ -33,7 +33,7 @@ std::vector<std::uint8_t> tiny_jpeg() {
 // a new line and the value.
 void test_comments_after_the_header() {
     const std::vector<std::uint8_t> jpeg = tiny_jpeg();
-    const std::vector<deadrac::png_text::Entry> entries = {{"OpenRAC photo", "a = 1"}};
+    const std::vector<deadrac::png_text::Entry> entries = {{"DeadRAC photo", "a = 1"}};
     const auto out = text::add(jpeg, entries);
 
     CHECK(out.has_value());
@@ -51,7 +51,7 @@ void test_comments_after_the_header() {
     CHECK(length == 2 + 13 + 1 + 5);  // itself, keyword, new line, text
     CHECK(
         std::string(b.begin() + kJfifEnd + 4, b.begin() + kJfifEnd + 2 + length)
-        == "OpenRAC photo\na = 1"
+        == "DeadRAC photo\na = 1"
     );
     CHECK(b.size() == jpeg.size() + 2 + length);
     CHECK(b[b.size() - 2] == 0xFF && b.back() == 0xD9);

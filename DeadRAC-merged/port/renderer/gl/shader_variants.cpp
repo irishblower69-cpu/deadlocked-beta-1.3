@@ -865,7 +865,7 @@ void register_program(
     auto& s = state();
     auto& p = s.programs.try_emplace(program).first->second;
 
-    p.identity = program_cache::key(source, "OpenRAC exact GL variants v1");
+    p.identity = program_cache::key(source, "DeadRAC exact GL variants v1");
     p.source = std::move(source);
     p.values.assign(modes.size(), 0);
     p.modes = std::move(modes);

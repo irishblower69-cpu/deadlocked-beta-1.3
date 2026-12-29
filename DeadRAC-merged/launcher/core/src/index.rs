@@ -261,7 +261,7 @@ pub struct Picks {
     pub games: BTreeMap<String, Vec<String>>,
 }
 
-/// The labels, in order of how much OpenRAC checked a mod.
+/// The labels, in order of how much DeadRAC checked a mod.
 pub const TRUST: &[&str] = &["deadrac", "verified", "trusted", "unchecked"];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default, ts_rs::TS)]
@@ -282,7 +282,7 @@ pub struct IndexMod {
     pub repo: String,
     #[serde(default)]
     pub path: String,
-    /// "script", "native", "data", "pack" (a set of other mods) or "map" (a level made in OpenRAC
+    /// "script", "native", "data", "pack" (a set of other mods) or "map" (a level made in DeadRAC
     /// Editor, maps.json only).
     #[serde(default, rename = "type")]
     #[ts(rename = "type", type = "\"script\" | \"native\" | \"data\" | \"pack\" | \"map\"")]
@@ -325,7 +325,7 @@ pub struct IndexMod {
     /// Newest first.
     #[serde(default)]
     pub versions: Vec<Version>,
-    /// How much OpenRAC checked it: "deadrac", "verified", "trusted" or "unchecked". Older
+    /// How much DeadRAC checked it: "deadrac", "verified", "trusted" or "unchecked". Older
     /// indexes leave it out ("").
     #[serde(default)]
     #[ts(type = "\"deadrac\" | \"verified\" | \"trusted\" | \"unchecked\" | \"\"")]

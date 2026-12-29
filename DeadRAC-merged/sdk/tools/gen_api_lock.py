@@ -14,7 +14,7 @@ reads the SDK's C headers (include/deadrac/*.h and include/deadrac/games/*.h) wi
 and checks api/members.tsv, the one file written by hand: each table member's area (AREAS), the
 version that added it (<major>.<minor>) and its status. It must name every member, in the table's order.
 
-Offsets are for a 64-bit target (all of OpenRAC's platforms are 64-bit).
+Offsets are for a 64-bit target (all of DeadRAC's platforms are 64-bit).
 
 **Append only.** A built mod knows the table and the structs as they were when it was built. So a
 row of a lock never changes or goes: a new member, field, typedef or macro may only be added (a

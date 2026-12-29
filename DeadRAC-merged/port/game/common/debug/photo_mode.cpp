@@ -3576,11 +3576,11 @@ void add_setting_details(std::string& out) {
     }
 }
 
-// The "OpenRAC photo" text of a photo taken now: one `key = value` line each, the camera in the
+// The "DeadRAC photo" text of a photo taken now: one `key = value` line each, the camera in the
 // form of photo_mode.ini's view lines.
 std::string details_text(const Shown& shown) {
     std::string out = std::format(
-        "# How this photo was made in OpenRAC's photo mode (docs/port/PHOTO_MODE.md).\n"
+        "# How this photo was made in DeadRAC's photo mode (docs/port/PHOTO_MODE.md).\n"
         "deadrac = {} ({})\n"
         "game = {}\n"
         "level = {}{}\n"
@@ -3873,10 +3873,10 @@ std::vector<png_text::Entry> photo_details(const Shown& shown) {
                                   ? std::string(deadrac_game_level_name(s.level))
                                   : std::format("level {}", s.level);
     return {
-        {"Software", std::format("OpenRAC {}", build_info::version())},
+        {"Software", std::format("DeadRAC {}", build_info::version())},
         {"Description", std::format("{}, {}, tick {}", s.game, level, s.tick)},
-        {"OpenRAC photo", details_text(shown)},
-        {"OpenRAC settings",
+        {"DeadRAC photo", details_text(shown)},
+        {"DeadRAC settings",
          "# The settings that change the picture, as settings.ini writes them.\n"
              + settings::picture_lines()},
     };

@@ -331,7 +331,7 @@ export interface AppInfo {
   platform: Platform;
   /** Where launcher.json lives. */
   configFile: string | null;
-  /** The launcher works on the copy of OpenRAC it carries: only what a player does is offered. */
+  /** The launcher works on the copy of DeadRAC it carries: only what a player does is offered. */
   standalone: boolean;
   /** Where its updates come from: the repository that built it, set by the build. */
   updates: UpdateSource;
@@ -500,15 +500,15 @@ export const api = {
   checkFolder: (path: string, mayBeMissing: boolean) =>
     call<Check>("check_folder", { path, mayBeMissing }),
   checkTool: (tool: Tool, path: string) => call<Check>("check_tool", { tool, path }),
-  /** OpenRAC Editor as downloaded (core editor_install.rs). */
+  /** DeadRAC Editor as downloaded (core editor_install.rs). */
   editorInstall: () => call<EditorInstall>("editor_install_status"),
-  /** The newest OpenRAC Editor's version, from its releases. */
+  /** The newest DeadRAC Editor's version, from its releases. */
   editorNewest: () => call<string>("editor_newest"),
-  /** Downloads the newest OpenRAC Editor, checked against its release, in place of the one there. */
+  /** Downloads the newest DeadRAC Editor, checked against its release, in place of the one there. */
   installEditor: () => call<EditorInstall>("install_editor"),
-  /** Removes the downloaded OpenRAC Editor; the level projects stay. */
+  /** Removes the downloaded DeadRAC Editor; the level projects stay. */
   removeEditor: () => call<EditorInstall>("remove_editor"),
-  /** Uses the OpenRAC Editor in a folder the player picked: its folder, its app or its program. */
+  /** Uses the DeadRAC Editor in a folder the player picked: its folder, its app or its program. */
   chooseEditor: (path: string) => call<EditorInstall>("choose_editor", { path }),
   /** Stops using the picked folder; the folder stays as it is. */
   forgetEditor: () => call<EditorInstall>("forget_editor"),
@@ -555,7 +555,7 @@ export const api = {
   setDiscImage: (game: string, image: string) => call<Config>("set_disc_image", { game, image }),
   /** Takes a game off a place that is gone (an SD card taken out). */
   forgetGamePlace: (game: string) => call<null>("forget_game_place", { game }),
-  /** The games OpenRAC knows among the images in the games folder, and a developer's disc choices. */
+  /** The games DeadRAC knows among the images in the games folder, and a developer's disc choices. */
   scanDiscs: () => call<DiscScan>("scan_discs"),
   /** Developers only: plays this version's disc of its game; the other's set-up is kept aside. */
   chooseDisc: (version: string) => call<Config>("choose_disc", { version }),
@@ -579,11 +579,11 @@ export const api = {
     call<ImportedSaves>("import_pcsx2_saves", { serial, source }),
   /** Where PCSX2 keeps its memory cards, when found. */
   pcsx2MemcardsDir: () => call<string | null>("pcsx2_memcards_dir"),
-  /** An OpenRAC archive, or (pcsx2: true, all slots) a clean Ratchet & Clank or Going Commando folder ZIP
+  /** An DeadRAC archive, or (pcsx2: true, all slots) a clean Ratchet & Clank or Going Commando folder ZIP
    *  for an existing PCSX2 folder card; `saved` is empty when they backed out. */
   exportSaves: (serial: string, slot: number | null, pcsx2 = false) =>
     call<ExportedSaves>("export_saves", { serial, slot, ...(pcsx2 ? { pcsx2: true } : {}) }),
-  /** What an OpenRAC saves file holds; refused for another game's file or a damaged one. */
+  /** What an DeadRAC saves file holds; refused for another game's file or a damaged one. */
   previewSaveImport: (serial: string, source: string) =>
     call<SaveImportPreview>("preview_save_import", { serial, source }),
   /** The saves file onto the game's card, after a backup: all of it, or the chosen slots merged. */
@@ -925,7 +925,7 @@ export const api = {
   pluginsRemoveWith: (game: string, version: string, id: string, also: string[]) =>
     call<PluginView[]>("plugins_remove_with", { game, version, id, also }),
   openBakeLog: (version: string, path: string) => call<null>("open_bake_log", { version, path }),
-  /** One level's project in OpenRAC Editor (the version's editor-open action). */
+  /** One level's project in DeadRAC Editor (the version's editor-open action). */
   openLevelInEditor: (version: string, level: number) =>
     call<Started>("open_level_in_editor", { version, level }),
   /** Android: the player's GPU driver packages (src-tauri/src/android.rs). */
@@ -1065,7 +1065,7 @@ export async function ask(message: string, yes: string): Promise<boolean> {
   if (!inTauri) return window.confirm(message);
 
   return confirm(message, {
-    title: "OpenRAC",
+    title: "DeadRAC",
     kind: "warning",
     okLabel: yes,
     cancelLabel: "Cancel",
@@ -1078,7 +1078,7 @@ export async function choose(message: string, first: string, second: string): Pr
   if (!inTauri) return window.confirm(message);
 
   return confirm(message, {
-    title: "OpenRAC",
+    title: "DeadRAC",
     kind: "info",
     okLabel: first,
     cancelLabel: second,
@@ -1147,18 +1147,18 @@ export async function pickMemoryCard(title: string, dir: string | null): Promise
   return typeof picked === "string" ? picked : null;
 }
 
-/** A picker for an OpenRAC saves file (a .zip from Export saves); null when cancelled (in the
+/** A picker for an DeadRAC saves file (a .zip from Export saves); null when cancelled (in the
  *  browser preview, a made-up one). On Android the system's picker hands over a file, copied into
  *  the app's cache first (pick_zip). */
 export async function pickSavesFile(title: string): Promise<string | null> {
-  if (!inTauri) return "/home/you/Downloads/OpenRAC saves SCES_509.16 2026-11-02.zip";
+  if (!inTauri) return "/home/you/Downloads/DeadRAC saves SCES_509.16 2026-11-02.zip";
   if (onIOS) return iosInvoke<string | null>("pick_saves_file");
   if (onAndroid) return call<string | null>("pick_zip");
   const picked = await open({
     directory: false,
     multiple: false,
     title,
-    filters: [{ name: "OpenRAC saves", extensions: ["zip", "ZIP"] }],
+    filters: [{ name: "DeadRAC saves", extensions: ["zip", "ZIP"] }],
   });
 
   return typeof picked === "string" ? picked : null;

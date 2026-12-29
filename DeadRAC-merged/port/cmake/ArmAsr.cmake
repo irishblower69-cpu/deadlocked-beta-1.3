@@ -56,7 +56,7 @@ target_include_directories(deadrac_asr_sdk SYSTEM PRIVATE "${asr}" "${asr}/inclu
 target_link_libraries(deadrac_asr_sdk PUBLIC deadrac_vulkan)
 target_compile_features(deadrac_asr_sdk PRIVATE cxx_std_20)
 target_compile_definitions(deadrac_asr_sdk PRIVATE FFXM_FSR NOMINMAX WIN32_LEAN_AND_MEAN)
-# Its Vulkan backend calls the loader's functions directly: volk's, through OpenRAC's loader.
+# Its Vulkan backend calls the loader's functions directly: volk's, through DeadRAC's loader.
 if(MSVC)
   target_compile_options(deadrac_asr_sdk PRIVATE
     "/FI${CMAKE_CURRENT_SOURCE_DIR}/enhanced/asr/asr_compat.h" /W0)

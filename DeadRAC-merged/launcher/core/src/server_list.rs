@@ -329,7 +329,7 @@ impl Browser {
                         }
                         self.next = self.next.min(cache.expires);
                         let from = if source.key == official.key {
-                            "Signed list · OpenRAC".to_string()
+                            "Signed list · DeadRAC".to_string()
                         } else {
                             format!("Community list · {} · {}", source.name, &source.key[4..12])
                         };

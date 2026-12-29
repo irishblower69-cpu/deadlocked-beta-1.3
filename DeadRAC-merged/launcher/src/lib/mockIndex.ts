@@ -32,7 +32,7 @@ export function mockIndex(): ModIndex {
 
   for (const m of index.mods) {
     m.mediaBase = index.media;
-    // The fixture predates the labels: its mods are OpenRAC's own.
+    // The fixture predates the labels: its mods are DeadRAC's own.
     m.trust = "deadrac";
   }
 

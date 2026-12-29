@@ -21,7 +21,7 @@ primary target, and NTSC-U (`SCUS-973.53`) is built from the same C
 |---|---|
 | [game.json](game.json) | the discs, their checksums, and the decomp's pinned commit |
 | [decomp/](decomp/README.md) | [rac3-decomp](https://git.openrac.dev/OpenRAC/rac3-decomp), our decomp (git submodule, branch `master`): PAL and NTSC-U |
-| `decomp-patches/` | OpenRAC-only changes to `decomp/`, each with its reason (none yet) |
+| `decomp-patches/` | DeadRAC-only changes to `decomp/`, each with its reason (none yet) |
 
 The port's code for PAL is in [port/game/rac3-pal/](../../port/game/rac3-pal/). It reads the
 decomp's C as it is, since the decomp names everything by PAL's addresses: no release table is

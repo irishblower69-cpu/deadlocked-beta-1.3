@@ -353,6 +353,15 @@ public:
     // them. Going Commando's Ship Shack draws its ship there, over its grid panel.
     [[nodiscard]] virtual bool own_mobys_split_the_2d() const { return false; }
 
+    // Whether the moby at `moby`, which the game is drawing with a camera of its own, is one of the
+    // models a menu draws in a window over its 2D (Deadlocked's skins). It is drawn at its place in
+    // the 2D path, cut to its window alone, and is no world for the ticks after it.
+    [[nodiscard]] virtual bool model_over_2d(
+        std::span<const std::uint8_t> /*ram*/, int /*level*/, std::uint32_t /*moby*/
+    ) const {
+        return false;
+    }
+
     // Whether a moby drawn with a camera of its own while the 2D path's frame is a buffer narrower
     // than the picture goes into that texture whatever its field of view (frontend/frame.cpp's
     // pose_mobys), rather than only when its view is wider than the frame's: Going Commando's

@@ -252,7 +252,7 @@ if(NOT TARGET deadrac_cgltf)
 endif()
 
 # ---- Dear ImGui: the debug overlay of the games (game/common/debug_overlay.cpp) ----
-# The core and SDL3 input backend are built here. OpenRAC records the draw data
+# The core and SDL3 input backend are built here. DeadRAC records the draw data
 # through its own renderer.
 FetchContent_Declare(imgui
   GIT_REPOSITORY https://github.com/ocornut/imgui.git

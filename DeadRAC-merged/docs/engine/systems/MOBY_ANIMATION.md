@@ -4,7 +4,7 @@ How RAC1 turns a moby's animation sequences into the joint palette VU0
 skins with: per-tick advance, sequence changes and blends, keyframe
 evaluation, the joint chain, and the attachment of one moby to another's
 joint. ReRAC read it from the NTSC-U code (`SCUS_971.99`) and checked it on
-every sequence of the 19 levels; OpenRAC's editor decodes the same data on
+every sequence of the 19 levels; DeadRAC's editor decodes the same data on
 PAL and poses classes with it
 ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#moby-skeletons-and-animations)).
 The data layout is in [MOBY.md](../formats/MOBY.md#6-sequences-and-frames).

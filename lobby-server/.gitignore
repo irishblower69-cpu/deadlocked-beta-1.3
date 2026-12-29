@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+.kotlin/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+# IntelliJ's output folders, at the root and each module's root only.
+/out/
+/services/*/out/
+
+# Local environment overrides (.env.defaults is committed).
+.env
+
+# The stored mod sets.
+/data/
+/names.mv
+/names.mv.*
+
+# The owner's custom maps.
+/maps/
+
+# macOS
+.DS_Store

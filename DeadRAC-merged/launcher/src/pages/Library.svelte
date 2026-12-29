@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Games tab's way in, as OpenGOAL's launcher opens: straight onto a game, the one the
   // player used last (config.lastVersion) or else the first, with the game list beside it to
-  // switch. Without a library (no OpenRAC folder, a broken game.json) it says why, with the way
+  // switch. Without a library (no DeadRAC folder, a broken game.json) it says why, with the way
   // to Settings.
   // On Android it is a console's home screen instead: DiscShelf, every game a disc on a wheel, Play
   // puts the disc into the console. The navigation rail is already on the left there; a game's page
@@ -53,7 +53,7 @@
     {:else if lib && !lib.games.length}
       <div class="panel notice">
         <Icon name="warn" />
-        <p class="grow">This OpenRAC folder lists no games (games/*/game.json).</p>
+        <p class="grow">This DeadRAC folder lists no games (games/*/game.json).</p>
         <button class="primary" onclick={() => (app.page = "settings")}>Settings</button>
       </div>
     {:else}

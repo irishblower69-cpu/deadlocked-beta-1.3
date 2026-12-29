@@ -1,7 +1,7 @@
 # Matching workflows
 
 This page takes you from "I want to decompile a function" to "my change is
-proven and committed" in any of OpenRAC's games. It also compares how the four
+proven and committed" in any of DeadRAC's games. It also compares how the four
 projects work, so that what one does well can spread to the others.
 
 Each game's own docs decide how a match is proven. This page links to them and
@@ -9,7 +9,7 @@ copies their commands as they stood when the projects were imported
 (2026-10-03). If a command here disagrees with a game's docs, the game's docs
 win. Run game commands from that game's directory (for example
 `games/rac1/decomp/`). Run [`tools/deadrac.py`](../../tools/deadrac.py) from the
-OpenRAC root.
+DeadRAC root.
 
 ## 1. The common loop
 
@@ -23,14 +23,14 @@ in how strict the final proof is.
 | 3. Write C | Plain C in the project's types and naming | Rules on inline assembly differ (section 3) |
 | 4. Check | Compile the candidate on its own and compare it with retail | Relocations are masked, resolved, or linked for real |
 | 5. Prove | Rebuild in context and compare with retail | Whole image, whole program, or one symbol plus every loaded byte |
-| 6. Record progress | Update the game's progress report, then OpenRAC's | rac1/pal commits its report by hand, rac1/ntsc and rac3 have CI derive it, and rac2 exports it from committed proofs |
-| 7. Commit | One granular commit per change | Same everywhere in OpenRAC (section 2) |
+| 6. Record progress | Update the game's progress report, then DeadRAC's | rac1/pal commits its report by hand, rac1/ntsc and rac3 have CI derive it, and rac2 exports it from committed proofs |
+| 7. Commit | One granular commit per change | Same everywhere in DeadRAC (section 2) |
 
 At no step does retail-derived material enter the repository: no disc images,
 executables, level programs, generated `asm/`, objects made from retail, or
 build output ([docs/policy/SOURCING.md](../policy/SOURCING.md)).
 
-## 2. OpenRAC-wide rules
+## 2. DeadRAC-wide rules
 
 The full rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md#commits). In
 short:
@@ -44,7 +44,7 @@ short:
   or a component (`editor`, `tools`, `docs`, `progress`, and the others listed
   there).
 - Keep commits granular: each one builds, and the game's own gate still passes.
-- Inside OpenRAC this replaces the per-project styles: Lombyte's
+- Inside DeadRAC this replaces the per-project styles: Lombyte's
   [docs/commit-messages.md](../../games/rac1/ntsc-decomp/docs/contributing/commit-messages.md),
   rac2's [AGENTS.md](../../games/rac2/decomp/AGENTS.md) and
   [.gitmessage](../../games/rac2/decomp/.gitmessage), and the format in rac1/pal's
@@ -59,19 +59,19 @@ short:
 
 Some imported tools and docs still write or enforce the old styles:
 
-| Tool or doc | What it does | What to do in OpenRAC |
+| Tool or doc | What it does | What to do in DeadRAC |
 |---|---|---|
 | rac1/ntsc [scripts/commit-msg.py](../../games/rac1/ntsc-decomp/scripts/commit-msg.py) | An optional `commit-msg` hook. It accepts only `<type>: <summary>` with Lombyte's six types, removes `Co-Authored-By:` trailers, and rejects anthropic.com and openai.com identities | Do not install it: it rejects every `type(scope):` subject and strips the trailer CONTRIBUTING.md asks for. Its install line (`ln -sf ../../scripts/commit-msg.py .git/hooks/commit-msg`) also assumes `games/rac1/ntsc-decomp` is a repository of its own |
-| rac1/pal `tools/wave.py land` without `--batch` | Commits each match itself; inside OpenRAC as `feat(rac1/pal/<unit>): ...` or `feat(rac1/pal/overlays): ...` | Fine for single matches; use `land --batch` and commit yourself for a batch |
-| rac3 [localdecomp/server.py](../../games/rac3/decomp/tools/localdecomp/server.py) | On Save, commits every perfect match as `localdecomp: match func_X`, and offers a Push button, when its project is the top of its own git work tree | Nothing: inside OpenRAC both stay off. `--no-git-sync` turns them off in a standalone checkout |
-| rac1/pal LLM_DECOMP_INSTRUCTIONS.md, step 8 | One function per commit as `<unit>: <FunctionName> (func_XXXXXXXX) exact match`, then `git push origin main` | Its step 8 now carries a note: use the OpenRAC subject, keep the report in the commit, push only when asked ([CONTRIBUTING.md](../../CONTRIBUTING.md#working-with-an-ai-assistant)) |
+| rac1/pal `tools/wave.py land` without `--batch` | Commits each match itself; inside DeadRAC as `feat(rac1/pal/<unit>): ...` or `feat(rac1/pal/overlays): ...` | Fine for single matches; use `land --batch` and commit yourself for a batch |
+| rac3 [localdecomp/server.py](../../games/rac3/decomp/tools/localdecomp/server.py) | On Save, commits every perfect match as `localdecomp: match func_X`, and offers a Push button, when its project is the top of its own git work tree | Nothing: inside DeadRAC both stay off. `--no-git-sync` turns them off in a standalone checkout |
+| rac1/pal LLM_DECOMP_INSTRUCTIONS.md, step 8 | One function per commit as `<unit>: <FunctionName> (func_XXXXXXXX) exact match`, then `git push origin main` | Its step 8 now carries a note: use the DeadRAC subject, keep the report in the commit, push only when asked ([CONTRIBUTING.md](../../CONTRIBUTING.md#working-with-an-ai-assistant)) |
 
 **Progress.** Each game keeps its own report (section 3). The consolidated
 [progress/](../../progress/README.md) is regenerated, never edited, with
 `python3 tools/deadrac.py progress [--fetch]` (`--fetch` first copies
 Lombyte's published report). Large regenerated output goes in its own
 `chore(progress)` commit, except rac1/pal's `progress/report.json`, which goes
-in the same commit as the functions it counts: OpenRAC's CI
+in the same commit as the functions it counts: DeadRAC's CI
 ([lint-repo](../../.crow/lint-repo.yaml)) runs its `--check` on every
 push, as rac1-decomp's own CI did ([CONTRIBUTING.md](../../CONTRIBUTING.md#commits)).
 
@@ -168,7 +168,7 @@ On hosts without the tools, prefix any step with `bash tools/docker/run.sh`.
 
 - **Setup** ([README.md](../../games/rac1/decomp/README.md)). The SN toolchain
   comes from two community mirrors. The build runs in a linux/386 container
-  with Wine, which mounts all of OpenRAC. Host scripts such as `wave.py` need
+  with Wine, which mounts all of DeadRAC. Host scripts such as `wave.py` need
   Python 3.10 or newer ([QUEUE.md](../../games/rac1/decomp/docs/QUEUE.md)).
 - **Procedure.** [docs/WORKFLOW.md](../../games/rac1/decomp/docs/WORKFLOW.md) is
   the manual loop. Its step 0 asks whether the function is library code with
@@ -286,7 +286,7 @@ smaller version of the same tooling ([CONTRIBUTING.md](../../games/rac4/decomp/C
 
 | Step | Command |
 |---|---|
-| Set up | `python3 tools/deadrac.py setup rac4/ntsc` (OpenRAC root), then `bash tools/setup_asm.sh` |
+| Set up | `python3 tools/deadrac.py setup rac4/ntsc` (DeadRAC root), then `bash tools/setup_asm.sh` |
 | Compile everything | `bash tools/docker/run.sh bash tools/build.sh` |
 | Compile one file | `bash tools/docker/run.sh bash tools/cc.sh SRC.c OUT.o` |
 | Compare with retail | `venv/bin/python tools/audit_matches.py`; `venv/bin/python tools/diff_func.py func_00473A88` shows one function word by word |
@@ -305,7 +305,7 @@ smaller version of the same tooling ([CONTRIBUTING.md](../../games/rac4/decomp/C
   until the code is understood; nothing copied from another source
   ([LEGAL.md](../../games/rac4/decomp/LEGAL.md)).
 - **Near misses.** `nonmatching/` holds drafts that are not built or scored.
-- **Report.** `progress/report.json` is committed with the source; OpenRAC's
+- **Report.** `progress/report.json` is committed with the source; DeadRAC's
   CI runs its `--check`.
 
 ## 5. Working with AI agents
@@ -369,8 +369,8 @@ set no rules for agents beyond the pull-request rules.
 | rac2 | Not addressed |
 | rac3 | Contributors remove AI `Co-authored-by:` lines before pushing, and maintainers delete any left when squash-merging ([Pull-Requests.md](../../games/rac3/decomp/docs/wiki/Pull-Requests.md)) |
 
-For now, OpenRAC's [CONTRIBUTING.md](../../CONTRIBUTING.md#commits) asks for a
-`Co-Authored-By:` trailer naming the assistant, as OpenRAC's commits have
+For now, DeadRAC's [CONTRIBUTING.md](../../CONTRIBUTING.md#commits) asks for a
+`Co-Authored-By:` trailer naming the assistant, as DeadRAC's commits have
 carried so far, and leaves the rule open for the group to decide.
 
 **rac2's tiers** ([AGENT_WORKFLOW.md](../../games/rac2/decomp/docs/agents/agent-workflow.md)).
@@ -399,9 +399,9 @@ best starting point for the other.
 - **Pairing.** `python3 tools/lombyte.py func_X` gives the counterpart, its
   status and its C file, and `todo` lists what Lombyte matched and PAL has not
   ([SIBLING_DECOMPS.md](../../games/rac1/decomp/docs/SIBLING_DECOMPS.md)). It
-  looks in `$LOMBYTE`, else `games/rac1/ntsc-decomp` inside OpenRAC (else
+  looks in `$LOMBYTE`, else `games/rac1/ntsc-decomp` inside DeadRAC (else
   `~/Projects/Lombyte`), and reads Lombyte's report from its tree
-  (`build/progress/report.json`, which `make check` writes) or from OpenRAC's
+  (`build/progress/report.json`, which `make check` writes) or from DeadRAC's
   `progress/sources/rac1-ntsc.json` (`deadrac.py progress --fetch`).
 - **Porting a function** ([SIBLING_DECOMPS.md](../../games/rac1/decomp/docs/SIBLING_DECOMPS.md#porting-a-function),
   [QUEUE.md](../../games/rac1/decomp/docs/QUEUE.md#lombyte-ports)). Keep the
@@ -457,7 +457,7 @@ from frontbin "donor" functions with the donor's flags
 | rac2 | Not specified | Origin tables in `docs/*-C-LOT.md`; the pull request names the project, its author and the agreement |
 | rac3 | Not specified | Cross-Repository-Resources.md, with pinned commits |
 
-The OpenRAC rule is in [SOURCING.md, "Credit"](../policy/SOURCING.md#credit).
+The DeadRAC rule is in [SOURCING.md, "Credit"](../policy/SOURCING.md#credit).
 Where each game's code was imported from, and how later work is brought in, is
 in [docs/SOURCES.md](../SOURCES.md#bumping-a-pin).
 

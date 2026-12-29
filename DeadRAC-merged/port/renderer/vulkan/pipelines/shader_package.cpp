@@ -87,7 +87,7 @@ bool ShaderPackage::load(
     const auto fail = [&] {
         m_entries.clear();
         m_chunks.clear();
-        error = "incompatible or damaged OpenRAC shader package";
+        error = "incompatible or damaged DeadRAC shader package";
         return false;
     };
     Reader input(bytes);

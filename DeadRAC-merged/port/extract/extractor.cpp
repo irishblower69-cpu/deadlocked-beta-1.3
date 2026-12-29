@@ -66,7 +66,7 @@ bool lower_equal(std::string_view a, std::string_view b) {
     });
 }
 
-// A file name OpenRAC writes: what ISO 9660 allows on these discs.
+// A file name DeadRAC writes: what ISO 9660 allows on these discs.
 bool safe_name(std::string_view path) {
     // An empty path is never a name.
     if (path.empty()) {
@@ -410,7 +410,7 @@ void report_build_to_add(const Identity& id, std::string_view game, Reporter& re
     }
 
     report.info(
-        "If this is a genuine disc OpenRAC does not know yet, a maintainer can add it to "
+        "If this is a genuine disc DeadRAC does not know yet, a maintainer can add it to "
         "games/<game>/game.json:"
     );
     report.info(
@@ -423,7 +423,7 @@ void report_build_to_add(const Identity& id, std::string_view game, Reporter& re
     );
 }
 
-// Lists the files of `iso`'s file table. Throws 4020 for a name OpenRAC will not write, before
+// Lists the files of `iso`'s file table. Throws 4020 for a name DeadRAC will not write, before
 // anything is written.
 CopyList list_files(const IsoImage& iso) {
     CopyList list;
@@ -437,11 +437,11 @@ CopyList list_files(const IsoImage& iso) {
 
         const std::string rel = e.path.starts_with('/') ? e.path.substr(1) : e.path;
 
-        // A name OpenRAC would not write (a path component like ".." or odd characters) is refused
+        // A name DeadRAC would not write (a path component like ".." or odd characters) is refused
         // outright.
         if (!safe_name(rel)) {
             throw ExtractError(
-                ErrorCode::NotIso, std::format("a file name OpenRAC will not write: {}", rel)
+                ErrorCode::NotIso, std::format("a file name DeadRAC will not write: {}", rel)
             );
         }
 
@@ -772,7 +772,7 @@ const GameVersion& validate(const Identity& id, std::string_view game) {
         return *id.version;
     }
 
-    // A serial of none of the known games: this is not a disc OpenRAC knows.
+    // A serial of none of the known games: this is not a disc DeadRAC knows.
     if (!id.game) {
         throw ExtractError(ErrorCode::UnknownVersion, std::format("{} ({})", id.serial, id.volume));
     }

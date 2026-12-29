@@ -304,7 +304,8 @@ void main() {
 #else
     // A moby of the 2D layer (a page menu's frame object, moby_light.w = 2) on a target wider than
     // the game's picture: cut at the picture's sides, where the television's edge cut it.
-    bool in_picture = moby_light.w > 1.5 && picture_scale < 1.0;
+    // A menu's model in a window of its own (2.25) is cut to that window alone.
+    bool in_picture = moby_light.w > 1.5 && moby_light.w < 2.125 && picture_scale < 1.0;
     gl_ClipDistance[0] = in_picture ? picture_scale * gl_Position.w - gl_Position.x : 1.0;
     gl_ClipDistance[1] = in_picture ? picture_scale * gl_Position.w + gl_Position.x : 1.0;
 #endif

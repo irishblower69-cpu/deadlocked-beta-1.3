@@ -1,7 +1,7 @@
 <script lang="ts">
   // "Before you install mods": shown once, the first time the Mods tab opens. What the four labels
-  // mean, the risk of a mod that runs code, and that OpenRAC takes no responsibility. "Show only
-  // checked mods" turns on the "Checked by OpenRAC only" filter (ModsToolbar.svelte) as it closes.
+  // mean, the risk of a mod that runs code, and that DeadRAC takes no responsibility. "Show only
+  // checked mods" turns on the "Checked by DeadRAC only" filter (ModsToolbar.svelte) as it closes.
   import { api } from "$lib/api";
   import { app, guardShown, saveConfig } from "$lib/app.svelte";
   import { MODS_INTRO as T, READ_MORE_URL, TRUST_HINT, TRUST_LABEL } from "$lib/modsText";

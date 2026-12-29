@@ -198,8 +198,8 @@ class DeadracPlugin(private val activity: Activity) : Plugin(activity) {
 
   // ---- the set-up, in the background ----
 
-  /** {path}: shows the folder in the Files app, through OpenRAC's place there (FilesProvider.kt);
-   *  OpenRAC's place itself for a folder outside it, or no path. */
+  /** {path}: shows the folder in the Files app, through DeadRAC's place there (FilesProvider.kt);
+   *  DeadRAC's place itself for a folder outside it, or no path. */
   @Command
   fun showFolder(invoke: Invoke) {
     val path = invoke.parseArgs(FolderArgs::class.java).path
@@ -258,7 +258,7 @@ class DeadracPlugin(private val activity: Activity) : Plugin(activity) {
         val connection = URL(args.url).openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000
         connection.readTimeout = 30_000
-        connection.setRequestProperty("User-Agent", "OpenRAC-Launcher")
+        connection.setRequestProperty("User-Agent", "DeadRAC-Launcher")
         if (args.accept.isNotEmpty()) {
           connection.setRequestProperty("Accept", args.accept)
           connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
@@ -318,7 +318,7 @@ class DeadracPlugin(private val activity: Activity) : Plugin(activity) {
   @ActivityCallback
   fun installAllowed(invoke: Invoke, @Suppress("UNUSED_PARAMETER") result: ActivityResult) {
     if (!activity.packageManager.canRequestPackageInstalls()) {
-      return invoke.reject("OpenRAC Launcher may not install apps: allow it in Android's settings to update.")
+      return invoke.reject("DeadRAC Launcher may not install apps: allow it in Android's settings to update.")
     }
     install(invoke)
   }

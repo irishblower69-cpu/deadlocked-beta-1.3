@@ -18,7 +18,7 @@ pub const KEY_ENV: &str = "OPENRAC_IDENTITY_KEY";
 /// "Multiplayer server"). The hub logs players in and lists the game servers they pick from.
 pub const SERVER_ENV: &str = "OPENRAC_SERVER";
 
-/// The official OpenRAC hub (the OpenRAC/Server repository, README "The hub"), the default.
+/// The official DeadRAC hub (the OpenRAC/Server repository, README "The hub"), the default.
 pub const OFFICIAL_HOST: &str = "hub.openrac.dev";
 pub const OFFICIAL_PORT: u16 = 7177;
 

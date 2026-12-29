@@ -20,9 +20,9 @@ export type NextStep =
   | "retry" // the same step again, once the player fixed what is said
   | "start-over" // the Your levels section: export again, delete
   | "set-up" // set the disc up again
-  | "open" // open a level in OpenRAC Editor (it reads the levels first)
+  | "open" // open a level in DeadRAC Editor (it reads the levels first)
   | "settings" // the install folder, in Settings
-  | "report" // something OpenRAC should hear about: Activity has what to send
+  | "report" // something DeadRAC should hear about: Activity has what to send
   | "none";
 
 export interface ToolError {
@@ -34,7 +34,7 @@ export interface ToolError {
 export const TOOL_ERRORS: Record<string, ToolError> = {
   "project-outdated-gameplay": {
     title: "Your levels need an update",
-    line: "They were made before the editor moved to the 60 Hz version of the game that OpenRAC plays, so they cannot be packed as they are. Updating keeps a backup and carries your changes over.",
+    line: "They were made before the editor moved to the 60 Hz version of the game that DeadRAC plays, so they cannot be packed as they are. Updating keeps a backup and carries your changes over.",
     next: "update",
   },
   "project-outdated": {
@@ -44,12 +44,12 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   "static-import": {
     title: "An imported model could not be packed",
-    line: "Check where the models you imported into this level sit and their collision, save in OpenRAC Editor, then pack again.",
+    line: "Check where the models you imported into this level sit and their collision, save in DeadRAC Editor, then pack again.",
     next: "retry",
   },
   "level-too-big": {
     title: "This level has grown too big",
-    line: "Its objects no longer fit in the space the game keeps for them. Remove some of the objects you added, save in OpenRAC Editor, then pack again.",
+    line: "Its objects no longer fit in the space the game keeps for them. Remove some of the objects you added, save in DeadRAC Editor, then pack again.",
     next: "retry",
   },
   "pack-internal": {
@@ -69,7 +69,7 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   "folder-not-allowed": {
     title: "The editor cannot write there",
-    line: "OpenRAC only writes inside its own folders. Check the install folder in Settings.",
+    line: "DeadRAC only writes inside its own folders. Check the install folder in Settings.",
     next: "settings",
   },
   "folder-exists": {
@@ -79,27 +79,27 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   "folder-not-ours": {
     title: "A folder holds something else",
-    line: "One of the editor's folders holds files OpenRAC did not make. Move them somewhere else, or delete the level project under Your levels.",
+    line: "One of the editor's folders holds files DeadRAC did not make. Move them somewhere else, or delete the level project under Your levels.",
     next: "start-over",
   },
   "no-project": {
     title: "There are no levels to pack yet",
-    line: "Open a level in OpenRAC Editor first: that reads the levels from your disc.",
+    line: "Open a level in DeadRAC Editor first: that reads the levels from your disc.",
     next: "open",
   },
   "planet-unnamed": {
     title: "Your planet has no name yet",
-    line: "In OpenRAC Editor, open Project > Project Settings > OpenRAC > Planet, type its name (one line, at most 40 characters), save, then try again.",
+    line: "In DeadRAC Editor, open Project > Project Settings > DeadRAC > Planet, type its name (one line, at most 40 characters), save, then try again.",
     next: "retry",
   },
   "planet-invalid": {
     title: "Your planet could not be added",
-    line: "A new planet needs exactly one Ratchet start and the Ship under Game/LevelSettings. Show details says what is missing; fix it in OpenRAC Editor, save, then try again.",
+    line: "A new planet needs exactly one Ratchet start and the Ship under Game/LevelSettings. Show details says what is missing; fix it in DeadRAC Editor, save, then try again.",
     next: "retry",
   },
   "game-not-packable": {
     title: "Packing is not ready for this game yet",
-    line: "You can open its levels in OpenRAC Editor and make texture and model packs.",
+    line: "You can open its levels in DeadRAC Editor and make texture and model packs.",
     next: "none",
   },
   "no-such-level": {
@@ -109,7 +109,7 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   "disc-data": {
     title: "Your disc image could not be read",
-    line: "Part of it is not what OpenRAC expects. Make sure it is a full, unmodified copy of the game, then run Setup again.",
+    line: "Part of it is not what DeadRAC expects. Make sure it is a full, unmodified copy of the game, then run Setup again.",
     next: "set-up",
   },
   "disk-full": {
@@ -119,7 +119,7 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   "file-locked": {
     title: "A file is in use",
-    line: "Close OpenRAC Editor and any window showing the level files, then try again.",
+    line: "Close DeadRAC Editor and any window showing the level files, then try again.",
     next: "retry",
   },
   "file-missing": {
@@ -139,7 +139,7 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   "pack-invalid": {
     title: "That pack could not be added",
-    line: "It is not a pack OpenRAC reads, or it is damaged.",
+    line: "It is not a pack DeadRAC reads, or it is damaged.",
     next: "none",
   },
   "asset-invalid": {
@@ -149,7 +149,7 @@ export const TOOL_ERRORS: Record<string, ToolError> = {
   },
   internal: {
     title: "Something went wrong",
-    line: "OpenRAC hit a problem it did not expect. Try again; if it happens again, please report it with the details.",
+    line: "DeadRAC hit a problem it did not expect. Try again; if it happens again, please report it with the details.",
     next: "report",
   },
 };

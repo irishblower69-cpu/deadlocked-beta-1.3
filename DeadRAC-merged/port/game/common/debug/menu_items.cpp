@@ -2302,7 +2302,7 @@ bool draw_tab(menu::Tab tab, std::uint8_t where, const SectionFilter& only) {
 
 namespace {
 
-// The Hotkeys sub tab's sections: the keys of OpenRAC's own actions (a screenshot, full screen,
+// The Hotkeys sub tab's sections: the keys of DeadRAC's own actions (a screenshot, full screen,
 // the texture pack...) and the key and button that open this menu, none of them a game action.
 constexpr std::string_view kPortKeys = "Hotkeys";
 constexpr std::string_view kMenu = "Menu";
@@ -2352,7 +2352,7 @@ ShownSubTabs shown_sub_tabs(bool kbm_shown) {
     static constexpr const char* kKeyboardMouseHelp =
         "The mouse's feel and the key for each action. The tab opens on the device you used last.";
     static constexpr const char* kHotkeysHelp =
-        "Keys for OpenRAC itself, not the game: the menu, a screenshot, full screen, the texture "
+        "Keys for DeadRAC itself, not the game: the menu, a screenshot, full screen, the texture "
         "pack and the developer's tools.";
     static constexpr Sub kAll[] = {
         {kGamepad, "Gamepad", kGamepadHelp},
@@ -2431,7 +2431,7 @@ bool draw_controls_tab(std::uint8_t where) {
 
     controls_sub_tabs(kbm_shown);
 
-    // Hotkeys: OpenRAC's own keys and the menu's.
+    // Hotkeys: DeadRAC's own keys and the menu's.
     if (s.controls_sub_tab == kHotkeys) {
         draw_tab(menu::Tab::Controls, where, hotkeys);
         return true;

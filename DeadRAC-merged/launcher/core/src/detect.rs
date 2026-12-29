@@ -1,4 +1,4 @@
-//! Finding what the launcher needs on this machine: the OpenRAC checkout,
+//! Finding what the launcher needs on this machine: the DeadRAC checkout,
 //! Python and Docker. Each finder returns candidates with
 //! where they came from; the UI offers them, the user picks, and
 //! [`check_tool`] says whether a pick works.
@@ -61,7 +61,7 @@ pub fn detect_all(start: &[PathBuf], bundled: Option<&Path>) -> Detected {
     Detected { roots, pythons, dockers: tool_candidates(Tool::Docker) }
 }
 
-/// The copy of OpenRAC an installed launcher carries in its resources (`deadrac/`): the games'
+/// The copy of DeadRAC an installed launcher carries in its resources (`deadrac/`): the games'
 /// manifests, the set-up and level tools, a Python to run them and the game built for this
 /// system, put together by tools/bundle_standalone.py. With it a player needs only their disc
 /// image. `None` when the launcher was built without one (a contributor's `tauri dev`).
@@ -73,7 +73,7 @@ pub fn bundled_root(resources: &Path) -> Option<PathBuf> {
 /// Which folder and Python the launcher works with, given the copy it carries (`bundled`).
 ///
 /// A player always plays from that copy: nothing to install, nothing to build. A checkout is a
-/// contributor's, used only with developer tools on; a player who once cloned OpenRAC (the way
+/// contributor's, used only with developer tools on; a player who once cloned DeadRAC (the way
 /// in before the installers carried the game) is not sent back to it, where playing needs Python,
 /// compilers and a build. With developer tools on, the folder and Python chosen in Settings stand;
 /// one that is gone gives way to the carried copy.
@@ -158,7 +158,7 @@ pub fn bundled_python(root: &Path) -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
-/// OpenRAC checkouts: `OPENRAC_ROOT`, then each start folder and its parents
+/// DeadRAC checkouts: `OPENRAC_ROOT`, then each start folder and its parents
 /// (the launcher runs from `launcher/` in a checkout during development),
 /// then a few usual places in the home folder.
 pub fn roots(start: &[PathBuf]) -> Vec<Candidate> {
@@ -178,20 +178,20 @@ pub fn roots(start: &[PathBuf]) -> Vec<Candidate> {
         }
     }
     if let Some(home) = home() {
-        for rel in ["OpenRAC", "deadrac", "Projects/OpenRAC", "src/OpenRAC", "Documents/OpenRAC"] {
+        for rel in ["DeadRAC", "deadrac", "Projects/DeadRAC", "src/DeadRAC", "Documents/DeadRAC"] {
             add(crate::under(&home, rel), "home folder");
         }
     }
     found
 }
 
-/// Whether `path` is an OpenRAC checkout, in words.
+/// Whether `path` is an DeadRAC checkout, in words.
 pub fn check_root(path: &Path) -> Check {
     if !path.is_dir() {
         return Check { ok: false, version: None, message: "not a folder".into() };
     }
     if !is_deadrac_root(path) {
-        return Check { ok: false, version: None, message: "not an OpenRAC checkout (no tools/deadrac.py)".into() };
+        return Check { ok: false, version: None, message: "not an DeadRAC checkout (no tools/deadrac.py)".into() };
     }
     match crate::catalog::load(path) {
         Ok(catalog) => {
@@ -404,25 +404,25 @@ pub fn home_dir() -> Option<PathBuf> {
     }
 }
 
-/// The default OpenRAC folder in the user's home directory:
-/// - Linux: `/home/<user>/OpenRAC`
-/// - macOS: `/Users/<user>/OpenRAC`
-/// - Windows: `C:\Users\<user>\OpenRAC` (via `%USERPROFILE%`)
+/// The default DeadRAC folder in the user's home directory:
+/// - Linux: `/home/<user>/DeadRAC`
+/// - macOS: `/Users/<user>/DeadRAC`
+/// - Windows: `C:\Users\<user>\DeadRAC` (via `%USERPROFILE%`)
 pub fn default_deadrac_dir() -> Option<PathBuf> {
-    home_dir().map(|h| h.join("OpenRAC"))
+    home_dir().map(|h| h.join("DeadRAC"))
 }
 
-/// Ensures the default OpenRAC folder exists in a given home directory.
+/// Ensures the default DeadRAC folder exists in a given home directory.
 /// Checks if it already exists; if not, creates it.
 pub fn ensure_deadrac_dir_in(home: &Path) -> Result<PathBuf, String> {
-    let dir = home.join("OpenRAC");
+    let dir = home.join("DeadRAC");
     if !dir.exists() {
         std::fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     }
     Ok(dir)
 }
 
-/// Ensures the default OpenRAC folder exists in the user's home directory.
+/// Ensures the default DeadRAC folder exists in the user's home directory.
 pub fn ensure_default_deadrac_dir() -> Result<PathBuf, String> {
     let home = home_dir().ok_or_else(|| "cannot determine home directory".to_string())?;
     ensure_deadrac_dir_in(&home)
@@ -535,18 +535,18 @@ mod tests {
     #[test]
     fn a_desktop_entry_starts_a_path_with_spaces_and_signs() {
         assert_eq!(
-            desktop_exec(Path::new("/home/p/My Games/OpenRAC.AppImage")),
-            r#""/home/p/My Games/OpenRAC.AppImage""#
+            desktop_exec(Path::new("/home/p/My Games/DeadRAC.AppImage")),
+            r#""/home/p/My Games/DeadRAC.AppImage""#
         );
         assert_eq!(desktop_exec(Path::new("/a/100%/$x\"y")), r#""/a/100%%/\\$x\\"y""#);
     }
 
     #[test]
     fn the_copy_is_the_copy_with_or_without_the_prefix() {
-        let copy = Path::new(r"C:\Users\me\AppData\Local\OpenRAC Launcher\deadrac");
-        assert!(on_the_copy(Some(Path::new(r"\\?\C:\Users\me\AppData\Local\OpenRAC Launcher\deadrac")), copy));
+        let copy = Path::new(r"C:\Users\me\AppData\Local\DeadRAC Launcher\deadrac");
+        assert!(on_the_copy(Some(Path::new(r"\\?\C:\Users\me\AppData\Local\DeadRAC Launcher\deadrac")), copy));
         assert!(on_the_copy(Some(copy), copy));
-        assert!(!on_the_copy(Some(Path::new(r"C:\Users\me\OpenRAC")), copy));
+        assert!(!on_the_copy(Some(Path::new(r"C:\Users\me\DeadRAC")), copy));
         assert!(!on_the_copy(None, copy));
     }
 
@@ -554,7 +554,7 @@ mod tests {
     fn drops_the_verbatim_prefix_of_a_drive_path_only() {
         assert_eq!(plain(Path::new(r"\\?\C:\Users\me\deadrac")), PathBuf::from(r"C:\Users\me\deadrac"));
         assert_eq!(plain(Path::new(r"\\?\UNC\server\share")), PathBuf::from(r"\\?\UNC\server\share"));
-        assert_eq!(plain(Path::new("/home/me/OpenRAC")), PathBuf::from("/home/me/OpenRAC"));
+        assert_eq!(plain(Path::new("/home/me/DeadRAC")), PathBuf::from("/home/me/DeadRAC"));
     }
 
     /// A carried copy is one only with its marker; it goes after a checkout that is found, and
@@ -694,7 +694,7 @@ mod tests {
     fn creates_deadrac_folder_in_home_if_missing_and_preserves_existing() {
         let temp = tempfile::tempdir().unwrap();
         let home = temp.path();
-        let expected = home.join("OpenRAC");
+        let expected = home.join("DeadRAC");
         assert!(!expected.exists());
 
         // First call creates the folder

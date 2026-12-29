@@ -13,11 +13,11 @@
 #   setup      every tool and library, from pixi.toml at pixi.lock's versions (lib.sh, setup_pixi),
 #              into an environment of this checkout that the other steps use (.crow-out/env.sh)
 #   version    the build's version and number (see "The build number" below)
-#   sources    the games' decomps at their pins, with OpenRAC's patches
+#   sources    the games' decomps at their pins, with DeadRAC's patches
 #   game       the games and their copy in the launcher's resources (on Android, its project)
 #   installer  the installers around them, signed when the keys are in the environment
 #   upload     the installers (and the games' archive) to a draft release
-#   warnings   the compiler warnings game and installer saw in OpenRAC's own files; fails on one
+#   warnings   the compiler warnings game and installer saw in DeadRAC's own files; fails on one
 #
 # With STABLE_VERSION=X.Y.Z it builds a stable release instead (.crow/stable-release.yaml): the
 # launcher of the last dev release's commit, around the very games that dev release built
@@ -606,22 +606,22 @@ make_dmg() {
     # LZMA (ULMO), much smaller than zlib (UDZO). macOS 10.15 and later open it; the games need 12.
     local bundle=launcher/target/universal-apple-darwin/release/bundle stage dmg format=ULMO
     stage=$(mktemp -d)
-    dmg="$bundle/dmg/OpenRAC Launcher_$1_universal.dmg"
-    ditto "$bundle/macos/OpenRAC Launcher.app" "$stage/OpenRAC Launcher.app"
+    dmg="$bundle/dmg/DeadRAC Launcher_$1_universal.dmg"
+    ditto "$bundle/macos/DeadRAC Launcher.app" "$stage/DeadRAC Launcher.app"
     ln -s /Applications "$stage/Applications"
     mkdir -p "$bundle/dmg"
     # hdiutil create mounts the image, which a background agent (no login session) may not do.
     # makehybrid writes it without mounting; it has crashed on some Macs, once maybe on the
     # Applications link, so the last try leaves that link out.
-    if hdiutil create -volname "OpenRAC Launcher" -srcfolder "$stage" -fs HFS+ -format "$format" -ov "$dmg"; then
+    if hdiutil create -volname "DeadRAC Launcher" -srcfolder "$stage" -fs HFS+ -format "$format" -ov "$dmg"; then
         :
     elif echo "hdiutil create failed: making the dmg without mounting it" >&2 &&
-        hdiutil makehybrid -hfs -hfs-volume-name "OpenRAC Launcher" -ov -o "$stage.raw.dmg" "$stage"; then
+        hdiutil makehybrid -hfs -hfs-volume-name "DeadRAC Launcher" -ov -o "$stage.raw.dmg" "$stage"; then
         hdiutil convert "$stage.raw.dmg" -format "$format" -ov -o "$dmg"
     else
         echo "hdiutil makehybrid failed: again without the Applications link" >&2
         rm -f "$stage/Applications" "$stage.raw.dmg"
-        hdiutil makehybrid -hfs -hfs-volume-name "OpenRAC Launcher" -ov -o "$stage.raw.dmg" "$stage"
+        hdiutil makehybrid -hfs -hfs-volume-name "DeadRAC Launcher" -ov -o "$stage.raw.dmg" "$stage"
         hdiutil convert "$stage.raw.dmg" -format "$format" -ov -o "$dmg"
     fi
     rm -rf "$stage" "$stage.raw.dmg"
@@ -645,7 +645,7 @@ collect() {
             launcher/target/universal-apple-darwin/release/bundle/macos/*.sig ;;
         android)
             built=$(ls launcher/src-tauri/gen/android/app/build/outputs/apk/*/debug/*.apk | head -1)
-            apk=$dest/OpenRAC.Launcher_${OPENRAC_PACKAGE_VERSION}_android-arm64-debug.apk
+            apk=$dest/DeadRAC.Launcher_${OPENRAC_PACKAGE_VERSION}_android-arm64-debug.apk
             cp "$built" "$apk"
             check_apk "$apk"
             signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)

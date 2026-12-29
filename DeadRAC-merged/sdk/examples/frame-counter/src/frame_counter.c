@@ -98,7 +98,7 @@ OPENRAC_MOD_EXPORT int deadrac_mod_load(const deadrac_api* api, deadrac_mod* mod
     /* A port without this hook point (an older one, or another disc) says so: refuse. */
     if (OPENRAC_RAC1_HOOK(api, mod, Pad_ProcessReport, pad_process_report, &s_pad_original)
         != OPENRAC_HOOK_OK) {
-        api->fail(mod, "this OpenRAC has no Pad_ProcessReport hook point");
+        api->fail(mod, "this DeadRAC has no Pad_ProcessReport hook point");
         return 1;
     }
 

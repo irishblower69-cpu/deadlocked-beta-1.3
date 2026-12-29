@@ -10,7 +10,7 @@
   import Icon from "./Icon.svelte";
   import ModsIntro from "./ModsIntro.svelte";
 
-  // "Checked by OpenRAC only" carries to the hub's list.
+  // "Checked by DeadRAC only" carries to the hub's list.
   const openHub = () =>
     void guardShown(api.openUrl(app.config?.checkedOnly ? `${T.hubUrl}?checked=1` : T.hubUrl));
 

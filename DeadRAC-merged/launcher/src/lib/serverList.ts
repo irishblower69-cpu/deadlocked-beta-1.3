@@ -91,7 +91,7 @@ export function mockDiscovery(request: DiscoveryRequest): DiscoveryView {
     (address, i) => ({
       address,
       label: "Local game",
-      origins: [mock.typed.includes(address) ? "Typed address" : "Signed list · OpenRAC"],
+      origins: [mock.typed.includes(address) ? "Typed address" : "Signed list · DeadRAC"],
       expected: null,
       error: null,
       city: mock.cities.find((c) => c.address === address)?.slot ?? null,

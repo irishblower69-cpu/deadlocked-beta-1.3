@@ -190,12 +190,12 @@ describe("extractorError", () => {
     const lines = [
       { line: "disc.iso: 3 files on the disc, boot executable SCES_509.16" },
       {
-        line: "error 4001: the image is not a version of this game that OpenRAC knows (SLUS_123.45)",
+        line: "error 4001: the image is not a version of this game that DeadRAC knows (SLUS_123.45)",
       },
     ];
 
     expect(extractorError(lines)).toBe(
-      "The image is not a version of this game that OpenRAC knows (SLUS_123.45)",
+      "The image is not a version of this game that DeadRAC knows (SLUS_123.45)",
     );
   });
 
@@ -259,12 +259,12 @@ describe("updateStep", () => {
   });
 
   it("still builds from scratch, and says why, when the build folder is unusable", () => {
-    const v = { ...versionWith(both), portCleanReason: "it was built by another OpenRAC version" };
+    const v = { ...versionWith(both), portCleanReason: "it was built by another DeadRAC version" };
     const got = updateStep(v, true);
 
     expect(got?.action.id).toBe("port-rebuild");
     expect(got?.incremental).toBe(false);
-    expect(got?.cleanBecause).toBe("it was built by another OpenRAC version");
+    expect(got?.cleanBecause).toBe("it was built by another DeadRAC version");
     // Off, the reason is not needed: it is from scratch anyway.
     expect(updateStep(v, false)?.cleanBecause).toBeNull();
   });

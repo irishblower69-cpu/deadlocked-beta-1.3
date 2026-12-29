@@ -91,7 +91,7 @@ describe("what a reset removes", () => {
   });
 
   it("says what stays", () => {
-    expect(keptLine("levels", false)).toMatch(/levels in OpenRAC Editor.*packs and edits/);
+    expect(keptLine("levels", false)).toMatch(/levels in DeadRAC Editor.*packs and edits/);
     expect(keptLine("editor", false)).toMatch(/packed levels, imported edits and added packs/);
     expect(keptLine("editor", true)).not.toMatch(/packed|edits/);
   });
@@ -112,7 +112,7 @@ describe("what a player reads", () => {
     const shown = [
       failureText("busy: wait for what is running to end", false),
       failureText(
-        "/home/p/OpenRAC/assets/levels/rac1/pal is a link, not a folder of OpenRAC's: left alone",
+        "/home/p/OpenRAC/assets/levels/rac1/pal is a link, not a folder of DeadRAC's: left alone",
         false,
       ),
       failureText("cannot remove /home/p/x: Directory not empty (os error 66)", false),

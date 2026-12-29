@@ -41,14 +41,14 @@ export const KIND_HINT = {
     "Runs in the game's sandbox: it reaches only what the game lets scripts change, never your files.",
   tool: "A page of its own in the launcher, kept apart from it: it reads the game's levels and saved textures, and saves only where you choose.",
   pack: "Data only: it replaces textures, models or levels, and runs nothing.",
-  map: "Data only: a new planet made in OpenRAC Editor, built from your own disc. It runs nothing.",
+  map: "Data only: a new planet made in DeadRAC Editor, built from your own disc. It runs nothing.",
   builtIn: "Part of the game, off unless you turn it on. Still being worked on.",
   alwaysOn: "Part of the game and always on: it is used the moment you play with it.",
 } as const satisfies Record<KindKey, string>;
 
-/** How much OpenRAC checked a mod (the index's `trust`), with its icon. */
+/** How much DeadRAC checked a mod (the index's `trust`), with its icon. */
 export const TRUST_LABEL = {
-  deadrac: { icon: "◆", text: "OpenRAC" },
+  deadrac: { icon: "◆", text: "DeadRAC" },
   verified: { icon: "✔", text: "Verified" },
   trusted: { icon: "★", text: "Trusted author" },
   unchecked: { icon: "!", text: "Not checked" },
@@ -58,10 +58,10 @@ export type TrustKey = keyof typeof TRUST_LABEL;
 
 /** What each label means: the first-visit window and the labels' tooltips. */
 export const TRUST_HINT: Record<TrustKey, string> = {
-  deadrac: "Made in OpenRAC's own repository. Its code is reviewed.",
+  deadrac: "Made in DeadRAC's own repository. Its code is reviewed.",
   verified: "We looked at this mod when it was added. Updates are checked by a machine only.",
   trusted: "From someone on our trusted list. Not checked by a person.",
-  unchecked: "Anyone can add one. Nobody from OpenRAC looked at it.",
+  unchecked: "Anyone can add one. Nobody from DeadRAC looked at it.",
 };
 
 /** The index's `trust` as a label key; none for an older index or a mod not in it. */
@@ -71,10 +71,10 @@ export const trustKey = (trust: string | null | undefined): TrustKey | null =>
 /** The Mods tab's "Before you install mods" window (ModsIntro.svelte). */
 export const MODS_INTRO = {
   title: "Before you install mods",
-  lead: "Mods are made by people in the community, not by OpenRAC. Each one shows how much we checked it.",
+  lead: "Mods are made by people in the community, not by DeadRAC. Each one shows how much we checked it.",
   riskLead: "The risk:",
   risk: "a mod marked Runs code is a program. A bad one could harm your computer, your files or your accounts. Sandboxed scripts can only change the game.",
-  noResponsibility: "OpenRAC takes no responsibility",
+  noResponsibility: "DeadRAC takes no responsibility",
   responsibility: "for what any mod does, checked or not. You install mods at your own risk.",
   readMore: "Read more",
   checkedOnly: "Show only checked mods",
@@ -85,11 +85,11 @@ export const READ_MORE_URL =
   "https://git.openrac.dev/OpenRAC/openrac-mods/src/branch/master/docs/INDEX.md#labels";
 
 /** The filter on the Mods tab's list. */
-export const CHECKED_ONLY = "Checked by OpenRAC only";
+export const CHECKED_ONLY = "Checked by DeadRAC only";
 
 /** The change set's box for a Not checked mod that runs code (DeepLinkInstall.svelte). */
 export const NOT_CHECKED = {
-  title: "! Not checked by OpenRAC",
+  title: "! Not checked by DeadRAC",
   reachLead: "The scan of its files says it can reach:",
   noReach: "The scan of its files found nothing it reaches outside the game.",
 } as const;
@@ -97,7 +97,7 @@ export const NOT_CHECKED = {
 export function notCheckedText(names: string[]): string {
   const verb = names.length === 1 ? "runs" : "run";
 
-  return `Nobody from OpenRAC looked at ${list(names)}. ${names.length === 1 ? "It" : "They"} ${verb} code on this device, outside the game's sandbox.`;
+  return `Nobody from DeadRAC looked at ${list(names)}. ${names.length === 1 ? "It" : "They"} ${verb} code on this device, outside the game's sandbox.`;
 }
 
 export const trustAuthor = (authors: string[]) =>
@@ -154,9 +154,9 @@ export const PAGE = {
   toolsLabel: "Tools",
   earlyTitle: "Early access",
   earlyLine:
-    "Its levels open in OpenRAC Editor and you can make texture and model packs. Packing level edits and playing come later.",
+    "Its levels open in DeadRAC Editor and you can make texture and model packs. Packing level edits and playing come later.",
   packLaterLine:
-    "Its levels open in OpenRAC Editor and you can make texture and model packs. Packing level edits back comes later.",
+    "Its levels open in DeadRAC Editor and you can make texture and model packs. Packing level edits back comes later.",
   noneTitle: "No mods for this game yet",
   noneLine: "Mods arrive once the level editor can read its levels.",
   noneLink: "Follow the progress on openrac.dev",
@@ -270,7 +270,7 @@ export const KEYBOARD_MOUSE = {
   tabGyro: "Gyro",
   /** The page's own head (Settings, Controls): what it is, with no word of mods. */
   line: (game: string) =>
-    `OpenRAC's keyboard and mouse framework for ${game}. The game switches to it when you press a key or move the mouse.`,
+    `DeadRAC's keyboard and mouse framework for ${game}. The game switches to it when you press a key or move the mouse.`,
   about:
     "Play with a keyboard and mouse like a PC game. The mouse turns the camera with raw input (no acceleration) and the picture follows it at your display's rate. The game starts on the gamepad and switches the moment you press a key or move the mouse, and back when you press the gamepad. Every key can be changed below.",
 } as const;
@@ -475,22 +475,22 @@ export const WITH_TEXTURES = {
 
 /** The level editor's tab (Mods.svelte). */
 export const EDITOR = {
-  lead: "Change a level in OpenRAC Editor, then pack your changes and play them.",
-  leadEarly: "Look around a level in OpenRAC Editor.",
-  openTitle: "Open a level in OpenRAC Editor",
+  lead: "Change a level in DeadRAC Editor, then pack your changes and play them.",
+  leadEarly: "Look around a level in DeadRAC Editor.",
+  openTitle: "Open a level in DeadRAC Editor",
   packTitle: "Pack your changes",
   levelLabel: "Level to edit",
   noDisc: "Run Setup from your disc first.",
   setUp: "Setup",
-  noEditor: "Levels open in OpenRAC Editor, OpenRAC's own level editor: download it once.",
-  getEditor: "Download OpenRAC Editor",
-  ready: "Move, turn or scale objects, then save in OpenRAC Editor.",
+  noEditor: "Levels open in DeadRAC Editor, DeadRAC's own level editor: download it once.",
+  getEditor: "Download DeadRAC Editor",
+  ready: "Move, turn or scale objects, then save in DeadRAC Editor.",
   readyEarly: "Look around a level's objects and textures.",
   firstTime: "The first time reads the levels from your disc: about 20 seconds.",
   firstTimeEarly: "The first time reads the levels from your disc: a few minutes.",
-  open: "Open in OpenRAC Editor",
+  open: "Open in DeadRAC Editor",
   prepare: "Prepare and open",
-  opening: (level: string) => `OpenRAC Editor is opening ${level}.`,
+  opening: (level: string) => `DeadRAC Editor is opening ${level}.`,
   packLine: "Turns what you saved into level data the game reads.",
   packEarly: "Not yet for this game. Texture and model packs work.",
   packReading: "Reading your levels…",
@@ -766,14 +766,14 @@ export const MOD_CODES = {
     count === 1 ? "1 mod already matches." : `${count} mods already match.`,
   trustTitle: "This runs code on your computer",
   trustLine: (label: string) =>
-    `Mods from ${label} aren't made by OpenRAC, and you haven't used them before.`,
+    `Mods from ${label} aren't made by DeadRAC, and you haven't used them before.`,
   trust: (label: string) => `I trust ${label}`,
   fresh: "Published in the last two days",
   otherGame: "This code is for another game.",
   noGame: "Run Setup for a game first, then enter the code again.",
   queued: "Another code came in: it opens when this one is closed.",
   otherOpenrac: (version: string) =>
-    `It was made with OpenRAC ${version}. A party needs the same OpenRAC on every side.`,
+    `It was made with DeadRAC ${version}. A party needs the same DeadRAC on every side.`,
   partial: "Part of this can't be applied. The rest can, but the party may still refuse you.",
   running: "Close the game first: mods load when it starts.",
   saved: "Your mods now are saved first, so you can go back.",
@@ -962,7 +962,7 @@ export function whyText(name: string, why: Why): string {
     case "onlyPrerelease":
       return `${name} has only test versions. Turn on Pre-release mods in Settings to get it.`;
     case "held":
-      return `${name} ${why.version} is waiting for OpenRAC to look at it, so it can't be installed now.`;
+      return `${name} ${why.version} is waiting for DeadRAC to look at it, so it can't be installed now.`;
   }
 }
 
@@ -998,8 +998,8 @@ export function modErrorText(e: ModError): string {
       return "Windows is still using this mod's files. Close the game and try again. If that doesn't help, check your antivirus.";
     case "noAccess":
       return onAndroid
-        ? "Android didn't let OpenRAC save the mod. Restart the app and try again."
-        : "OpenRAC isn't allowed to write to its mods folder. Check the folder's permissions and try again.";
+        ? "Android didn't let DeadRAC save the mod. Restart the app and try again."
+        : "DeadRAC isn't allowed to write to its mods folder. Check the folder's permissions and try again.";
     case "bug":
       return "Something went wrong in the launcher. Copy the details and tell us.";
   }
@@ -1114,11 +1114,11 @@ export const rolledBack = (name: string, version: string) => `${name} is back at
 /** Settings: the launcher in Steam's library (AddToSteam.svelte). */
 export const STEAM_TEXT = {
   title: "Steam",
-  line: "Add OpenRAC to your Steam library, with its name and pictures. An open Steam restarts.",
-  startedBySteam: "Steam started OpenRAC. Start OpenRAC outside Steam to add it.",
+  line: "Add DeadRAC to your Steam library, with its name and pictures. An open Steam restarts.",
+  startedBySteam: "Steam started DeadRAC. Start DeadRAC outside Steam to add it.",
   inLibrary: "In your Steam library.",
-  noUser: "Sign in to Steam once to add OpenRAC to it.",
-  flatpak: "Flatpak Steam can't start OpenRAC. Use Steam's normal package to add it.",
+  noUser: "Sign in to Steam once to add DeadRAC to it.",
+  flatpak: "Flatpak Steam can't start DeadRAC. Use Steam's normal package to add it.",
   add: "Add to Steam",
   update: "Update in Steam",
   inSteam: "In Steam",

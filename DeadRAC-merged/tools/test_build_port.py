@@ -580,9 +580,9 @@ class Stamp(unittest.TestCase):
         self.assertEqual(self.read()["games"], ["rac1-ntsc", "rac1-pal"])
 
     def test_a_ci_build_records_its_repository(self):
-        with mock.patch.dict(build_port.os.environ, {"OPENRAC_SOURCE_REPOSITORY": "someone/OpenRAC"}):
+        with mock.patch.dict(build_port.os.environ, {"OPENRAC_SOURCE_REPOSITORY": "someone/DeadRAC"}):
             build_port.write_stamp(self.build, ["rac2-ntsc"])
-        self.assertEqual(self.read()["repository"], "someone/OpenRAC")
+        self.assertEqual(self.read()["repository"], "someone/DeadRAC")
         with mock.patch.dict(build_port.os.environ, {"OPENRAC_SOURCE_REPOSITORY": "not a repository"}):
             build_port.write_stamp(self.build, ["rac2-ntsc"])
         self.assertNotIn("repository", self.read())

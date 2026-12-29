@@ -1,4 +1,4 @@
-# OpenRAC TCP transport
+# DeadRAC TCP transport
 
 The hub and game server use the same nonblocking TLS 1.3 client. The game owns the packet
 format, the login and the outgoing queue. No login bytes leave until the connection is trusted.
@@ -34,7 +34,7 @@ zero to close. The game reports the transport error to the player. TLS failures 
 server can also present a self-signed certificate. The first connection trusts that certificate,
 so verify its fingerprint with the operator over a trusted channel if the network is untrusted.
 
-The game and launcher share `tls-pins/` in the OpenRAC data folder. A file's name is the lowercase
+The game and launcher share `tls-pins/` in the DeadRAC data folder. A file's name is the lowercase
 SHA-256 hex digest of `host:port` followed by `.sha256`. The host is lowercase without a final
 dot, IPv6 is bracketed and the port is decimal. The file contains the lowercase SHA-256 hex digest
 of the leaf certificate's DER bytes and a newline. If a pin changes, verify the operator's new

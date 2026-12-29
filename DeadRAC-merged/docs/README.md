@@ -6,14 +6,14 @@ Where to find what. Start with the first table.
 
 | Document | For |
 |---|---|
-| [README.md](../README.md) | What OpenRAC is and how to play |
+| [README.md](../README.md) | What DeadRAC is and how to play |
 | [DEVELOPING.md](DEVELOPING.md) | Working from a checkout: the launcher, the port, the level editor, the decompilations |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Ground rules, commits, pull requests, tests |
 | [LAYOUT.md](LAYOUT.md) | How the repository is organised, and where a new file goes |
 | [policy/SOURCING.md](policy/SOURCING.md) | What may and may not be used or committed |
 | [policy/OPEN_QUESTIONS.md](policy/OPEN_QUESTIONS.md) | Decisions still to be made |
 | [TODO.md](TODO.md) | Larger work that is decided and ready to pick up |
-| [restructure/PROGRESS.md](restructure/PROGRESS.md) | The restructure of OpenRAC's own code: every package, its owner, how to help |
+| [restructure/PROGRESS.md](restructure/PROGRESS.md) | The restructure of DeadRAC's own code: every package, its owner, how to help |
 | [LICENSE.md](../LICENSE.md), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md), [CREDITS.md](../CREDITS.md) | Licensing, third-party work, the people behind each project |
 
 ## The PC port
@@ -26,7 +26,7 @@ Where to find what. Start with the first table.
 | [port/WORKFLOW.md](port/WORKFLOW.md) | From a player's report to a fix and a release |
 | [port/BACKFILL.md](port/BACKFILL.md) | Which functions to fill in with C for the port, and the check that says they are right |
 | [port/KNOWN_ISSUES.md](port/KNOWN_ISSUES.md) | Bugs that are understood and guarded but not properly fixed yet |
-| [port/ANTIVIRUS.md](port/ANTIVIRUS.md) | What to do when an antivirus flags an OpenRAC file |
+| [port/ANTIVIRUS.md](port/ANTIVIRUS.md) | What to do when an antivirus flags an DeadRAC file |
 | [port/SETTINGS.md](port/SETTINGS.md), [port/DEBUGGING.md](port/DEBUGGING.md) | The settings file and where it lives; options and variables for debugging |
 | [port/RENDERER.md](port/RENDERER.md), [port/VU_PROGRAMS.md](port/VU_PROGRAMS.md) | How the game builds a frame; its vector unit programs |
 | [port/MODS.md](port/MODS.md), [port/ANDROID.md](port/ANDROID.md) | The mod SDK; the Android build |
@@ -37,7 +37,7 @@ Where to find what. Start with the first table.
 |---|---|
 | [launcher/README.md](../launcher/README.md) | The launcher: using it, developing it, [connecting a game](../launcher/docs/INTEGRATION.md) |
 | [extractor/README.md](../extractor/README.md) | The extractor: reading your disc's levels, models, textures and sounds for the port and for packs |
-| [OpenRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) | The level editor, a program of its own: the launcher downloads it from its releases ([its guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md)) |
+| [DeadRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) | The level editor, a program of its own: the launcher downloads it from its releases ([its guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md)) |
 
 ## The decompilations
 

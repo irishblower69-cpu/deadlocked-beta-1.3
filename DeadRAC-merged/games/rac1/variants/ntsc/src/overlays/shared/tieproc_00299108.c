@@ -35,7 +35,7 @@ extern int D_L00_0015F678 MACRO_ADDR;
 extern int D_0015EF28 MACRO_ADDR;
 int func_001F9850(int);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/unclassified_00295100.c, FUN_L00_00297e70. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/unclassified_00295100.c, FUN_L00_00297e70. */
 void func_L00_00299148(void) {
     if (D_0013CA40.busy != 0 || D_0013CA40.c != 0.0f || D_0013CA40.d != 0.0f || D_0013CA40.a != 0.0f || D_0013CA40.b != 0.0f) {
         (*(int *)&D_L00_001610B0) = 0;
@@ -572,7 +572,7 @@ extern void func_L00_002353B8(void *);
 extern void func_L00_00207A48(void *);
 
 /* Per-frame update while the cutscene in D_L00_0016C860 plays: runs the debug-gated subsystem updates, fades, advances the frame counters and either finishes the cutscene (end frame reached or skipped) or steps each of its mobys between two keyframes.
-   Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/entities/00295100.c, FUN_L00_00298f90. */
+   Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/gameplay/entities/00295100.c, FUN_L00_00298f90. */
 void func_L00_0029A300(void) {
     VendorCutscene *cs;
     VendorMoby *m;

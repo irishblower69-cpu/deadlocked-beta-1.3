@@ -1,9 +1,9 @@
-//! OpenRAC Editor, the level editor: a program of its own, from its repository's releases
+//! DeadRAC Editor, the level editor: a program of its own, from its repository's releases
 //! ([`REPOSITORY`]). The launcher carries none of it. Once the player downloads it, the launcher
 //! reads its manifest ([`MANIFEST`]) and lists the actions it brings beside the game's own (the
 //! level editor's steps on the Mods page); without it the Mods page offers the download.
 //!
-//! The editor's tools read the disc with OpenRAC's extractor, so an editor fits an OpenRAC whose
+//! The editor's tools read the disc with DeadRAC's extractor, so an editor fits an DeadRAC whose
 //! `extractor/extractor_api.json` has the version its manifest names (`extractorApi`).
 
 use std::collections::BTreeMap;
@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use crate::actions::{Action, Platform};
 use crate::remote::{Fetch, Hosts};
 
-/// The repository whose releases carry the editor, on OpenRAC's Forgejo.
+/// The repository whose releases carry the editor, on DeadRAC's Forgejo.
 pub const REPOSITORY: &str = "OpenRAC/openrac-editor";
 /// The editor's manifest, in its folder.
 pub const MANIFEST: &str = "deadrac/editor.json";
@@ -25,7 +25,7 @@ pub const MANIFEST: &str = "deadrac/editor.json";
 pub const TOOLS: &str = "deadrac/tools";
 /// A folder holding an editor to use instead of the downloaded one (a contributor's build).
 pub const ENV: &str = "OPENRAC_EDITOR";
-/// What OpenRAC's extractor offers the editor's tools, in a checkout.
+/// What DeadRAC's extractor offers the editor's tools, in a checkout.
 pub const API_FILE: &str = "extractor/extractor_api.json";
 /// The format of the manifest this launcher reads.
 const FORMAT: u32 = 1;
@@ -39,7 +39,7 @@ pub struct Manifest {
     pub format: u32,
     /// The editor's version (its release's tag), `dev` for a build of one's own.
     pub version: String,
-    /// The version of OpenRAC's extractor_api.json the editor's tools are written against.
+    /// The version of DeadRAC's extractor_api.json the editor's tools are written against.
     pub extractor_api: u32,
     /// The editor's program in its folder, by system (`linux`, `windows`, `macos`).
     pub program: BTreeMap<String, String>,
@@ -70,14 +70,14 @@ pub struct Status {
     pub chosen: bool,
     /// The version found there.
     pub version: Option<String>,
-    /// Why it cannot be used with this OpenRAC, when it cannot.
+    /// Why it cannot be used with this DeadRAC, when it cannot.
     pub problem: Option<String>,
     /// Where it comes from.
     pub repository: String,
 }
 
 /// The app a Mac's .dmg installs, by its name.
-pub const MAC_APP: &str = "OpenRAC Editor.app";
+pub const MAC_APP: &str = "DeadRAC Editor.app";
 /// Where in that app its manifest and tools are (the .dmg puts the archive's extras there).
 const MAC_APP_EXTRAS: &str = "Contents/Resources";
 
@@ -101,7 +101,7 @@ pub fn folder() -> PathBuf {
     mac_apps().find_map(|app| app_extras(&app)).unwrap_or(downloaded)
 }
 
-/// Where a Mac keeps OpenRAC Editor.app: the system's Applications, then the player's own.
+/// Where a Mac keeps DeadRAC Editor.app: the system's Applications, then the player's own.
 fn mac_apps() -> impl Iterator<Item = PathBuf> {
     let home = crate::detect::home_dir().map(|h| h.join("Applications"));
     let places = if cfg!(target_os = "macos") { vec![Some(PathBuf::from("/Applications")), home] } else { vec![] };
@@ -128,7 +128,7 @@ fn editor_in(picked: &Path) -> Option<PathBuf> {
 /// Uses the editor in `picked` (a folder the player chose, anywhere) from now on. What is there then.
 pub fn choose(picked: &Path, root: Option<&Path>) -> Result<Status, String> {
     let dir = editor_in(picked)
-        .ok_or_else(|| format!("{} holds no OpenRAC Editor (its {MANIFEST} is missing)", picked.display()))?;
+        .ok_or_else(|| format!("{} holds no DeadRAC Editor (its {MANIFEST} is missing)", picked.display()))?;
     let file = crate::saves::data_home().join(CHOSEN_FILE);
     if let Some(parent) = file.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
@@ -184,7 +184,7 @@ pub fn read(dir: &Path) -> Result<Editor, String> {
     let manifest: Manifest = serde_json::from_str(text).map_err(|e| format!("{}: {e}", path.display()))?;
     if manifest.format != FORMAT {
         return Err(format!(
-            "OpenRAC Editor {} is newer than this launcher reads: update the launcher",
+            "DeadRAC Editor {} is newer than this launcher reads: update the launcher",
             manifest.version
         ));
     }
@@ -207,7 +207,7 @@ pub fn find() -> Option<Arc<Editor>> {
     Some(editor)
 }
 
-/// The version of the extractor's API in OpenRAC's folder `root`.
+/// The version of the extractor's API in DeadRAC's folder `root`.
 pub fn extractor_api(root: &Path) -> Option<u32> {
     let text = std::fs::read_to_string(crate::under(root, API_FILE)).ok()?;
     let value: serde_json::Value = serde_json::from_str(&text).ok()?;
@@ -239,19 +239,19 @@ impl Editor {
         crate::under(&self.dir, TOOLS)
     }
 
-    /// Why it cannot be used with OpenRAC's folder `root`, if it cannot.
+    /// Why it cannot be used with DeadRAC's folder `root`, if it cannot.
     pub fn problem(&self, root: &Path) -> Option<String> {
         let version = &self.manifest.version;
         if self.program().is_none() {
-            return Some(format!("OpenRAC Editor {version} has no program for this system: download it again"));
+            return Some(format!("DeadRAC Editor {version} has no program for this system: download it again"));
         }
         match extractor_api(root) {
-            None => Some("this OpenRAC has no extractor_api.json: update OpenRAC".into()),
+            None => Some("this DeadRAC has no extractor_api.json: update DeadRAC".into()),
             Some(api) if api < self.manifest.extractor_api => {
-                Some(format!("OpenRAC Editor {version} needs a newer OpenRAC: update OpenRAC"))
+                Some(format!("DeadRAC Editor {version} needs a newer DeadRAC: update DeadRAC"))
             }
             Some(api) if api > self.manifest.extractor_api => {
-                Some(format!("OpenRAC Editor {version} is older than this OpenRAC: update the editor"))
+                Some(format!("DeadRAC Editor {version} is older than this DeadRAC: update the editor"))
             }
             Some(_) => None,
         }
@@ -272,7 +272,7 @@ impl Editor {
     }
 }
 
-/// What the page shows of the editor, for OpenRAC's folder `root`.
+/// What the page shows of the editor, for DeadRAC's folder `root`.
 pub fn status(root: Option<&Path>) -> Status {
     let dir = folder();
     let found = read(&dir);
@@ -317,8 +317,8 @@ struct Asset {
 
 fn latest(fetch: &dyn Fetch, hosts: &Hosts) -> Result<Release, String> {
     let url = format!("{}/repos/{REPOSITORY}/releases/latest", hosts.forge);
-    let bytes = fetch.get(&url, true).map_err(|e| format!("OpenRAC Editor's releases cannot be read: {e}"))?;
-    serde_json::from_slice(&bytes).map_err(|e| format!("OpenRAC Editor's latest release: {e}"))
+    let bytes = fetch.get(&url, true).map_err(|e| format!("DeadRAC Editor's releases cannot be read: {e}"))?;
+    serde_json::from_slice(&bytes).map_err(|e| format!("DeadRAC Editor's latest release: {e}"))
 }
 
 /// The newest release's version.
@@ -329,13 +329,13 @@ pub fn newest(fetch: &dyn Fetch, hosts: &Hosts) -> Result<String, String> {
 /// Downloads the newest release for this system into [`folder`], checked against the release's
 /// digest or its SHA256SUMS, in place of the one there. What is there then.
 pub fn install(fetch: &dyn Fetch, hosts: &Hosts, root: Option<&Path>) -> Result<Status, String> {
-    let name = asset_name(Platform::current()).ok_or("OpenRAC Editor runs on a computer only")?;
+    let name = asset_name(Platform::current()).ok_or("DeadRAC Editor runs on a computer only")?;
     let release = latest(fetch, hosts)?;
     let asset = release
         .assets
         .iter()
         .find(|a| a.name == name)
-        .ok_or_else(|| format!("OpenRAC Editor {} has no {name}", release.tag_name))?;
+        .ok_or_else(|| format!("DeadRAC Editor {} has no {name}", release.tag_name))?;
     let sums = match release.assets.iter().find(|a| a.name == crate::remote::SUMS) {
         Some(sums) => Some(String::from_utf8_lossy(&fetch.get(&sums.browser_download_url, false)?).into_owned()),
         None => None,
@@ -370,7 +370,7 @@ fn put_in_place_with(
         }
     }
     let unpacked = unpack(bytes, &fresh)
-        .and_then(|()| read(&fresh).map_err(|e| format!("the download is not OpenRAC Editor ({e})")));
+        .and_then(|()| read(&fresh).map_err(|e| format!("the download is not DeadRAC Editor ({e})")));
     let editor = match unpacked {
         Ok(editor) => editor,
         Err(e) => {
@@ -383,7 +383,7 @@ fn put_in_place_with(
     if had_one {
         if let Err(e) = rename(dir, &old) {
             let _ = std::fs::remove_dir_all(&fresh);
-            return Err(format!("{}: {e} (close OpenRAC Editor first)", dir.display()));
+            return Err(format!("{}: {e} (close DeadRAC Editor first)", dir.display()));
         }
     }
     if let Err(e) = rename(&fresh, dir) {
@@ -392,7 +392,7 @@ fn put_in_place_with(
             let _ = rename(&old, dir);
         }
         let _ = std::fs::remove_dir_all(&fresh);
-        return Err(format!("{}: {e} (close OpenRAC Editor first)", dir.display()));
+        return Err(format!("{}: {e} (close DeadRAC Editor first)", dir.display()));
     }
     if old.exists() {
         let _ = std::fs::remove_dir_all(&old);
@@ -471,7 +471,7 @@ pub fn remove() -> Result<(), String> {
     // An app the player installed stays: only the launcher's download goes.
     let dir = download_folder();
     if dir.exists() {
-        std::fs::remove_dir_all(&dir).map_err(|e| format!("{}: {e} (close OpenRAC Editor first)", dir.display()))?;
+        std::fs::remove_dir_all(&dir).map_err(|e| format!("{}: {e} (close DeadRAC Editor first)", dir.display()))?;
     }
     Ok(())
 }
@@ -523,9 +523,9 @@ mod tests {
     /// or its program; one holding no editor is refused.
     #[test]
     fn a_mac_app_without_the_editors_files_says_so() {
-        let why = bare_app(Path::new("/Applications/OpenRAC Editor.app"));
-        assert!(why.starts_with("/Applications/OpenRAC Editor.app has no editor files"), "{why}");
-        assert!(app_extras(Path::new("/nowhere/OpenRAC Editor.app")).is_none());
+        let why = bare_app(Path::new("/Applications/DeadRAC Editor.app"));
+        assert!(why.starts_with("/Applications/DeadRAC Editor.app has no editor files"), "{why}");
+        assert!(app_extras(Path::new("/nowhere/DeadRAC Editor.app")).is_none());
     }
 
     #[test]
@@ -537,7 +537,7 @@ mod tests {
         std::fs::write(mine.path().join("deadrac-editor.x86_64"), "").unwrap();
         crate::saves::with_data_home(home.path(), || {
             let empty = tempfile::tempdir().unwrap();
-            assert!(choose(empty.path(), None).unwrap_err().contains("holds no OpenRAC Editor"));
+            assert!(choose(empty.path(), None).unwrap_err().contains("holds no DeadRAC Editor"));
             assert!(!status(None).chosen);
 
             let got = choose(&mine.path().join("deadrac-editor.x86_64"), None).unwrap();
@@ -563,7 +563,7 @@ mod tests {
         std::fs::create_dir_all(extras.join("deadrac")).unwrap();
         std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
         std::fs::write(app.join("Contents/MacOS/Ed"), "").unwrap();
-        let program = "OpenRAC Editor.app/Contents/MacOS/Ed";
+        let program = "DeadRAC Editor.app/Contents/MacOS/Ed";
         std::fs::write(
             extras.join(MANIFEST),
             format!(
@@ -601,7 +601,7 @@ mod tests {
         std::fs::write(&program, "").unwrap();
         assert!(editor.problem(root.path()).unwrap().contains("extractor_api.json"));
         std::fs::create_dir_all(root.path().join("extractor")).unwrap();
-        for (api, want) in [(1, None), (2, Some("update the editor")), (0, Some("update OpenRAC"))] {
+        for (api, want) in [(1, None), (2, Some("update the editor")), (0, Some("update DeadRAC"))] {
             std::fs::write(root.path().join(API_FILE), format!(r#"{{"version": {api}}}"#)).unwrap();
             let problem = editor.problem(root.path());
             assert_eq!(problem.is_some(), want.is_some(), "{api}: {problem:?}");
@@ -693,8 +693,8 @@ mod tests {
     fn a_program_path_with_spaces_and_folders_is_found_on_any_system() {
         // The manifest's paths use /; the folders are joined with this system's separator.
         let root = Path::new("base");
-        let path = crate::under(root, "OpenRAC Editor.app/Contents/MacOS/OpenRAC Editor");
-        let want: PathBuf = ["base", "OpenRAC Editor.app", "Contents", "MacOS", "OpenRAC Editor"].iter().collect();
+        let path = crate::under(root, "DeadRAC Editor.app/Contents/MacOS/DeadRAC Editor");
+        let want: PathBuf = ["base", "DeadRAC Editor.app", "Contents", "MacOS", "DeadRAC Editor"].iter().collect();
         assert_eq!(path, want);
         assert_eq!(path.components().count(), 5);
     }
@@ -756,7 +756,7 @@ mod tests {
                 }
             };
             let error = put_in_place_with(&new, &dir, &rename).unwrap_err();
-            assert!(error.contains("close OpenRAC Editor first"), "{failing}: {error}");
+            assert!(error.contains("close DeadRAC Editor first"), "{failing}: {error}");
             assert_eq!(read(&dir).unwrap().manifest.version, "v1.0.0", "{failing}: the old editor is still there");
             assert_eq!(std::fs::read(read(&dir).unwrap().program().unwrap()).unwrap(), b"old");
             let left: Vec<_> = std::fs::read_dir(home.path()).unwrap().map(|e| e.unwrap().file_name()).collect();
@@ -773,7 +773,7 @@ mod tests {
         let dir = home.path().join("editor");
         assert!(put_in_place(b"not a zip", &dir).is_err());
         let not_editor = zip_of(&[("readme.txt", b"hi", 0o644)]);
-        assert!(put_in_place(&not_editor, &dir).unwrap_err().contains("not OpenRAC Editor"));
+        assert!(put_in_place(&not_editor, &dir).unwrap_err().contains("not DeadRAC Editor"));
         assert_eq!(std::fs::read_dir(home.path()).unwrap().count(), 0);
     }
 }

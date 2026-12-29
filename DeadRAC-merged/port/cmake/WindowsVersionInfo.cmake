@@ -65,9 +65,8 @@ BEGIN
       VALUE \"InternalName\", \"@name@\"
       VALUE \"LegalCopyright\", \"Copyright (c) 2026 the OpenRAC contributors. GPL-3.0-or-later.\"
       VALUE \"OriginalFilename\", \"@file_name@\"
-      VALUE \"ProductName\", \"OpenRAC\"
+      VALUE \"ProductName\", \"DeadRAC\"
       VALUE \"ProductVersion\", \"@version@\"
-      VALUE \"Comments\", \"https://github.com/OpenRAC/OpenRAC\"
     END
   END
   BLOCK \"VarFileInfo\"

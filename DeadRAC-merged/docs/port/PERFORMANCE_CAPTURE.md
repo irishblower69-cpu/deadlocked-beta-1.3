@@ -22,7 +22,7 @@ When it finishes, the report is **copied to the clipboard** and saved as
 and snapshots of the game's state (`_effects.json`, below). Send the whole zip.
 
 - Android: the **Diagnostics recordings** folder in the Files app.
-- Desktop: `perf/` in OpenRAC's data folder, beside the memory cards: `%LOCALAPPDATA%\deadrac\perf`
+- Desktop: `perf/` in DeadRAC's data folder, beside the memory cards: `%LOCALAPPDATA%\deadrac\perf`
   on Windows, `~/Library/Application Support/OpenRAC/perf` on macOS,
   `~/.local/share/deadrac/perf` on Linux. The menu's **Storage** tab (and, in the launcher,
   the game's Storage) opens it, and the message after a recording names the file.

@@ -122,7 +122,7 @@ the moby program were never found), the projection, clipping, culling and
 near-plane rules, how fog and depth are derived, terrain's level-of-detail
 morph, how lighting is applied (and the environment map for chrome mobys and
 the second tie program), the halving of negative texture coordinates that
-Wrench applies, and the GIF output. None of this is documented in OpenRAC;
+Wrench applies, and the GIF output. None of this is documented in DeadRAC;
 it is learned by reading each program's disassembly made locally from the
 player's own disc, and only the findings are written down (never the
 microcode, [SOURCING.md](../policy/SOURCING.md)).
@@ -230,4 +230,4 @@ What has to wait for the decompiled code:
 To check before relying on any of this: the level programs carry their own
 copies of the renderers at other addresses; the display's double buffering
 is inferred from the memory layout; the roles of the VU programs are
-ReRAC's names, still to be confirmed against OpenRAC's own reading.
+ReRAC's names, still to be confirmed against DeadRAC's own reading.

@@ -82,7 +82,7 @@ impl Blob {
 /// authenticated this exact signed record in the live roster already.
 fn replica(answer: &str, endpoint: &str, info: &super::Info, roster: &Roster) -> Result<Blob> {
     let (body, signature) = answer.rsplit_once('|').ok_or(INVALID)?;
-    let record = body.strip_prefix(&format!("deadrac-mirror-v1|{}|", info.hub)).ok_or(INVALID)?;
+    let record = body.strip_prefix(&format!("openrac-mirror-v1|{}|", info.hub)).ok_or(INVALID)?;
     if !checked(&info.hub, body, signature) {
         return Err(INVALID.into());
     }
@@ -198,7 +198,7 @@ impl Local {
     pub fn encrypted(&self, root: &str, revision: u64) -> Result<String> {
         let data = Zeroizing::new(serde_json::to_vec(&self.lists).map_err(|_| IO)?);
         let key = Zeroizing::new(key_bytes(&self.key)?);
-        let bytes = seal(&key, &data, &format!("deadrac-lists-v1|{root}|{revision}"))?;
+        let bytes = seal(&key, &data, &format!("openrac-lists-v1|{root}|{revision}"))?;
         if bytes.len() > 12288 {
             return Err("Your list is too large. Remove some entries.".into());
         }
@@ -226,7 +226,7 @@ impl Local {
         }
         let bytes = STANDARD.decode(value).map_err(|_| INVALID)?;
         let key = Zeroizing::new(key_bytes(&self.key)?);
-        let data = open(&key, &bytes, &format!("deadrac-lists-v1|{root}|{version}"))?;
+        let data = open(&key, &bytes, &format!("openrac-lists-v1|{root}|{version}"))?;
         self.lists = serde_json::from_slice(&data).map_err(|_| INVALID)?;
         self.blob = version;
         Ok(())
@@ -245,7 +245,7 @@ mod tests {
         let roster = Roster { blob: 6, revision: 7, hash: crate::sha256_hex(b"original"), ..Default::default() };
         let record = |blob: &str, removed: bool| {
             let image = serde_json::json!({"target":"m:8","root":info.root,"identity":5,"revision":6,"blob":blob,"removed":removed});
-            let body = format!("deadrac-mirror-v1|{}|{image}", info.hub);
+            let body = format!("openrac-mirror-v1|{}|{image}", info.hub);
             format!("{body}|{}", authority.social_sign(&body))
         };
         let valid = record("original", false);

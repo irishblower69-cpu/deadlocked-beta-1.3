@@ -29,7 +29,7 @@ class SetupService : Service() {
   companion object {
     private const val CHANNEL = "setup"
     private const val ID = 1
-    private const val TAG = "OpenRAC"
+    private const val TAG = "DeadRAC"
     /** The longest a set-up may keep the CPU on: Android stops a data-sync service after 6 hours. */
     private const val WAKE_LOCK_MS = 6 * 60 * 60 * 1000L
     @Volatile private var running = false
@@ -118,7 +118,7 @@ class SetupService : Service() {
     if (wakeLock?.isHeld == true) return
     // Released when the service stops; the timeout is only a guard against a lock left behind.
     wakeLock = getSystemService(PowerManager::class.java)
-      .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OpenRAC:setup")
+      .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DeadRAC:setup")
       .apply {
         setReferenceCounted(false)
         acquire(WAKE_LOCK_MS)

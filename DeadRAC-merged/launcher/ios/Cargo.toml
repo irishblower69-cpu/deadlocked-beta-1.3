@@ -1,6 +1,6 @@
 [package]
 name = "deadrac-launcher-ios"
-description = "Native iOS C ABI adapter over the shared OpenRAC launcher core"
+description = "Native iOS C ABI adapter over the shared DeadRAC launcher core"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

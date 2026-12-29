@@ -41,9 +41,9 @@ import re
 import sys
 from pathlib import Path
 
-# rac1-decomp's top folder, not OpenRAC's, so not deadrac_common's repo_root: fcheck_gate.py
+# rac1-decomp's top folder, not DeadRAC's, so not deadrac_common's repo_root: fcheck_gate.py
 # copies this file alone into rac1-decomp and runs it from rac1-decomp's root in that project's
-# container, where no OpenRAC checkout is. rac1-decomp's tools and baserom are read from here.
+# container, where no DeadRAC checkout is. rac1-decomp's tools and baserom are read from here.
 DECOMP = Path.cwd()
 sys.path.insert(0, str(DECOMP / "tools"))
 

@@ -883,7 +883,7 @@ std::uint32_t api_sound_play(deadrac_mod* mod, int sound, float volume, float pi
 int api_sound_set(deadrac_mod* mod, std::uint32_t voice, float volume, float pitch);
 void api_sound_stop(deadrac_mod* mod, std::uint32_t voice);
 
-// What OpenRAC Editor's levels need (interface 1.35).
+// What DeadRAC Editor's levels need (interface 1.35).
 int api_moby_uid(int slot);
 int api_moby_set_joints(deadrac_mod* mod, int slot, const deadrac_joint_offset* joints, int count);
 int api_moby_set_joint_poses(

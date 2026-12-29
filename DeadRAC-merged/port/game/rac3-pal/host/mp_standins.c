@@ -106,7 +106,7 @@ int mp_func_0012B610(
     return 0;
 }
 
-/* ezNetCnfGetCombinationList(name, type, list): one configuration, the OpenRAC server, in the first
+/* ezNetCnfGetCombinationList(name, type, list): one configuration, the DeadRAC server, in the first
  * of the page's four slots; the other three are empty, so the page shows one row. Returns the
  * configurations' count.
  *
@@ -127,10 +127,10 @@ int mp_func_00136ED0(gaddr a0, int a1, gaddr list) {
     char row[0x40];
 
     netcnf_server_host(host, sizeof host);
-    snprintf(row, sizeof row, "OpenRAC server (%s)", host);
-    put_text((uint8_t*)G(slot + NETCNF_SLOT_NAME), "OpenRAC", 0x40);
+    snprintf(row, sizeof row, "DeadRAC server (%s)", host);
+    put_text((uint8_t*)G(slot + NETCNF_SLOT_NAME), "DeadRAC", 0x40);
     put_text((uint8_t*)G(slot + NETCNF_SLOT_ROW), row, sizeof row);
-    put_text((uint8_t*)G(slot + NETCNF_SLOT_DESCRIPTION), "OpenRAC server", 0x31);
+    put_text((uint8_t*)G(slot + NETCNF_SLOT_DESCRIPTION), "DeadRAC server", 0x31);
 
     return 1;
 }
@@ -498,7 +498,7 @@ void mp_func_L39_0067BBE8(gaddr message) {
     (void)message;
 }
 
-/* The thread resolving the servers' names: the OpenRAC server's, written as the original writes
+/* The thread resolving the servers' names: the DeadRAC server's, written as the original writes
  * the addresses it resolves (any non-empty string ends the DNAS screen's wait).
  *
  * Replaces the game's func_L39_0067A7E0 (rac3-decomp, src/levels/39_multiplayer_menu/L39_0067A788.c). */

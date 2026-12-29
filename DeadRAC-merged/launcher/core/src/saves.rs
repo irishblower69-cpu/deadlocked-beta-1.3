@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 
-//! Save file management prototype for OpenRAC games.
+//! Save file management prototype for DeadRAC games.
 //!
 //! The PC runtime answers memory card requests from a directory on the host:
 //! - macOS: `~/Library/Application Support/OpenRAC/memcard/<SERIAL>`
@@ -166,7 +166,7 @@ pub fn card_dir_in(save_dir: Option<&Path>, serial: &str) -> PathBuf {
     }
 }
 
-/// Returns the host directory where OpenRAC stores memory cards for the given serial: the
+/// Returns the host directory where DeadRAC stores memory cards for the given serial: the
 /// player's own save folder if one is set, else the default under the data home.
 pub fn get_memcard_dir(serial: &str) -> PathBuf {
     card_root_in(&data_home()).join(serial)
@@ -301,7 +301,7 @@ pub fn with_data_home<T>(home: &Path, f: impl FnOnce() -> T) -> T {
     result
 }
 
-/// OpenRAC's data folder, where the games keep their memory cards (`memcard/`) and settings
+/// DeadRAC's data folder, where the games keep their memory cards (`memcard/`) and settings
 /// (`settings/`): the port's own `data_home()` (port/game/common/program/options.cpp), from the
 /// same variables.
 pub fn data_home() -> PathBuf {
@@ -310,7 +310,7 @@ pub fn data_home() -> PathBuf {
         return home;
     }
     if cfg!(any(target_os = "macos", target_os = "ios")) {
-        return dirs_home().join("Library/Application Support/OpenRAC");
+        return dirs_home().join("Library/Application Support/DeadRAC");
     }
     // Windows: %LOCALAPPDATA%\deadrac, whatever folder the game was started in (at its start,
     // the game moves there what it kept before in HOME's or that folder's .local/share/deadrac).
@@ -1164,7 +1164,7 @@ mod tests {
     #[test]
     fn a_save_folder_of_the_players_holds_the_cards() {
         let (home, sync) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-        let (home, sync) = (home.path(), sync.path().join("OpenRAC saves"));
+        let (home, sync) = (home.path(), sync.path().join("DeadRAC saves"));
         with_data_home(home, || {
             assert_eq!(get_memcard_dir("SCES_509.16"), home.join("memcard/SCES_509.16"));
             with_card_root(&sync, || {

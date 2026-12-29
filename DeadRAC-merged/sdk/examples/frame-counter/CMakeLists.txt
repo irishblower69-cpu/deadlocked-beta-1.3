@@ -5,10 +5,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(frame_counter LANGUAGES C)
 
-# Inside OpenRAC the SDK is two folders up; elsewhere -DOpenRACMod_DIR=<OpenRAC>/sdk/cmake.
-if(NOT OpenRACMod_DIR)
-  set(OpenRACMod_DIR "${CMAKE_CURRENT_LIST_DIR}/../../cmake")
+# Inside DeadRAC the SDK is two folders up; elsewhere -DDeadRACMod_DIR=<DeadRAC>/sdk/cmake.
+if(NOT DeadRACMod_DIR)
+  set(DeadRACMod_DIR "${CMAKE_CURRENT_LIST_DIR}/../../cmake")
 endif()
-find_package(OpenRACMod 1.0 REQUIRED)
+find_package(DeadRACMod 1.0 REQUIRED)
 
 deadrac_add_mod(frame_counter MANIFEST openrac-mod.json SOURCES src/frame_counter.c)

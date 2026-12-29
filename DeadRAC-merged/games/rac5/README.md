@@ -18,7 +18,7 @@ The PlayStation 2 port (2008) of the 2007 PSP game. It is decompiled in our rac5
 |---|---|
 | [game.json](game.json) | the disc, its checksums, and the decomp's pinned commit |
 | [decomp/](decomp/README.md) | [rac5-sm-decomp](https://github.com/OpenRAC/rac5-sm-decomp), our decomp (git submodule, branch `master`) |
-| `decomp-patches/` | OpenRAC-only changes to `decomp/`, each with its reason (none yet) |
+| `decomp-patches/` | DeadRAC-only changes to `decomp/`, each with its reason (none yet) |
 
 The port does not build this game yet.
 
@@ -43,7 +43,7 @@ gate rebuilds it and the complete load image compares byte for byte
 [decomp/docs/BOOT-MATCH-SCOPE.md](decomp/docs/BOOT-MATCH-SCOPE.md)). The
 [scoped progress snapshot](decomp/progress/README.md) lists what is verified;
 its ByteMatch figure divides those bytes by a provisional, optimistic code
-size and is an estimate, not a match rate. OpenRAC's own tables leave this
+size and is an estimate, not a match rate. DeadRAC's own tables leave this
 game's percentage out until the project has one.
 
 ## Working on it

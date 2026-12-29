@@ -1,6 +1,6 @@
 <script lang="ts">
   // The Saves panel's Export and Import dialogs (core/src/save_transfer.rs): saves carried to
-  // another computer or phone in one OpenRAC saves file (.zip).
+  // another computer or phone in one DeadRAC saves file (.zip).
   // - Export: all saves, or one slot; the system's save dialog chooses where the file goes.
   // - Import: the file is read and checked first (another game's file or a damaged one is refused,
   //   in the dialog), then its slots are listed with what each replaces on this card. Merge brings
@@ -226,7 +226,7 @@
         {pcsx2
           ? TRANSFER.exportPcsx2Lead
           : onIOS
-            ? "Creates one OpenRAC saves file to share with another device or save in Files."
+            ? "Creates one DeadRAC saves file to share with another device or save in Files."
             : TRANSFER.exportLead}
       </p>
       {#if pcsx2}

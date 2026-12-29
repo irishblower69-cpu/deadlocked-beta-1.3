@@ -271,7 +271,7 @@
     {:else}
       <span class="spinner"></span>
       {#if app.preparing}<p>
-          Preparing OpenRAC's tools. This happens once after installing or updating.
+          Preparing DeadRAC's tools. This happens once after installing or updating.
         </p>{/if}
     {/if}
   </div>

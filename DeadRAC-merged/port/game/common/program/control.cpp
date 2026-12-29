@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "deadrac/game_host.h"
+#include "deadrac/play_camera.h"
 
 #ifdef OPENRAC_FRONTEND
 #include "game/common/profile.h"
@@ -31,6 +32,9 @@
 #include "deadrac/memory.h"
 #include "review_camera.h"
 #endif
+
+float deadrac_play_eye[OPENRAC_PLAY_EYES][3];
+unsigned deadrac_play_eye_count = 0;
 
 namespace deadrac::program::control {
 namespace {
@@ -1440,6 +1444,24 @@ void hold_for_commands() {
 }
 
 }  // namespace
+
+bool camera_behind_hero(const float eye[3]) {
+    // How far the picture's eye may be from the one placed: a shake, a wall, a tick between them.
+    constexpr float kNear = 3.0f;
+
+    // Scenes and arrivals have cameras of their own, however close to him they stand.
+    for (const auto& placed : deadrac_play_eye) {
+        float square = 0.0f;
+
+        for (int i = 0; i < 3; ++i) {
+            square += (eye[i] - placed[i]) * (eye[i] - placed[i]);
+        }
+        if (deadrac_play_eye_count != 0 && square < kNear * kNear) {
+            return true;
+        }
+    }
+    return false;
+}
 
 void request() {
     g_control.on = true;

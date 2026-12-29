@@ -857,7 +857,7 @@ void panel(const Shown& shown) {
         | (keys ? ImGuiWindowFlags_NoNav : ImGuiWindowFlags_None);
 
     // ImGui says whether the window shows anything to fill.
-    if (ImGui::Begin("OpenRAC debug", nullptr, flags)) {
+    if (ImGui::Begin("DeadRAC debug", nullptr, flags)) {
         // On a touch screen a finger drags the panel to scroll it.
         if (!keys) {
             drag_scroll(s.panel_scroll);
@@ -868,7 +868,7 @@ void panel(const Shown& shown) {
 
         text_coloured(
             kYellow,
-            "OpenRAC {}  {}  tick {}  {:.0f} tps  {:.0f} fps",
+            "DeadRAC {}  {}  tick {}  {:.0f} tps  {:.0f} fps",
             s.game,
             where,
             s.tick,
@@ -897,7 +897,7 @@ void panel(const Shown& shown) {
     ImGui::End();
 }
 
-// A screenshot's file: in OpenRAC's screenshots folder (program/file_places.h), which the menu's
+// A screenshot's file: in DeadRAC's screenshots folder (program/file_places.h), which the menu's
 // Storage tab opens, ending in `extension`. A second one of the same tick (a held game, photo mode)
 // gets _2, _3 and so on. A name given out is not given again in this run, even before its file is
 // written (a large photo is written on a thread of its own, seconds later).

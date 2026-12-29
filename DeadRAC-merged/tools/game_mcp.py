@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""OpenRAC's game as an MCP server (Model Context Protocol, over stdio), for AI assistants: start
+"""DeadRAC's game as an MCP server (Model Context Protocol, over stdio), for AI assistants: start
 the port on a level, step it a tick at a time with the pad held, take pictures, list the mobys,
-place the hero, travel, start scenes and move the camera. OpenRAC Editor's own server edits a
+place the hero, travel, start scenes and move the camera. DeadRAC Editor's own server edits a
 level; this one shows it in the game. The port is driven through its --control channel
 (port/game/common/program/control.h). Commands and tools: docs/port/GAME_MCP.md.
 
@@ -145,7 +145,7 @@ class Server:
              "and waits until the player has control (Start skips the scenes on the way). The game then waits "
              "between calls: it runs only the ticks game_step and game_wait ask for (60 a second).", {
                 "level": prop("integer", "The level (Veldin 1 ... Drek's fleet 18)."),
-                "mods": prop("string", "The packed levels folder (OpenRAC Editor's project_info folders.packed)."),
+                "mods": prop("string", "The packed levels folder (DeadRAC Editor's project_info folders.packed)."),
                 "plugins": prop("string", "A plugins.json with the mods to run."),
                 "game": prop("string", "The port's program (default: the server's --game)."),
                 "data": prop("string", "The game data folder (default: --data)."),
@@ -371,7 +371,7 @@ class Server:
         if method == "initialize":
             result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
                       "serverInfo": {"name": "deadrac-game", "version": "1.0"},
-                      "instructions": "OpenRAC's game, driven a tick at a time. game_start on a level (with the "
+                      "instructions": "DeadRAC's game, driven a tick at a time. game_start on a level (with the "
                       "editor's packed levels as mods), then game_step, game_shot, game_mobys. Coordinates are "
                       "the game's: x and y across, z up, headings in degrees. docs/port/GAME_MCP.md."}
         elif method == "ping":

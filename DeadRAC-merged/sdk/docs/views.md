@@ -4,7 +4,7 @@ Interface 1.4 lets a native mod draw the game a second way besides the
 window: the two eyes of a VR headset, a panel with the HUD, a second screen.
 The port draws each view from the same scene as the window's picture and
 copies it where the mod says. The mod owns everything else: the headset, its
-runtime (OpenXR), its controllers. OpenRAC links no VR library.
+runtime (OpenXR), its controllers. DeadRAC links no VR library.
 
 Nothing here runs unless a mod asks for it. A game with no such mod draws as
 before.
@@ -63,7 +63,7 @@ distance, the head's last movement.
 ## Vulkan
 
 If your native mod targets API 1.20 or later, add `"vulkan_queue": true` to its
-manifest to access OpenRAC's Vulkan device, queue, or other native handles.
+manifest to access DeadRAC's Vulkan device, queue, or other native handles.
 Without the declaration, `graphics()` still identifies the Vulkan backend and
 returns null native handles. Register extra views through `on_views`.
 
@@ -74,7 +74,7 @@ targeting API 1.19 or earlier also keep Vulkan on the main game thread when
 they register a view source.
 
 A new rendering API for mods is planned. The goal is to let mods integrate with
-OpenRAC's Render Graph while keeping rendering and queue submission on the
+DeadRAC's Render Graph while keeping rendering and queue submission on the
 render thread. Once that is in, the Vulkan mod API will be deprecated.
 
 OpenXR needs the Vulkan device made with it

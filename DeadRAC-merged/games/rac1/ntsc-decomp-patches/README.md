@@ -1,11 +1,11 @@
-# OpenRAC's changes to Lombyte
+# DeadRAC's changes to Lombyte
 
 Applied to [Lombyte](https://github.com/lombyte-project/Lombyte) (`games/rac1/ntsc-decomp`) by `python3 tools/sources.py apply`; how to change them: [docs/SOURCES.md](../../../docs/SOURCES.md).
 
 Each patch says what it changes and why; most make C that relied on a register explicit, so
 that hostgen translates it as the console runs it. The PS2 build is unchanged by them.
 
-The files are OpenRAC's own, read only by the port or by OpenRAC:
+The files are DeadRAC's own, read only by the port or by DeadRAC:
 
 - `config/us/port_symbols.txt`: the address of 49 readable names that some files call by a plain
   name and others label with `__asm__` (port/game/rac1-ntsc/hostgen.json "symbols"). Without them
@@ -15,7 +15,7 @@ The files are OpenRAC's own, read only by the port or by OpenRAC:
 - `src/ui/menus/menu_text_gaps.c`: C for three menu routines splat has as text gaps: the help
   history list (`FUN_0021d168`), the Quit game page (`FUN_0021e7c8`) and the ship's planet list
   (`FUN_00221800`). Without it these menu entries ran no code in the port.
-- `README.md`: Lombyte's README as OpenRAC keeps it, with the NTSC decomp named as OpenRAC names
+- `README.md`: Lombyte's README as DeadRAC keeps it, with the NTSC decomp named as DeadRAC names
   it (a patch would carry the old line).
 - `host/`: a runner that builds the project on an Apple Silicon Mac under rac1/pal's Wine.
 

@@ -76,7 +76,7 @@
 #define NET_TRANSPORT_UP RAC3_MADDR(0x001A2A58u) /* SCE-RT's "network started" word */
 #define NET_TRANSPORT_LOCAL_IP (NET_TRANSPORT_UP + 4u) /* SCE-RT's local address (low octet 1st) */
 
-/* ---- The OpenRAC server's protocol (OpenRAC/Server README, "Wire format") ---- */
+/* ---- The DeadRAC server's protocol (OpenRAC/Server README, "Wire format") ---- */
 
 enum {
     PACKET_HELLO,

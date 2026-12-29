@@ -1,4 +1,4 @@
-//! The decompilations' latest progress from the OpenRAC site, fetched at the launcher's start.
+//! The decompilations' latest progress from the DeadRAC site, fetched at the launcher's start.
 //!
 //! The page asks for it (`sync_progress_from_web` in `src-tauri/src/lib.rs`) when its own fetch of
 //! the site is refused by the content security policy (docs/ARCHITECTURE.md, Security). One

@@ -62,7 +62,7 @@ Players describe what they see, not what broke. Before reproducing, know:
   on the game's page, after a crash, **Copy report** gives a short text
   (what happened, where, the versions, the system and graphics card, the
   top of the backtrace) and **Save report** a .zip in the player's
-  Downloads folder (`OpenRAC-crash-<date>_<time>.zip`: `summary.txt`, the
+  Downloads folder (`DeadRAC-crash-<date>_<time>.zip`: `summary.txt`, the
   crash report, that session's log and the launcher's `launcher.log`).
   The same is under **Logs and crash reports** on the game's page for any
   earlier session, crash or not; players post it in a
@@ -70,7 +70,7 @@ Players describe what they see, not what broke. Before reproducing, know:
   Discord. The home folder reads `~` in all of it. Where the files are,
   in the data folder (`<install>/active/<game>/data`):
   - `deadrac-<id>.log`: the latest session, one run only, starting with a
-    header (OpenRAC's version and commit, the game and disc, the system,
+    header (DeadRAC's version and commit, the game and disc, the system,
     processor and memory, the command line); `deadrac-<id>.1.log` to
     `.5.log` are the five runs before it. A session's log takes no more
     `[info]` lines past 32 MB.
@@ -207,7 +207,7 @@ Where a change goes matters as much as the change ([LAYOUT.md](../LAYOUT.md)):
 
 | The fault is in | Fix it in |
 |---|---|
-| The game's own C doing something only a PC trips on (an argument passed in a register, a call through an address) | The C in `games/<game>/<version>/src`, keeping the PS2 build byte-identical. In a tree OpenRAC follows from another project (the NTSC decomp), make the change a patch in `games/<game>/<version>-patches/` with its reason ([SOURCES.md](../SOURCES.md#changing-a-patch)) and offer it upstream |
+| The game's own C doing something only a PC trips on (an argument passed in a register, a call through an address) | The C in `games/<game>/<version>/src`, keeping the PS2 build byte-identical. In a tree DeadRAC follows from another project (the NTSC decomp), make the change a patch in `games/<game>/<version>-patches/` with its reason ([SOURCES.md](../SOURCES.md#changing-a-patch)) and offer it upstream |
 | A function a decompilation has only as assembly | `port/game/<id>/hand/` (and `hand.tsv`), C carried from the other version where `versionmap` says `same` |
 | Something the console's hardware or libraries did | The engine: `port/runtime`, `port/renderer`, `port/viewer`, `port/game/common`, shared by every game and version; data-driven per game where they differ, never forked |
 | A routine the port must answer itself (drawing, a hook) | A `wrap` or `host` row in `port/game/<id>/libraries.tsv` with its host C in `port/game/<id>/host/` |

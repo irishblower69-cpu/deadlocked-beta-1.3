@@ -2630,7 +2630,7 @@ void test_write_png_later() {
         rgba,
         "text written",
         report("text"),
-        {{"Title", "OpenRAC"}, {"Comment", "pinned"}}
+        {{"Title", "DeadRAC"}, {"Comment", "pinned"}}
     );
     scene::write_png_later(
         (dir / "bad keyword.png").string(), 3, 2, rgba, "bad written", report("bad"), {{" x", "y"}}

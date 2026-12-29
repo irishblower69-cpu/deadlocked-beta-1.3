@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Drives a debug build of OpenRAC on an Android device over adb (USB or wireless
+Drives a debug build of DeadRAC on an Android device over adb (USB or wireless
 debugging), to measure it without touching the device (port/android/README.md).
 
   python tools/android_device.py status
@@ -23,13 +23,13 @@ sweep by script and copies its report here; `record` a recording of that many
 seconds. `gpu` prints the GPU's clock, load and temperature once a second.
 `screen` saves what the device shows as a PNG; `press` sends pad buttons and
 `tap` a touch, to get past a message on the screen without touching the device.
-A start refuses while another OpenRAC's game runs (it holds the sound device),
+A start refuses while another DeadRAC's game runs (it holds the sound device),
 wakes the screen first, and a recording saves a picture of the screen every
 --shots seconds beside the report and stops early when the game's process ends.
 `reset` removes what was added, so the launcher starts the game as usual again.
 
 -s SERIAL (or ANDROID_SERIAL) names the device, as for adb; --package the app
-when more than one OpenRAC is installed. Standard library only.
+when more than one DeadRAC is installed. Standard library only.
 """
 
 import argparse
@@ -80,9 +80,9 @@ class Device:
             found = [line.split(":", 1)[1].strip()
                      for line in self.shell("pm list packages dev.deadrac.launcher").splitlines() if ":" in line]
             if not found:
-                sys.exit("no OpenRAC on the device (pm list packages dev.deadrac.launcher)")
+                sys.exit("no DeadRAC on the device (pm list packages dev.deadrac.launcher)")
             if len(found) > 1:
-                sys.exit("more than one OpenRAC is installed, name one with --package: " + ", ".join(found))
+                sys.exit("more than one DeadRAC is installed, name one with --package: " + ", ".join(found))
             self._package = found[0]
         return self._package
 
@@ -122,7 +122,7 @@ def game_pid(device: Device, package: str) -> str:
 
 
 def other_games(device: Device) -> list[str]:
-    """The other OpenRACs whose game runs now."""
+    """The other DeadRACs whose game runs now."""
     listed = device.shell("pm list packages dev.deadrac.launcher").splitlines()
     packages = [line.split(":", 1)[1].strip() for line in listed if ":" in line]
     return [p for p in packages if p != device.package and game_pid(device, p)]
@@ -147,7 +147,7 @@ def start(device: Device, env: list[str], args: list[str], lib: str | None) -> N
     if "last_launch" not in device.app("ls files/debug 2>/dev/null", check=False):
         sys.exit("the game has not been started from the launcher with this build yet: play once, quit, try again")
     if others := other_games(device):
-        sys.exit("another OpenRAC's game runs and holds the sound device: close it first (" + ", ".join(others) + ")")
+        sys.exit("another DeadRAC's game runs and holds the sound device: close it first (" + ", ".join(others) + ")")
     device.shell("input keyevent KEYCODE_WAKEUP", check=False)
     lines = [f"env {pair}" for pair in env] + [f"arg {arg}" for arg in args]
     if lib:
@@ -282,7 +282,7 @@ def main() -> None:
         print(out / Path(options.path).name)
     elif options.command == "log":
         command = [device.adb] + (["-s", device.serial] if device.serial else []) + \
-                  ["logcat", "-v", "time", "-s", "OpenRAC", "SDL", "SDL/APP", "deadrac"]
+                  ["logcat", "-v", "time", "-s", "DeadRAC", "SDL", "SDL/APP", "deadrac"]
         try:
             subprocess.run(command + (["-d"] if options.seconds == 0 else []), timeout=options.seconds or None)
         except subprocess.TimeoutExpired:

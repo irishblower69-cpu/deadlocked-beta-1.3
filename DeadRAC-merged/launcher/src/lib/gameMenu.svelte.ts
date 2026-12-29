@@ -64,7 +64,7 @@ export function gameMenu(
 
   if (preview?.runnable) {
     items.push({
-      label: "Preview a level in OpenRAC Editor",
+      label: "Preview a level in DeadRAC Editor",
       icon: "play",
       run: () => void run(scope, preview),
     });

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
 #
-# common/build_info.h's answers: OpenRAC's version (the launcher's, from tauri.conf.json) and the
+# common/build_info.h's answers: DeadRAC's version (the launcher's, from tauri.conf.json) and the
 # checkout's commit, written to OUT at every build and replaced only when they changed, so a build
 # without a new commit compiles nothing again. Run as a script:
 #

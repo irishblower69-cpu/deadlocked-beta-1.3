@@ -362,6 +362,37 @@ void number_rows(const mods::Setting& s, const mods::SettingValue& v, bool open)
     }
 }
 
+// The section of the keys in vehicles, each of which, left empty, is the key on foot.
+constexpr std::string_view kVehicles = "Vehicles";
+constexpr std::array<std::array<std::string_view, 2>, 10> kOnFoot = {{
+    {"vehicle_forward", "move_forward"},
+    {"vehicle_back", "move_back"},
+    {"vehicle_left", "move_left"},
+    {"vehicle_right", "move_right"},
+    {"vehicle_fire", "fire"},
+    {"vehicle_second", "wrench"},
+    {"vehicle_up", "r2"},
+    {"vehicle_down", "crouch"},
+    {"vehicle_jump", "jump"},
+    {"vehicle_enter", "quick_select"},
+}};
+
+// What an empty key of the Vehicles section shows: the key on foot it follows.
+std::string on_foot(const std::string& key) {
+    // The setting it follows, by the table.
+    for (const auto& row : kOnFoot) {
+        // This row is the key's.
+        if (row[0] == key) {
+            const std::string foot =
+                shown_binds(binds_of(mods::built_in_setting(kId, std::string(row[1])).value.s));
+
+            return foot.empty() ? "as on foot" : foot + " (as on foot)";
+        }
+    }
+
+    return "as on foot";
+}
+
 // Returns the text of a keybind's row: the prompt while `waiting` for a press, else its `binds`.
 std::string keybind_text(bool waiting, const std::vector<std::string>& binds) {
     // Waiting for a press, no bind, or the binds.
@@ -383,7 +414,9 @@ void keybind_rows(const mods::Setting& s, const mods::SettingValue& v, bool open
     const std::vector<std::string> binds = binds_of(v.s);
     const bool waiting = g_panel.capture == s.key;
 
-    const std::string text = keybind_text(waiting, binds);
+    const bool follows = s.section == kVehicles && binds.empty();
+    const std::string text =
+        follows && !waiting ? on_foot(s.key) : keybind_text(waiting, binds);
     // Amber while waiting or when another key of the group has one of these binds.
     const ImU32 ink = waiting || clashes(s, binds) ? ui().amber : 0;
 
@@ -422,7 +455,10 @@ void keybind_rows(const mods::Setting& s, const mods::SettingValue& v, bool open
         }
 
         // A row back to the default binds, while they are others.
-        if (v.s != s.fallback.s && sub("Default (" + shown_binds(binds_of(s.fallback.s)) + ")")) {
+        const std::string usual =
+            s.section == kVehicles ? on_foot(s.key) : shown_binds(binds_of(s.fallback.s));
+
+        if (v.s != s.fallback.s && sub("Default (" + usual + ")")) {
             set(s.key, "\"" + s.fallback.s + "\"");
         }
     }

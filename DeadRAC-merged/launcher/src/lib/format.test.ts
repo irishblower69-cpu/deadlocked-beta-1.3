@@ -31,8 +31,8 @@ describe("format", () => {
   });
 
   it("splits a path into its folders and its last part", () => {
-    expect(splitPath("C:\\Users\\you\\OpenRAC Editor\\deadrac-editor.exe")).toEqual({
-      head: "C:\\Users\\you\\OpenRAC Editor",
+    expect(splitPath("C:\\Users\\you\\DeadRAC Editor\\deadrac-editor.exe")).toEqual({
+      head: "C:\\Users\\you\\DeadRAC Editor",
       tail: "\\deadrac-editor.exe",
     });
     expect(splitPath("/opt/deadrac-editor/deadrac-editor.x86_64")).toEqual({

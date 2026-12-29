@@ -1,0 +1,339 @@
+package com.openrac.server.controllers;
+
+import io.netty.channel.Channel;
+
+import com.openrac.common.net.packets.Opcodes;
+import com.openrac.common.net.packets.model.InputBuffer;
+import com.openrac.common.system.constants.NetworkConstants;
+import com.openrac.common.utils.logger.Log;
+import com.openrac.server.game.campaign.CampaignChannel;
+import com.openrac.server.game.party.MarkerBoard;
+import com.openrac.server.game.party.MarkerRequest;
+import com.openrac.server.game.party.Party;
+import com.openrac.server.game.relay.CompactBundle;
+import com.openrac.server.game.relay.DropReason;
+import com.openrac.server.game.relay.RelayAuthority;
+import com.openrac.server.game.relay.RelayFrame;
+import com.openrac.server.game.relay.RelayState;
+import com.openrac.server.game.relay.RelayStats;
+import com.openrac.server.game.relay.StateBundle;
+import com.openrac.server.game.session.Session;
+import com.openrac.server.net.Connection;
+import com.openrac.server.net.datagrams.SecureLink;
+import com.openrac.server.system.constants.RelayConstants;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Relays game frames between a party's members, whichever way they arrived. Each is checked
+ * first: replaceable movement draws from the relay rate and may be dropped over it, while events
+ * and objects are never rate dropped. Every frame draws from flood limits no game reaches, and
+ * every drop is counted and logged. This class holds no state: the sender's budgets and the
+ * party's relay each have a lock of their own.
+ */
+
+public class RelayController {
+    /**
+     * Relays an event, an object or movement from one member to another, or to every other.
+     * @param connection The connection that sent it.
+     * @param session The session on that connection.
+     * @param payload The packet's payload: the target, then the frame.
+     */
+
+    public static void relay(Connection connection, Session session, InputBuffer payload) {
+        relay(connection, session, payload.readInt(), payload.readRemainingBytes());
+    }
+
+    /**
+     * Relays a campaign's input that came in a datagram.
+     * @param session The session that sent it.
+     * @param message The message.
+     */
+
+    static void relayInput(Session session, byte[] message) {
+        // Probes come from the client's network thread, even while the game hangs.
+        session.getPresence().touch();
+        relay(null, session, NetworkConstants.BROADCAST, CampaignChannel.INPUT.wrap(message));
+    }
+
+    /**
+     * Checks a frame and hands it to the party.
+     * @param connection The connection that sent it, or null for a datagram.
+     * @param session The session that sent it.
+     * @param target A member's session id, or the broadcast target.
+     * @param data The frame.
+     */
+
+    private static void relay(Connection connection, Session session, int target, byte[] data) {
+        RelayFrame frame = new RelayFrame(session, data);
+        Party party = session.getParty();
+        DropReason limit = check(session, party, target, frame, false);
+
+        strike(connection, limit);
+
+        // The drop is counted and logged already.
+        if (limit != null) return;
+
+        RelayStats stats = session.getRelay().getStats();
+
+        // A host's kind from a member is counted, and dropped when enforced.
+        boolean counted = frame.isHostKind() && !party.isHost(session) && RelayConstants.RELAY_AUTHORITY != RelayAuthority.OFF;
+
+        // Counting alone lets the rollout observe before it enforces.
+        if (counted) {
+            stats.drop(DropReason.AUTHORITY, frame, null);
+
+            // Only enforcing servers stop the frame here.
+            if (RelayConstants.RELAY_AUTHORITY == RelayAuthority.ENFORCE) return;
+        }
+
+        // A refusal not already counted as authority is an invalid frame.
+        if (!party.getRelay().relay(session, target, frame, data) && !counted) stats.drop(DropReason.INVALID, frame, null);
+    }
+
+    /**
+     * Relays stamped movement, which survives a change of transport.
+     * @param connection The connection that sent it, or null for a datagram, which has none to strike.
+     * @param session The sending session.
+     * @param link The sender's secure link, or null when it has none.
+     * @param payload The envelope: the generation, the sequence, the target, then the frame.
+     * @param now The receive time in nanoseconds.
+     */
+
+    public static void relayState(Connection connection, Session session, SecureLink link, InputBuffer payload, long now) {
+        RelayState state = new RelayState(link, payload.readInt(), payload.readInt(), now, connection == null);
+
+        strike(connection, relaySample(session, payload, state, false));
+        flush(session, now);
+    }
+
+    /**
+     * Relays the samples of a bundle that are new here, and takes the acks it carries. A datagram
+     * never earns a strike.
+     * @param session The sending session.
+     * @param link The sender's secure link.
+     * @param body The decrypted bundle.
+     * @param now The receive time in nanoseconds.
+     */
+
+    public static void relayBundle(Session session, SecureLink link, byte[] body, long now) {
+        Party party = session.getParty();
+        StateBundle bundle = readBundle(session, party, link, body, now);
+
+        // Half a bundle could confirm or move something by accident.
+        if (bundle == null) {
+            session.getRelay().getStats().reject(session, "UDP", "bundle");
+            return;
+        }
+
+        // Outside a party no source has anything to confirm.
+        if (party != null) party.getRelay().getMovement().confirm(session, link, bundle.acks(), now);
+
+        StateBundle.Sample newest = bundle.samples().getLast();
+
+        for (StateBundle.Sample sample : bundle.samples()) {
+            boolean repeated = sample != newest;
+            DropReason reason = relaySample(session, sample.getPayload(), sample.createState(link, now, true), repeated);
+
+            // Only a lost datagram leaves an older sample to deliver.
+            if (reason == null && repeated) session.getRelay().getStats().repaired();
+        }
+
+        flush(session, now);
+    }
+
+    /**
+     * Relays the movement of a player's bots, which their own console passes on in one stream. Each
+     * sample goes through the checks and the rates of its bot, and the console hears at once what
+     * was handled.
+     * @param owner The player whose console runs the bots.
+     * @param udp The server's datagram channel, or null when the samples came over TCP.
+     * @param body The body, which starts with a bundle's zero.
+     * @param now The receive time in nanoseconds.
+     */
+
+    public static void relayBots(Session owner, Channel udp, byte[] body, long now) {
+        List<StateBundle.BotSample> samples = StateBundle.readBots(body);
+        Party party = owner.getParty();
+
+        // Half a body could move something by accident.
+        if (samples == null) {
+            owner.getRelay().getStats().reject(owner, "UDP", "bots");
+            return;
+        }
+
+        // The console may have left the game a moment ago.
+        if (party == null) return;
+
+        Map<Integer, Session> bots = new HashMap<>();
+
+        for (Session member : party.getMembers()) if (member.getClient().getOwner() == owner) bots.put(member.getId(), member);
+
+        for (StateBundle.BotSample entry : samples) {
+            Session bot = bots.get(entry.bot());
+            StateBundle.Sample sample = entry.sample();
+
+            // A bot that left still has samples on the way.
+            if (bot != null) relaySample(bot, sample.getPayload(), sample.createState(bot.getDatagrams().getSecure(), now, udp != null), true);
+        }
+
+        flush(owner, now);
+
+        // TCP loses nothing.
+        if (udp == null) return;
+
+        List<StateBundle.Ack> acks = party.getRelay().getMovement().getReceipts(bots.values());
+        SecureLink link = owner.getDatagrams().getSecure();
+
+        if (!acks.isEmpty() && link != null) link.send(Opcodes.Datagram.STATE, () -> StateBundle.serialize(acks), now);
+    }
+
+    /**
+     * Reads a bundle in either form.
+     * @param session The sending session.
+     * @param party Its party, or null.
+     * @param link The sender's secure link.
+     * @param body The decrypted bundle.
+     * @param now The receive time in nanoseconds.
+     * @return The bundle, or null when it is malformed or nobody can tell what its numbers mean.
+     */
+
+    private static StateBundle readBundle(Session session, Party party, SecureLink link, byte[] body, long now) {
+        // The longer form stays readable for all.
+        if (!link.isCompact() || !CompactBundle.isCompact(body)) return StateBundle.read(body);
+
+        CompactBundle bundle = CompactBundle.read(body);
+
+        // Its short numbers only mean something inside a party.
+        return bundle == null || party == null ? null : party.getRelay().getMovement().expand(session, link, bundle, now);
+    }
+
+    /**
+     * Sends on what a member's samples left for the others, now that no lock is held.
+     * @param session The sending session.
+     * @param now The receive time in nanoseconds.
+     */
+
+    private static void flush(Session session, long now) {
+        Party party = session.getParty();
+
+        // It may have left meanwhile.
+        if (party != null) party.getRelay().getMovement().flush(now);
+    }
+
+    /**
+     * Relays a sample unless it was handled before, which costs the sender nothing. TCP and UDP have
+     * a thread each, so taking the sample and relaying it are one step under the party's lock: a
+     * newer one between the two would make this one stale. The lock is free again after each sample.
+     * @param session The sending session.
+     * @param payload The rest of the envelope: the target, then the frame.
+     * @param state The stamp.
+     * @param repeated Whether a newer sample came along with it.
+     * @return Why it was not relayed, STALE for one handled before, or null when it was.
+     */
+
+    private static DropReason relaySample(Session session, InputBuffer payload, RelayState state, boolean repeated) {
+        Party party = session.getParty();
+
+        // Senders that never repeat keep the plain rules.
+        if (state.link() == null || !state.link().hasRepeats()) return relayNew(session, party, payload, state);
+
+        // Outside a party there is no lock to take.
+        if (party == null) {
+            // One drop per datagram is enough.
+            if (!repeated) return relayNew(session, null, payload, state);
+        } else synchronized (party) {
+            // The same sample may have come before, on either way.
+            if (party.getRelay().getMovement().claim(session, state, repeated)) return relayNew(session, party, payload, state);
+        }
+
+        session.getRelay().getStats().repeated();
+
+        return DropReason.STALE;
+    }
+
+    /**
+     * Relays a sample that is new here.
+     * @param session The sending session.
+     * @param party Its party, or null.
+     * @param payload The rest of the envelope: the target, then the frame.
+     * @param state The stamp.
+     * @return Why it was dropped, or null when it was relayed.
+     */
+
+    private static DropReason relayNew(Session session, Party party, InputBuffer payload, RelayState state) {
+        int target = payload.readInt();
+        byte[] data = payload.readRemainingBytes();
+        RelayFrame frame = new RelayFrame(session, data);
+        DropReason limit = check(session, party, target, frame, true);
+
+        // The drop is counted and logged already.
+        if (limit != null) return limit;
+
+        DropReason reason = party.getRelay().getMovement().pass(session, target, frame, data, state);
+
+        // A null reason means the state was delivered.
+        if (reason != null) session.getRelay().getStats().drop(reason, frame, null);
+
+        return reason;
+    }
+
+    /**
+     * Counts a frame and checks what every frame must pass, counting each drop.
+     * @param session The sending session.
+     * @param party Its party, or null.
+     * @param target Whom the frame is for.
+     * @param frame The frame.
+     * @param stamped Whether it came with the movement.
+     * @return Why it was dropped, or null when it goes on.
+     */
+
+    private static DropReason check(Session session, Party party, int target, RelayFrame frame, boolean stamped) {
+        RelayStats stats = session.getRelay().getStats();
+
+        stats.received(frame);
+
+        // Game data flows every frame, so only build the line when shown.
+        if (party != null && Log.isVerbose())
+            Log.verbose("Relay from session " + session.getId() + " to " + target + " in party " + party.getCode() + ": " + frame.describe() + ".");
+
+        DropReason reason = session.getRelay().take(frame, stamped, target);
+
+        // Data sent outside a party has nowhere to go.
+        if (reason == null && party == null) reason = DropReason.OUTSIDE;
+
+        // Within the limits it goes on.
+        if (reason != null) stats.drop(reason, frame, null);
+
+        return reason;
+    }
+
+    /**
+     * Counts a strike for a frame over the flood limit. It can close the connection, so nobody calls
+     * this with the party's lock.
+     * @param connection The connection that sent the frame, or null for a datagram, which never strikes.
+     * @param reason Why the frame was dropped, or null.
+     */
+
+    private static void strike(Connection connection, DropReason reason) {
+        // Only a client gone wrong reaches that limit.
+        if (reason == DropReason.FLOOD && connection != null) connection.strike("RELAY");
+    }
+
+    /**
+     * Handles a request to place or remove a map marker.
+     * @param session The session that sent it.
+     * @param request The request, or null when it was malformed.
+     * @param now The receive time in nanoseconds.
+     */
+
+    public static void placeMarker(Session session, MarkerRequest request, long now) {
+        Party party = session.getParty();
+
+        // Markers only travel inside a party.
+        if (party == null) MarkerBoard.drop(session, -1, 0, "party");
+        else party.getRelay().placeMarker(session, request, now);
+    }
+}

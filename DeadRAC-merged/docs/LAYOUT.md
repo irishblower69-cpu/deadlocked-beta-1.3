@@ -1,7 +1,7 @@
 # How the repository is organised
 
 ```
-OpenRAC/
+DeadRAC/
 ├── README.md, CONTRIBUTING.md
 ├── LICENSE.md, THIRD_PARTY_NOTICES.md, CREDITS.md
 ├── games/                  one folder per game (games/README.md)
@@ -9,15 +9,15 @@ OpenRAC/
 │   │   ├── README.md       the game, its versions, where each comes from, where the port's code is
 │   │   ├── game.json       discs, checksums, which decomp each version is built from, its pin
 │   │   ├── decomp/         our decomp, rac1-decomp (submodule): PAL v2.00, PAL v1.00, NTSC-J
-│   │   ├── decomp-patches/ OpenRAC-only changes to decomp/: NNNN-<what>.patch, files/, README.md
+│   │   ├── decomp-patches/ DeadRAC-only changes to decomp/: NNNN-<what>.patch, files/, README.md
 │   │   ├── ntsc-decomp/    the third-party NTSC decomp, Lombyte (submodule): NTSC-U
-│   │   └── ntsc-decomp-patches/  OpenRAC-only changes to ntsc-decomp/
+│   │   └── ntsc-decomp-patches/  DeadRAC-only changes to ntsc-decomp/
 │   ├── rac2/decomp/        Going Commando (USA v1.01 and v2.00, PAL), from rac2-decomp
 │   ├── rac3/decomp/        Up Your Arsenal (PAL, NTSC-U), from rac3-decomp
 │   ├── rac4/decomp/        Deadlocked, SCUS_974.65, from rac4-decomp
 │   ├── rac5/decomp/        Size Matters, SCUS_976.15, from rac5-sm-decomp
 │   └── rac6/decomp/        Secret Agent Clank, SCUS_976.23, from rac-sac-decomp
-├── extractor/              level extractor (OpenRAC Editor reads levels with it)
+├── extractor/              level extractor (DeadRAC Editor reads levels with it)
 ├── launcher/               desktop app to set up, build and play every game (Tauri)
 ├── port/                   the native PC port: runtime, hostgen, materials, renderer, platform, the games' programs
 │   ├── renderer/graph/     CPU-only frame dependencies and barrier planning
@@ -41,7 +41,7 @@ OpenRAC/
 ## The rules that keep it organised
 
 **Each game's decomp is its own project**, a git submodule at `games/<game>/decomp/` that holds
-every version of the game, with OpenRAC's patches beside it in `decomp-patches/`
+every version of the game, with DeadRAC's patches beside it in `decomp-patches/`
 ([SOURCES.md](SOURCES.md)). A third-party decomp of one version keeps a folder of its own whose
 name says so (`games/rac1/ntsc-decomp/`). Each has its own README, license, build, tools and docs.
 Work from inside that folder: its paths are relative to it, and its build never reaches into
@@ -74,7 +74,7 @@ what readers see.
 | A helper two or more Python tools need | `tools/deadrac_common/`, with a test beside the others in `tools/test_deadrac_common.py` |
 | A decision or rule for everyone | `docs/policy/`, and `CONTRIBUTING.md` if it changes how people work |
 | Restructure work: claiming a package, reporting it | its row in [docs/restructure/PROGRESS.md](restructure/PROGRESS.md) |
-| Decompiled code, a symbol map, a game's build change | a pull request in that project's own repository; if only OpenRAC needs it, a patch ([SOURCES.md](SOURCES.md)) |
+| Decompiled code, a symbol map, a game's build change | a pull request in that project's own repository; if only DeadRAC needs it, a patch ([SOURCES.md](SOURCES.md)) |
 | A note about one game | that game's `docs/` |
 | Knowledge that holds across games (a format, a subsystem) | `docs/engine/`, linking the per-game evidence |
 | Matching or compiler knowledge across games | `docs/decomp/` |
@@ -98,7 +98,7 @@ what readers see.
 
 The arrangement follows OpenGOAL's (`jak-project`):
 
-| OpenGOAL | OpenRAC | |
+| OpenGOAL | DeadRAC | |
 |---|---|---|
 | `goal_src/<game>` | `games/<game>/decomp` | the decompiled game code |
 | `game/` (kernel, graphics, sound, overlord) | `port/` (runtime, renderer, audio, platform) | the PC runtime that hosts it |
@@ -106,7 +106,7 @@ The arrangement follows OpenGOAL's (`jak-project`):
 | `out/<game>/` | `assets/port/<game>/<version>`, `build/` | what is built from your disc |
 
 One difference shapes the rest. OpenGOAL edits its decompiled source for the
-PC directly (`#when PC_PORT`), so it has one copy of the game. OpenRAC's
+PC directly (`#when PC_PORT`), so it has one copy of the game. DeadRAC's
 `games/` holds C that still builds the PS2 executable byte for byte, and most
 of it follows projects of their own (rac1-decomp, Lombyte). So the PC's
 changes to the game live beside it, in `port/game/<game>-<version>/`

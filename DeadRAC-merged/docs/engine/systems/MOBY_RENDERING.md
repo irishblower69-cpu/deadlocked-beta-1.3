@@ -176,7 +176,7 @@ have a glow colour (vendor lamps, eyes, a packet of Ratchet and of Clank).
 
 ## 7. A native renderer
 
-What ReRAC's port does, as a model for OpenRAC's: resolve the VU0 slot
+What ReRAC's port does, as a model for DeadRAC's: resolve the VU0 slot
 machine at load into per-vertex joints and weights; upload the palette per
 moby per frame and skin in the vertex shader (at most 3 joints, 111
 matrices), truncating the skinned position before the transform; compute the

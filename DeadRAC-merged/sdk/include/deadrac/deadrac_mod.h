@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: MIT
  * Copyright (c) 2026 the OpenRAC contributors
  *
- * The interface between OpenRAC's native port and a native mod (docs/port/MODS.md).
+ * The interface between DeadRAC's native port and a native mod (docs/port/MODS.md).
  *
  * A mod is a shared library (.dylib, .so, .dll) that exports deadrac_mod_query and deadrac_mod_load,
  * and optionally deadrac_mod_unload. The port opens it at start, before the game runs, asks
  * deadrac_mod_query which interface it was built for, and calls deadrac_mod_load with the table of
  * what the port offers (deadrac_api). The mod uses nothing of the port but that table: it is built
- * against this header alone, and links against nothing of OpenRAC's.
+ * against this header alone, and links against nothing of DeadRAC's.
  *
  * Versions. OPENRAC_MOD_API_MAJOR changes when anything in the table changes or goes: a mod built
  * for another major is refused. OPENRAC_MOD_API_MINOR grows when something is added at the end of
@@ -1366,7 +1366,7 @@ typedef void (*deadrac_frame_fn)(void* user);
  * from this callback, at the port's tick boundary. Since 1.6. */
 typedef void (*deadrac_tick_boundary_fn)(void* user, uint32_t tick);
 
-/* One row of a mod's tab in OpenRAC's menu (the overlay the player opens over the game).
+/* One row of a mod's tab in DeadRAC's menu (the overlay the player opens over the game).
  * `group` is an optional heading: rows of a group go on a card under it. `action` is a nonzero
  * mod-defined id. Since 1.10. */
 typedef struct deadrac_developer_menu_item {
@@ -2068,7 +2068,7 @@ typedef struct deadrac_api {
     const char* game;
     /* The disc's version, "pal" or "ntsc". Since 1.0. */
     const char* version;
-    /* OpenRAC's version, "0.9.0". Since 1.0. */
+    /* DeadRAC's version, "0.9.0". Since 1.0. */
     const char* deadrac_version;
     /* The platform, "macos-arm64", "linux-x86_64", "windows-x86_64", ... Since 1.0. */
     const char* platform;
@@ -2487,7 +2487,7 @@ typedef struct deadrac_api {
      * in it (deadrac_moby_run). Returns OPENRAC_HOOK_OK, or OPENRAC_HOOK_UNKNOWN outside a level or
      * for a game without it. Since 1.9. */
     int (*moby_run)(int slot, deadrac_moby_run* out);
-    /* Adds a tab `title` to OpenRAC's menu (the overlay the player opens over the game), after the
+    /* Adds a tab `title` to DeadRAC's menu (the overlay the player opens over the game), after the
      * port's own tabs, its items as rows drawn as the port's own. `title`, item labels, shortcuts
      * and groups are copied. Selections are queued for the mod and retrieved from its
      * tick-boundary callback; this never calls mod code from UI drawing. Items may be placed in
@@ -2996,7 +2996,7 @@ typedef struct deadrac_api {
      * (the mod loaded last first) and then the game's own function. Calling it
      * is calling the hook point as the game does, by a name that is the same on
      * every disc (function() needs the disc's own). A mod that took the hook
-     * point runs its own replacement too. Null for a hook point this OpenRAC
+     * point runs its own replacement too. Null for a hook point this DeadRAC
      * lacks, another signature, or no function of it in this program. At any
      * time. */
     void* (*hook_entry)(const char* name, const char* signature);
@@ -3380,7 +3380,7 @@ typedef struct deadrac_api {
 
     /* The folder of the level pack the game reads (the editor's pack, or the destination being
      * played), written to `out` (`size` bytes, zero-terminated). Its level_NN/ folders hold what
-     * OpenRAC Editor packed, such as cutscenes. Returns the length, or 0 if there is no pack or it
+     * DeadRAC Editor packed, such as cutscenes. Returns the length, or 0 if there is no pack or it
      * does not fit. sound_load and prop_create read its files as "pack:level_NN/...". Since 1.35. */
     int (*pack_folder)(char* out, uint32_t size);
 

@@ -2278,6 +2278,9 @@ def port_host_text(args: argparse.Namespace, cfg: dict) -> str:
     # hostgen.json "host_shared" (cmake/Games.cmake), else the game's folder (rac1's ../rac1/host).
     shared_dirs = [args.game.parent / d for d in cfg.get("host_shared", [])] or [
         args.game.parent.parent / str(cfg.get("game", "")) / "host"]
+    # Deadlocked's online lobby (port/lobby) calls the game's functions as well.
+    if cfg.get("id", args.game.parent.name) == "rac4-ntsc":
+        shared_dirs = [*shared_dirs, args.game.parent.parent.parent / "lobby/host"]
     own = "".join(p.read_text(errors="replace") for p in sorted(own_dir.glob("*.c"))) if own_dir.is_dir() else ""
     shared = "".join(p.read_text(errors="replace") for d in shared_dirs if d.is_dir() for p in sorted(d.glob("*.c")))
     # The shared C is written with the primary release's names; a release's table

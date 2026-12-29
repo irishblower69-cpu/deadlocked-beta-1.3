@@ -408,14 +408,14 @@ The recent activity section keeps up to 64 events each for the main and render t
 crash during an intro skip, it can show the movie fade, the return to the game, and which Vulkan
 fence wait, image acquisition, submission or presentation call was in progress.
 
-After `VK_ERROR_DEVICE_LOST`, OpenRAC asks drivers that support `VK_EXT_device_fault` for a
+After `VK_ERROR_DEVICE_LOST`, DeadRAC asks drivers that support `VK_EXT_device_fault` for a
 fault description, fault addresses and vendor codes. The crash report records whatever the driver
 returns, including whether the query was unavailable, failed or returned partial details. An
 address record can distinguish an invalid GPU read, write or instruction fetch. A successful
 query may still return no cause, for example a driver description of "No fault detected" with
 zero address or vendor records.
 
-OpenRAC records GPU progress at render-graph pass and command-buffer boundaries on drivers with
+DeadRAC records GPU progress at render-graph pass and command-buffer boundaries on drivers with
 AMD buffer markers or NVIDIA diagnostic checkpoints. After device loss, the report lists recent
 markers with their recording numbers and command buffers, the current recording, and the last frame
 recording accepted by the queue. A marker may come from an earlier submission than the one reporting
@@ -460,7 +460,7 @@ same variables, so a new variable gets a row in both.
 | `OPENRAC_TIME_SCALE` | `X` (1/64 to 1) | The game's speed from the start: `0.25` is quarter speed. | `port/game/common/debug_overlay.cpp` |
 | `OPENRAC_SCROLLING_SHADOWS` | any (set; unset for default) | Experimental Vulkan toroidal static shadow caches for all four sun cascades, with compute depth composition. | `port/scene/level_shadows.cpp` |
 | `OPENRAC_SERVER_CATALOG` | versioned ASCII | The launcher's approved game servers, TLS public keys and policy hashes. See [catalog format](../../port/game/rac3-pal/docs/MP_PROTOCOL.md#launcher-catalog). Leave unset to use only the configured hub or legacy endpoint. | `port/game/rac3-pal/host/mp_cities.c` |
-| `OPENRAC_SERVER` | `HOST[:PORT]` | The OpenRAC hub (the OpenRAC/Server repository) Up Your Arsenal's online play logs in at and takes its city list (the game servers) from; `hub.openrac.dev:7177` when unset (the launcher sets it). A standalone game server named here (no hub) is played on directly, without accounts. | `port/game/rac3-pal/host/mp_link.c` |
+| `OPENRAC_SERVER` | `HOST[:PORT]` | The DeadRAC hub (the OpenRAC/Server repository) Up Your Arsenal's online play logs in at and takes its city list (the game servers) from; `none` when unset (the launcher sets it). A standalone game server named here (no hub) is played on directly, without accounts. | `port/game/rac3-pal/host/mp_link.c` |
 | `OPENRAC_PLAIN_SERVER` | `host:port` | Allow legacy clear text only for this exact private endpoint, using a lower-case hostname or bracketed IPv6. This exposes logins on the network. The launcher uses the same exception. Unset by default. | `port/game/common/net/transport.c` |
 | `OPENRAC_SHADER_DIR` | folder | Where a shader reload reads the files, laid out as `port/`; the build's source tree when unset. | `port/game/common/debug/shaders.cpp` |
 | `OPENRAC_SHADER_PACKAGE_STRICT` | `1` | Requires shipped Vulkan shader variants and refuses runtime compilation, including when a writable cache has the program. | `port/renderer/vulkan/pipelines/shader_compiler.cpp` |
@@ -533,6 +533,12 @@ These variables are read by `deadrac-<game>` at run time. Unless said otherwise,
 | `OPENRAC_PCSX2_TEXTURE_PACK` | `DIR` | The external PCSX2 `replacements` folder selected in the launcher, used when texture packs are enabled. | `port/game/common/main.cpp` |
 | `OPENRAC_PS2_SAVE` | `FILE` | Checks of the Storage tab's PCSX2 saves: the memory card or save export it reads as if the player had picked it. | `port/game/common/debug/menu_files.cpp` |
 | `OPENRAC_RAC4_CHALLENGE` | see the description | Deadlocked: 0 keeps an OPENRAC_RAC4_NEXT warp on the empty CHALLENGES menu instead of starting the planet's first challenge (host/program.c). | `port/common/env.cpp` |
+| `OPENRAC_RAC4_FRONT_DEMO` | see the description | Deadlocked test aid: SCREEN, the online menus show that screen with a made-up server (lobby/host/mp_front_demo.c). | `port/common/env.cpp` |
+| `OPENRAC_RAC4_MP_DUEL` | see the description | Deadlocked test aid: KILLS, the online test match ends after that many (host/mp_probe.c). | `port/common/env.cpp` |
+| `OPENRAC_RAC4_MP_PLAY` | see the description | Deadlocked test aid: `host ADDRESS NAME PLAYERS MAP MODE TEAMS` or `join ADDRESS NAME` plays an online match without the menus (host/mp_probe.c). | `port/common/env.cpp` |
+| `OPENRAC_RAC4_MP_RULES` | see the description | Deadlocked test aid: the rules of the online test match (host/mp_probe_script.c). | `port/common/env.cpp` |
+| `OPENRAC_RAC4_MP_SCRIPT` | see the description | Deadlocked test aid: what this console's hero does in the online test match, and when (host/mp_probe_script.c). | `port/common/env.cpp` |
+| `OPENRAC_RAC4_STEPS` | see the description | Deadlocked test aid: 1 logs the game's steps beside the computer's clock (host/mp_probe.c). | `port/common/env.cpp` |
 | `OPENRAC_RAC4_FADE_STRICT` | see the description | Deadlocked: turns off the TEMP screen-fade step wrap (a fade at 1.0 counts as done, so the exit pad's fade-out ends) (host/program.c). | `port/common/env.cpp` |
 | `OPENRAC_RAC4_SKIP_WAVES` | see the description | Deadlocked debug: an arena's wave manager counts every wave as done, so the story goes on past an arena whose enemies never spawn (host/program.c). | `port/common/env.cpp` |
 | `OPENRAC_RAC4_UNLOCK_CHALLENGES` | see the description | Deadlocked test aid: 1 makes every challenge the OPENRAC_RAC4_NEXT warp's planet defines available, so the pause menu's CHALLENGES page can start any of them (host/program.c). | `port/common/env.cpp` |

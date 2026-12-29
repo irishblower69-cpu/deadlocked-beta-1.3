@@ -967,7 +967,7 @@ Rail draw_rail(float ease, const std::vector<BarTab>& tabs, int tab_count) {
 
     // The column: a window of its own that takes no focus.
     if (ImGui::Begin(
-            "OpenRAC menu bar",
+            "DeadRAC menu bar",
             nullptr,
             kFixed | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing
         )) {
@@ -1304,7 +1304,7 @@ void draw_window(const Rail& rail, float ease, const BarTab& tab, int tab_total)
 
     // The window: the open tab's rows.
     if (ImGui::Begin(
-            "OpenRAC menu",
+            "DeadRAC menu",
             nullptr,
             kFixed | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse
         )) {
@@ -1325,7 +1325,7 @@ void draw_window(const Rail& rail, float ease, const BarTab& tab, int tab_total)
 
         // Its own window, for the fade and the clip.
         if (ImGui::Begin(
-                "OpenRAC menu help",
+                "DeadRAC menu help",
                 nullptr,
                 kFixed | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing
             )) {

@@ -5609,6 +5609,11 @@ void DirectRenderer::draw_mobys(const DirectDraw& d, const RenderState& render_s
                     x1 = static_cast<GLint>(
                         std::ceil(middle + (static_cast<float>(s.scissor.x1 + 1) * sx - middle) * k)
                     );
+                    // A window that reaches one of the picture's sides goes on to the target's.
+                    if (render_state.target.wide_2d) {
+                        x0 = s.scissor.x0 == 0 ? 0 : x0;
+                        x1 = static_cast<int>(s.scissor.x1) + 1 >= buf_w ? tw : x1;
+                    }
                 }
                 const auto y0 =
                     static_cast<GLint>(std::lround(static_cast<float>(s.scissor.y0) * sy));

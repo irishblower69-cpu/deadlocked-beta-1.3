@@ -26,7 +26,7 @@ pub const INDEX: &str = "deadrac-mods.json";
 pub const SUMS: &str = "SHA256SUMS";
 /// The tag of the release a mods repository publishes its index in (index.rs).
 pub const INDEX_TAG: &str = "index";
-/// The kind of a shared map (a level made in OpenRAC Editor, maps.rs), in a manifest and in
+/// The kind of a shared map (a level made in DeadRAC Editor, maps.rs), in a manifest and in
 /// sources.json.
 pub const MAP: &str = "map";
 /// The largest file fetched (a mod's archive, a repository's).
@@ -252,7 +252,7 @@ fn run_curl(mut cmd: std::process::Command, url: &str, input: Option<&str>, purp
 
 /// Where GitHub answers: its API, its raw files and its site, for a repository's archive (the
 /// tests point them elsewhere). Raw files and archives do not count against the API's limit.
-/// `forge` and `forge_web`: the API and the site of OpenRAC's Forgejo, where OpenRAC's own
+/// `forge` and `forge_web`: the API and the site of DeadRAC's Forgejo, where DeadRAC's own
 /// releases are (the editor's, deadrac-mods').
 #[derive(Debug, Clone)]
 pub struct Hosts {
@@ -275,7 +275,7 @@ impl Default for Hosts {
     }
 }
 
-/// Where a repository with releases is: GitHub, or OpenRAC's Forgejo. Forgejo answers in GitHub's
+/// Where a repository with releases is: GitHub, or DeadRAC's Forgejo. Forgejo answers in GitHub's
 /// shapes, at a few other paths.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -353,14 +353,14 @@ impl Hosts {
 
 /// What a repository GitHub does not show is, to someone without a login: private, or not there.
 pub const NOT_FOUND: &str =
-    "This repository is private or doesn't exist. OpenRAC can only install from public repositories.";
+    "This repository is private or doesn't exist. DeadRAC can only install from public repositories.";
 
 /// A repository's address, as the player pasted it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", tag = "host")]
 pub enum Source {
     /// `https://github.com/<owner>/<repo>`, maybe at a branch or commit (`/tree/<ref>`) or a
-    /// release (`/releases/tag/<tag>`). With `site` Forge: the same on OpenRAC's Forgejo.
+    /// release (`/releases/tag/<tag>`). With `site` Forge: the same on DeadRAC's Forgejo.
     #[serde(rename = "github")]
     GitHub {
         #[serde(default)]
@@ -535,7 +535,7 @@ pub struct RemoteMod {
     /// Its folder in the repository, "" for the top.
     pub path: String,
     /// "native" (a library the game loads: code), "script" (Luau the game runs sandboxed), "pack"
-    /// (textures, models, levels) or "map" (a level made in OpenRAC Editor, data only).
+    /// (textures, models, levels) or "map" (a level made in DeadRAC Editor, data only).
     #[ts(type = "\"native\" | \"script\" | \"pack\" | \"map\"")]
     pub kind: String,
     pub games: BTreeMap<String, Vec<String>>,
@@ -559,7 +559,7 @@ pub struct Preview {
     pub url: String,
     /// "owner/repo", or the address.
     pub label: String,
-    /// "github", "forge" (OpenRAC's Forgejo) or "git".
+    /// "github", "forge" (DeadRAC's Forgejo) or "git".
     #[ts(type = "\"github\" | \"forge\" | \"git\"")]
     pub host: String,
     /// The owner, who publishes it (GitHub).
@@ -608,7 +608,7 @@ pub fn discover(paths: &[String], index: Option<&Value>) -> Result<Vec<String>, 
     out.sort();
     if out.is_empty() {
         return Err(format!(
-            "No OpenRAC mod in this repository: it has no {MANIFEST} at its top or in a folder at its top."
+            "No DeadRAC mod in this repository: it has no {MANIFEST} at its top or in a folder at its top."
         ));
     }
     Ok(out)
@@ -679,7 +679,7 @@ fn manifest_in_zip(bytes: &[u8]) -> Result<Value, String> {
             best = Some(name);
         }
     }
-    let name = best.ok_or_else(|| format!("the download has no {MANIFEST}: it is not an OpenRAC mod"))?;
+    let name = best.ok_or_else(|| format!("the download has no {MANIFEST}: it is not an DeadRAC mod"))?;
     let mut text = String::new();
     // A manifest is a few kilobytes: one that claims more is read no further than the limit.
     archive
@@ -1706,7 +1706,7 @@ pub struct Staged {
 fn github_parts(url: &str) -> Result<(Site, String, String), String> {
     match parse_url(url)? {
         Source::GitHub { site, owner, repo, reference: None, tag: None } => Ok((site, owner, repo)),
-        _ => Err(format!("{url} is not a repository on GitHub or OpenRAC's Forgejo")),
+        _ => Err(format!("{url} is not a repository on GitHub or DeadRAC's Forgejo")),
     }
 }
 
@@ -2194,7 +2194,7 @@ mod tests {
             // Made from another disc than its name says.
             (MapWorld::file("museum.0a1b2c3d", "ntsc"), None, "not made from your disc"),
             // Not a map at all.
-            (mod_zip("museum", "1.0.0"), None, "not an OpenRAC map"),
+            (mod_zip("museum", "1.0.0"), None, "not an DeadRAC map"),
         ];
         for (file, map_id, why) in cases {
             let mut fx = Fixture::default();
@@ -2274,11 +2274,11 @@ mod tests {
         };
         assert_eq!(
             parse_url("https://github.com/OpenRAC/openrac-mods").unwrap(),
-            gh("OpenRAC", "deadrac-mods", None, None)
+            gh("DeadRAC", "deadrac-mods", None, None)
         );
         assert_eq!(
             parse_url("github.com/OpenRAC/openrac-mods.git/").unwrap(),
-            gh("OpenRAC", "deadrac-mods", None, None)
+            gh("DeadRAC", "deadrac-mods", None, None)
         );
         assert_eq!(parse_url("https://www.github.com/a/b/tree/dev/x").unwrap(), gh("a", "b", Some("dev/x"), None));
         assert_eq!(
@@ -2305,7 +2305,7 @@ mod tests {
     fn addresses_on_deadracs_forgejo() {
         let forge = |reference: Option<&str>, tag: Option<&str>| Source::GitHub {
             site: Site::Forge,
-            owner: "OpenRAC".into(),
+            owner: "DeadRAC".into(),
             repo: "deadrac-mods".into(),
             reference: reference.map(Into::into),
             tag: tag.map(Into::into),
@@ -2325,7 +2325,7 @@ mod tests {
     #[test]
     fn forgejo_is_asked_at_its_own_paths() {
         let hosts = Hosts::default();
-        let (o, r) = ("OpenRAC", "deadrac-mods");
+        let (o, r) = ("DeadRAC", "deadrac-mods");
         let api = "https://git.openrac.dev/api/v1/repos/OpenRAC/openrac-mods";
         assert_eq!(hosts.releases_url(Site::Forge, o, r), format!("{api}/releases?limit=50"));
         assert_eq!(
@@ -2354,7 +2354,7 @@ mod tests {
     fn every_common_link_form() {
         let plain = Source::GitHub {
             site: Site::GitHub,
-            owner: "OpenRAC".into(),
+            owner: "DeadRAC".into(),
             repo: "deadrac-mods".into(),
             reference: None,
             tag: None,
@@ -2377,7 +2377,7 @@ mod tests {
             parse_url("https://github.com/OpenRAC/openrac-mods/tree/master/lock-strafe").unwrap(),
             Source::GitHub {
                 site: Site::GitHub,
-                owner: "OpenRAC".into(),
+                owner: "DeadRAC".into(),
                 repo: "deadrac-mods".into(),
                 reference: Some("master/lock-strafe".into()),
                 tag: None
@@ -2387,7 +2387,7 @@ mod tests {
             parse_url("https://github.com/OpenRAC/openrac-mods/releases/tag/v1.0.0").unwrap(),
             Source::GitHub {
                 site: Site::GitHub,
-                owner: "OpenRAC".into(),
+                owner: "DeadRAC".into(),
                 repo: "deadrac-mods".into(),
                 reference: None,
                 tag: Some("v1.0.0".into())
@@ -2443,7 +2443,7 @@ mod tests {
             ["b/openrac-mod.json"]
         );
         assert!(discover(&p(&["a/openrac-mod.json"]), Some(&index)).unwrap_err().contains("names b"));
-        assert!(discover(&p(&["README.md"]), None).unwrap_err().contains("No OpenRAC mod"));
+        assert!(discover(&p(&["README.md"]), None).unwrap_err().contains("No DeadRAC mod"));
         let bad = serde_json::json!({"mods": ["../x"]});
         assert!(discover(&p(&["../x/openrac-mod.json"]), Some(&bad)).is_err());
     }
@@ -3194,7 +3194,7 @@ mod tests {
         // (releases, commits, trees) read, and discovery says there is none.
         let e = preview(&c, "https://github.com/OpenRAC/OpenRAC").unwrap_err();
         eprintln!("OpenRAC/OpenRAC: {e}");
-        assert!(e.starts_with("No OpenRAC mod"), "{e}");
+        assert!(e.starts_with("No DeadRAC mod"), "{e}");
         // deadrac-mods, once it is public, holds the lock-strafe.
         match preview(&c, "https://github.com/OpenRAC/openrac-mods") {
             Ok(p) => assert!(p.mods.iter().any(|m| m.id == "lock-strafe"), "{p:#?}"),
@@ -3202,7 +3202,7 @@ mod tests {
         }
     }
 
-    /// OpenRAC's real Forgejo, once by hand:
+    /// DeadRAC's real Forgejo, once by hand:
     /// `cargo test -p deadrac-launcher-core live_forge_mods -- --ignored`.
     #[test]
     #[ignore = "network"]

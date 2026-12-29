@@ -209,7 +209,7 @@ void controller_panel(float left, float right_inset) {
                                    | ImGuiWindowFlags_NoScrollWithMouse;
 
     // ImGui skips a window it has collapsed or clipped away.
-    if (ImGui::Begin("OpenRAC controller settings", nullptr, flags)) {
+    if (ImGui::Begin("DeadRAC controller settings", nullptr, flags)) {
         ImDrawList* list = ImGui::GetWindowDrawList();
         const ImVec2 b(a.x + size.x, a.y + size.y);
 
@@ -1221,7 +1221,7 @@ void drawer(const Shown& shown) {
                                    | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings;
 
     // ImGui skips a window it has collapsed or clipped away.
-    if (ImGui::Begin("OpenRAC options", nullptr, flags)) {
+    if (ImGui::Begin("DeadRAC options", nullptr, flags)) {
         draw_drawer_window(frame, developer_sections, safe, ease);
     }
 

@@ -403,7 +403,7 @@ shader_variants::Compiler compute_variants(
             modes = std::move(modes)](const std::vector<int>& values, std::string& error) {
         const auto fixed = shader_variants::specialise(source, modes, values);
         return cached_program(
-            program_cache::key(fixed, "OpenRAC compute variant v1"),
+            program_cache::key(fixed, "DeadRAC compute variant v1"),
             [&](std::string& why) { return compile_compute(name, fixed, why); },
             error
         );

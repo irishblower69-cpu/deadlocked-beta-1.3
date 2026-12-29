@@ -2,7 +2,7 @@
 
 New in interface 1.1 (SDK 1.1). A script mod is a folder of
 [Luau](https://luau.org) files and a manifest. It needs no compiler, runs on
-every platform OpenRAC runs on, Android included, and is sandboxed: it sees
+every platform DeadRAC runs on, Android included, and is sandboxed: it sees
 only the `deadrac` table and the safe parts of Luau's library.
 
 Start from the SDK's `template-script/` ([getting started](getting-started.md)).
@@ -46,7 +46,7 @@ end)
 | `deadrac.pvars(moby)` | with the behaviour catalogue: the per-class variables of the moby at that address, by name (experimental) |
 | `deadrac.key(bind)`, `deadrac.pressed(bind)` (1.2) | whether a key, mouse button or wheel direction is held, or went down since the last tick, by its name: `deadrac.key("KeyW")`, `deadrac.pressed("MouseLeft")`, `deadrac.pressed("WheelUp")` ([settings](settings.md#key-bindings)) |
 | `deadrac.mouse()` (1.2) | `dx, dy, wheel_x, wheel_y`: the mouse's motion since the last tick and its wheel in notches |
-| `deadrac.window()` (1.2) | `focused, captured, overlay`: the window has the keyboard; the cursor is captured; OpenRAC's overlay has the input |
+| `deadrac.window()` (1.2) | `focused, captured, overlay`: the window has the keyboard; the cursor is captured; DeadRAC's overlay has the input |
 | `deadrac.pointer()` (1.3) | `x, y, inside`: the cursor over the game's picture, 0..1 each way (`x * 512`, `y * 416` is the game's 2D pixel), and whether it is over it |
 | `deadrac.button_label(button)` (1.31) | `label, kind`: the pad button's label (`button` an `OPENRAC_PAD_*` bit: `0x8000` Square, `0x4000` Cross) for the player's device now, `kind` `"playstation"` (the game's icon character, `"\x13"` for Square, or a name, `"START"`), `"letters"` (`"X"` on an Xbox pad) or `"keys"` (the bound key, `"F"`); `nil, nil` for no single button |
 | `deadrac.set_motors(port, small_motor, large_motor)` (1.37) | drive pad `port`'s motors (0 or 1) as the game's vibration does: `small_motor` `true` or `false`, `large_motor` 0 to 255; the player's rumble setting applies. A value lasts a fifth of a second, so send it each tick while it rumbles; `false, 0` stops. `true` when the port took it |

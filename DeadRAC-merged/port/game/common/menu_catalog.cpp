@@ -331,7 +331,7 @@ constexpr Entry kEntries[] = {
      "game copes."},
     // ---- Storage ----
     {Id::FilePlaces, Tab::Files, "This game's folders", kPanel, kA, "Folders",
-     "Where OpenRAC keeps what it saves. Pick a row to open its folder; when it cannot be "
+     "Where DeadRAC keeps what it saves. Pick a row to open its folder; when it cannot be "
      "opened, its path is copied."},
 
     // ---- Program ----

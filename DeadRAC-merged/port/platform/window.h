@@ -131,7 +131,7 @@ GlApi default_gl_api();
 // What Window::open makes: the window, its context and how it shows frames.
 struct WindowConfig {
     // The window's title.
-    std::string title = "OpenRAC";
+    std::string title = "DeadRAC";
     // The client area when windowed. The PAL picture is 512 x 448 with
     // non-square pixels shown at 4:3; 1280 x 960 is a 4:3 default.
     int width = 1280;

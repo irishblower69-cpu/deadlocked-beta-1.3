@@ -145,7 +145,7 @@ Probe* probe() {
         desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
         desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
         desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
-        desc.name = "OpenRAC input latency probe";
+        desc.name = "DeadRAC input latency probe";
         const SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
         p.joystick = id != 0 ? SDL_OpenJoystick(id) : nullptr;
 

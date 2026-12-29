@@ -7,7 +7,7 @@ sound definitions. The layouts are Wrench's as ReRAC describes them, with
 ReRAC's corrections from the game's own code (the EE skinning driver, VU0
 program 104691, the animation evaluator), checked on every class of the
 NTSC-U disc (2,968 class blobs; 22,227 high-detail, 3,435 low-detail and
-1,123 metal packets). OpenRAC's editor reads the high-detail mesh, skeleton
+1,123 metal packets). DeadRAC's editor reads the high-detail mesh, skeleton
 and animations on PAL and passes every check on all 19 levels
 ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#moby-classes)). How the
 game draws and animates them: [MOBY_RENDERING.md](../systems/MOBY_RENDERING.md),
@@ -20,7 +20,7 @@ RAC2 adds a "corncob" block, RAC3 and Deadlocked add team palettes,
 Deadlocked stores 0x30-byte skeleton matrices and an undecoded animation
 format; RAC2 classes with header byte 0x0B set use the RAC1 layout. The
 moby VU1 program 13859 was edited for RAC2. None of this is measured in
-OpenRAC.
+DeadRAC.
 
 ## 1. Where classes are
 
@@ -134,7 +134,7 @@ records. The multipliers are four bytes (R, G, B, A) per transfer vertex,
 | 10–15 | s16 x, y, z |
 
 - **Normal**: (cos a cos e, sin a cos e, sin e). Wrench swaps x and y; the
-  game's table and the triangle winding both say otherwise (OpenRAC
+  game's table and the triangle winding both say otherwise (DeadRAC
   measured the same on PAL).
 - **IDs**: the last ids sit in the trailing records, the remainder packed into
   the last record's bytes 4–15.
@@ -206,10 +206,10 @@ list's first entry is the target joint of an animation modifier
 (the segment, sphere and capsule queries and `coll_sphere_mobys`,
 [COLLISION_QUERIES.md](../systems/COLLISION_QUERIES.md#5-mobys-and-hero-groups)),
 as the port's `port/game/rac1/host/collision.c` reads it from the game's
-memory (adapted from ReRAC's port of the kernels), measured by OpenRAC's
+memory (adapted from ReRAC's port of the kernels), measured by DeadRAC's
 editor on every class blob of both RAC1 discs: 1,064 on PAL and 1,064 on
 NTSC-U, all 19 levels each, every one read and written back byte for byte
-(OpenRAC Editor's [moby_collision.py](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/openrac/tools/moby_collision.py)).
+(DeadRAC Editor's [moby_collision.py](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/openrac/tools/moby_collision.py)).
 
 | Offset | Type | Field |
 |---|---|---|
@@ -258,13 +258,13 @@ on the disc. Classes have the primitives only (486 blobs), the triangles only
 (each face's type byte filtered as in the level mesh); primitives only by the
 queries whose mask bit they have, and never by one with flag 0x2.
 
-OpenRAC's modded class collision can opt into a host-query extension without
+DeadRAC's modded class collision can opt into a host-query extension without
 changing disc blobs: bit 31 of the primitive-byte count marks 16-bit face
 indices, and the face-byte count then describes 8-byte records (three u16
 indices, a type byte, and padding). The host collision query reads the low 31
 bits as the primitive-byte count. Vanilla class blobs keep the retail layout;
-the marked form is for OpenRAC and is not readable by the original game.
-OpenRAC's host query walks the number of primitives in that byte count rather
+the marked form is for DeadRAC and is not readable by the original game.
+DeadRAC's host query walks the number of primitives in that byte count rather
 than imposing a fixed primitive-entry ceiling.
 
 **Units**: a blob point p is at the moby's position + its rotation of

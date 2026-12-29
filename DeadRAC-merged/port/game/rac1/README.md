@@ -101,7 +101,7 @@ function, each row's C type, and every carried data address (against `release_na
 - `ship_visor.h`: the glass fitted to the canopy frames of the ships it knows.
 - `gameplay_lighting.h`: the classes the enhanced renderer gives its coloured rim.
 - `keyboard_mouse/keyboard_mouse.h`: the built-in keyboard and mouse mod's two entries.
-- `editor_runtime/editor_runtime.h`: the built-in player of what OpenRAC Editor packs with a map.
+- `editor_runtime/editor_runtime.h`: the built-in player of what DeadRAC Editor packs with a map.
 
 ## Depends on
 

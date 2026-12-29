@@ -34,7 +34,7 @@ bool prepared(NSURL* folder, NSDictionary* engine) {
 
 }  // namespace
 
-@interface OpenRACImportController : GCEventViewController
+@interface DeadRACImportController : GCEventViewController
 @property(nonatomic, strong) NSURL* destination;
 @property(nonatomic, strong) NSDictionary* engine;
 @property(nonatomic) BOOL ready;
@@ -43,13 +43,13 @@ bool prepared(NSURL* folder, NSDictionary* engine) {
 - (void)importSource:(NSURL*)source;
 @end
 
-@implementation OpenRACImportController
+@implementation DeadRACImportController
 
 - (void)viewDidLoad {
     [super viewDidLoad];
     // Route controller input to GCController profiles instead of WebKit's responder chain.
     self.controllerUserInteractionEnabled = NO;
-    __weak OpenRACImportController* weakSelf = self;
+    __weak DeadRACImportController* weakSelf = self;
     self.view = deadrac_launcher_view(
         self,
         self.destination,
@@ -57,7 +57,7 @@ bool prepared(NSURL* folder, NSDictionary* engine) {
           weakSelf.ready = YES;
         },
         ^(NSURL* source, void (^progress)(NSString*), void (^completion)(BOOL, NSString*)) {
-          OpenRACImportController* owner = weakSelf;
+          DeadRACImportController* owner = weakSelf;
           owner.importProgress = progress;
           owner.importCompletion = completion;
           [owner importSource:source];
@@ -66,7 +66,7 @@ bool prepared(NSURL* folder, NSDictionary* engine) {
 }
 
 - (void)setImportStatus:(NSString*)text {
-    NSLog(@"OpenRAC import: %@", text);
+    NSLog(@"DeadRAC import: %@", text);
     if (self.importProgress) {
         self.importProgress(text);
     }
@@ -78,7 +78,7 @@ bool prepared(NSURL* folder, NSDictionary* engine) {
     [source getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil];
     if (isDirectory.boolValue && !prepared(source, self.engine)) {
         NSString* message = @"Ce dossier ne contient pas les données préparées pour le moteur "
-                            @"inclus. Choisissez le dossier data de votre installation OpenRAC.";
+                            @"inclus. Choisissez le dossier data de votre installation DeadRAC.";
         if (self.importCompletion) {
             self.importCompletion(NO, message);
             self.importCompletion = nil;
@@ -188,7 +188,7 @@ bool prepared(NSURL* folder, NSDictionary* engine) {
         } else {
             self.ready = copied;
         }
-        NSLog(@"OpenRAC import: %@", copied ? @"Le jeu est prêt." : error.localizedDescription);
+        NSLog(@"DeadRAC import: %@", copied ? @"Le jeu est prêt." : error.localizedDescription);
         UIApplication.sharedApplication.idleTimerDisabled = previousIdle;
       });
     });
@@ -220,7 +220,7 @@ std::vector<std::string> ios_arguments() {
             [files moveItemAtURL:previous toURL:data error:nil];
         }
         {
-            OpenRACImportController* importer = [[OpenRACImportController alloc] init];
+            DeadRACImportController* importer = [[DeadRACImportController alloc] init];
             importer.destination = data;
             importer.engine = engine;
             UIWindowScene* scene = nil;
@@ -244,7 +244,7 @@ std::vector<std::string> ios_arguments() {
         }
         std::string root = data.path.UTF8String;
         return {
-            "OpenRAC",
+            "DeadRAC",
             "--data",
             root,
             "--levels",

@@ -372,7 +372,7 @@ void load(deadrac::Mod& mod) {
 
     // The keyboard and mouse need the port's input interface.
     if (!mod.has_input()) {
-        throw deadrac::Error("needs OpenRAC with mod interface 1.3 (the keyboard and mouse)");
+        throw deadrac::Error("needs DeadRAC with mod interface 1.3 (the keyboard and mouse)");
     }
 
     // An unknown disc has no places to read.

@@ -119,6 +119,17 @@ void test_outside_a_level_ticks_are_drawn() {
     CHECK(pictures.choose(first) == TickPicture::Draw);
 }
 
+// A menu's models in windows over its 2D (Deadlocked's skins) are no world: the page after them, with
+// the camera they left behind, starts from a cleared frame.
+void test_models_over_a_menu_are_no_world() {
+    TickPictures pictures;
+    TickFacts models = level_tick(0x10, kPlayBytes, kPlayBeforeWorld);
+
+    models.models_over_2d = true;
+    CHECK(pictures.choose(models) == TickPicture::Draw);
+    CHECK(pictures.choose(level_tick(0, kFadeBytes, kFadeBytes)) == TickPicture::Draw);
+}
+
 // A save loaded in play: the loading picture's ticks run in the boot program, and the next level's
 // ticks keep the last level's camera in the game's memory. Its ticks without a world (a scene's
 // first) start from a cleared frame, not over the loading picture, until it draws its world.
@@ -186,6 +197,7 @@ int main() {
     test_vendor_opening_keeps_the_picture();
     test_take_off_world_without_its_list_stands();
     test_menu_gap_stands_a_few_ticks();
+    test_models_over_a_menu_are_no_world();
     test_outside_a_level_ticks_are_drawn();
     test_another_level_forgets_the_picture();
     test_story_card_after_a_page_menu_is_drawn();

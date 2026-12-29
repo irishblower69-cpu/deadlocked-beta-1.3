@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// frontend::play_intro (frontend.h): OpenRAC's logo on black at the start of a play the launcher
+// frontend::play_intro (frontend.h): DeadRAC's logo on black at the start of a play the launcher
 // started. The logo is docs/assets/deadrac-logo-dark.svg, embedded by cmake/Games.cmake. The
 // frames go through show_picture, as a boot still does, so the game's own frames are untouched.
 

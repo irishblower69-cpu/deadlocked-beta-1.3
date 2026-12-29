@@ -356,7 +356,7 @@ bool store_image(
 // window was closed.
 bool show_picture(const std::uint8_t* rgba, int width, int height, float black);
 
-// A play the launcher started opens with OpenRAC's logo on black, faded in and out (intro.h),
+// A play the launcher started opens with DeadRAC's logo on black, faded in and out (intro.h),
 // while the launcher hides behind the window. Any key, button, click or touch ends it early. Does
 // nothing for a run the launcher did not start. Pushes the quit again when the window was closed.
 void play_intro();

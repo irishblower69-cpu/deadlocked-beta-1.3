@@ -29,7 +29,7 @@ describe("the multiplayer server setting", () => {
     expect(body).toContain("Multiplayer server");
     expect(body).toContain('value="hub.openrac.dev"');
     expect(body).toContain('value="7177"');
-    expect(body).toContain("The official OpenRAC server for online play.");
+    expect(body).toContain("The official DeadRAC server for online play.");
     expect(disabled(body, RESET)).toBe(true);
     expect(disabled(body, "Test")).toBe(false);
   });

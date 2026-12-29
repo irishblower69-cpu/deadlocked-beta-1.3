@@ -60,7 +60,7 @@ void load(deadrac::Mod& mod) {
         throw deadrac::Error("this example is for Ratchet & Clank and Going Commando");
     }
     if (!mod.has_overlay_phases() || !mod.has_button_label()) {
-        throw deadrac::Error("needs OpenRAC with mod interface 1.31");
+        throw deadrac::Error("needs DeadRAC with mod interface 1.31");
     }
     // Each tick: is the menu up the vendor? A game whose port does not say (moby_run) shows the
     // panel over every menu.

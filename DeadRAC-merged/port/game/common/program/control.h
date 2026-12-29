@@ -33,6 +33,10 @@ bool quitting();
 // command holds. Buttons are active low, as the pad reports them; sticks right x, y, left x, y.
 void pad(std::uint16_t& buttons, std::uint8_t analog[4]);
 
+// Deadlocked: whether a camera at `eye` is the play camera, behind the first player, rather than a
+// scene's, a flyover's or the one held after an arrival. False where the player is not known.
+bool camera_behind_hero(const float eye[3]);
+
 // The file a picture of the window goes to, once, as the next frame is drawn (debug_overlay.cpp), or
 // empty.
 std::string take_shot();

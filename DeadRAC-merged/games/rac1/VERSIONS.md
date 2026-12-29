@@ -41,7 +41,7 @@ in [progress/](../../progress/README.md).
   pairs 99.7% of the US code with its PAL counterpart, from the code alone
   ([docs/OVERLAYS.md](decomp/docs/OVERLAYS.md)); `tools/lombyte.py`
   uses it to find functions matched in one project and not the other; inside
-  OpenRAC it reads `games/rac1/ntsc-decomp` and the US report kept in `progress/sources/`.
+  DeadRAC it reads `games/rac1/ntsc-decomp` and the US report kept in `progress/sources/`.
 - **Different names.** PAL names functions by address (`func_0012D8F8`,
   `func_L05_002D48B8` in level code) with readable names in
   [include/names.h](decomp/include/names.h); the US project keeps one file per
@@ -63,7 +63,7 @@ in [progress/](../../progress/README.md).
 ## Getting started
 
 ```sh
-git submodule update --init --depth 1 games/rac1/decomp games/rac1/ntsc-decomp   # from the top of OpenRAC
+git submodule update --init --depth 1 games/rac1/decomp games/rac1/ntsc-decomp   # from the top of DeadRAC
 python3 tools/sources.py apply rac1/decomp rac1/ntsc-decomp
 python3 tools/deadrac.py setup rac1/pal rac1/ntsc
 ```
@@ -73,7 +73,7 @@ On an Apple Silicon Mac, build `ntsc-decomp/` through [ntsc-decomp/host/](ntsc-d
 its container's own Wine cannot run the project's Windows tools there, and
 that folder runs them under rac1/pal's Wine instead. Both of its gates pass
 that way, the boot ELF and all 1,540 overlay functions.
-The level editor ([OpenRAC Editor](https://github.com/OpenRAC/OpenRAC-Editor)) reads the PAL disc.
+The level editor ([DeadRAC Editor](https://github.com/OpenRAC/OpenRAC-Editor)) reads the PAL disc.
 
 ## Where versions differ: variants
 

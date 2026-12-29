@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The game versions OpenRAC knows: every disc the port can be set up from,
+// The game versions DeadRAC knows: every disc the port can be set up from,
 // with the facts that identify it. The table is written by CMake from
 // games/<game>/game.json (cmake/Assets.cmake), so the port, the launcher and
 // the decompilations name the same builds with the same checksums.

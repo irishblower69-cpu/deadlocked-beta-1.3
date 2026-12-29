@@ -167,7 +167,7 @@ pub fn game_library(plan: &Plan) -> Result<String, String> {
     if name.starts_with("deadrac-") && name.len() > "deadrac-".len() {
         Ok(name.to_string())
     } else {
-        Err(format!("{} is not one of OpenRAC's games", plan.program.display()))
+        Err(format!("{} is not one of DeadRAC's games", plan.program.display()))
     }
 }
 

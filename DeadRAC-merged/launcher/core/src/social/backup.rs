@@ -29,7 +29,7 @@ fn cipher(password: &str, salt: &[u8]) -> Result<XChaCha20Poly1305> {
 }
 
 pub(super) fn create(root: &str, name: &str, password: &str) -> Result<String> {
-    if password.len() > 512 || zxcvbn(password, &[name, "OpenRAC", "Ratchet", "Clank"]).score() < Score::Three {
+    if password.len() > 512 || zxcvbn(password, &[name, "DeadRAC", "Ratchet", "Clank"]).score() < Score::Three {
         return Err("Choose a stronger password. Use several unrelated words for a score of 3 or more.".into());
     }
     let seed = Zeroizing::new(random::<32>()?);
@@ -37,7 +37,7 @@ pub(super) fn create(root: &str, name: &str, password: &str) -> Result<String> {
     let salt = random::<16>()?;
     let nonce = random::<24>()?;
     let header = format!("{},{PARAMS},{},{}", public(&signer), hex::encode(salt), hex::encode(nonce));
-    let aad = format!("deadrac-backup-v1|{root}|{header}");
+    let aad = format!("openrac-backup-v1|{root}|{header}");
     let sealed = cipher(password, &salt)?
         .encrypt((&nonce).into(), Payload { msg: seed.as_slice(), aad: aad.as_bytes() })
         .map_err(|_| INVALID)?;
@@ -59,7 +59,7 @@ fn authorize(root: &str, record: &str, password: &str, body: &str) -> Result<Str
     hex::decode_to_slice(salt, &mut salt_bytes).map_err(|_| INVALID)?;
     hex::decode_to_slice(nonce, &mut nonce_bytes).map_err(|_| INVALID)?;
     hex::decode_to_slice(data, &mut sealed).map_err(|_| INVALID)?;
-    let aad = format!("deadrac-backup-v1|{root}|{header}");
+    let aad = format!("openrac-backup-v1|{root}|{header}");
     let seed = Zeroizing::new(
         cipher(password, &salt_bytes)?
             .decrypt((&nonce_bytes).into(), Payload { msg: &sealed, aad: aad.as_bytes() })
@@ -67,7 +67,7 @@ fn authorize(root: &str, record: &str, password: &str, body: &str) -> Result<Str
     );
     let signer = SigningKey::from_bytes(seed.as_slice().try_into().map_err(|_| PASSWORD)?);
     if public(&signer) != *key
-        || !body.starts_with(&format!("deadrac-recovery-v1|{root}|"))
+        || !body.starts_with(&format!("openrac-recovery-v1|{root}|"))
         || !body.ends_with("|password")
     {
         return Err(PASSWORD.into());
@@ -83,12 +83,12 @@ fn challenge(info: &Info, id: &str, expires: u64, method: &str) -> Result<String
     if expires <= info.now || expires > info.now + 86400 {
         return Err("Make a new recovery request. This one expired.".into());
     }
-    Ok(format!("deadrac-recovery-v1|{}|{}|{}|{id}|{expires}|{method}", info.root, info.version, info.policy))
+    Ok(format!("openrac-recovery-v1|{}|{}|{}|{id}|{expires}|{method}", info.root, info.version, info.policy))
 }
 
 fn check(hub: &Hub<'_>, text: &str) -> Result<Info> {
     let fields: Vec<_> = text.split('|').collect();
-    let ["deadrac-recovery-v1", root, _, _, id, expiry, "friends"] = fields.as_slice() else {
+    let ["openrac-recovery-v1", root, _, _, id, expiry, "friends"] = fields.as_slice() else {
         return Err(INVALID.into());
     };
     let info = lookup(hub, root)?;
@@ -161,7 +161,7 @@ pub(crate) fn recover(hub: &Hub<'_>, file: &Path, req: &Request) -> Result<(View
             result.ready = info.ready;
             return Ok((result, None));
         }
-        let body = format!("deadrac-finish-v1|{}|{}|{}", info.root, info.version, device.id());
+        let body = format!("openrac-finish-v1|{}|{}|{}", info.root, info.version, device.id());
         let reply = hub.ask(&format!("home:{body}|{}", device.social_sign(&body)), "")?;
         let completed: Info = super::decode(&reply)?;
         if completed.root != info.root || !completed.candidate.is_empty() || completed.version <= info.version {
@@ -191,7 +191,7 @@ mod tests {
         let a = create(&root, "Bob", password).unwrap();
         let b = create(&root, "Bob", password).unwrap();
         assert_ne!(a.split(',').nth(6), b.split(',').nth(6));
-        let body = format!("deadrac-recovery-v1|{root}|3|1|{}|86400|password", "cc".repeat(32));
+        let body = format!("openrac-recovery-v1|{root}|3|1|{}|86400|password", "cc".repeat(32));
         let signature = authorize(&root, &a, password, &body).unwrap();
         assert!(checked(&a[..64], &body, &signature));
         assert!(!checked(&root, &body, &signature));

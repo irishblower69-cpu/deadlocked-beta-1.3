@@ -22,7 +22,7 @@ def main():
     parser.add_argument("--game", default="rac1-ntsc", help="Registered iOS engine target")
     parser.add_argument("--store-url", default="", help="Optional App Store HTTPS page")
     parser.add_argument("--build-number", default="1")
-    parser.add_argument("--store-artwork", action="store_true", help="Use original OpenRAC art and omit desktop game pictures")
+    parser.add_argument("--store-artwork", action="store_true", help="Use original DeadRAC art and omit desktop game pictures")
     parser.add_argument("--team", default="")
     parser.add_argument("--bundle-id", default="dev.deadrac.launcher.ios")
     parser.add_argument("--jobs", type=int, default=6)
@@ -56,7 +56,7 @@ def main():
     ], check=True)
     subprocess.run(["cmake", "--build", str(args.build_dir.resolve()), "--target", f"deadrac-{args.game}",
                     "--parallel", str(args.jobs)], check=True)
-    print(f"Built {args.build_dir.resolve() / 'OpenRAC.app'} (sign before installing).")
+    print(f"Built {args.build_dir.resolve() / 'DeadRAC.app'} (sign before installing).")
 
 
 if __name__ == "__main__":

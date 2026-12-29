@@ -76,7 +76,7 @@ discs. The pool size is data, not a fixed array:
   - **The moby grid.** Vanilla retains the retail grid (1,536 blocks and a
     signed-byte per-cell count). Expanded mode uses a separate 64×64 grid with
     32-bit counts and a 16 MiB pool of 32-byte blocks. If an insertion cannot
-    allocate room, the moby retains its previous rectangle and OpenRAC warns.
+    allocate room, the moby retains its previous rectangle and DeadRAC warns.
     Both PAL and NTSC-U builds contain the expanded path; dense-cell gameplay
     and allocator-exhaustion runtime proof remain outstanding (docs/TODO.md).
   - **The target list** (0x70000800, 512 entries in the retail table, copied to the pointer
@@ -87,7 +87,7 @@ discs. The pool size is data, not a fixed array:
     In expanded mode the port uses a separate 32,768-entry pointer table;
     vanilla uses its original 511-target table. The remaining 15-bit moby
     index range bounds expanded entries.
-  - **Static collision cells.** OpenRAC Editor can now write an `RLCX` extended leaf for a cell that
+  - **Static collision cells.** DeadRAC Editor can now write an `RLCX` extended leaf for a cell that
     outgrows the retail 255-vertex / 4,080-byte form. The packer forces the level-data stream
     through virtual sectors so the game selects expanded RAM. The PAL/NTSC-U code builds, but
     a dense-cell or large-world level has not yet been run in the game. Query scratch grows
@@ -102,7 +102,7 @@ discs. The pool size is data, not a fixed array:
 - **Rejected approaches:** moving the array after load (placed mobys, groups
   and the grid hold its addresses and indices), and a second overflow pool
   (`(m - base) >> 8` indices break outside the array).
-- **The level packer:** `OpenRAC Editor's deadrac/tools/gameplay.py` keeps the spare count in the
+- **The level packer:** `DeadRAC Editor's deadrac/tools/gameplay.py` keeps the spare count in the
   header, so it could raise it for mods too.
 - **Left:** Rilgar, Blarg Station and Quartu still have 255 slots, so a heavy
   spawner there can still fill the pool and reach the guard. A full pool at a

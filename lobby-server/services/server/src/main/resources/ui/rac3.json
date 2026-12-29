@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "Up Your Arsenal",
+  "revision": 3,
+  "text": {
+    "announcements": [
+      "Welcome to DeadRAC multiplayer servers! We're still getting things sorted so please be patient.",
+      "PAL and NTSC players can now play together in one lobby! Update your game to the latest version to join. With love, OpenRAC team <3"
+    ]
+  },
+  "screens": [
+    {
+      "id": "game_list",
+      "columns": [ { "field": "name", "width": 100 } ],
+      "items": [ { "kind": "table", "key": "games", "action": "game:join" } ]
+    }
+  ]
+}

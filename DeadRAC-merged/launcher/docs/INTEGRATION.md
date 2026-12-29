@@ -24,11 +24,11 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first for how the parts fit.
 | Setting a game up from the player's disc (OpenGOAL's extract and validate)                    | done; the extractor is tested on synthetic images, not yet run on a real disc from the desktop app                                                                                                                                |
 | Play (the native port)                                                                        | **unverified** for rac1/pal on Windows: `port-build` builds the port (tools/build_port.py), `play` runs it; rac2/ntsc's for developers only (`developer`, with a `warning`: it reaches the main menu); **planned** for the others |
 | Jobs: queue, live output, cancel (whole process tree)                                         | done, tested on Linux                                                                                                                                                                                                             |
-| Repository actions: Identify discs, Verify every checksum, Place inputs, Test OpenRAC's tools | **connected**: Identify discs and the tool tests run from the desktop app on Linux; the other two run with the same command lines from a shell. None yet with a disc in `baserom/`                                                |
+| Repository actions: Identify discs, Verify every checksum, Place inputs, Test DeadRAC's tools | **connected**: Identify discs and the tool tests run from the desktop app on Linux; the other two run with the same command lines from a shell. None yet with a disc in `baserom/`                                                |
 | `report-check` for rac1/pal and rac4                                                          | **connected**: the same command lines run from a shell on Linux (they need no disc)                                                                                                                                               |
 | Every other per-game action                                                                   | **unverified** or **planned**: the work below                                                                                                                                                                                     |
 
-After an update the game page offers to rebuild a game built by an older OpenRAC (`port-rebuild`, from scratch). With **Incremental builds (for developers)** on in Develop, Environment (`incrementalBuilds`, off by default) it offers `port-build` instead, which builds only what changed; a build folder with no stamp from `tools/build_port.py` or one built by another OpenRAC version is still built from scratch, and the page says why (`port_build.rs`, `updateStep` in `player.svelte.ts`). The manual "Rebuild the game from scratch" action is unchanged.
+After an update the game page offers to rebuild a game built by an older DeadRAC (`port-rebuild`, from scratch). With **Incremental builds (for developers)** on in Develop, Environment (`incrementalBuilds`, off by default) it offers `port-build` instead, which builds only what changed; a build folder with no stamp from `tools/build_port.py` or one built by another DeadRAC version is still built from scratch, and the page says why (`port_build.rs`, `updateStep` in `player.svelte.ts`). The manual "Rebuild the game from scratch" action is unchanged.
 
 ## Action states
 
@@ -66,7 +66,7 @@ One action:
 | `description` |                                                                       | one or two sentences for players: what it does, how long, what it needs                                                                                                                                          |
 | `kind`        | required                                                              | `setup`, `build`, `check`, `play` or `edit`: the game page's section                                                                                                                                             |
 | `state`       | default `planned`                                                     | see above                                                                                                                                                                                                        |
-| `program`     | for runnable states                                                   | `{python}`, `{editor}` or `{docker}` (the paths in Settings, OpenRAC Editor's program), a command on PATH (`bash`, `make`), or a path with placeholders (`{dir}/venv/bin/python`)                                |
+| `program`     | for runnable states                                                   | `{python}`, `{editor}` or `{docker}` (the paths in Settings, DeadRAC Editor's program), a command on PATH (`bash`, `make`), or a path with placeholders (`{dir}/venv/bin/python`)                                |
 | `args`        |                                                                       | the arguments, one per string; placeholders allowed; never a shell line                                                                                                                                          |
 | `cwd`         | default: the version's folder, or the checkout for repository actions | relative to the checkout (`"."` for the checkout itself)                                                                                                                                                         |
 | `platforms`   | default: all                                                          | `linux`, `macos`, `windows`; the others' actions are tucked away                                                                                                                                                 |
@@ -96,8 +96,8 @@ Placeholders (anything else is rejected by the tests):
 | `{level}`           | the level a run is for, two digits (00 while listed)                                               |
 | `{path}`            | a file or folder the player chose for the run, absolute and there                                  |
 | `{option}`          | one of the action's `options`, chosen for the run                                                  |
-| `{editor}`          | OpenRAC Editor's program, once downloaded (refused before)                                         |
-| `{editor_tools}`    | OpenRAC Editor's Python tools (`<editor>/deadrac/tools`)                                           |
+| `{editor}`          | DeadRAC Editor's program, once downloaded (refused before)                                         |
+| `{editor_tools}`    | DeadRAC Editor's Python tools (`<editor>/deadrac/tools`)                                           |
 | `{projects}`        | the level editor's projects: `assets/levels/<key>`, or `{data}/levels/<version>` in a carried copy |
 | `{levels}`          | the port's levels: `assets/port/<key>`, or `{data}/port/<version>` in a carried copy               |
 | `{packed}`          | the packed levels: `assets/packed/<key>`, or `{data}/packed/<version>` in a carried copy           |
@@ -142,9 +142,9 @@ with tests in `tools/test_deadrac.py`: the flag and its test go there, in a
 ### 2. Setting a game up
 
 The player's side follows OpenGOAL's launcher exactly; its own steps and
-OpenRAC's are:
+DeadRAC's are:
 
-| Step             | OpenGOAL                                                                        | OpenRAC                                                                                                                             |
+| Step             | OpenGOAL                                                                        | DeadRAC                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | The player picks | "Install via ISO": their own disc image                                         | **Set up from your disc**: the same, `.iso` only                                                                                    |
 | Extract          | `extractor <iso> --extract --validate --proj-path <install>/active/<game>/data` | `tools/extractor.py <iso> --game <game> --extract --validate --proj-path <install>/active/<game>/data`                              |
@@ -187,7 +187,7 @@ decompile step, which is the port's asset pipeline.
 ### 3. Playing
 
 Every version has a `play` action: the native port, built from the
-decompiled C, drawn by OpenRAC's own renderer, from the assets the set-up
+decompiled C, drawn by DeadRAC's own renderer, from the assets the set-up
 prepared. A version whose port can be started gets two
 actions, as rac1/pal has on Windows:
 
@@ -200,13 +200,13 @@ actions, as rac1/pal has on Windows:
   On Windows it sets up Visual Studio's environment itself and finds Clang
   and Ninja, so a player never types a compiler's command. The game page
   offers it in place of Play until the game is built. Each build that
-  succeeds leaves `deadrac-build.json` in `port/build/release`: the OpenRAC
+  succeeds leaves `deadrac-build.json` in `port/build/release`: the DeadRAC
   version and commit it built, and its games.
 - `port-rebuild`, "Rebuild the game from scratch": the same with `--clean`,
   which deletes the build folder first and keeps the `--source` and `--disc`
   it held. The game page's Rebuild the game runs it, and so does Rebuild now
   in the notice the page shows when the game is outdated: built by another
-  OpenRAC version than the stamp records, or at a commit before a change to
+  DeadRAC version than the stamp records, or at a commit before a change to
   what the game is built from (`port/`, `games/<game>/`, the build's own
   files: git decides, [port_build.rs](../core/src/port_build.rs)). The notice
   only recommends: Play never builds a game that is built.
@@ -320,7 +320,7 @@ same way and no region is named; developer mode names the version.
 
 The level editor's own steps (`editor-extract`, `editor-reexport`, `editor-import`, `editor-open`,
 `editor-pack`, `editor-preview`, `editor-show-packs`, `editor-hide-packs`) are not in this file:
-[OpenRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) brings them in its
+[DeadRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) brings them in its
 `deadrac/editor.json`, in this file's form, and the launcher lists them beside each version's
 own once the player downloaded the editor from its releases (core `editor_install.rs`). An editor
 written against another `extractor/extractor_api.json` version is refused with what to update.
@@ -343,7 +343,7 @@ level packer's output is per version too, since it replaces that disc's
 sectors. The installed launcher's bundle (tools/bundle_standalone.py) carries
 none of these actions yet, and its header hides Mods.
 
-The unverified ones ran from a shell on macOS with real discs and OpenRAC Editor
+The unverified ones ran from a shell on macOS with real discs and DeadRAC Editor
 (extract into a new folder, the refusal of an existing one, the
 headless import, packing on each disc, exporting, importing and stacking a
 PAL pack onto both discs' levels, the tests); none has been run from the
@@ -389,7 +389,7 @@ CI runs the launcher's checks (`.crow/launcher-linux.yaml` and
 
 These are not the launcher's to settle alone ([CONTRIBUTING.md](../../CONTRIBUTING.md#ground-rules): open questions are decided together):
 
-- **How players get OpenRAC.** Today the launcher needs a git checkout. A
+- **How players get DeadRAC.** Today the launcher needs a git checkout. A
   player-facing release could bundle `tools/` and the game folders instead,
   which changes what "update" means and where builds write.
 - **Network.** Since 2026-10-09 the launcher fetches

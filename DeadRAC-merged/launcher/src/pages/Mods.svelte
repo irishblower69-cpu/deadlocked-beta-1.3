@@ -4,7 +4,7 @@
   // with its mods from the game's page: the Mods switch under Play). Then its tabs, so that each of the player's jobs has a place of
   // its own that can be seen from the top: My mods (AddMod: a link, a file or a folder; the
   // gameplay mods, PluginsPanel; the packs, PacksPanel, the player's own texture pack first; with
-  // many, ModsToolbar finds, filters by kind and sorts), Level editor (open a level in OpenRAC Editor, pack
+  // many, ModsToolbar finds, filters by kind and sorts), Level editor (open a level in DeadRAC Editor, pack
   // the changes), Models and textures (AssetsPanel, and the texture pack's steps) and, for a game whose sound can be changed, Audio (AudioPanel). A game the editor cannot open but that plays has My mods alone; one the editor
   // cannot open yet says so, and where to follow it. A game it reads in early access (Going
   // Commando, Up Your Arsenal, Deadlocked: no pack or play action of theirs yet) says so in a line.
@@ -54,7 +54,7 @@
     v.actions.find((a) => a.id === id && a.thisPlatform) ?? null;
 
   /** The version of a game the player modifies, the one its page plays, if its levels can be read
-   *  for packs (its models and textures export). The level editor's own steps come with OpenRAC
+   *  for packs (its models and textures export). The level editor's own steps come with DeadRAC
    *  Editor, once it is downloaded (core/src/editor_install.rs). */
   function editable(game: GameView): VersionView | null {
     const v = playerVersion(game);
@@ -94,7 +94,7 @@
   const running = (v: VersionView, ids: string[]) => jobsOf(v, ids).find(live) ?? null;
 
   /** Early access: the game's levels are read, but edits are not packed back into it (no Play
-   *  with edits; with OpenRAC Editor downloaded, no editor-pack). */
+   *  with edits; with DeadRAC Editor downloaded, no editor-pack). */
   const early = (v: VersionView) =>
     !action(v, "play-edited") || (!!action(v, "editor-extract") && !action(v, "editor-pack"));
   const playable = (v: VersionView) => {
@@ -216,7 +216,7 @@
     { id: "assets", label: PAGE.tabAssets, icon: "folder" },
     { id: "audio", label: PAGE.tabAudio, icon: "sound" },
   ];
-  /** The games OpenRAC Editor makes levels for: the later games' editing is not ready yet. */
+  /** The games DeadRAC Editor makes levels for: the later games' editing is not ready yet. */
   const EDITOR_GAMES = ["rac1"];
   const edits = (version: VersionView) => EDITOR_GAMES.includes(version.game);
   /** The tabs of a version: Level editor only for a game the editor supports, Audio only where its
@@ -312,7 +312,7 @@
                player's own texture pack first, with its steps folded under them. Then adding one,
                from a link or a .zip the system's picker copies in. Where mods come from is said
                first (GetMods): the launcher lists none itself. No level editor or model export:
-               they need OpenRAC Editor and a desktop. -->
+               they need DeadRAC Editor and a desktop. -->
           {#if !onModPage}<GetMods /><ModsToolbar />{/if}
           <PluginsPanel
             version={mine}
@@ -510,8 +510,8 @@
                 lines={[
                   ...(current === "editor"
                     ? [
-                        `python3 <OpenRAC Editor>/deadrac/tools/deadrac_editor.py projects <disc.iso> ${dirs.projects} --split`,
-                        `python3 <OpenRAC Editor>/deadrac/tools/deadrac_editor.py pack <disc.iso> ${dirs.projects} ${dirs.packed}`,
+                        `python3 <DeadRAC Editor>/deadrac/tools/deadrac_editor.py projects <disc.iso> ${dirs.projects} --split`,
+                        `python3 <DeadRAC Editor>/deadrac/tools/deadrac_editor.py pack <disc.iso> ${dirs.projects} ${dirs.packed}`,
                       ]
                     : []),
                   `python3 extractor/overrides.py stack --into <data>/overrides --out <data>/mods/${v.name} --packed ${dirs.packed} --levels ${dirs.levels}`,

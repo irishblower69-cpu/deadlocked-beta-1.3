@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-OpenRAC's top-level helper: your discs, where each game's build expects its
+DeadRAC's top-level helper: your discs, where each game's build expects its
 inputs, and progress across all the games. Standard library only.
 
   python3 tools/deadrac.py discs [--full]   identify the disc images in baserom/ and check them
@@ -34,7 +34,7 @@ from urllib.parse import urlencode
 
 if sys.version_info < (3, 10):
     sys.exit(
-        "OpenRAC's tools need Python 3.10 or newer "
+        "DeadRAC's tools need Python 3.10 or newer "
         "(this is Python %d.%d)." % sys.version_info[:2]
     )
 
@@ -85,7 +85,7 @@ def scan(full: bool = False) -> dict[str, Path]:
     for iso in images:
         serial = iso9660.boot_serial(iso)
         if serial not in known:
-            print(f"{iso.name}: {'not a PS2 disc' if serial is None else serial + ', not a disc OpenRAC knows'}")
+            print(f"{iso.name}: {'not a PS2 disc' if serial is None else serial + ', not a disc DeadRAC knows'}")
             continue
         got = checksums(iso, full)
         # A checksum game.json does not record yet (rac5's CRC32 and MD5) is not compared.
@@ -132,7 +132,7 @@ def place_boot(iso: Path, serial: str, want: dict, dest: Path) -> str:
 
 def place_toolchains(dest: Path) -> str:
     """A relative symbolic link from DEST to the shared toolchains/ directory, which
-    the build container sees because it mounts all of OpenRAC."""
+    the build container sees because it mounts all of DeadRAC."""
     target = Path(os.path.relpath(ROOT / "toolchains", dest.parent))
     if dest.is_symlink() and Path(os.readlink(dest)) == target:
         return "already linked"
@@ -145,7 +145,7 @@ def place_toolchains(dest: Path) -> str:
 
 
 def place_symlink(target: Path, dest: Path) -> str:
-    """A relative symbolic link from DEST to TARGET, both inside OpenRAC."""
+    """A relative symbolic link from DEST to TARGET, both inside DeadRAC."""
     rel = Path(os.path.relpath(target, dest.parent))
     if dest.is_symlink() and Path(os.readlink(dest)) == rel:
         return "already linked"
@@ -223,7 +223,7 @@ def measure(version: dict, checkout: Path | None = None) -> dict | None:
     """The version's code progress from its own report, in one shape:
     matched/total code bytes, matched/total functions (when counted), fuzzy %, and the date.
     CHECKOUT is the version's sister checkout (games.source_checkout), where the report's date is
-    looked up first; without it, OpenRAC's history alone dates the report."""
+    looked up first; without it, DeadRAC's history alone dates the report."""
     progress = version.get("progress")
     if not progress:
         return None
@@ -245,7 +245,7 @@ def measure(version: dict, checkout: Path | None = None) -> dict | None:
 
 def report_date(version: dict, path: Path, checkout: Path | None) -> str:
     """When the report last changed: in its sister project's history when CHECKOUT is there and
-    the file came from it, else in OpenRAC's."""
+    the file came from it, else in DeadRAC's."""
     source = version.get("source")
     for repo, rel in ((checkout, None), (ROOT, path)):
         if repo is None or not (repo / ".git").exists():

@@ -3,7 +3,7 @@
 `deadrac/mod.hpp` is a header-only C++17 layer over the C interface
 ([native-c.md](native-c.md)): hooks as lambdas, typed settings, RAII. It is
 compiled into your mod only; the game still sees the C interface, so a C++ mod
-works with any OpenRAC of its interface version. The SDK's `template/` is a
+works with any DeadRAC of its interface version. The SDK's `template/` is a
 C++ mod.
 
 ## A whole mod
@@ -54,7 +54,7 @@ OPENRAC_MOD_CPP("my-mod", "0.1.0", load)
 | `provide(name, version, table)`, `service<T>(name, min_version)`, `on_mods_loaded(callable)`, `has_services()` (1.42) | services between mods ([mods that work together](mods-together.md)) |
 
 The hook point types (`deadrac::rac1::Hero_TurnToHeading`, ...) are in
-`deadrac/games/rac1.hpp`, generated from OpenRAC's hook table; see the
+`deadrac/games/rac1.hpp`, generated from DeadRAC's hook table; see the
 [reference](reference/hooks-rac1.md) and [hooks](hooks.md) for ids and chains.
 
 `deadrac::StackFrame frame(mod, 16);` gives 16 bytes on the game's stack at
@@ -75,7 +75,7 @@ Every hook and callback the layer installs catches whatever your code throws:
 ```cmake
 cmake_minimum_required(VERSION 3.20)
 project(my_mod LANGUAGES C CXX)
-find_package(OpenRACMod 1.1 REQUIRED)
+find_package(DeadRACMod 1.1 REQUIRED)
 deadrac_add_mod(my_mod MANIFEST openrac-mod.json SOURCES src/mod.cpp)
 ```
 

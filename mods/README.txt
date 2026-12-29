@@ -1,7 +1,7 @@
 Mods for Deadlocked
 ===================
 
-Model, level texture and sound packs (OpenRAC packs: a folder or .zip with an openrac-mod.json)
+Model, level texture and sound packs (DeadRAC packs: a folder or .zip with an openrac-mod.json)
   Drop the pack on "Add a mod.cmd". It is checked, copied to mods\packs and used from the next start.
   To take one out:  python DeadRAC-merged\extractor\overrides.py remove ID --into mods\packs
   then run "Add a mod.cmd" once with nothing dropped on it. It lists each mod's ID.

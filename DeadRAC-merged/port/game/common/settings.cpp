@@ -1472,7 +1472,7 @@ namespace {
 // Writes the settings file's heading and the port's own settings, the picture's among them, for
 // save().
 void write_settings(std::ostream& out, const Settings& s) {
-    out << "# OpenRAC: the port's settings (the Video options page of the game's menu changes "
+    out << "# DeadRAC: the port's settings (the Video options page of the game's menu changes "
            "them;\n"
         << "# docs/port/SETTINGS.md says what each is)\n"
         << "display_mode = " << kDisplayMode[static_cast<int>(s.display_mode)] << "\n"

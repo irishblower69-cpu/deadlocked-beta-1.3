@@ -1,17 +1,30 @@
 # Deadlocked Beta 1.41
 
-An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U), made with [OpenRAC](https://github.com/OpenRAC/OpenRAC).
+An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U).
 
 **This repository is the source of Beta 1.41. You build it on your own PC with the program and levels of your own disc.**
 
 | Works in Beta 1.41 | Does not yet |
 |---|---|
-| Startup, and the main menu with its arena background | Not tested yet: playing a level through, multiplayer, sound and movies |
+| Startup, and the main menu with its arena background | Not tested yet: playing a level through, sound and movies |
+| Online matches for up to 8 players, all 5 modes ([guide](MULTIPLAYER.md)) | Online matches between different PCs are not tested yet |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
 
 On December 28, 2026 a test player ran all 12 campaign levels and their co-op copies for 5 minutes each, with a texture pack and without, moving, aiming and firing,
 without a crash. No level has been played from start to end by a person in this build.
 Saving, loading and the keyboard menus worked in Beta 1.2 and were not tested again in this build.
+
+**How to use it:** [build and play](#build-and-play) · [online matches for 8 players](#multiplayer-guide) ·
+[online co-op](#play-co-op-online) · [take out, change and pack models, pictures and sounds](#the-asset-extractor-and-mod-packer)
+
+**New: online multiplayer (December 29, 2026)**
+
+- Matches for up to 8 players in Conquest, Capture the Flag, Deathmatch, King of the Hill and Juggernaut, on the 11 multiplayer maps.
+- A lobby in the game's own red and grey: find or create a game, a room with teams, skins and ready, chat, friends, stats and results.
+- The lobby's server is included (`lobby-server`), so anybody can run a lobby. Players never see each other's address.
+- Tested with hidden copies of the game on one PC: two players on every map, eight players once in each mode, and a slow connection.
+  If a guest or the host quits, the others play on.
+- If your connection drops during a match, the game asks for your place back by itself for two minutes. Tested with a 12-second cut.
 
 New since 1.2: the decompiled C is now complete. Every function of the North American version has C that gives the disc's exact
 bytes. Where the PC build cannot run that C yet (mostly vector-unit assembly), it still runs the disc's own instructions,
@@ -189,6 +202,26 @@ If the build stops, its last lines say why. A missing tool is named there; after
 The folders `data`, `decomp-ours\baserom`, `DeadRAC-merged\assets` and `DeadRAC-merged\port\build` hold game data from your disc once
 you have done this. Do not share or upload them.
 
+## Multiplayer Guide
+
+Online matches for up to **8 players**, on the 11 multiplayer maps, in Conquest, Capture the Flag, Deathmatch, King of the Hill and
+Juggernaut. Everyone plays on their own PC and meets in a lobby.
+
+**New here?**
+
+1. Build the game (see "Build and play"). Everyone in a match needs the same version of it.
+2. Start `Play Deadlocked.cmd`, choose **MULTIPLAYER**, then the online play.
+3. Choose the lobby, or **Add a server...** and type the address its owner gave you.
+4. **FIND GAME** to join a match, or **CREATE GAME** to make one.
+5. In the room, press **READY**. The host presses **START GAME**.
+
+The whole guide is in [MULTIPLAYER.md](MULTIPLAYER.md): joining step by step, running your own lobby, safety, and what to do when
+something goes wrong. Other players never see your address; whoever runs the lobby does.
+
+**There is no public lobby that is always on yet.** Somebody in your group runs one and gives the others its address; the guide says how.
+
+Tested with eight copies of the game on one PC. It has not been played between different PCs yet.
+
 ## Play co-op online
 
 The campaign's two-player mode, over the internet or a home network. It has been tested with two copies on one PC, joined through a
@@ -221,7 +254,9 @@ through its firewall.
 | `Set up my disc.cmd`, `setup_disc.py` | take what the build and the game need from your disc image |
 | `Build.cmd`, `Play Deadlocked.cmd` | build the game and the code mods; play it |
 | `Build everything.cmd`, `build-all.sh` | build the game, the code mods and the lighting in one go |
-| `DeadRAC-merged/` | the engine: OpenRAC with our changes merged in |
+| `DeadRAC-merged/` | the engine |
+| `lobby-server/` | the online lobby's server, for whoever runs a lobby |
+| `MULTIPLAYER.md` | the multiplayer guide |
 | `decomp-ours/` | our decompiled C, prepared for the engine (`config`, `include`, `src`, `tools`) |
 | `mods/`, `mods_src/`, `Build code mods.cmd`, `Add a mod.cmd` | code mods with their source, and your own mods |
 | `scan-report.py`, `Scan report.cmd` | the play scanner's report |
@@ -229,12 +264,98 @@ through its firewall.
 | `prepare-ours.py`, `plain-prototypes.py`, `fit-c.py`, `fit-signatures.py` | make `decomp-ours` from the decompilation (developers) |
 | `play-merged.sh`, `sweep-merged.sh` | hidden test runs of one or more levels (developers) |
 
-The other games' decompilations, which OpenRAC keeps as submodules, are not included.
+The other games' decompilations are not included.
 
-## Source and licenses
+## The asset extractor and mod packer
 
-OpenRAC is under the GNU GPL v3 or later. The decompilation is
-[OpenRAC/rac4-decomp](https://git.openrac.dev/OpenRAC/rac4-decomp) and its contributors' work, with matches added here.
+Take models, pictures and sounds out of your own copy of the game, change them, and put them back as a mod
+pack that can be switched off or removed. The game's own files are never changed.
+
+There are two ways to use it:
+
+- **[Deadlocked Mod Studio](https://github.com/irishblower69-cpu/deadlocked-mod-studio)**, an app with buttons
+  and a 3D view. The easy way.
+- **The command line tools in this repository**, which Mod Studio runs for you.
+
+### What comes out, and what can go back
+
+| | Comes out as | Can go back in |
+|---|---|---|
+| Characters, enemies, objects, weapons | glTF model with its skeleton, `.png` pictures | yes, with the same number of bones |
+| Buildings, plants and small scenery | glTF model, `.png` pictures | yes |
+| The ground of a level | glTF model, `.png` pictures | yes, but only as a picture: Ratchet still walks on the old floor |
+| Pictures on models and levels | `.png` | yes: `.png`, `.jpg`, `.dds`, `.tga` or `.bmp`, also larger, with the same proportions |
+| Sounds | collected while you play | yes: `.wav`, about as long as the original |
+| Collision, sky | to look at in Mod Studio | no |
+
+New weapon or skin slots and new levels are not possible: a new model takes the place of one that is there.
+
+### With Mod Studio
+
+1. Build the game first (see "Build and play"): the levels come from your own disc.
+2. Get Mod Studio from its [releases](https://github.com/irishblower69-cpu/deadlocked-mod-studio/releases) and
+   start it. If it does not find the game: Settings, *Choose the game folder*, the one with `Play Deadlocked.cmd`.
+3. **Take it out:** Models tab, choose a level and a model, *Make a project*.
+4. **Change it:** stretch it with the sliders, *Paint its pictures*, or open it in Blender.
+5. **Pack it:** *Put it in the game*. The model is checked, packed and added to every level.
+6. **Look at it:** *Play this level*. With the live link on, a running game shows the change at once.
+7. **Share it:** Share tab, *Save as .zip* (for this repository's tools) or *Save as .dlmod* (for Mod Studio).
+
+Its tabs: Models, My projects, Level maps, Textures, Sounds, Packs, Share, Code mods, Live game, Blender,
+Settings and How to use. The Blender add-on has not been tried in Blender yet.
+
+### With the command line
+
+Run these in the folder with `Play Deadlocked.cmd`, after the game is set up from your disc. The example is the
+Magma Cannon, class 4231.
+
+```
+rem 1. Take it out of level 1, into the new folder my-cannon
+python DeadRAC-merged\extractor\assets.py export DeadRAC-merged\assets\port\rac4\ntsc my-cannon --level 1 --class 4231
+
+rem 2. Change the .gltf in Blender, or paint the .png files under the same names
+
+rem 3. Pack it and add it to your packs
+python DeadRAC-merged\extractor\assets.py import my-cannon --levels DeadRAC-merged\assets\port\rac4\ntsc --into mods\packs --name "My cannon"
+
+rem 4. Put all packs together for the game
+"Add a mod.cmd"
+```
+
+- Step 3 looks for the same picture in every level, so it can take a few minutes (3 on our PC). Mod Studio remembers what it found and is quicker.
+- `--level` and `--class` can be given more than once. Without `--class` a whole level comes out.
+- To install somebody's pack, drop its folder or `.zip` on `Add a mod.cmd`.
+- To remove one: `python DeadRAC-merged\extractor\overrides.py remove ID --into mods\packs`, then run `Add a mod.cmd`,
+  which lists each ID.
+- `python DeadRAC-merged\extractor\overrides.py check PACK` checks a pack without installing it.
+
+### Rules for a pack
+
+- Do not add, remove or rename bones, and keep the names of the materials.
+- A see-through picture must stay see-through in the same places.
+- A model you only stretched, or a picture you only recolored, still holds the game's own art. Share only what you
+  made yourself, and never the folders that come from your disc.
+- Code mods are programs, not packs: `mods\README.txt` explains them.
+
+## Credits and licenses
+
+DeadRAC is a changed version of other people's free software. It is not made or endorsed by them.
+
+| Part | Based on | License |
+|---|---|---|
+| The engine (`DeadRAC-merged`) | OpenRAC, by the OpenRAC contributors | GNU GPL, version 3 or later |
+| The decompiled C (`decomp-ours`) | OpenRAC's Deadlocked decompilation (rac4-decomp) and its contributors, with matches added here | GNU GPL, version 3 |
+| The online lobby's screens | OpenRAC, by the OpenRAC contributors | GNU GPL, version 3 or later |
+| The online lobby's server | OpenRAC Server, by the OpenRAC contributors | GNU AGPL, version 3 |
+
+**Changed here, December 2026:** the name, the Deadlocked fixes listed above, local and online co-op, 8-player online play, the
+lobby's look and server settings, mods and graphics options.
+
+- The people behind OpenRAC are named in `DeadRAC-merged/CREDITS.md`, and the other libraries in
+  `DeadRAC-merged/THIRD_PARTY_NOTICES.md`.
+- You may use, change and share this under the same licenses: keep these notices, and share your source too. Whoever runs a changed
+  copy of the lobby's server for others must offer them its source as well.
+- There is no warranty.
 
 Ratchet & Clank is a trademark of Sony Interactive Entertainment, and the games were developed by Insomniac Games.
-This is a fan project, not affiliated with or endorsed by either.
+This is a fan project, not affiliated with or endorsed by either. No game files are included.

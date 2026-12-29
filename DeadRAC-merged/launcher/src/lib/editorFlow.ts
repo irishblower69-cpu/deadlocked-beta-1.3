@@ -1,9 +1,9 @@
 // The level editor's status panel (components/EditorFlow.svelte): where the player is, in one
 // sentence, and the one step that comes next as the panel's main button. A plain function of what
-// the core found in the editor's folders (core/src/editor_state.rs), the disc, OpenRAC Editor and the jobs
+// the core found in the editor's folders (core/src/editor_state.rs), the disc, DeadRAC Editor and the jobs
 // running, so that every state can be tested without a window.
 //
-//   no disc → no OpenRAC Editor → no levels yet → reading them → ready to edit → changes to pack → packing
+//   no disc → no DeadRAC Editor → no levels yet → reading them → ready to edit → changes to pack → packing
 //   → packed;  and, whenever the core finds it, needs an update / files missing.
 import type { Carried, EditorState, OutdatedReason } from "./api";
 import { levelName } from "./labels";
@@ -46,9 +46,9 @@ export interface FlowInput {
   game: string;
   state: EditorState | null;
   discFound: boolean;
-  /** Null when OpenRAC Editor is downloaded and fits this OpenRAC; else why not (empty: not downloaded). */
+  /** Null when DeadRAC Editor is downloaded and fits this DeadRAC; else why not (empty: not downloaded). */
   lacksEditor: string | null;
-  /** OpenRAC Editor is there but brings no steps for this version. */
+  /** DeadRAC Editor is there but brings no steps for this version. */
   unsupported?: boolean;
   /** The game's levels are not packed back yet (early access): no pack step. */
   early: boolean;
@@ -59,10 +59,10 @@ export interface FlowInput {
 /** The buttons' words. */
 export const STEP_LABEL: Record<Step, string> = {
   "set-up": "Setup",
-  "get-editor": "Download OpenRAC Editor",
+  "get-editor": "Download DeadRAC Editor",
   "choose-editor": "Choose its folder",
   prepare: "Read the levels and open",
-  open: "Open in OpenRAC Editor",
+  open: "Open in DeadRAC Editor",
   update: "Update project",
   repair: "Repair",
   pack: "Pack your changes",
@@ -86,7 +86,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** Why levels need updating, in a player's words: the first reason found says it. */
 export const OUTDATED_LINE: Record<OutdatedReason, string> = {
   gameplay:
-    "The editor now builds PAL levels from the 60 Hz version of the game, the one OpenRAC plays. Yours come from the 50 Hz version, so they cannot be packed as they are.",
+    "The editor now builds PAL levels from the 60 Hz version of the game, the one DeadRAC plays. Yours come from the 50 Hz version, so they cannot be packed as they are.",
   schema:
     "This editor puts more into each level than the one that made yours, so they need reading again before they can be packed.",
   version: "They were read from another disc version than your current setup.",
@@ -123,10 +123,10 @@ export function editorStage(input: FlowInput): Stage {
       ...base,
       kind: "no-editor",
       tone: "warn",
-      title: "Get OpenRAC Editor to edit levels",
+      title: "Get DeadRAC Editor to edit levels",
       line:
         input.lacksEditor ||
-        "Levels open in OpenRAC Editor, OpenRAC's own level editor. Download it here once, or choose the folder of one you have.",
+        "Levels open in DeadRAC Editor, DeadRAC's own level editor. Download it here once, or choose the folder of one you have.",
       primary: "get-editor",
       secondary: ["choose-editor"],
     };
@@ -137,7 +137,7 @@ export function editorStage(input: FlowInput): Stage {
       ...base,
       kind: "not-yet",
       tone: "info",
-      title: "OpenRAC Editor does not edit this game yet",
+      title: "DeadRAC Editor does not edit this game yet",
       line: "Its models, textures and sounds can still be changed in the other tabs.",
       primary: null,
     };
@@ -182,7 +182,7 @@ export function editorStage(input: FlowInput): Stage {
       kind: "packing",
       tone: "busy",
       title: "Packing your changes…",
-      line: "Turning what you saved in OpenRAC Editor into level data the game reads.",
+      line: "Turning what you saved in DeadRAC Editor into level data the game reads.",
       primary: null,
     };
   }
@@ -238,7 +238,7 @@ export function editorStage(input: FlowInput): Stage {
       kind: "unpacked",
       tone: "info",
       title: "You have changes to pack",
-      line: `Saved in OpenRAC Editor and not packed yet: ${levelList(game, state.unpacked)}. Pack them so the game plays them.`,
+      line: `Saved in DeadRAC Editor and not packed yet: ${levelList(game, state.unpacked)}. Pack them so the game plays them.`,
       primary: "pack",
       secondary: opening,
       levels: state.unpacked,
@@ -252,8 +252,8 @@ export function editorStage(input: FlowInput): Stage {
       tone: "info",
       title: "No levels to edit yet",
       line: early
-        ? "The first time, the editor reads the levels from your disc (a few minutes), then opens the one you pick in OpenRAC Editor."
-        : "The first time, the editor reads the levels from your disc (about 20 seconds), then opens the one you pick in OpenRAC Editor.",
+        ? "The first time, the editor reads the levels from your disc (a few minutes), then opens the one you pick in DeadRAC Editor."
+        : "The first time, the editor reads the levels from your disc (about 20 seconds), then opens the one you pick in DeadRAC Editor.",
       primary: "prepare",
     };
   }
@@ -278,7 +278,7 @@ export function editorStage(input: FlowInput): Stage {
       title: "Your changes are packed",
       line: `${plural(state.packedLevels, "level")} changed. The game plays them when mods are on; turn them off in Mods, under Play.`,
       detail: state.packedExpandedLevels.length
-        ? `${state.packedExpandedLevels.length === 1 ? "One level uses" : `${state.packedExpandedLevels.length} levels use`} streams larger than the original disc slots. The disc stays unchanged, and OpenRAC gives these streams a 256 MiB RAM arena. RAC1's own object-table and level-format limits still apply.`
+        ? `${state.packedExpandedLevels.length === 1 ? "One level uses" : `${state.packedExpandedLevels.length} levels use`} streams larger than the original disc slots. The disc stays unchanged, and DeadRAC gives these streams a 256 MiB RAM arena. RAC1's own object-table and level-format limits still apply.`
         : undefined,
       primary: "open",
     };
@@ -290,8 +290,8 @@ export function editorStage(input: FlowInput): Stage {
     tone: "ok",
     title: "Ready to edit",
     line: early
-      ? "Pick a level and look around its objects and textures in OpenRAC Editor."
-      : "Pick a level and open it in OpenRAC Editor. Move, turn or scale objects and save, then come back here to pack your changes.",
+      ? "Pick a level and look around its objects and textures in DeadRAC Editor."
+      : "Pick a level and open it in DeadRAC Editor. Move, turn or scale objects and save, then come back here to pack your changes.",
     primary: "open",
   };
 }
@@ -326,7 +326,7 @@ export function updateNoteLine(note: UpdateNote): string {
       ? `${plural(note.levels, "level")} updated. You had no changes to carry over.`
       : `${plural(note.levels, "level")} updated, with ${plural(note.carried, "change")} of yours carried over.`;
   const redo = note.redo.length
-    ? ` ${plural(note.redo.length, "change")} could not be carried: redo ${note.redo.length === 1 ? "it" : "them"} in OpenRAC Editor.`
+    ? ` ${plural(note.redo.length, "change")} could not be carried: redo ${note.redo.length === 1 ? "it" : "them"} in DeadRAC Editor.`
     : "";
 
   return head + redo + " Your old levels are in the backup folder.";
@@ -344,7 +344,7 @@ export type LevelTool = "new-planet" | "export-again";
 export const LEVEL_TOOL_TEXT = {
   "new-planet": {
     title: "Add a level as a new planet",
-    line: "An extra planet the ship can fly to. Name it in OpenRAC Editor first.",
+    line: "An extra planet the ship can fly to. Name it in DeadRAC Editor first.",
     button: "Add planet",
   },
   "export-again": {
@@ -355,7 +355,7 @@ export const LEVEL_TOOL_TEXT = {
 } as const;
 
 /** The panel's own rows, before the resets (repair the game's levels, delete): Add a level as a
- *  new planet wherever OpenRAC Editor offers planets for this game (on another disc it stays in
+ *  new planet wherever DeadRAC Editor offers planets for this game (on another disc it stays in
  *  view and says why it waits, see planetBlocker), Rebuild your level projects wherever levels have
  *  been read. Packing is the panel's main step, so it has no row of its own. */
 export function levelTools(
@@ -375,7 +375,7 @@ export function levelTools(
 
 /** What Add a level as a new planet needs first, in a sentence, or null when it can run. */
 export function planetBlocker(input: {
-  /** This disc's version has the step (OpenRAC Editor brings it per version). */
+  /** This disc's version has the step (DeadRAC Editor brings it per version). */
   here: boolean;
   /** The discs that have it, by market ("Europe"), when this one does not. */
   discs: string[];
@@ -390,11 +390,11 @@ export function planetBlocker(input: {
   }
 
   if (input.lacksEditor !== null) {
-    return input.lacksEditor || "Download OpenRAC Editor first.";
+    return input.lacksEditor || "Download DeadRAC Editor first.";
   }
 
   if (!input.discFound) return "Set the game up from your disc first.";
-  if (!input.project) return "Open a level in OpenRAC Editor first.";
+  if (!input.project) return "Open a level in DeadRAC Editor first.";
 
   return null;
 }
@@ -413,7 +413,7 @@ export const EXPORT_AGAIN = {
     "The objects you moved, changed, added or deleted are carried onto the fresh levels. Anything that cannot be carried is listed afterwards, to redo by hand.",
   carriedLater: "This game's changes are not carried over yet: redo them from the backup folder.",
   kept: "Your packed levels, imported edits and packs, the game's copy of the levels and your saves.",
-  closeEditor: "Close OpenRAC Editor first if a level is open in it.",
+  closeEditor: "Close DeadRAC Editor first if a level is open in it.",
   confirm: "Rebuild",
   cancel: "Cancel",
 } as const;

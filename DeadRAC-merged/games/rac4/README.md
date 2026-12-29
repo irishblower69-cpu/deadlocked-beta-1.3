@@ -19,7 +19,7 @@ Insomniac Games' fourth Ratchet game, released on the PlayStation 2 in 2005 (in 
 |---|---|
 | [game.json](game.json) | the disc, its checksums, and the decomp's pinned commit |
 | [decomp/](decomp/README.md) | [rac4-decomp](https://github.com/OpenRAC/rac4-decomp), our decomp (git submodule, branch `main`) |
-| [decomp-patches/](decomp-patches/README.md) | OpenRAC-only changes to `decomp/`, each with its reason |
+| [decomp-patches/](decomp-patches/README.md) | DeadRAC-only changes to `decomp/`, each with its reason |
 
 The port's code is in [port/game/rac4-ntsc/](../../port/game/rac4-ntsc/).
 
@@ -72,7 +72,7 @@ from each RAC1 project. The lists are in
 
 ## Getting started
 
-From the top of OpenRAC, with the two toolchain mirrors in `toolchains/`
+From the top of DeadRAC, with the two toolchain mirrors in `toolchains/`
 ([toolchains/README.md](../../toolchains/README.md)):
 
 ```sh

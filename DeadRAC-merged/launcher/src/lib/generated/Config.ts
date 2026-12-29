@@ -4,7 +4,7 @@ import type { UpdateChannel } from "./UpdateChannel";
 
 export type Config = { 
 /**
- * The OpenRAC checkout (holds games/, tools/ and baserom/).
+ * The DeadRAC checkout (holds games/, tools/ and baserom/).
  */
 root: string | null, 
 /**
@@ -26,9 +26,9 @@ developer: boolean,
  */
 saveEditorAdvanced: boolean, 
 /**
- * For developers: after a change to OpenRAC, build the game again incrementally (`port-build`)
+ * For developers: after a change to DeadRAC, build the game again incrementally (`port-build`)
  * instead of from scratch (`port-rebuild`). A build folder that is unusable (no stamp from
- * OpenRAC's build, another OpenRAC version) is still built from scratch. Default off.
+ * DeadRAC's build, another DeadRAC version) is still built from scratch. Default off.
  */
 incrementalBuilds: boolean, 
 /**
@@ -42,7 +42,7 @@ installDir: string | null,
  */
 installPlace: string | null, 
 /**
- * The player's folder of PlayStation 2 disc images, looked through for the games OpenRAC
+ * The player's folder of PlayStation 2 disc images, looked through for the games DeadRAC
  * knows (discs.rs): with it nobody picks an image by hand.
  */
 discsDir: string | null, 

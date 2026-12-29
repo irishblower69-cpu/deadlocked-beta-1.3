@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Native API contracts only; no disc, SDK files, window or IOP. */
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +9,11 @@
 #include "deadrac/game_lib.h"
 #include "deadrac/guest.h"
 #include "deadrac/sound_engine.h"
+
+/* The online test's buttons (host/mp_probe.c); none here. */
+void rac4_mp_probe_pad(uint8_t packet[32]) {
+    (void)packet;
+}
 
 int func_0013B1D0(int);
 int func_0013B460(void);

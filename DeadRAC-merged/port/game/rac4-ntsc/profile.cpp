@@ -434,6 +434,29 @@ public:
     // then samples (as Going Commando's cockpit screen does).
     bool own_mobys_into_narrow_buffers() const override { return true; }
 
+    // One of the eight models level 0's menus show in a window over their 2D (host/skin_model.c).
+    bool model_over_2d(
+        std::span<const std::uint8_t> ram, int level, std::uint32_t moby
+    ) const override {
+        constexpr std::uint32_t kModels = 0x0026C888u;  // the main program has them at 0x00266A88
+        constexpr std::uint32_t kModelCount = 8;
+        constexpr std::uint32_t kModelsActive = 0x20u;
+
+        if (level != 0 || moby == 0
+            || at<std::int32_t>(ram, kModels + kModelsActive) == 0) {
+            return false;
+        }
+
+        // The game keeps a pointer to each.
+        for (std::uint32_t i = 0; i < kModelCount; ++i) {
+            if (at<std::uint32_t>(ram, kModels + 4 * i) == moby) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     bool has_levels() const override { return true; }
 
     bool has_title_world() const override { return false; }

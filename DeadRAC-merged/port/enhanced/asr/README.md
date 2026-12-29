@@ -21,7 +21,7 @@ FSR 3.1. The capture report's `enhanced` line names the upscaler in use.
 The Vulkan backend and the MIT-licensed Arm ASR generic library, release 25.06, which
 `cmake/ArmAsr.cmake` fetches at commit `0501f490bd9946a2e1806b5363d7ab8a9a6a5e0a`. Its shaders come
 prebuilt as SPIR-V headers in that library; nothing is compiled from HLSL. Its Vulkan backend is
-built against OpenRAC's volk loader: `asr_compat.h`, force-included, brings `volk.h` and the
+built against DeadRAC's volk loader: `asr_compat.h`, force-included, brings `volk.h` and the
 standard headers the library leaves out. `OPENRAC_ARM_ASR=OFF` builds
 `asr_stub.cpp` instead, and FSR 3.1 alone upscales.
 

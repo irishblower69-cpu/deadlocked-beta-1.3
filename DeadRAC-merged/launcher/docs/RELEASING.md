@@ -1,6 +1,6 @@
-# Releasing the OpenRAC Launcher
+# Releasing the DeadRAC Launcher
 
-How the OpenRAC Launcher is released for every system (Windows, Linux, macOS, Android). Releases
+How the DeadRAC Launcher is released for every system (Windows, Linux, macOS, Android). Releases
 are made on Crow CI and published on [Forgejo's releases](https://git.openrac.dev/OpenRAC/OpenRAC/releases),
 where the updater reads them. Launchers from before the move still read GitHub and don't see
 these releases.
@@ -71,7 +71,7 @@ builds after the latest `launcher-v` tag.
    fails, nothing is published and nothing merges.
 
 2. **One build per system** (`.crow/dev-build-*.yaml`, `.crow/scripts/dev-build.sh`), each
-   building the games and the copy of OpenRAC the installer carries, then the installer:
+   building the games and the copy of DeadRAC the installer carries, then the installer:
    - **Windows** (a Hyper-V VM): NSIS (`.exe`) and MSI.
    - **Linux x86_64** (Ubuntu 22.04 in Docker, glibc 2.35): `.deb`, `.rpm` and `.AppImage`.
    - **macOS** (a Tart VM or a Mac): a universal `.dmg` and `.app.tar.gz`.
@@ -120,7 +120,7 @@ builds after the latest `launcher-v` tag.
    curl -sSfL "https://git.openrac.dev/OpenRAC/OpenRAC/releases/download/launcher-stable/latest.json"
    ```
    Its `version` is `X.Y.Z`, and its URLs have dots instead of spaces (the upload turns spaces in
-   file names into dots, e.g. `OpenRAC.Launcher_X.Y.Z_amd64.AppImage`).
+   file names into dots, e.g. `DeadRAC.Launcher_X.Y.Z_amd64.AppImage`).
 2. **A bad release**: run `python3 tools/forge_release.py rollback launcher-stable` (or
    `launcher-dev-develop`) with `FORGEJO_REPO_TOKEN` set. The channel goes back to its previous
    version, so new installs and updates get that one (installed launchers do not

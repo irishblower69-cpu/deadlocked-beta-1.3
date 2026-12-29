@@ -1,6 +1,6 @@
 # When to stop matching, and backfill in C
 
-For anyone, person or agent, matching functions in one of OpenRAC's
+For anyone, person or agent, matching functions in one of DeadRAC's
 decompilations. It answers two questions: **when is a function not worth
 another attempt**, and **what do you write instead**.
 
@@ -162,7 +162,7 @@ confidence line and a clean build are not a verdict.
 
 fcheck (rac1-decomp `tools/fcheck.py`, test-only) plays the PAL disc headless
 into level 0, captures the machine state at real calls of a function, runs the
-retail code from each state in OpenRAC's interpreter build, then runs the
+retail code from each state in DeadRAC's interpreter build, then runs the
 candidate from the same state and compares memory (but the dead stack and the
 scratchpad), the result by the return type, the registers a function keeps,
 and the order of device accesses and system calls. It is an offline check: it
@@ -194,7 +194,7 @@ host library's `sqrtf`/`fabsf` as the console's FPU computes them, and a
 scratch source for a function no source file has (a libgcc routine, a second
 entry point inside another function). The log says what was renamed.
 
-The verdicts are kept in files OpenRAC owns, one per backfill table and keyed
+The verdicts are kept in files DeadRAC owns, one per backfill table and keyed
 by function name, so the tables themselves (`functional.tsv` is synced from
 rac1-decomp, both are read by hostgen) are never changed:
 `port/game/rac1-pal/checks/fcheck.tsv` for `nonmatching/functional.tsv` and
@@ -245,7 +245,7 @@ python3 tools/fcheck_gate.py us                        # the US table: unchecked
 python3 -m unittest tools/test_fcheck_gate.py
 ```
 
-`OPENRAC_ROOT` names the OpenRAC checkout with the interpreter build
+`OPENRAC_ROOT` names the DeadRAC checkout with the interpreter build
 (default: the checkout holding the script). `OPENRAC_DECOMP` names the
 rac1-decomp checkout; without it the gate uses `OPENRAC_SOURCE_RAC1_PAL`, else
 the `checkout` that `games/rac1/game.json` names for pal. Each log is kept in rac1-decomp's
@@ -323,7 +323,7 @@ the rac2-decomp commit), known harness artefacts to
 `port/game/rac2-ntsc/checks/fcheck_artefacts.tsv`. States, test copies and logs are in
 the ignored `build/fcheck/rac2-ntsc/` (states are about 5 MB each, level 00's about 16). A single
 function can be checked from rac2-decomp directly:
-`RAC2_FCHECK_STATES=<OpenRAC>/build/fcheck/rac2-ntsc/states python3
+`RAC2_FCHECK_STATES=<DeadRAC>/build/fcheck/rac2-ntsc/states python3
 tools/fcheck.py check func_XXXXXXXX nonmatching/functional/func_XXXXXXXX.c`.
 
 **Calibration** is the acceptance test of the rac2 harness: every matched boot
@@ -493,7 +493,7 @@ no tier left, or the port needs it now              -> functional C, with its co
 | | Ratchet & Clank (PAL) | Going Commando | Up Your Arsenal (PAL) |
 |---|---|---|---|
 | Near misses | `nonmatching/<area>/` | `nonmatching/<area>/` | `nonmatching/<program>/` |
-| Functional C | `nonmatching/functional/`, `functional.tsv`; verdicts in OpenRAC's `port/game/rac1-pal/checks/fcheck.tsv` | `nonmatching/functional/`, `functional.tsv`; verdicts in OpenRAC's `port/game/rac2-ntsc/checks/fcheck.tsv` | `nonmatching/functional/`, `functional.tsv` with the verdict in its `gate` column |
+| Functional C | `nonmatching/functional/`, `functional.tsv`; verdicts in DeadRAC's `port/game/rac1-pal/checks/fcheck.tsv` | `nonmatching/functional/`, `functional.tsv`; verdicts in DeadRAC's `port/game/rac2-ntsc/checks/fcheck.tsv` | `nonmatching/functional/`, `functional.tsv` with the verdict in its `gate` column |
 | Pieces of one function | `config/overlays/joined.tsv` | the catalogue, `tools/levels.py` | linker remnants, `asm/<program>/remnants` |
 | Handwritten | `ASM_FUNC`, counted as finished | `ASM_FUNC`, counted as finished | `ASM_FUNC`, counted as finished |
 | Worker bound and protocol | `docs/QUEUE.md`, `docs/AGENT_WORKFLOW.md` | `docs/AGENT_WORKFLOW.md` | `nonmatching/functional/README.md` |

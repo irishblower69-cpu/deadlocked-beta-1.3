@@ -1,6 +1,6 @@
-# Developer menus: a mod's own tab in OpenRAC's menu
+# Developer menus: a mod's own tab in DeadRAC's menu
 
-A native mod can add a tab of its own to OpenRAC's menu (the overlay the player opens over the
+A native mod can add a tab of its own to DeadRAC's menu (the overlay the player opens over the
 game, on a computer as on Android): rows the player presses, since interface 1.19 switches
 and choices, and since 1.28 rows to read with a value, a progress bar or an icon. A cheats menu,
 a savestate list, a debug view turned on and off, a list of achievements. Native mods, interface
@@ -25,7 +25,7 @@ the tick-boundary callback. The C++ layer has the 1.19 calls as `mod.menu_switch
 
 ## The menu pauses the game
 
-Opening OpenRAC's menu pauses the game, and while it is paused no tick runs, so the mod's
+Opening DeadRAC's menu pauses the game, and while it is paused no tick runs, so the mod's
 tick-boundary callback does not run either. A press on a plain row is queued and reaches the mod
 only once the menu is closed; a label the mod changes in answer shows the next time the menu
 opens. A row whose label says a state ("Invincible: Off") therefore looks stuck while the menu is
@@ -73,7 +73,7 @@ state in their labels and turns its own state over on each press, as 1.10 mods d
 ## A row's look
 
 Since 1.28 `developer_menu_look` gives a row more than its label, from `deadrac_mod_load` (after
-`developer_menu`) or the tick-boundary callback, as a switch is set. OpenRAC still draws the row
+`developer_menu`) or the tick-boundary callback, as a switch is set. DeadRAC still draws the row
 in its own look; the mod only says what is on it (`deadrac_developer_menu_look`, its strings
 copied):
 

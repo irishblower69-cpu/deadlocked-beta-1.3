@@ -13,12 +13,12 @@
 
 // A menu item presses a key: its tag is the SDL keycode, which the port's loops read as they read
 // the keyboard's.
-@interface OpenRACMenuTarget : NSObject
+@interface DeadRACMenuTarget : NSObject
 // Pushes a down and an up of the key `sender`'s tag names, to the window with the keyboard focus.
 - (void)press:(id)sender;
 @end
 
-@implementation OpenRACMenuTarget
+@implementation DeadRACMenuTarget
 
 - (void)press:(id)sender {
     SDL_Event event;
@@ -66,7 +66,7 @@ void macos_set_app_name(const char* name) {
 namespace {
 
 // The one target every menu item sends to, made by install_app_menus. Main thread only.
-OpenRACMenuTarget* g_target = nil;
+DeadRACMenuTarget* g_target = nil;
 
 // One row of a menu.
 struct Item {
@@ -118,7 +118,7 @@ void install_app_menus(bool developer) {
             return;
         }
 
-        g_target = [[OpenRACMenuTarget alloc] init];
+        g_target = [[DeadRACMenuTarget alloc] init];
         const Item view[] = {
             {"Full Screen", SDLK_F11, "F11"},
             {"Frame Counter", SDLK_F2, "F2"},

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The menu's Storage tab: a row for each folder OpenRAC keeps the player's files in
+// The menu's Storage tab: a row for each folder DeadRAC keeps the player's files in
 // (program/file_places.h), this game's first and then the ones every game shares, with the
 // launcher's colour for it and how many files it holds. A press opens the folder in the system's
 // file manager (the Files app on Android); when nothing can open it, its path is copied instead

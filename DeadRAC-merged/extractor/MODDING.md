@@ -1,6 +1,6 @@
 # Modding models and textures
 
-Ratchet & Clank in OpenRAC's native port can draw your own textures and
+Ratchet & Clank in DeadRAC's native port can draw your own textures and
 models in place of the game's: upscaled textures, a remodelled Ratchet, a
 repainted vendor, denser or reshaped terrain. You export what you want to change from your own disc's
 levels, edit it in Blender or any image editor, import it back, and the
@@ -19,7 +19,7 @@ other two wait in Your mods until those games are playable. A pack is used only 
 levels ([README.md](README.md)).
 
 Moving objects, editing their values, volumes, paths, cameras and the
-collision is level editing, in [OpenRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor): [LEVEL_MODDING.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_MODDING.md).
+collision is level editing, in [DeadRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor): [LEVEL_MODDING.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_MODDING.md).
 Changing the music, speech and effects is [AUDIO_MODDING.md](AUDIO_MODDING.md).
 
 Nothing here changes your disc image or the extracted levels, and nothing
@@ -144,13 +144,13 @@ original's ground, so keep the surfaces he stands on where they were
 (editing the collision is level editing: [LEVEL_MODDING.md](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_MODDING.md)).
 
 The levels must be the ones the export was made from: after "Get the levels
-ready" runs again with a newer OpenRAC, or after setting the game up from
+ready" runs again with a newer DeadRAC, or after setting the game up from
 another disc, export again and redo the edit. The pack you made keeps
 working either way.
 
 ## Seeing your textures in the level editor
 
-The level projects of [OpenRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) show the textures the extractor wrote. To
+The level projects of [DeadRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor) show the textures the extractor wrote. To
 edit a level while seeing it as your packs make it look, put the mods
 together (**Put the mods together**), then **Show your textures in the editor**
 (the Mods page), or from a shell:

@@ -31,7 +31,7 @@ export function news({ update, mods, games }: NewsInput): NewsItem[] {
       kind: "update",
       game: null,
       version: null,
-      title: `OpenRAC ${update.version} is ready`,
+      title: `DeadRAC ${update.version} is ready`,
       text: "Update the launcher",
     });
   }

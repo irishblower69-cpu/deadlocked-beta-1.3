@@ -8,7 +8,7 @@ import type { VersionStatus } from "./VersionStatus";
 
 export type VersionView = { status: VersionStatus, actions: Array<ActionView>, 
 /**
- * The game is built, but from an older OpenRAC than the checkout holds now (an update): it is
+ * The game is built, but from an older DeadRAC than the checkout holds now (an update): it is
  * built again from scratch before it is played (port_build.rs).
  */
 portOutdated: boolean, 

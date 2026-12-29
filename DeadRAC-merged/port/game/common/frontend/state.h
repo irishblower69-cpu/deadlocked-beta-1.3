@@ -87,6 +87,9 @@ struct Kept {
     int level = -3;                // the level the mobys belong to: another one starts over
     bool gameplay_camera = false;  // The level was in normal play when this camera was captured.
     bool cutscene = false;         // Captured game state, never queried by the render worker.
+    bool follows_hero = false;     // The camera is behind the hero, not a scene's or an arrival's.
+    // The same of each split-screen view's own camera: one player may walk while the other's stands.
+    std::array<bool, renderer::kFrameViews> view_follows_hero{};
     // The game's state this tick and the last.
     host::GameState state, prev_state;
     // Whether each of them was read.
@@ -208,6 +211,8 @@ struct Kept {
     // The world was drawn under a menu (State::world_under_menu): the menu's picture of the frame
     // is this tick's world.
     bool world_under_menu = false;
+    // Its only mobys of their own cameras are a menu's models over its 2D.
+    bool models_over_2d = false;
     int overlay = -1;        // The level program loaded (deadrac_game_loaded_overlay).
     bool page_menu = false;  // One of the game's page menus is open (GameProfile::page_menu_open).
     // The game drew this tick's world only to read its frame back (deadrac_game_play's
@@ -563,6 +568,7 @@ struct State {
     struct MobyCamera {
         std::uint32_t address = 0;
         host::GameState camera;
+        bool over_2d = false;  // a menu's model in a window (GameProfile::model_over_2d)
         std::vector<host::LiveMoby> parts;
         std::array<std::uint8_t, 0x100> record{};
         bool has_record = false;

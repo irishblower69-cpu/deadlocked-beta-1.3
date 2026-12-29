@@ -36,7 +36,7 @@ class UpdateReceiver : BroadcastReceiver() {
       try {
         context.startActivity(confirm)
       } catch (e: Exception) {
-        Log.w("OpenRAC", "cannot show the update's confirmation: ${e.message}")
+        Log.w("DeadRAC", "cannot show the update's confirmation: ${e.message}")
       }
     }
 
@@ -91,7 +91,7 @@ class UpdateReceiver : BroadcastReceiver() {
           else -> "The update was not installed: " +
             (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status")
         }
-        Log.w("OpenRAC", message)
+        Log.w("DeadRAC", message)
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
       }
     }

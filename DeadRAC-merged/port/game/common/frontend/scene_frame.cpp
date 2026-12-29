@@ -536,6 +536,7 @@ renderer::Camera game_camera(SceneFrame& frame, const host::GameState& state) {
     input.destination_alpha = input.world_alpha ? -1.0f : 0.18f;
     input.depth_frame_alpha = !input.world_alpha;
     input.previous_frame_buffer = !input.world_alpha;
+    input.whole_scenery = scene.follows_hero;
     const float near_z = input.depth_clamp ? 0.25f : 0.05f;
 
     // The game's frustum: its horizontal and vertical tangents as the game set them (the frame is

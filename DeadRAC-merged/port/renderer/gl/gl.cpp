@@ -156,7 +156,7 @@ void read_version(const GLubyte* version) {
 
     s.vulkan =
         version != nullptr
-        && std::strstr(reinterpret_cast<const char*>(version), "OpenRAC on Vulkan") != nullptr;
+        && std::strstr(reinterpret_cast<const char*>(version), "DeadRAC on Vulkan") != nullptr;
     s.api = Api::Desktop;
 
     // "OpenGL ES 3.2 ..." on an ES context, by the specification's own wording of GL_VERSION.

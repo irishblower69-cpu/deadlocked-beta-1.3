@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import urllib.parse
 
 TOOL = Path(__file__).with_name("forge_release.py")
-PREFIX = ["api", "v1", "repos", "OpenRAC", "OpenRAC"]
+PREFIX = ["api", "v1", "repos", "DeadRAC", "DeadRAC"]
 
 
 class FakeForgejo:
@@ -252,10 +252,10 @@ class TestForgeRelease(unittest.TestCase):
         return self.run_tool("stage", tag, system, sha, version, *files)
 
     def stage_all(self, version="1.2.1-dev.100", sha=SHA):
-        for system, names in (("android", [f"OpenRAC.Launcher_{version}_android-arm64.apk"]),
-                              ("linux", ["OpenRAC.Launcher_1.2.1_amd64.AppImage", "deadrac-games-linux.tar.zst"]),
-                              ("macos", ["OpenRAC.Launcher_1.2.1_universal.dmg"]),
-                              ("windows", ["OpenRAC.Launcher_1.2.1_x64-setup.exe"])):
+        for system, names in (("android", [f"DeadRAC.Launcher_{version}_android-arm64.apk"]),
+                              ("linux", ["DeadRAC.Launcher_1.2.1_amd64.AppImage", "deadrac-games-linux.tar.zst"]),
+                              ("macos", ["DeadRAC.Launcher_1.2.1_universal.dmg"]),
+                              ("windows", ["DeadRAC.Launcher_1.2.1_x64-setup.exe"])):
             result = self.stage(system, names, version, sha)
             self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -325,7 +325,7 @@ class TestForgeRelease(unittest.TestCase):
         android = [n for n in self.forge.names(staging) if "android" in n]
         self.assertEqual(self.stage("linux", ["b.AppImage"], "1.2.1-dev.150", "c" * 40).returncode, 0)
         names = self.forge.names(staging)
-        self.assertNotIn("OpenRAC.Launcher_1.2.1_amd64.AppImage", names, "the old build's file goes")
+        self.assertNotIn("DeadRAC.Launcher_1.2.1_amd64.AppImage", names, "the old build's file goes")
         self.assertIn("b.AppImage", names)
         self.assertEqual([n for n in names if "android" in n], android, "another system's files stay")
         self.assertIn("not going back", self.stage("linux", ["b.AppImage"], "1.2.1-dev.149").stderr)

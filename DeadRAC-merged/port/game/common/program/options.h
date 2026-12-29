@@ -32,11 +32,11 @@ struct Options {
 
     fs::path levels;  // the extracted levels the window draws (level_00, ...)
 
-    // levels edited in OpenRAC Editor and packed (OpenRAC Editor's deadrac/tools/pack.py), read in
+    // levels edited in DeadRAC Editor and packed (DeadRAC Editor's deadrac/tools/pack.py), read in
     // place of the disc's
     fs::path mods;
 
-    fs::path settings;  // the player's settings (settings.h); in OpenRAC's data folder unless given
+    fs::path settings;  // the player's settings (settings.h); in DeadRAC's data folder unless given
     fs::path controls;  // the player's controls files (controls_store.h); likewise
     fs::path mod_data;  // the native mods' own folders (deadrac_api.data_dir); likewise
     fs::path games_root;  // the installed games' folders (deadrac_api.game_data_dir); games_root_of
@@ -74,7 +74,7 @@ struct Options {
     fs::path asm_part;
 };
 
-// OpenRAC's folder in the player's data home, where the launcher keeps cards and settings:
+// DeadRAC's folder in the player's data home, where the launcher keeps cards and settings:
 // %LOCALAPPDATA%\deadrac on Windows (launcher/core/src/saves.rs, data_home).
 fs::path data_home();
 

@@ -88,7 +88,7 @@ double BuildReport::elapsed_seconds() const {
 std::string BuildReport::format(bool success, std::string_view error) const {
     const auto counts = total();
     std::string out = std::format(
-        "OpenRAC shader compiler - {}\n"
+        "DeadRAC shader compiler - {}\n"
         "Elapsed: {:.3f} s\n"
         "  Shader generation: {:.3f} s\n"
         "  Packaging and output: {:.3f} s\n"

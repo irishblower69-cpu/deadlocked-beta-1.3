@@ -299,7 +299,7 @@ void func_001F9BD8_72BC0i(void *, void *, void *) __asm__("func_001F9BD8");
 s32 func_001F9938_72BC0g(void *) __asm__("func_001F9938");
 void func_L00_002688A8_72BC0o(void *) __asm__("func_L00_002688A8");
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/rendering_002712b8.c, FUN_L00_00271d20. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/rendering_002712b8.c, FUN_L00_00271d20. */
 void func_L00_00272BC0(O00271d20 *o) {
     Vec4 t;
     Vec4 *acc = &o->acc;
@@ -463,7 +463,7 @@ void func_L00_00250800_73478(u8 *, u8 *, void *) __asm__("func_L00_00250800");
 int func_001FA898_73478c(float) __asm__("func_001FA898");
 s32 func_001FA898_73478d(f32) __asm__("func_001FA898");
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/rendering_002712b8.c, FUN_L00_002725d8. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/rendering_002712b8.c, FUN_L00_002725d8. */
 P_2725d8 *func_L00_00273478(u8 *a0, u8 *a1, s32 a2, s32 a3, f32 a4, f32 a5) {
     P_2725d8 *p = func_00218928_73478(0x37);
     a3++;
@@ -984,7 +984,7 @@ extern short D_L00_001602E8;
 extern f32 D_0015EE6C MACRO_ADDR;
 extern s32 D_0015EE84 MACRO_ADDR;
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/rendering/002712b8.c, FUN_L00_00273a68. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/rendering/002712b8.c, FUN_L00_00273a68. */
 void func_L00_00274908(struct EmberParticle *p) {
     struct EmberMotion *m = &p->m;
     Vec4 t;
@@ -1506,7 +1506,7 @@ extern float D_L00_00160320 MACRO_ADDR;
 extern float func_L00_002644E0(void *);
 extern void func_L00_00264570(void *);
 
-/* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/rendering/002712b8.c, FUN_L00_00275320. */
+/* Adapted from Lombyte (GPL-3.0) for PAL by DeadRAC's tools/port.py: src/overlays/shared/rendering/002712b8.c, FUN_L00_00275320. */
 void func_L00_002761C0(O_275320 *o) {
     Vec4 tmp;
     Vec4 t2;

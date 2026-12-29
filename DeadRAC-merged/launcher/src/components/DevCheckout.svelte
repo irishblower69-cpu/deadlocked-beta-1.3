@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Develop's checkout steps: the OpenRAC folder, how many of the games' disc images are in
+  // Develop's checkout steps: the DeadRAC folder, how many of the games' disc images are in
   // baserom/, and the checkout's own actions (identify discs, place inputs, the tools' tests).
   import { app } from "$lib/app.svelte";
 

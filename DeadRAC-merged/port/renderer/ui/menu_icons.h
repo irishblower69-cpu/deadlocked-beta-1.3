@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The mods' icons (touch_icon) as OpenRAC's menu draws them beside a row of a mod's tab
+// The mods' icons (touch_icon) as DeadRAC's menu draws them beside a row of a mod's tab
 // (developer_menu_look, mod interface 1.28). The touch pad's texture (touch_icons.h) keeps both
 // inks in one texel, for its own shader; ImGui only multiplies a texel by a colour. So here each
 // icon is two white cells of one texture, its white ink's and its accent's coverage in their

@@ -225,7 +225,7 @@ extern "C" deadrac_login_result deadrac_player_answer(
     }
     const std::string_view text(challenge, length);
     const std::string role = hub ? "HUB" : "GAME";
-    const std::string prefix = "deadrac-challenge-v1:" + role + ":";
+    const std::string prefix = "openrac-challenge-v1:" + role + ":";
     // No server text can add another line to the private request.
     if (!text.starts_with(prefix) || text.size() < prefix.size() + 64 + 1 + 64 + 1 + 1 + 1 + 128) {
         return OPENRAC_LOGIN_FAILED;

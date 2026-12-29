@@ -33,7 +33,7 @@ std::filesystem::path cache_folder() {
 #if defined(__APPLE__)
     const std::string home = env::system_variable("HOME").value_or(".");
 
-    return std::filesystem::path(home) / "Library/Caches/OpenRAC";
+    return std::filesystem::path(home) / "Library/Caches/DeadRAC";
 #elif defined(__ANDROID__)
     const std::string home = env::system_variable("HOME").value_or(".");
 

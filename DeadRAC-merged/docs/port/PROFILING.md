@@ -22,7 +22,7 @@ For offline builds, set `-DFETCHCONTENT_SOURCE_DIR_TRACY=/path/to/tracy`.
 `--tracy-system` enables OS tracing; `--tracy-sampling` adds sampled call stacks and requires
 system tracing. Their CMake options are `OPENRAC_TRACY_SYSTEM` and `OPENRAC_TRACY_SAMPLING`,
 both off by default. Windows may need administrator access; Linux may need tracing permissions.
-Normal captures need neither option. OpenRAC retains its own crash handler.
+Normal captures need neither option. DeadRAC retains its own crash handler.
 
 Omitting Tracy flags from the build helper disables Tracy again; direct CMake builds use
 `OPENRAC_TRACY=OFF`.

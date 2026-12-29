@@ -110,9 +110,9 @@ interface AppState {
   runningAside: boolean;
   /** Android: the tools the launcher carries being unpacked, after an install or an update. */
   preparing: boolean;
-  /** OpenRAC Editor as downloaded (core editor_install.rs); null until read. */
+  /** DeadRAC Editor as downloaded (core editor_install.rs); null until read. */
   editor: EditorInstall | null;
-  /** OpenRAC Editor being downloaded. */
+  /** DeadRAC Editor being downloaded. */
   editorDownloading: boolean;
 }
 
@@ -712,7 +712,7 @@ function setLibrary(library: Library | null) {
 export async function refresh() {
   if (!app.config?.root) {
     setLibrary(null);
-    app.libraryError = "Choose your OpenRAC folder in Settings.";
+    app.libraryError = "Choose your DeadRAC folder in Settings.";
 
     return;
   }
@@ -747,7 +747,7 @@ export async function refresh() {
   }
 }
 
-/** Fetches every game's latest progress from the OpenRAC site (openrac.dev/progress.json); the Rust
+/** Fetches every game's latest progress from the DeadRAC site (openrac.dev/progress.json); the Rust
  *  side fetches and keeps a copy in the launcher's own folder, for offline use. */
 async function syncProgressWeb() {
   if (!app.config?.root) return;
@@ -762,7 +762,7 @@ async function syncProgressWeb() {
   }
 }
 
-/** What is downloaded of OpenRAC Editor, the level editor (core editor_install.rs). */
+/** What is downloaded of DeadRAC Editor, the level editor (core editor_install.rs). */
 export async function readEditor() {
   if (onAndroid) return;
 
@@ -773,7 +773,7 @@ export async function readEditor() {
   }
 }
 
-/** Downloads OpenRAC Editor (or a newer one) from its releases; the library is read again, as the
+/** Downloads DeadRAC Editor (or a newer one) from its releases; the library is read again, as the
  *  level editor's steps come with it. Whether it worked. */
 export async function installEditor(): Promise<boolean> {
   if (app.editorDownloading) return false;
@@ -784,7 +784,7 @@ export async function installEditor(): Promise<boolean> {
 
     if (!got) return false;
     app.editor = got;
-    toast(`OpenRAC Editor ${got.version ?? ""} is ready.`);
+    toast(`DeadRAC Editor ${got.version ?? ""} is ready.`);
     await refresh();
 
     return true;
@@ -793,7 +793,7 @@ export async function installEditor(): Promise<boolean> {
   }
 }
 
-/** Removes the downloaded OpenRAC Editor; the level projects stay. */
+/** Removes the downloaded DeadRAC Editor; the level projects stay. */
 export async function removeEditor() {
   const left = await guard(api.removeEditor());
 
@@ -801,18 +801,18 @@ export async function removeEditor() {
   await refresh();
 }
 
-/** Asks the player for the folder of an OpenRAC Editor they have (on a Mac, the folder holding the
+/** Asks the player for the folder of an DeadRAC Editor they have (on a Mac, the folder holding the
  *  app) and uses it; the library is read again, as the level editor's steps come with it. Whether
  *  one is used now. */
 export async function chooseEditor(): Promise<boolean> {
-  const path = inTauri ? await pickFolder("OpenRAC Editor's folder") : "/home/you/OpenRAC Editor";
+  const path = inTauri ? await pickFolder("DeadRAC Editor's folder") : "/home/you/DeadRAC Editor";
 
   if (!path) return false;
   const got = await guard(api.chooseEditor(path));
 
   if (!got) return false;
   app.editor = got;
-  toast(`OpenRAC Editor ${got.version ?? ""} is ready.`);
+  toast(`DeadRAC Editor ${got.version ?? ""} is ready.`);
   await refresh();
 
   return true;
@@ -1204,7 +1204,7 @@ async function chainSteps(
 /**
  * Sets GAME up from the image of the player's own disc, OpenGOAL's way: the
  * player picks the image, the extractor copies its files out and checks them
- * against the build OpenRAC knows. Resolves to whether it worked.
+ * against the build DeadRAC knows. Resolves to whether it worked.
  */
 export async function installGame(
   game: string,
@@ -1457,7 +1457,7 @@ export async function forgetPlace(game: string) {
 }
 
 /**
- * A first start with nothing to ask: when the OpenRAC folder and a Python
+ * A first start with nothing to ask: when the DeadRAC folder and a Python
  * were found, they are taken, with Docker when present, and the
  * welcome screen is skipped. A player then sees their games at once.
  */

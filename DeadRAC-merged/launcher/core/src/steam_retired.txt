@@ -1,5 +1,5 @@
-# The SHA-256 of each picture OpenRAC once put in Steam's library and has since made anew
-# (steam.rs `retired`). A file in Steam's grid folder with one of these is OpenRAC's own old
+# The SHA-256 of each picture DeadRAC once put in Steam's library and has since made anew
+# (steam.rs `retired`). A file in Steam's grid folder with one of these is DeadRAC's own old
 # picture: it is replaced by the new one. scripts/steam_art.mjs adds the old ones' lines when it
 # makes the pictures again.
 1d2a80b64ebe84b46576052f981865564b7b33df64f062bc4279eca010deab23  launcher cover.jpg

@@ -64,6 +64,7 @@
 #include "game/common/frontend/view_mobys.h"
 #include "game/common/frontend/water_interactions.h"
 #include "game/common/moby_proc.h"
+#include "game/common/program/control.h"
 #include "mod_menu.h"
 #include "mod_ui.h"
 #include "mods.h"
@@ -3505,7 +3506,9 @@ TickMobys pose_mobys(
                     : own_camera_layer(
                           entry.camera.tan_half_fov_x, zoom, frame_focal[0] > 0.0f, under_menu
                       );
-            if (layer == OwnCameraLayer::World && marked_inset(entry.address)) {
+            // A model over a menu's 2D is drawn at its place there.
+            if (entry.over_2d
+                || (layer == OwnCameraLayer::World && marked_inset(entry.address))) {
                 layer = OwnCameraLayer::Screen;
             }
             // A moby first drawn this tick, which the list (a tick behind) does not show yet: not
@@ -4408,7 +4411,8 @@ TickMobys pose_mobys(
                 && (instance.moby_light[3] == 1.0f || instance.moby_light[3] == -1.25f)) {
                 // One of the 2D layer's: in a picture wider than the game's it is cut at the game's
                 // picture's sides (mesh.vert), where those parked beside the screen stay unseen.
-                instance.moby_light[3] = 2.0f;
+                // A model in a window over a menu's 2D may stand beside it (2.25).
+                instance.moby_light[3] = snap->over_2d ? 2.25f : 2.0f;
             }
             // A moby of another camera's space is never culled with the world's.
             instance.world_sphere = {};
@@ -5557,6 +5561,8 @@ void keep_tick(
 
     keep_scenery(k, mobys, adjacent);
     keep_modes(k, ram);
+    k.follows_hero = g->render.game.starts_with("rac4-")
+                     && program::control::camera_behind_hero(state.camera_position.data());
     k.state = state;
     k.has_state = true;
     k.live = std::move(mobys.live);
@@ -6344,7 +6350,8 @@ void choose_repeat_frame(int level, bool debug) {
          k.packets.size(),
          k.before_world,
          g->render.frame.id() != 0,
-         level}
+         level,
+         (k.draws & kLevelLayers) == 0 && k.models_over_2d}
     );
     // A movie's tick starts from a cleared frame: the game's picture before it does not show
     // around the movie.
@@ -6862,6 +6869,17 @@ void keep_packets(TickPackets& packets, bool under_menu) {
     g->kept->recording = std::move(packets.recording);
     g->kept->splices = std::move(packets.splices);
     g->kept->views = std::move(packets.views);
+
+    // Each view's own camera: Sarathos' arrival holds one player's while the other walks off.
+    g->kept->view_follows_hero.fill(false);
+
+    for (const renderer::FrameView& v : g->kept->views) {
+        if (v.has_camera && v.view < g->kept->view_follows_hero.size()) {
+            g->kept->view_follows_hero[v.view] =
+                g->render.game.starts_with("rac4-")
+                && program::control::camera_behind_hero(v.camera.position.data());
+        }
+    }
 }
 
 // Keeps effects and schedules the committed tick (`tick`, its 2D path naming `named_quads`) unless
@@ -6908,6 +6926,10 @@ bool pose_and_finish(
                                                                   tick.under_menu,
                                                                   *tick.debug
                                                               );
+    const bool models_over_2d = !g->moby_cameras.empty()
+                                && std::ranges::all_of(
+                                    g->moby_cameras, &State::MobyCamera::over_2d
+                                );
     g->moby_cameras.clear();
     g->world_hidden.clear();
     g->view_states = {};
@@ -6919,6 +6941,7 @@ bool pose_and_finish(
     part.emplace("tick kept");
     keep_tick(tick.ram, tick.state, tick.draws, std::move(mobys));
     g->kept->world_under_menu = tick.under_menu;
+    g->kept->models_over_2d = models_over_2d;
     g->kept->overlay = deadrac_game_loaded_overlay();
     g->kept->page_menu = g->render.profile->page_menu_open(tick.ram)
                          && !g->render.profile->level_is_menus(g->kept->overlay);

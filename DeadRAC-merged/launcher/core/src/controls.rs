@@ -464,7 +464,7 @@ pub fn with_key(text: &str, key: &str, value: &str) -> String {
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     if key != "format" && value_of(text, "format").is_none() {
         lines.insert(0, format!("format = {FORMAT}"));
-        lines.insert(0, "# OpenRAC controls (docs/port/CONTROLS.md)".to_string());
+        lines.insert(0, "# DeadRAC controls (docs/port/CONTROLS.md)".to_string());
     }
     let last = lines.iter().rposition(|l| line_pair(l).is_some_and(|(k, _)| k == key));
     let line = format!("{key} = {value}");
@@ -783,7 +783,7 @@ pub fn view(data_home: &Path, game: Option<&str>, player: Option<u8>) -> Result<
 pub(crate) fn writable(path: &Path) -> Result<String, String> {
     let text = read(path);
     if format_of(&text) > FORMAT {
-        return Err(format!("{} was written by a newer OpenRAC; it is left as it is", path.display()));
+        return Err(format!("{} was written by a newer DeadRAC; it is left as it is", path.display()));
     }
     Ok(text)
 }
@@ -866,7 +866,7 @@ pub fn reset_player(data_home: &Path, scope: &Scope, player: u8) -> Result<Contr
 /// The bindings and controller settings of `scope`, as a file of their own (a profile to share).
 pub fn export(data_home: &Path, scope: &Scope, to: &Path) -> Result<(), String> {
     let text = read(&file_of(data_home, scope)?);
-    let mut out = format!("# OpenRAC controls (docs/port/CONTROLS.md)\nformat = {FORMAT}\n");
+    let mut out = format!("# DeadRAC controls (docs/port/CONTROLS.md)\nformat = {FORMAT}\n");
     for (k, v) in values(&text) {
         if is_controls_key(&k) {
             out.push_str(&format!("{k} = {v}\n"));
@@ -881,7 +881,7 @@ pub fn export(data_home: &Path, scope: &Scope, to: &Path) -> Result<(), String> 
 pub fn import(data_home: &Path, scope: &Scope, from: &Path) -> Result<ControlsView, String> {
     let incoming = std::fs::read_to_string(from).map_err(|e| format!("{}: {e}", from.display()))?;
     if format_of(&incoming) > FORMAT {
-        return Err(format!("{} was written by a newer OpenRAC", from.display()));
+        return Err(format!("{} was written by a newer DeadRAC", from.display()));
     }
     let path = file_of(data_home, scope)?;
     let text = writable(&path)?;
@@ -1024,7 +1024,7 @@ mod tests {
         );
         assert_eq!(
             with_key("", "bind_l1", "PadMisc1"),
-            "# OpenRAC controls (docs/port/CONTROLS.md)\nformat = 1\nbind_l1 = PadMisc1\n"
+            "# DeadRAC controls (docs/port/CONTROLS.md)\nformat = 1\nbind_l1 = PadMisc1\n"
         );
 
         let h = home();

@@ -241,7 +241,7 @@ class ExtractTests(unittest.TestCase):
         cut = bytearray(image({"SYSTEM.CNF": CNF}))
         cut[16 * 2048 + 156 + 10:16 * 2048 + 156 + 14] = (2 * 34 + 20).to_bytes(4, "little")
         for data, detail in ((bytes(40 * 2048), ""),
-                             (image({"A B.BIN": b"x"}), "a file name OpenRAC will not write: 'A B.BIN'"),
+                             (image({"A B.BIN": b"x"}), "a file name DeadRAC will not write: 'A B.BIN'"),
                              (bytes(cut), "a directory record is cut short")):
             self.iso.write_bytes(data)
             with self.assertRaises(extractor.ExtractError) as caught:

@@ -1,5 +1,5 @@
 /* cflags:  */
-/* Follow the matched US sibling L05_004EDC00 and PAL L05_004EF810/L05_004F0FD8 at OpenRAC 3181de05; the second local callee differs. */
+/* Follow the matched US sibling L05_004EDC00 and PAL L05_004EF810/L05_004F0FD8 at DeadRAC 3181de05; the second local callee differs. */
 #include "common.h"
 
 extern void func_L01_004C2760(s32);

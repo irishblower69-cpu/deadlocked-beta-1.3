@@ -39,7 +39,7 @@ fn state(dir: &Path, id: &str) -> Option<(bool, String, String)> {
 #[ignore = "network"]
 fn install_from_link_end_to_end() {
     let install = tempfile::tempdir().unwrap();
-    let dir = plugins::dir(&install.path().join("OpenRAC"), "rac1");
+    let dir = plugins::dir(&install.path().join("DeadRAC"), "rac1");
     let ctx = context(&dir);
     let platform = plugins::platform_key().expect("a desktop platform");
 

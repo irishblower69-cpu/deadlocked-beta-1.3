@@ -58,7 +58,7 @@ Shared code never compares a game id.
 | Key | |
 |---|---|
 | `id`, `title`, `game`, `serial` | `rac1-pal`; `Ratchet & Clank (PAL)`; the extractor's game; the executable on the disc |
-| `source` | the decompilation, from the top of OpenRAC; `-DOPENRAC_<ID>_SOURCE=<dir>` builds another copy |
+| `source` | the decompilation, from the top of DeadRAC; `-DOPENRAC_<ID>_SOURCE=<dir>` builds another copy |
 | `frame_rate` | 50 or 60 |
 | `entry` | the game's `main`, or null while unknown (the program then says so and stops) |
 | `sources`, `skip`, `includes`, `defines` | the C to translate and how to read it |

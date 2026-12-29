@@ -11,7 +11,7 @@ decomp-permuter's own command line): each item here is a `tools/permuter run` of
     python3 tools/permuter queue status [--dir D]
 
 The queue is a directory (--dir, default $OPENRAC_PERMUTER_QUEUE, else build/permuter/queue in
-OpenRAC):
+DeadRAC):
 
   queue.tsv   profile, func, draft (a path, or - for the project's own C), env (NAME=VALUE,...,
               or -), minutes (or - for --minutes). Taken in file order; # starts a comment.

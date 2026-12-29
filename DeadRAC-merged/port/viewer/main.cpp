@@ -303,7 +303,7 @@ platform::WindowConfig window_config(const Options& options, const scene::LevelD
     const bool headless = !options.screenshot.empty();
     platform::WindowConfig config;
 
-    config.title = std::format("OpenRAC level viewer: level {}", level.level);
+    config.title = std::format("DeadRAC level viewer: level {}", level.level);
     config.width = options.width;
     config.height = options.height;
     config.mode = headless ? platform::DisplayMode::Windowed : options.mode;

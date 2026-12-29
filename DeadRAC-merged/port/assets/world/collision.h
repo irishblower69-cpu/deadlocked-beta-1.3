@@ -86,7 +86,7 @@ struct CollisionFace {
     [[nodiscard]] bool high_bit() const { return (type & 0x80) != 0; }
 };
 
-// Counts for either a retail leaf or an OpenRAC expanded leaf. In retail data
+// Counts for either a retail leaf or an DeadRAC expanded leaf. In retail data
 // the on-disk widths are u16/u8/u8; expanded leaves store three u32 counts.
 struct CollisionLeafHeader {
     u32 face_count = 0;     // faces, quads included

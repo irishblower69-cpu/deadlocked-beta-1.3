@@ -1,6 +1,6 @@
 # Sourcing policy
 
-This policy applies to everything in OpenRAC: every game, the editor, the tools
+This policy applies to everything in DeadRAC: every game, the editor, the tools
 and the documentation. A game's own rules may be stricter; none may be looser.
 It merges the rules the four sister projects already followed (for example
 [rac1/pal's CONTRIBUTING.md](../../games/rac1/decomp/CONTRIBUTING.md) and
@@ -19,7 +19,7 @@ It merges the rules the four sister projects already followed (for example
 
 - Disc images, executables, level programs, extracted assets, or anything
   carrying retail bytes: generated assembly (`asm/`), dumps, decompressed
-  data, the level projects OpenRAC Editor writes. `baserom/`, `assets/`, `build/`
+  data, the level projects DeadRAC Editor writes. `baserom/`, `assets/`, `build/`
   and each game's generated directories are ignored by git for this reason.
 - Compilers, assemblers, linkers and SDK binaries. They are proprietary;
   `toolchains/` is ignored. Each game's docs say where its builders get them.
@@ -64,7 +64,7 @@ Until the group decides otherwise ([open questions](OPEN_QUESTIONS.md)):
 ## Removal requests
 
 People have asked for every mention of them to be removed from these
-projects, and OpenRAC honours those requests:
+projects, and DeadRAC honours those requests:
 
 - Refer to the third-party NTSC decompilation of Ratchet & Clank only as
   "the NTSC decomp". Do not add its author's name, handle or address.

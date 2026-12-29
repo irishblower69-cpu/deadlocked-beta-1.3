@@ -1,6 +1,6 @@
 # Moby start states (`--moby-states`)
 
-OpenRAC Editor shows each moby as the game starts it: spawned or not, hidden, its state and
+DeadRAC Editor shows each moby as the game starts it: spawned or not, hidden, its state and
 place. It asks the game itself, with a run of the port's states program, so the editor never
 copies game logic. The command line and the file below are a contract between the two
 repositories: change either only together with the editor's `deadrac/tools/moby_states.py`, and

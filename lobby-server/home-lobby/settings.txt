@@ -1,0 +1,29 @@
+# The lobby you run yourself. Change the name if you like; leave the rest unless you know why.
+SERVER_NAME=DeadRAC USA
+NAME=DeadRAC USA
+REGION=US
+
+# Only this PC can reach the server directly. Players come in through the tunnel (see README.md).
+MODE=standalone
+HOST=127.0.0.1
+PORT=7770
+LAN_ANNOUNCE=false
+ALLOW_PLAIN=false
+API_BIND=127.0.0.1
+
+# Rooms of 8.
+MAX_PARTY_SIZE=8
+FAMILY_PARTY_SIZES=rac4-60-1:8
+
+# Flood limits.
+MAX_HANDSHAKES=1024
+# Behind the tunnel all players may seem to come from one address, so these two leave room for full
+# rooms. If the log shows a different 127.x.x.x for each player, 8 and 2 are the better values.
+MAX_CONNECTIONS_PER_ADDRESS=64
+MAX_GAMES_PER_IP=8
+HELLO_TIMEOUT_SECONDS=5
+STRIKE_BURST=10
+
+DEBUG_LEVEL=info
+TELEMETRY_RETENTION_DAYS=7
+SERVER_PRIVACY=Other players never see your IP address. The operator's server handles your connection. Source code: github.com/irishblower69-cpu/deadlocked-beta-1.40

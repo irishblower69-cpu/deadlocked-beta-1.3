@@ -33,7 +33,7 @@ python3 tools/deadrac.py setup rac1/pal   # links games/rac1/decomp/toolchain to
   is 32-bit Linux.
 
 The build runs in a Linux container with Wine on macOS and Linux; it mounts
-all of OpenRAC, so the link resolves inside it. Details:
+all of DeadRAC, so the link resolves inside it. Details:
 [games/rac1/decomp/README.md](../games/rac1/decomp/README.md) and
 [docs/TOOLCHAIN.md](../games/rac1/decomp/docs/TOOLCHAIN.md).
 

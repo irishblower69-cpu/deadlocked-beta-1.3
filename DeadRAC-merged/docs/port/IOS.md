@@ -42,7 +42,7 @@ python3 tools/build_ios.py --build-dir /private/path/build-ios \
 The command builds the shared frontend, `deadrac-launcher-ios` for
 `aarch64-apple-ios`, and the native application. To use already-built launcher
 artifacts, pass `--skip-launcher-build --launcher-library /private/path/libdeadrac_launcher_ios.a`.
-The output is `OpenRAC.app`; sign all its frameworks and then the application
+The output is `DeadRAC.app`; sign all its frameworks and then the application
 with an appropriate provisioning profile before installation.
 
 `--build-number` sets Apple's build number. `--store-url` optionally sets the
@@ -93,7 +93,7 @@ game pauses during editing; Done saves the layout and returns to the game.
 Export in the Saves panel can carry all slots or a single slot. Share opens the
 iOS share sheet for AirDrop, Save to Files, or another installed destination.
 Cancelling the share sheet keeps the export dialog open. This is the desktop
-launcher's existing OpenRAC saves ZIP format, not a separate mobile format.
+launcher's existing DeadRAC saves ZIP format, not a separate mobile format.
 
 On PC/Mac, use Import in the Saves panel to open that ZIP. In the other direction,
 export from the desktop launcher, put the ZIP in Files on the iPhone/iPad, then
@@ -155,7 +155,7 @@ ensure Store descriptions, declarations and screenshots match the tested build.
 
 Use `--store-artwork` (CMake: `OPENRAC_IOS_STORE_ARTWORK=ON`) for a Store bundle.
 This keeps the shared launcher layout and the full catalogue, but uses the six
-original geometric OpenRAC illustrations in `launcher/public/img/store` instead
+original geometric DeadRAC illustrations in `launcher/public/img/store` instead
 of the desktop game's thumbnails/backgrounds. The packaging step omits the
 other `img` files and refuses stale desktop pictures in the output bundle.
 Use a fresh build bundle when changing artwork modes. Desktop and development

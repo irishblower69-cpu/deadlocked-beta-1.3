@@ -1,14 +1,14 @@
-# Developing OpenRAC
+# Developing DeadRAC
 
-How to work on OpenRAC from a checkout. To play, use the launcher from the
+How to work on DeadRAC from a checkout. To play, use the launcher from the
 [releases page](https://git.openrac.dev/OpenRAC/OpenRAC/releases) instead
 ([README.md](../README.md#play)).
 
 ## Your checkout and your discs
 
 ```sh
-git clone https://git.openrac.dev/OpenRAC/OpenRAC.git && cd OpenRAC
-python3 tools/sources.py init      # each game's decomp at its pinned commit, with OpenRAC's patches
+git clone https://git.openrac.dev/OpenRAC/OpenRAC.git && cd DeadRAC
+python3 tools/sources.py init      # each game's decomp at its pinned commit, with DeadRAC's patches
 ```
 
 Run `python3 tools/sources.py init` again after every pull. The decomps are git submodules under
@@ -36,7 +36,7 @@ its Settings, it builds the PC port from your tree. More in
 
 Ratchet & Clank (PAL) is the first game on PC. The port builds the game's
 decompiled code into one program that runs the game's own `main`, drawn by
-OpenRAC's renderer, with the game's sound, music and speech.
+DeadRAC's renderer, with the game's sound, music and speech.
 
 ```sh
 cd port && cmake --preset release && cmake --build --preset release && ctest --preset release
@@ -80,7 +80,7 @@ The checks run on merge queue batches (`queue/develop`) and on pushes to
 
 ## The level editor
 
-The level editor is [OpenRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor), a program of its own.
+The level editor is [DeadRAC Editor](https://git.openrac.dev/OpenRAC/openrac-editor), a program of its own.
 It edits levels of all four Ratchet & Clank discs (Europe v2.00 and v1.00, USA,
 Japan); the later games open in early access.
 The launcher's **Mods** tab does all of this for you. By hand, with `<editor>` the
@@ -90,7 +90,7 @@ editor's folder (the Europe disc here; name your own disc and folder):
 # Turn the 19 levels on your disc into level projects (about 20 seconds).
 python3 <editor>/deadrac/tools/deadrac_editor.py projects baserom/SCES_509.16.iso assets/levels/rac1/pal --split
 
-# Open one in OpenRAC Editor (level_00 is Veldin).
+# Open one in DeadRAC Editor (level_00 is Veldin).
 <editor>/deadrac-editor.x86_64 --path assets/levels/rac1/pal/level_00 -e
 
 # Pack your edits into game data. Your disc is not changed.
@@ -121,6 +121,6 @@ python3 tools/deadrac.py progress [--fetch]     # consolidate progress, refresh 
 
 ## Before you send a change
 
-Read [CONTRIBUTING.md](../CONTRIBUTING.md). OpenRAC's own code is being
+Read [CONTRIBUTING.md](../CONTRIBUTING.md). DeadRAC's own code is being
 restructured package by package: [restructure/PROGRESS.md](restructure/PROGRESS.md)
 says what is free to pick up.

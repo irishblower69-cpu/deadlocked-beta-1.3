@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the OpenRAC contributors
-"""The OpenRAC mod SDK that sdk.lock pins, into .sdk/.
+"""The DeadRAC mod SDK that sdk.lock pins, into .sdk/.
 
     python3 tools/fetch_sdk.py [--from PATH]
     python3 tools/fetch_sdk.py --update [VERSION]
 
-An SDK release is the git tag sdk-v<version> of OpenRAC. sdk.lock pins its commit. This script
+An SDK release is the git tag sdk-v<version> of DeadRAC. sdk.lock pins its commit. This script
 fetches only the sdk/ folder of that commit, from the first of sdk.lock's git addresses that has it
-(any clone of OpenRAC works; --from tries a local clone first), and puts it in
+(any clone of DeadRAC works; --from tries a local clone first), and puts it in
 .sdk/deadrac-mod-sdk-<version>/, which CMakeLists.txt finds. git checks every file against the
 commit. Prints the SDK's folder. Needs git; otherwise stdlib only.
 
@@ -38,9 +38,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Where the releases are, first choice first. Any clone of OpenRAC can be added.
+# Where the releases are, first choice first. Any clone of DeadRAC can be added.
 GIT = ["https://git.openrac.dev/OpenRAC/OpenRAC.git", "https://github.com/OpenRAC/OpenRAC.git"]
-ABOUT = ("The OpenRAC mod SDK this mod builds against: the release tag sdk-v<version>, pinned by its "
+ABOUT = ("The DeadRAC mod SDK this mod builds against: the release tag sdk-v<version>, pinned by its "
          "commit. tools/fetch_sdk.py fetches its sdk/ folder from the first address that has it into "
          ".sdk/; --update pins a newer release (commit sdk.lock then).")
 TAG = re.compile(r"refs/tags/sdk-v(\d+)\.(\d+)\.(\d+)(\^\{\})?")
@@ -230,7 +230,7 @@ def fetch_archive(lock: dict, source: Path | None) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="source", type=Path,
-                    help="a local clone of OpenRAC to try first (an older archive lock: a local "
+                    help="a local clone of DeadRAC to try first (an older archive lock: a local "
                          "deadrac-mod-sdk-<version>.zip)")
     ap.add_argument("--update", nargs="?", const="", metavar="VERSION",
                     help="pin the newest stable release, or VERSION, in sdk.lock")

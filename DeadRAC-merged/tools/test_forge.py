@@ -16,7 +16,7 @@ def pull(number, head, base="master", repo=forge.REPO):
 class OpenPullTest(unittest.TestCase):
     def test_skips_other_branches_and_forks(self):
         pulls = [pull(1, "feature/a"), pull(2, "release/dev", base="develop"),
-                 pull(3, "release/dev", repo="someone/OpenRAC"), pull(4, "release/dev")]
+                 pull(3, "release/dev", repo="someone/DeadRAC"), pull(4, "release/dev")]
         with mock.patch.object(forge, "request", return_value=pulls) as request:
             self.assertEqual(forge.open_pull("master", "release/dev")["number"], 4)
         self.assertIn("state=open", request.call_args.args[1])

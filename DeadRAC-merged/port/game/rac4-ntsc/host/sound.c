@@ -449,7 +449,7 @@ static int rac4_dispatch_command_inner(unsigned int command, int bytes, gaddr da
 
 /* The retail snd_BankLoadFromEE copies the bank through an IOP RPC (function
  * 0x57) and waits for the IOP to return a handle. There is no IOP in the native
- * port, so load the same EE bank through OpenRAC's sound engine. The bank's
+ * port, so load the same EE bank through DeadRAC's sound engine. The bank's
  * own header determines its size, as in the shared BankLoadFromEE_CB path. */
 int func_00158400(int bank_arg) {
     const gaddr bank = (gaddr)bank_arg;

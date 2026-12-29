@@ -164,7 +164,7 @@ mod tests {
         assert_eq!((many.game.as_deref(), many.disc.as_deref()), (Some("rac1"), Some("pal")));
         // The forms a URL parser may hand on: a slash before the query, the scheme in capitals.
         assert_eq!(ok("deadrac://install/?mods=a,b").mods.len(), 2);
-        assert_eq!(ok("OpenRAC://install/a").mods, vec![want("a", None)]);
+        assert_eq!(ok("DeadRAC://install/a").mods, vec![want("a", None)]);
         assert_eq!(
             ok("deadrac://install/item-randomizer@2.0.0-beta.1").mods[0].version.as_deref(),
             Some("2.0.0-beta.1")

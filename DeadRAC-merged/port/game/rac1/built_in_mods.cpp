@@ -2,7 +2,7 @@
 // Copyright (c) 2026 the OpenRAC contributors
 //
 // The mods built into Ratchet & Clank's program (built_in_mods.h): the keyboard and mouse
-// (keyboard_mouse/keyboard_mouse.h) and the player of what OpenRAC Editor packs with a map
+// (keyboard_mouse/keyboard_mouse.h) and the player of what DeadRAC Editor packs with a map
 // (editor_runtime/editor_runtime.h), with their manifests as cmake/Games.cmake embeds them.
 
 #include "game/common/built_in_mods.h"

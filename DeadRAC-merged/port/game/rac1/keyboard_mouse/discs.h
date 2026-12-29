@@ -3,7 +3,7 @@
  *
  * What the keyboard and mouse mod reads and calls of the game on each disc it knows, by the names
  * each disc's build of the port gives them (deadrac_api.function). The PAL disc's are games/rac1's
- * in OpenRAC, the NTSC-U disc's its rac1/ntsc decompilation's, as in the lock-strafe's discs.h;
+ * in DeadRAC, the NTSC-U disc's its rac1/ntsc decompilation's, as in the lock-strafe's discs.h;
  * PAL v1's and NTSC-J's those the release views carry (port/game/rac1-pal1, rac1-jp).
  * Evidence: the per-disc addresses are (documented) by those decompilations; the structure offsets
  * below are (assumed) where a comment gives no other source.

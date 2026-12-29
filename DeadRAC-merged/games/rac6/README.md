@@ -17,7 +17,7 @@ The PlayStation 2 port (2009) of the 2008 PSP game. It is decompiled in our rac-
 |---|---|
 | [game.json](game.json) | the disc, its checksums, and the decomp's pinned commit |
 | [decomp/](decomp/README.md) | [rac-sac-decomp](https://github.com/OpenRAC/rac-sac-decomp), our decomp (git submodule, branch `main`) |
-| [decomp-patches/](decomp-patches/README.md) | OpenRAC-only changes to `decomp/`, each with its reason |
+| [decomp-patches/](decomp-patches/README.md) | DeadRAC-only changes to `decomp/`, each with its reason |
 
 The port does not build this game yet.
 
@@ -35,7 +35,7 @@ Disc checksums are in [game.json](game.json) and the
 
 There is no qualified compiler for the whole game yet, so the project counts
 no game-wide percentage. Functions are accepted by wave at placement level.
-OpenRAC's own tables leave this game's percentage out until the project has one.
+DeadRAC's own tables leave this game's percentage out until the project has one.
 
 ## Working on it
 

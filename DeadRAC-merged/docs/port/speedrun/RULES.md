@@ -54,7 +54,7 @@ Two independent reasons.
 |---|---|
 | **No loading.** | The port reads no disc at runtime. The console's loading costs a PS2 run around eight minutes (<https://www.speedrun.com/rac1/guides/gnz18>). |
 | **60 Hz on PAL.** | The port runs the PAL game at 60 Hz (`port/game/common/main.cpp:138-142`); a PAL console runs it at 50 Hz. The game's own logic takes a different branch (`SetVideoModeTiming`, `games/rac1/decomp/src/game/mobyutil.c:1115-1136`) and different tricks become possible — the community's version-differences note says the Orxon 1 Clank proxy cannot be done at 50 Hz. |
-| **The build is a different program.** | OpenRAC is a decompilation recompiled for the PC, not the retail program. It is a different executable with the same behaviour, and the community's rule is about the game, not the executable. |
+| **The build is a different program.** | DeadRAC is a decompilation recompiled for the PC, not the retail program. It is a different executable with the same behaviour, and the community's rule is about the game, not the executable. |
 
 So a port run is not a faster console run. It is a different race.
 
@@ -85,7 +85,7 @@ This is a proposal, not something that exists. It is written so that the
 
 **Option A — a new platform on the existing `rac1` game.**
 
-Add a platform, e.g. "PC (OpenRAC)", and give it its own boards for the
+Add a platform, e.g. "PC (DeadRAC)", and give it its own boards for the
 existing categories. Simple, and it puts the port's times next to the
 console's for comparison.
 
@@ -94,7 +94,7 @@ wrench out") were written for the console and do not all transfer. The PS2
 Any% rule about a pre-made save with 0 bolts and 10 Bomb Glove ammo is
 console-specific.
 
-**Option B — a separate game entry**, e.g. "Ratchet & Clank (OpenRAC)". Clean
+**Option B — a separate game entry**, e.g. "Ratchet & Clank (DeadRAC)". Clean
 rules, clean boards, no risk of contaminating the console records.
 
 *Cost:* the community has to be convinced to maintain a second game.

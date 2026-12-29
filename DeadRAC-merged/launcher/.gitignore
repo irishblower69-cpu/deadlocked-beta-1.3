@@ -6,7 +6,7 @@ node_modules/
 dist/
 target/
 .svelte-check/
-# Tauri writes these when it builds. Its Android project is kept (OpenRAC's Kotlin, the game's
+# Tauri writes these when it builds. Its Android project is kept (DeadRAC's Kotlin, the game's
 # activity, the build settings); what a build puts into it is ignored by its own .gitignore files.
 src-tauri/gen/*
 !src-tauri/gen/android/

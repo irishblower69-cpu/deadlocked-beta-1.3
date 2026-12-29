@@ -16,7 +16,7 @@ Contents:
 1. Summary
 2. The network stack
 3. A full session (sequence diagram)
-4. The protocol, layer by layer: [4.1 OpenRAC server wire](#l1), [4.2 SCE-RT frames](#l2),
+4. The protocol, layer by layer: [4.1 DeadRAC server wire](#l1), [4.2 SCE-RT frames](#l2),
    [4.3 Medius lobby](#l3), [4.4 DME](#l4), [4.5 in-game channels and net objects](#l5),
    [4.6 the port's payloads](#l6)
 5. [Flows, roles and timing](#s5)
@@ -26,7 +26,7 @@ Contents:
 **Names.** Every packet, frame and message carries our name, defined in [Naming](#naming); the
 column "Horizon name" gives the public name only to recognise an item.
 
-**Sources.** The binaries and the rac3 decomp; the OpenRAC server's README and enums; for
+**Sources.** The binaries and the rac3 decomp; the DeadRAC server's README and enums; for
 cross-checking only, the [Horizon Private Server](https://github.com/Horizon-Private-Server/horizon-server)
 (MIT license; research only, no code copied; see [6.1](#s6-horizon)).
 
@@ -42,7 +42,7 @@ mapping of every name is `names-map.tsv` next to this document.
 
 | Layer | Prefix | Source of the value part | Example |
 |---|---|---|---|
-| 1 OpenRAC server wire | `PACKET_` + the packet id's name; `PARTY_` + the party opcode; `ERROR_` + the error reason; `DATAGRAM_` + the UDP kind; flag bits as the server names them (`FEATURE_`, `CLIENT_`, `LIST_`) | the server's own enums | `PACKET_RELAY`, `PARTY_SLOTS`, `ERROR_PARTY_FULL`, `DATAGRAM_BIND`, `FEATURE_REGIONS`, `CLIENT_SLOTS`, `LIST_ADVERTS` |
+| 1 DeadRAC server wire | `PACKET_` + the packet id's name; `PARTY_` + the party opcode; `ERROR_` + the error reason; `DATAGRAM_` + the UDP kind; flag bits as the server names them (`FEATURE_`, `CLIENT_`, `LIST_`) | the server's own enums | `PACKET_RELAY`, `PARTY_SLOTS`, `ERROR_PARTY_FULL`, `DATAGRAM_BIND`, `FEATURE_REGIONS`, `CLIENT_SLOTS`, `LIST_ADVERTS` |
 | 2 SCE-RT transport frames | `TRANSPORT_` | the frame's descriptive name | `TRANSPORT_TCP_CONNECT_REQUEST` |
 | 3 Medius lobby exchanges | `LOBBY_` | the exchange's descriptive name | `LOBBY_LOGIN_REQUEST`, `LOBBY_GAME_REPORT`, `LOBBY_GAME_LIST_ENTRY` |
 | 4 DME room messages | `ROOM_` | the message's descriptive name | `ROOM_JOIN_WELCOME`, `ROOM_OBJECT_STATE` |
@@ -76,7 +76,7 @@ Counts per layer:
 
 | Layer | V | C | I | Items |
 |---|---|---|---|---|
-| 1 OpenRAC server | 15 | 52 | 0 | 67 |
+| 1 DeadRAC server | 15 | 52 | 0 | 67 |
 | 2 SCE-RT | 0 | 31 | 0 | 31 |
 | 3 Medius | 28 | 54 | 0 | 82 |
 | 4 DME | 0 | 23 | 0 | 23 |
@@ -85,74 +85,74 @@ Counts per layer:
 
 | Layer | Id | Name | Mark | Section |
 |---|---|---|---|---|
-| 1 OpenRAC server | 0 | `PACKET_HELLO` | V | [4.1](#l1) |
-| 1 OpenRAC server | 1 | `PACKET_PARTY` | V | [4.1](#l1) |
-| 1 OpenRAC server | 2 | `PACKET_CHAT` | C | [4.1](#l1) |
-| 1 OpenRAC server | 3 | `PACKET_DATA` | C | [4.1](#l1) |
-| 1 OpenRAC server | 4 | `PACKET_ERROR` | C | [4.1](#l1) |
-| 1 OpenRAC server | 5 | `PACKET_TIME` | V | [4.1](#l1) |
-| 1 OpenRAC server | 6 | `PACKET_UDP` | V | [4.1](#l1) |
-| 1 OpenRAC server | 7 | `PACKET_RELAY` | V | [4.1](#l1) |
-| 1 OpenRAC server | 8 | `PACKET_REGIONS` | V | [4.1](#l1) |
-| 1 OpenRAC server | 9 | `PACKET_REGISTER` | V | [4.1](#l1) |
-| 1 OpenRAC server | 10 | `PACKET_UI` | C | [4.1](#l1) |
-| 1 OpenRAC server | 11 | `PACKET_HUB` | C | [4.1](#l1) |
-| 1 OpenRAC server | 12 | `PACKET_SERVERS` | C | [4.1](#l1) |
-| 1 OpenRAC server | 13 | `PACKET_ACCOUNT` | C | [4.1](#l1-account) |
-| 1 OpenRAC server | 14 | `PACKET_STATS` | C | [4.1](#l1) |
-| 1 OpenRAC server | 15 | `PACKET_INTEGRITY` | C | [4.1](#game-data-check) |
-| 1 OpenRAC server | 16 | `PACKET_STATUS` | C | [4.1](#launcher-discovery-version-1) |
-| 1 OpenRAC server | 17 | `PACKET_CHAT2` | C | [4.1](#text-chat-and-player-cards) |
-| 1 OpenRAC server | 18 | `PACKET_CARD` | C | [4.1](#text-chat-and-player-cards) |
-| 1 OpenRAC server | 19 | `PACKET_ROSTER` | C | [4.1](#text-chat-and-player-cards) |
-| 1 OpenRAC server | 20 | `PACKET_SECURE_UDP` | C | [4.1](#secure-udp-and-party-voice) |
-| 1 OpenRAC server | 21 | `PACKET_VOICE_ROSTER` | C | [4.1](#secure-udp-and-party-voice) |
-| 1 OpenRAC server | 22 | `PACKET_RELAY_STATE` | C | [4.1](#rac3-movement-over-secure-udp) |
-| 1 OpenRAC server | 23 | `PACKET_STATE_GENERATION` | C | [4.1](#rac3-movement-over-secure-udp) |
-| 1 OpenRAC server | 24 | `PACKET_PING` | C | [4.1](#reliable-team-pings) |
-| 1 OpenRAC server | 25 | `PACKET_RESULTS` | C | [Signed results](#signed-rac3-results) |
-| 1 OpenRAC server | PARTY 0 | `PARTY_CREATE` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 1 | `PARTY_JOIN` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 2 | `PARTY_LEAVE` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 3 | `PARTY_INFO` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 4 | `PARTY_JOINED` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 5 | `PARTY_LEFT` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 6 | `PARTY_END` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 7 | `PARTY_FIND` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 8 | `PARTY_LIST` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 9 | `PARTY_HOST_CHANGED` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 10 | `PARTY_RESUME` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 11 | `PARTY_KICK` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 12 | `PARTY_KICKED` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 13 | `PARTY_ADVERT` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 14 | `PARTY_SLOTS` | V | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 15 | `PARTY_STATE` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | PARTY 16 | `PARTY_LOADING` | C | [4.1](#l1-party) |
-| 1 OpenRAC server | ERROR 0 | `ERROR_PARTY_NOT_FOUND` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 1 | `ERROR_PARTY_FULL` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 2 | `ERROR_ALREADY_IN_PARTY` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 3 | `ERROR_NOT_IN_PARTY` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 4 | `ERROR_NOT_HOST` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 5 | `ERROR_RESUME_REFUSED` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 6 | `ERROR_OTHER_GAME` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 7 | `ERROR_REGION_KEY` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 8 | `ERROR_HUB_FULL` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 9 | `HUB_ERROR_WRONG_PASSWORD` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 10 | `ERROR_INVALID_ACCOUNT` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 11 | `ERROR_SESSION_INVALID` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 12 | `ERROR_TRY_LATER` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 13 | `ERROR_NOT_LOGGED_IN` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 14 | `ERROR_MATCH_STARTED` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 15 | `ERROR_INCOMPATIBLE` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 16 | `ERROR_ALREADY_PLAYING` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 17 | `ERROR_MODS` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | ERROR 18 | `ERROR_GAME_DATA` | C | [4.1](#l1-error) |
-| 1 OpenRAC server | UDP 0 | `DATAGRAM_BIND` | C | [4.1](#l1-udp) |
-| 1 OpenRAC server | UDP 1 | `DATAGRAM_STATE` | C | [4.1](#l1-udp) |
-| 1 OpenRAC server | Secure UDP 0 | `BIND` | C | [4.1](#secure-udp-and-party-voice) |
-| 1 OpenRAC server | Secure UDP 1 | `VOICE` | C | [4.1](#secure-udp-and-party-voice) |
-| 1 OpenRAC server | Secure UDP 2 | `RELAY_STATE` | C | [4.1](#rac3-movement-over-secure-udp) |
-| 1 OpenRAC server | Secure UDP 3 | `STATUS` | C | [4.1](#secure-udp-and-party-voice) |
+| 1 DeadRAC server | 0 | `PACKET_HELLO` | V | [4.1](#l1) |
+| 1 DeadRAC server | 1 | `PACKET_PARTY` | V | [4.1](#l1) |
+| 1 DeadRAC server | 2 | `PACKET_CHAT` | C | [4.1](#l1) |
+| 1 DeadRAC server | 3 | `PACKET_DATA` | C | [4.1](#l1) |
+| 1 DeadRAC server | 4 | `PACKET_ERROR` | C | [4.1](#l1) |
+| 1 DeadRAC server | 5 | `PACKET_TIME` | V | [4.1](#l1) |
+| 1 DeadRAC server | 6 | `PACKET_UDP` | V | [4.1](#l1) |
+| 1 DeadRAC server | 7 | `PACKET_RELAY` | V | [4.1](#l1) |
+| 1 DeadRAC server | 8 | `PACKET_REGIONS` | V | [4.1](#l1) |
+| 1 DeadRAC server | 9 | `PACKET_REGISTER` | V | [4.1](#l1) |
+| 1 DeadRAC server | 10 | `PACKET_UI` | C | [4.1](#l1) |
+| 1 DeadRAC server | 11 | `PACKET_HUB` | C | [4.1](#l1) |
+| 1 DeadRAC server | 12 | `PACKET_SERVERS` | C | [4.1](#l1) |
+| 1 DeadRAC server | 13 | `PACKET_ACCOUNT` | C | [4.1](#l1-account) |
+| 1 DeadRAC server | 14 | `PACKET_STATS` | C | [4.1](#l1) |
+| 1 DeadRAC server | 15 | `PACKET_INTEGRITY` | C | [4.1](#game-data-check) |
+| 1 DeadRAC server | 16 | `PACKET_STATUS` | C | [4.1](#launcher-discovery-version-1) |
+| 1 DeadRAC server | 17 | `PACKET_CHAT2` | C | [4.1](#text-chat-and-player-cards) |
+| 1 DeadRAC server | 18 | `PACKET_CARD` | C | [4.1](#text-chat-and-player-cards) |
+| 1 DeadRAC server | 19 | `PACKET_ROSTER` | C | [4.1](#text-chat-and-player-cards) |
+| 1 DeadRAC server | 20 | `PACKET_SECURE_UDP` | C | [4.1](#secure-udp-and-party-voice) |
+| 1 DeadRAC server | 21 | `PACKET_VOICE_ROSTER` | C | [4.1](#secure-udp-and-party-voice) |
+| 1 DeadRAC server | 22 | `PACKET_RELAY_STATE` | C | [4.1](#rac3-movement-over-secure-udp) |
+| 1 DeadRAC server | 23 | `PACKET_STATE_GENERATION` | C | [4.1](#rac3-movement-over-secure-udp) |
+| 1 DeadRAC server | 24 | `PACKET_PING` | C | [4.1](#reliable-team-pings) |
+| 1 DeadRAC server | 25 | `PACKET_RESULTS` | C | [Signed results](#signed-rac3-results) |
+| 1 DeadRAC server | PARTY 0 | `PARTY_CREATE` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 1 | `PARTY_JOIN` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 2 | `PARTY_LEAVE` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 3 | `PARTY_INFO` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 4 | `PARTY_JOINED` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 5 | `PARTY_LEFT` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 6 | `PARTY_END` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 7 | `PARTY_FIND` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 8 | `PARTY_LIST` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 9 | `PARTY_HOST_CHANGED` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 10 | `PARTY_RESUME` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 11 | `PARTY_KICK` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 12 | `PARTY_KICKED` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 13 | `PARTY_ADVERT` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 14 | `PARTY_SLOTS` | V | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 15 | `PARTY_STATE` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | PARTY 16 | `PARTY_LOADING` | C | [4.1](#l1-party) |
+| 1 DeadRAC server | ERROR 0 | `ERROR_PARTY_NOT_FOUND` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 1 | `ERROR_PARTY_FULL` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 2 | `ERROR_ALREADY_IN_PARTY` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 3 | `ERROR_NOT_IN_PARTY` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 4 | `ERROR_NOT_HOST` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 5 | `ERROR_RESUME_REFUSED` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 6 | `ERROR_OTHER_GAME` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 7 | `ERROR_REGION_KEY` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 8 | `ERROR_HUB_FULL` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 9 | `HUB_ERROR_WRONG_PASSWORD` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 10 | `ERROR_INVALID_ACCOUNT` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 11 | `ERROR_SESSION_INVALID` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 12 | `ERROR_TRY_LATER` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 13 | `ERROR_NOT_LOGGED_IN` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 14 | `ERROR_MATCH_STARTED` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 15 | `ERROR_INCOMPATIBLE` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 16 | `ERROR_ALREADY_PLAYING` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 17 | `ERROR_MODS` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | ERROR 18 | `ERROR_GAME_DATA` | C | [4.1](#l1-error) |
+| 1 DeadRAC server | UDP 0 | `DATAGRAM_BIND` | C | [4.1](#l1-udp) |
+| 1 DeadRAC server | UDP 1 | `DATAGRAM_STATE` | C | [4.1](#l1-udp) |
+| 1 DeadRAC server | Secure UDP 0 | `BIND` | C | [4.1](#secure-udp-and-party-voice) |
+| 1 DeadRAC server | Secure UDP 1 | `VOICE` | C | [4.1](#secure-udp-and-party-voice) |
+| 1 DeadRAC server | Secure UDP 2 | `RELAY_STATE` | C | [4.1](#rac3-movement-over-secure-udp) |
+| 1 DeadRAC server | Secure UDP 3 | `STATUS` | C | [4.1](#secure-udp-and-party-voice) |
 | 2 SCE-RT | 0x00 | `TRANSPORT_TCP_CONNECT_REQUEST` | C | [4.2](#l2-ids) |
 | 2 SCE-RT | 0x01 | `TRANSPORT_DISCONNECT_NOTICE` | C | [4.2](#l2-ids) |
 | 2 SCE-RT | 0x02 | `TRANSPORT_SEND_TO_WORLD` | C | [4.2](#l2-ids) |
@@ -436,12 +436,12 @@ Counts per layer:
 ## 4. The protocol, layer by layer
 
 One table per layer, from the wire the port speaks today down to the game's own messages:
-4.1 the OpenRAC server, 4.2 SCE-RT frames, 4.3 Medius, 4.4 DME, 4.5 the in-game channels and
+4.1 the DeadRAC server, 4.2 SCE-RT frames, 4.3 Medius, 4.4 DME, 4.5 the in-game channels and
 net objects, 4.6 the port's own payloads. Each row: what the item does, its sender and receiver
 (functions with PAL addresses), direction, reliability, and one marker; fields in sub-tables.
 
 <a id="l1"></a>
-### 4.1 Layer 1: the OpenRAC server wire
+### 4.1 Layer 1: the DeadRAC server wire
 
 Source of truth: OpenRAC/Server `README.md` ("Wire format", "UDP", "Hub and regions") and the
 enums `services/common/.../packets/Packets.java` (packet id = ordinal) and `Opcodes.java`
@@ -824,10 +824,10 @@ and SHA-256 hashes use lowercase hex. Times are epoch seconds on the hub.
 | --- | --- |
 | `lookup:<account key, current name or #number>` | Public JSON containing the account and policy revisions, signed profile, encrypted password backup, ordering key and recovery times |
 | `clan:<name or #number>` | Public clan and leader ids and names |
-| `deadrac-social-v1\|root\|device\|action\|version\|value\|signature` | An active device reads a private roster or writes its next social revision. The primary returns the current roster or an error |
-| `deadrac-recovery-v1\|root\|identityVersion\|policyVersion\|candidate\|expiry\|method\|candidateSignature\|approvals` | The candidate and approvers sign the same prefix through method. Expiry is within one day. Password supplies one recovery signature. Friends supply three comma-separated device-key and signature pairs |
-| `deadrac-finish-v1\|root\|identityVersion\|candidate\|signature` | Proof by the pending candidate after 72 hours |
-| `deadrac-mirror-v1\|authority\|image\|signature` | The ordering hub signs the target-specific JSON image. Split at the last pipe because the image contains signed records |
+| `openrac-social-v1\|root\|device\|action\|version\|value\|signature` | An active device reads a private roster or writes its next social revision. The primary returns the current roster or an error |
+| `openrac-recovery-v1\|root\|identityVersion\|policyVersion\|candidate\|expiry\|method\|candidateSignature\|approvals` | The candidate and approvers sign the same prefix through method. Expiry is within one day. Password supplies one recovery signature. Friends supply three comma-separated device-key and signature pairs |
+| `openrac-finish-v1\|root\|identityVersion\|candidate\|signature` | Proof by the pending candidate after 72 hours |
+| `openrac-mirror-v1\|authority\|image\|signature` | The ordering hub signs the target-specific JSON image. Split at the last pipe because the image contains signed records |
 | `copy:authority/root` | The signed mirror image, including encrypted portable data or a tombstone |
 
 The root public key identifies the account. `profile` contains a hex display name,
@@ -848,7 +848,7 @@ and `disband` removes the clan. `backup` stores the restricted public key and
 password-sealed seed. `trust` selects five roots. Empty values remove either
 recovery policy.
 
-The primary orders `pending` and `replace` as hub-signed `deadrac-id-v1` events.
+The primary orders `pending` and `replace` as hub-signed `openrac-id-v1` events.
 The existing device or paper `cancel` veto applies across both weak methods.
 Deploy updated journal readers before issuing the new events. Mirrors have no
 vote. See [launcher recovery and privacy](../../../../launcher/docs/SOCIAL.md).
@@ -2061,7 +2061,7 @@ for application ids 10683/10684 (`PadLegacyConnectionInfo`).
 
 ## 7. What the port depends on
 
-How the port routes the game onto the OpenRAC server is in the rac3 [README](../README.md), "Online play".
+How the port routes the game onto the DeadRAC server is in the rac3 [README](../README.md), "Online play".
 
 ### 7.1 Player-count limits in the game's net code (for rooms larger than 8)
 
@@ -2106,11 +2106,11 @@ separate handling of the eight objective owners and variable player scores.
 
 ### 7.2 Hub and regions: where the game's services land
 
-The retail service is split the same way the OpenRAC server now is (Server README, "Hub and
+The retail service is split the same way the DeadRAC server now is (Server README, "Hub and
 regions"): an authentication server, then a choice of lobby servers, then the game rooms of the
 chosen one.
 
-| Game step (retail) | Retail server | OpenRAC |
+| Game step (retail) | Retail server | DeadRAC |
 | --- | --- | --- |
 | MediusConnect #1, LOBBY_SESSION_OPEN_REQUEST, LOBBY_LOGIN_REQUEST | MAS (authentication) | `PACKET_HELLO` to the selected catalog city or the configured hub |
 | LOBBY_CITY_LIST_REQUEST (1/0x8C) | MAS/MLS location list | the launcher catalog or the hub's live SERVERS list, LocationID 40 plus stable slot. Legacy servers may answer REGIONS. |
@@ -2199,7 +2199,7 @@ no terminator, so the initial reply waits for a 100 ms gap in additions or a two
 A game server named directly that takes no `PACKET_REGIONS` lists no cities. PAL then shows its
 own five (LocationID 75 Veldin to 79 Orxon). NTSC-U's level 39 has none: it offers its fallback
 name, LIMBO, whose channel the city lobby (`func_L39_006BD408`) finds in no list, and it goes back
-to ONLINE PLAY. On NTSC-U the port therefore answers with one city, LocationID 40, named OpenRAC:
+to ONLINE PLAY. On NTSC-U the port therefore answers with one city, LocationID 40, named DeadRAC:
 the server itself, on channel `CY00000000`.
 
 See [launcher discovery](../../../../launcher/docs/SERVER_DISCOVERY.md) for source trust,

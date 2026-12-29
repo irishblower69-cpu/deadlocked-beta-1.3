@@ -80,7 +80,7 @@ def generate_manifest(
 
     manifest = {
         "version": clean_version,
-        "notes": notes or f"OpenRAC Launcher release {clean_version}",
+        "notes": notes or f"DeadRAC Launcher release {clean_version}",
         "pub_date": pub_date,
         "platforms": platforms,
     }
@@ -91,7 +91,7 @@ def generate_manifest(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate Tauri v2 latest.json for OpenRAC Launcher")
+    parser = argparse.ArgumentParser(description="Generate Tauri v2 latest.json for DeadRAC Launcher")
     parser.add_argument("artifacts_dir", help="Directory containing release artifacts and .sig files")
     parser.add_argument("--tag", required=True, help="The release's tag (e.g. launcher-v0.5.0)")
     parser.add_argument("--repo", default="OpenRAC/OpenRAC", help="The repository (default: OpenRAC/OpenRAC)")

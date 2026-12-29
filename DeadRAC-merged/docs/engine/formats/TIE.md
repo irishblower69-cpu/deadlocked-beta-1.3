@@ -7,7 +7,7 @@ describes it; ReRAC corrected most of the RAC1 header, packet header and
 vertex records from the game's `TieProc`, `LightTies` and VU1 program 13507,
 and checked them on every class, packet and instance of the NTSC-U disc
 (1,804 classes, 42,725 packets, 1,662,131 triangles, 44,712 instances).
-OpenRAC's editor reads LOD 0 and the placements on PAL; PAL's
+DeadRAC's editor reads LOD 0 and the placements on PAL; PAL's
 `func_00236A98` confirms the material table pointer, count and stride
 ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#ties)).
 
@@ -159,7 +159,7 @@ see [LIGHTING.md](../systems/LIGHTING.md#2-ties-lightties). Colours clamp at
 - RAC1: the unpack header's byte 2; the slot step table's consumer; the
   meaning of the 0.01 in the matrix; the reflection pass; the vertex path of
   224979.
-- RAC2–RAC4: not measured in OpenRAC.
+- RAC2–RAC4: not measured in DeadRAC.
 
 Sources: ReRAC (https://github.com/re-rac/rerac, ISC, Copyright (c) 2026
 ReRAC contributors), `docs/formats/tie_rac1.md`, `docs/plan/tie_lighting.md`;

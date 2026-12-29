@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds a game for a player, from an installed launcher's copy of OpenRAC.
+"""Builds a game for a player, from an installed launcher's copy of DeadRAC.
 
   python tools/build_game.py rac2-ntsc --disc IMAGE --out DIR
 
@@ -51,7 +51,7 @@ def build_directory(out: Path) -> Path:
     key = hashlib.sha256(os.path.normcase(str(out)).encode("utf-8")).hexdigest()[:12]
     directory = Path(tempfile.gettempdir()).resolve() / f"deadrac-{key}"
     if len(str(directory)) + LONGEST_BUILD_PATH > WINDOWS_PATH_LIMIT:
-        sys.exit("the temporary folder's path is too long to build OpenRAC; set TEMP and TMP to a "
+        sys.exit("the temporary folder's path is too long to build DeadRAC; set TEMP and TMP to a "
                  "short writable folder and restart the launcher (the installation can stay where it is)")
     directory.mkdir(parents=True, exist_ok=True)
     print(f"building in {directory} to keep Windows paths short", flush=True)
@@ -70,7 +70,7 @@ def carried_commit(stamp: Path = STAMP) -> str:
     """The commit this copy was built from, which the source has to match."""
     commit = read_stamp(stamp).get("commit")
     if not isinstance(commit, str) or not commit:
-        sys.exit(f"this copy of OpenRAC does not say which commit it is ({stamp})")
+        sys.exit(f"this copy of DeadRAC does not say which commit it is ({stamp})")
     return commit
 
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The cutscene player of editor-runtime: plays the .cutscene files OpenRAC Editor packs with a
-// level (OpenRAC Editor's docs/CUTSCENE_FORMAT.md), through the port's mod interface only. It reads
+// The cutscene player of editor-runtime: plays the .cutscene files DeadRAC Editor packs with a
+// level (DeadRAC Editor's docs/CUTSCENE_FORMAT.md), through the port's mod interface only. It reads
 // <pack>/level_NN/cutscenes/*.cutscene when a level loads, starts each one when its trigger
 // happens, and drives the camera, the actors, the subtitles, the sounds and the events tick by
 // tick.
@@ -3668,7 +3668,7 @@ void load(deadrac::Mod& mod) {
     if (g_api->api_minor < 35 || g_api->size < offsetof(deadrac_api, game_language) + sizeof(void*)
         || g_api->pack_folder == nullptr || g_api->game_language == nullptr) {
         throw deadrac::Error(
-            "this player needs a newer OpenRAC (one with pack_folder and game_language)"
+            "this player needs a newer DeadRAC (one with pack_folder and game_language)"
         );
     }
 

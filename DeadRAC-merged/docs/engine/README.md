@@ -1,6 +1,6 @@
 # Engine knowledge across the games
 
-What is known about Insomniac's PlayStation 2 engine across the games OpenRAC
+What is known about Insomniac's PlayStation 2 engine across the games DeadRAC
 covers, where each fact is written down, and which game and build it was
 measured on. The per-game docs are the authority. This page summarises them
 and links each claim to its source, so that someone starting on a subsystem
@@ -265,7 +265,7 @@ says for each.
   quantised vertices, a type byte per face whose low five bits are a surface
   id, and hero-only groups. Layout from ReRAC, checked on PAL
   ([ASSETS.md](../../games/rac1/decomp/docs/ASSETS.md#collision),
-  [OpenRAC Editor's guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md#collision)).
+  [DeadRAC Editor's guide](https://git.openrac.dev/OpenRAC/openrac-editor/src/branch/main/docs/LEVEL_EDITOR.md#collision)).
 
 ### RAC1 US
 

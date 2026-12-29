@@ -4,12 +4,12 @@ How Ratchet & Clank finds its data on the disc: an almost empty ISO 9660 file
 system, a table of contents at a fixed sector, and one header per level that
 points at everything the level streams. The layouts are ReRAC's, written from
 Wrench's reader and checked by ReRAC on the NTSC-U disc (`SCUS_971.99`); the
-PAL column gives what OpenRAC measured on `SCES_509.16` where it has
+PAL column gives what DeadRAC measured on `SCES_509.16` where it has
 ([ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md)).
 
 **Games.** Everything below is measured on RAC1. The comparison with the
 sequels in the last sections is Wrench's knowledge as ReRAC records it
-(**reference**); only the RAC2 points marked as such are measured in OpenRAC,
+(**reference**); only the RAC2 points marked as such are measured in DeadRAC,
 on prerelease discs (`LEVEL-ARCHIVE-FORMAT.md`).
 
 All integers are little-endian; sectors are 0x800 bytes; an LBA is a sector
@@ -68,7 +68,7 @@ The boot executable's file name is the product code. ReRAC's list for RAC1
 
 Wrench's fallback when the name is unknown searches the executable for
 `Deadlocked`, `Up Your Arsenal`, `Going Commando`, then `Ratchet & Clank`, in
-that order, because the sequels contain the first game's title too. OpenRAC
+that order, because the sequels contain the first game's title too. DeadRAC
 identifies builds by the executable's serial, size and SHA-1 instead
 (`games/<game>/game.json`, [docs/port/DESIGN.md](../../port/DESIGN.md)).
 ReRAC's NTSC-U disc (`VER = 1.00`, image 4,214,095,872 bytes) has the
@@ -141,7 +141,7 @@ The structure is one flat record of absolute sector ranges:
 The field sizes sum to exactly 0x2960, which confirms the offsets. The same
 bytes read as `SectorRange[479]`, `Sector32[240]`, `SectorRange[167]`,
 `SectorByteRange[88]`, `Sector32[900]`, `SectorRange[19]` after the two header
-words; a tool that moves sectors relocates them as one block. OpenRAC's PAL
+words; a tool that moves sectors relocates them as one block. DeadRAC's PAL
 table of the groups in use is in [ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md#table-of-contents-groups).
 
 **Sizes of bare start sectors.** For a `Sector32`, read the data: a VAG

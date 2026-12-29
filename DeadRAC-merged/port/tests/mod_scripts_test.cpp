@@ -479,7 +479,7 @@ end)
 // A player's install, no checkout: ~/OpenRAC/active/<game>/data/plugins under a temporary folder,
 // the list named as the launcher names it, the program started elsewhere.
 void an_installed_launchers_layout(const fs::path& root) {
-    const fs::path plugins = root / "home" / "OpenRAC" / "active" / "test" / "data" / "plugins";
+    const fs::path plugins = root / "home" / "DeadRAC" / "active" / "test" / "data" / "plugins";
     install_script(plugins, "plus", {{"main.luau", R"(
 deadrac.hook("Test_Add", function(original, x) return original(x) + 40 end)
 )"}});

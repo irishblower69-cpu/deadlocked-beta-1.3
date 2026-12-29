@@ -42,7 +42,7 @@
   "palettes": [
     {
       "id": "deadrac",
-      "name": "OpenRAC",
+      "name": "DeadRAC",
       "colors": {},
       "swatch": ["#191919", "#2c2a26", "#e6e6eb"]
     },

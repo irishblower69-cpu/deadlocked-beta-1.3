@@ -5,10 +5,10 @@ What a RAC1 level's sectors hold once the disc header has located them
 level's art, the block layout of the decompressed core data, and the
 gameplay file of placed instances. The layouts are Wrench's as ReRAC
 describes them, with ReRAC's corrections from the game's loader; where
-OpenRAC checked them on the PAL disc, [ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md)
+DeadRAC checked them on the PAL disc, [ASSETS.md](../../../games/rac1/decomp/docs/ASSETS.md)
 says so and is linked.
 
-**Games.** RAC1 (NTSC-U by ReRAC, PAL by OpenRAC). The core index, class
+**Games.** RAC1 (NTSC-U by ReRAC, PAL by DeadRAC). The core index, class
 and texture tables are the same in Going Commando, Up Your Arsenal and
 Deadlocked, measured on their retail discs; what differs (the level data's
 slots, the instance records, the moby texture stash) is in
@@ -262,7 +262,7 @@ these fields: [LIGHTING.md](../systems/LIGHTING.md).
   by one (those ReRAC traced are in [MOBY.md](MOBY.md)); the unknown core
   index fields; the occlusion mapping pair's layout; the sound remap and
   particle definition records.
-- RAC2–RAC4: not measured in OpenRAC.
+- RAC2–RAC4: not measured in DeadRAC.
 
 Sources: ReRAC (https://github.com/re-rac/rerac, ISC, Copyright (c) 2026
 ReRAC contributors), `docs/formats/wad_layouts_rac1.md` sections 2–6 and

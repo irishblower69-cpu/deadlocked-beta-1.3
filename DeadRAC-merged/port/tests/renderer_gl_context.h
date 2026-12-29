@@ -70,7 +70,7 @@ public:
 
         platform::WindowConfig config;
 
-        config.title = "OpenRAC test";
+        config.title = "DeadRAC test";
         config.width = width;
         config.height = height;
         config.hidden = !visible;

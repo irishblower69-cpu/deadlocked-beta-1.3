@@ -600,7 +600,7 @@ std::string capture_title() {
 // Adds the build's, the system's and the processor's lines to `ctx`.
 void add_system_lines(perf_capture::Context& ctx) {
     add_line(
-        ctx, "build", std::format("OpenRAC {} ({})", build_info::version(), build_info::commit())
+        ctx, "build", std::format("DeadRAC {} ({})", build_info::version(), build_info::commit())
     );
     add_line(ctx, "system", system_info::os());
     add_line(

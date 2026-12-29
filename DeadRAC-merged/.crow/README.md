@@ -1,6 +1,6 @@
 # Crow CI
 
-Pipelines for [Crow CI](https://ci.openrac.dev), OpenRAC's only CI. The launcher's releases are
+Pipelines for [Crow CI](https://ci.openrac.dev), DeadRAC's only CI. The launcher's releases are
 made here and live on [Forgejo's releases](https://git.openrac.dev/OpenRAC/OpenRAC/releases)
 (`tools/forge_release.py`). The mod SDK's release is a git tag.
 

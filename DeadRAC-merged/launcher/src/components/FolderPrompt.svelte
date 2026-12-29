@@ -1,6 +1,6 @@
 <script lang="ts">
   // The first-run question, at the top of the game page: a player who has set nothing up and named
-  // no games folder is asked for one, once; a folder that holds no game OpenRAC knows says so.
+  // no games folder is asked for one, once; a folder that holds no game DeadRAC knows says so.
   import { onAndroid } from "$lib/api";
   import { app } from "$lib/app.svelte";
   import { supports } from "$lib/capabilities";
@@ -34,19 +34,19 @@
         <h2>Add your Ratchet &amp; Clank disc</h2>
         <p class="muted">
           Choose the image of your own disc (.iso or .chd) from this device's storage. It is copied
-          into the app, a few GB, and the game is set up from it. OpenRAC never downloads a game.
+          into the app, a few GB, and the game is set up from it. DeadRAC never downloads a game.
         </p>
       {:else if askFolder}
         <h2>Where are your PlayStation 2 games?</h2>
         <p class="muted">
-          Choose the folder with your disc images (.iso). OpenRAC finds the Ratchet &amp; Clank
-          games in it and sets them up. Nothing is copied off your computer, and OpenRAC never
+          Choose the folder with your disc images (.iso). DeadRAC finds the Ratchet &amp; Clank
+          games in it and sets them up. Nothing is copied off your computer, and DeadRAC never
           downloads a game.
         </p>
       {:else}
         <h2>No Ratchet &amp; Clank game found there</h2>
         <p class="muted">
-          <span class="mono">{app.config?.discsDir}</span> holds no disc image (.iso) of a game OpenRAC
+          <span class="mono">{app.config?.discsDir}</span> holds no disc image (.iso) of a game DeadRAC
           knows. Choose another folder, or set this game up and pick its image yourself.
         </p>
       {/if}

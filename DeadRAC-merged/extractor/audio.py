@@ -115,7 +115,7 @@ LANGUAGE_NAMES = {"en": "English", "fr": "French", "de": "German", "es": "Spanis
 
 README = """Edit or replace the WAV files here, keeping each one's name and place, then choose this folder
 under Import your edits on the Mods page's Audio tab. Files you did not change, or deleted, stay the
-game's own. Any common WAV file works, at any length. See extractor/AUDIO_MODDING.md in OpenRAC.
+game's own. Any common WAV file works, at any length. See extractor/AUDIO_MODDING.md in DeadRAC.
 
 These sounds come from your disc: do not share them.
 """
@@ -725,7 +725,7 @@ def read_edits(edited: Path) -> tuple[dict, dict[str, bytes], list[str]]:
             or not isinstance(summary.get("id"), str)
             or not all(isinstance(e, dict) and isinstance(e.get("sha256"), str)
                        and re.fullmatch("[0-9a-f]{16}", str(e.get("key"))) for e in sounds.values())):
-        raise AssetError(f"{edited.name} is not an audio export this OpenRAC reads")
+        raise AssetError(f"{edited.name} is not an audio export this DeadRAC reads")
     changed, refused = {}, []
     for path in sorted(p for p in edited.rglob("*") if p.is_file() and p.suffix.lower() == ".wav"):
         place = path.relative_to(edited).as_posix()

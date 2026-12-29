@@ -13,7 +13,7 @@
 //                as it is copied, and keep the image there (disc.iso, a hard
 //                link where the file system allows): the games read most of
 //                their data by sector, not by file
-//   --validate   refuse an image whose boot executable is not a build OpenRAC
+//   --validate   refuse an image whose boot executable is not a build DeadRAC
 //                knows (assets/version.h, from games/*/game.json); implied by
 //                --extract
 //   --decompile  turn the disc's data into what the port reads, in
@@ -60,7 +60,7 @@ struct Options {
 
     // The smallest image accepted, in bytes; tests pass a smaller one for their synthetic discs.
     std::uint64_t minimum_size = kMinImageSize;
-    // The builds OpenRAC knows; tests pass their own.
+    // The builds DeadRAC knows; tests pass their own.
     std::span<const assets::GameVersion> known = assets::versions();
 };
 

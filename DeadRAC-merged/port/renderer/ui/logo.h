@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// The OpenRAC logo as a coverage mask made on the CPU, for the overlays that show it (the
+// The DeadRAC logo as a coverage mask made on the CPU, for the overlays that show it (the
 // on-screen pad's options button, the drawer's header). Its paths are the launcher's
 // (launcher/src/components/Logo.svelte): the mark, the lombax's head and the "O" it makes, and the
 // name, "pen" and "RAC". No GL here: each caller uploads the mask its own way.

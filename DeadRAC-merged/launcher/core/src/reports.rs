@@ -391,7 +391,7 @@ pub fn copy_text(data: &Path, file: &str, launcher_version: &str) -> Result<Stri
     match entry.kind {
         ReportKind::Crash => {
             let text = head(&path, 64 * 1024);
-            out.push_str("**OpenRAC: the game stopped unexpectedly**\n\n");
+            out.push_str("**DeadRAC: the game stopped unexpectedly**\n\n");
             out.push_str(&format!("- What happened: {}\n", entry.reason.as_deref().unwrap_or("unknown")));
             out.push_str(&format!("- Where: {}\n", place(&entry)));
             if let Some(game) = field(&text, "Game:") {
@@ -423,7 +423,7 @@ pub fn copy_text(data: &Path, file: &str, launcher_version: &str) -> Result<Stri
             }
         }
         ReportKind::Session => {
-            out.push_str("**OpenRAC: a game session's log**\n\n");
+            out.push_str("**DeadRAC: a game session's log**\n\n");
             out.push_str(&format!("- Session: {}\n", entry.session.as_deref().unwrap_or("unknown")));
             out.push_str(&format!("- Last place: {}\n", place(&entry)));
             out.push_str(&format!("- Ended in a crash: {}\n", if entry.crashed { "yes" } else { "no" }));
@@ -449,7 +449,7 @@ pub fn copy_text(data: &Path, file: &str, launcher_version: &str) -> Result<Stri
 
 fn push_versions(out: &mut String, session: &str, launcher_version: &str) {
     if let Some(v) = field(session, "deadrac ") {
-        out.push_str(&format!("- OpenRAC: {v}; launcher {launcher_version}\n"));
+        out.push_str(&format!("- DeadRAC: {v}; launcher {launcher_version}\n"));
     } else {
         out.push_str(&format!("- Launcher: {launcher_version}\n"));
     }
@@ -565,11 +565,11 @@ fn xdg_download_dir(text: &str, home: &std::path::Path) -> Option<PathBuf> {
     (path != home).then_some(path)
 }
 
-/// "OpenRAC-crash-2026-10-17_20-08-29.zip" for `crashes/crash-2026-10-17_20-08-29.txt`.
+/// "DeadRAC-crash-2026-10-17_20-08-29.zip" for `crashes/crash-2026-10-17_20-08-29.txt`.
 pub fn bundle_name(file: &str) -> String {
     let base = file.rsplit('/').next().unwrap_or(file);
     let stem = base.trim_end_matches(".txt").trim_end_matches(".log");
-    format!("OpenRAC-{stem}.zip")
+    format!("DeadRAC-{stem}.zip")
 }
 
 /// `folder/name`, or with " (2)", " (3)"... before the extension when a file of that name is
@@ -691,13 +691,13 @@ mod tests {
     #[test]
     fn a_saved_report_is_never_replaced() {
         let dir = tempfile::tempdir().unwrap();
-        let first = free_path(dir.path(), "OpenRAC-log.zip");
-        assert_eq!(first, dir.path().join("OpenRAC-log.zip"));
+        let first = free_path(dir.path(), "DeadRAC-log.zip");
+        assert_eq!(first, dir.path().join("DeadRAC-log.zip"));
         std::fs::write(&first, "a").unwrap();
-        let second = free_path(dir.path(), "OpenRAC-log.zip");
-        assert_eq!(second, dir.path().join("OpenRAC-log (2).zip"));
+        let second = free_path(dir.path(), "DeadRAC-log.zip");
+        assert_eq!(second, dir.path().join("DeadRAC-log (2).zip"));
         std::fs::write(&second, "b").unwrap();
-        assert_eq!(free_path(dir.path(), "OpenRAC-log.zip"), dir.path().join("OpenRAC-log (3).zip"));
+        assert_eq!(free_path(dir.path(), "DeadRAC-log.zip"), dir.path().join("DeadRAC-log (3).zip"));
     }
 
     #[test]
@@ -710,11 +710,11 @@ mod tests {
         assert_eq!(xdg_download_dir("XDG_MUSIC_DIR=\"$HOME/Music\"", home), None);
     }
 
-    const CRASH: &str = "==== OpenRAC crash report ====
+    const CRASH: &str = "==== DeadRAC crash report ====
 Reason:   access (SIGBUS) at game address 0x0F000000, which is not mapped
 Kind:     fault
 When:     2026-10-17 20:08:29 -0600 (the session began 2026-10-17 20:08:09 -0600)
-Program:  deadrac-rac1-pal, OpenRAC 0.7.1, commit ceffee00
+Program:  deadrac-rac1-pal, DeadRAC 0.7.1, commit ceffee00
 Game:     level 3, game mode 0, frame 3000, hero at 263.98 101.90 54.50, updating moby class 340 uid 57 at 12.30 45.60 7.80 (0x00A1B200), camera at 255.10 95.40 58.00
 
 Backtrace (the newest call first):
@@ -728,7 +728,7 @@ The log's last lines (the oldest first):
   [info] now playing level 3
 
 The session:
-==== OpenRAC session ====
+==== DeadRAC session ====
 deadrac   0.7.1, commit ceffee00
 graphics  Apple M5 Max (Apple), OpenGL 4.1 Metal, hardware through SDL's cocoa driver
 ==== end of the report ====
@@ -736,7 +736,7 @@ graphics  Apple M5 Max (Apple), OpenGL 4.1 Metal, hardware through SDL's cocoa d
 
     fn session_log(started: &str, home: &str, crashed: bool) -> String {
         format!(
-            "==== OpenRAC session ====\nsession   {started}\ndeadrac   0.7.1, commit ceffee00\ngame      rac1-pal: Ratchet & Clank (PAL), disc SCES_509.16\nsystem    macOS 27.0, 48.0 GB of memory\ncommand   deadrac-rac1-pal --data {home}/Library/data\n=========================\n[info] now playing level 3\n[warning] something odd\n{}",
+            "==== DeadRAC session ====\nsession   {started}\ndeadrac   0.7.1, commit ceffee00\ngame      rac1-pal: Ratchet & Clank (PAL), disc SCES_509.16\nsystem    macOS 27.0, 48.0 GB of memory\ncommand   deadrac-rac1-pal --data {home}/Library/data\n=========================\n[info] now playing level 3\n[warning] something odd\n{}",
             if crashed { "[error] ==== the program stopped: fault ====\n" } else { "[info] 3000 frames\n" }
         )
     }
@@ -814,7 +814,7 @@ graphics  Apple M5 Max (Apple), OpenGL 4.1 Metal, hardware through SDL's cocoa d
             text.contains("Game state: level 3, game mode 0, frame 3000, hero at 263.98 101.90 54.50, updating moby class 340 uid 57 at 12.30 45.60 7.80 (0x00A1B200), camera at 255.10 95.40 58.00\n"),
             "{text}"
         );
-        assert!(text.contains("OpenRAC: 0.7.1, commit ceffee00; launcher 0.7.1"), "{text}");
+        assert!(text.contains("DeadRAC: 0.7.1, commit ceffee00; launcher 0.7.1"), "{text}");
         assert!(text.contains("Graphics: Apple M5 Max"), "{text}");
         assert!(text.contains("deadrac_game_vsync"), "{text}");
         assert!(!text.contains("_sigtramp") && !text.contains("deadrac5crash"), "{text}");
@@ -859,7 +859,7 @@ graphics  Apple M5 Max (Apple), OpenGL 4.1 Metal, hardware through SDL's cocoa d
         assert!(log.contains("session   2026-10-17 20:08:09 -0600"), "{log}");
         assert!(log.contains("--data ~/Library/data"), "{log}");
         assert!(!files.iter().any(|(_, t)| t.contains(&format!("{home}/"))), "the home folder is left in");
-        assert_eq!(bundle_name("crashes/crash-2026-10-17_20-08-29.txt"), "OpenRAC-crash-2026-10-17_20-08-29.zip");
+        assert_eq!(bundle_name("crashes/crash-2026-10-17_20-08-29.txt"), "DeadRAC-crash-2026-10-17_20-08-29.zip");
     }
 
     #[test]

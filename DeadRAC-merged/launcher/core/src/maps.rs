@@ -1,4 +1,4 @@
-//! Shared maps (`.deadrac-map`, docs/port/SHARED_MAPS.md): a level made in OpenRAC Editor, ready to
+//! Shared maps (`.deadrac-map`, docs/port/SHARED_MAPS.md): a level made in DeadRAC Editor, ready to
 //! play, without the game's own bytes. Adding one makes its planet's pack from the player's own
 //! disc and extracted levels and installs it beside the other packs ([`crate::overrides`]): no
 //! editor, no Python, a few seconds.
@@ -146,7 +146,7 @@ impl Sources<'_> {
         let data = if let Some(rel) = source.get("port").and_then(Value::as_str) {
             let path = safe_join(self.game.levels, rel)?;
             std::fs::read(&path).map_err(|_| {
-                format!("your extracted levels have no {rel}: extract the levels again (Setup), or update OpenRAC")
+                format!("your extracted levels have no {rel}: extract the levels again (Setup), or update DeadRAC")
             })?
         } else if let Some(range) = source.get("disc").and_then(Value::as_array) {
             let num = |k: usize| range.get(k).and_then(Value::as_u64).ok_or("the map names disc sectors oddly");
@@ -169,13 +169,13 @@ impl Sources<'_> {
             }
             crate::wad::decode(&outer[at..], MOST_BYTES as usize)?
         } else {
-            return Err("the map has a kind of source this OpenRAC does not know: update OpenRAC".into());
+            return Err("the map has a kind of source this DeadRAC does not know: update DeadRAC".into());
         };
         let wanted = source.get("sha256").and_then(Value::as_str).unwrap_or_default();
         if sha(&data) != wanted {
             return Err(match source.get("port").and_then(Value::as_str) {
                 Some(rel) => format!(
-                    "your extracted levels' {rel} is not the one this map was made with: update OpenRAC and extract the levels again"
+                    "your extracted levels' {rel} is not the one this map was made with: update DeadRAC and extract the levels again"
                 ),
                 None => "your disc differs from the one this map was made with".to_string(),
             });
@@ -249,7 +249,7 @@ fn build(parts: &[Value], own: &[u8], sources: &mut Sources, out: &mut Vec<u8>) 
                 for p in values.as_chunks::<3>().0 {
                     let (x, y, z) = (p[0] as f64, p[1] as f64, p[2] as f64);
                     let v: [f64; 3] = if kind == "point" {
-                        // OpenRAC Editor's gltf_read.point, in its order.
+                        // DeadRAC Editor's gltf_read.point, in its order.
                         std::array::from_fn(|r| m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r])
                     } else {
                         // static_assets.triangles' normal: the inverse's rows, made one long.
@@ -298,7 +298,7 @@ fn build(parts: &[Value], own: &[u8], sources: &mut Sources, out: &mut Vec<u8>) 
                     out.extend_from_slice(&v.to_le_bytes());
                 }
             }
-            _ => return Err("the map has a kind of part this OpenRAC does not know: update OpenRAC".into()),
+            _ => return Err("the map has a kind of part this DeadRAC does not know: update DeadRAC".into()),
         }
     }
     Ok(())
@@ -328,16 +328,16 @@ pub fn about(map: &Path) -> Result<Value, String> {
 fn open(map: &Path) -> Result<(Value, zip::ZipArchive<std::fs::File>), String> {
     let name = map.file_name().and_then(|n| n.to_str()).unwrap_or("the map").to_string();
     let file = std::fs::File::open(map).map_err(|e| format!("{}: {e}", map.display()))?;
-    let mut archive = zip::ZipArchive::new(file).map_err(|_| format!("{name} is not an OpenRAC map"))?;
-    let text = read_member(&mut archive, MANIFEST).map_err(|_| format!("{name} is not an OpenRAC map"))?;
-    let manifest: Value = serde_json::from_slice(&text).map_err(|_| format!("{name} is not an OpenRAC map"))?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|_| format!("{name} is not an DeadRAC map"))?;
+    let text = read_member(&mut archive, MANIFEST).map_err(|_| format!("{name} is not an DeadRAC map"))?;
+    let manifest: Value = serde_json::from_slice(&text).map_err(|_| format!("{name} is not an DeadRAC map"))?;
     if manifest.get("format").and_then(Value::as_str) != Some(FORMAT) {
-        return Err(format!("{name} is not an OpenRAC map"));
+        return Err(format!("{name} is not an DeadRAC map"));
     }
     match manifest.get("version").and_then(Value::as_u64) {
         Some(VERSION) => {}
-        Some(v) if v > VERSION => return Err(format!("{name} was made for a newer OpenRAC: update OpenRAC")),
-        _ => return Err(format!("{name} was made by an older OpenRAC Editor: ask its maker to export it again")),
+        Some(v) if v > VERSION => return Err(format!("{name} was made for a newer DeadRAC: update DeadRAC")),
+        _ => return Err(format!("{name} was made by an older DeadRAC Editor: ask its maker to export it again")),
     }
     Ok((manifest, archive))
 }
@@ -396,7 +396,7 @@ pub fn add(map: &Path, overrides: &Path, game: &Game) -> Result<MapAdded, String
             let mut out = Vec::new();
             build(parts, &own, &mut sources, &mut out).map_err(|e| format!("{rel}: {e}"))?;
             if sha(&out) != file.get("sha256").and_then(Value::as_str).unwrap_or_default() {
-                return Err(format!("{rel} did not come out as the map's maker made it: update OpenRAC"));
+                return Err(format!("{rel} did not come out as the map's maker made it: update DeadRAC"));
             }
             total += out.len() as u64;
             if total > MOST_BYTES {

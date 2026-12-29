@@ -718,7 +718,7 @@ int main(int argc, char** argv) {
         if (card.empty()) {
             std::filesystem::path home = std::getenv("HOME") ? std::getenv("HOME") : ".";
 #if defined(__APPLE__)
-            std::filesystem::path data = home / "Library" / "Application Support" / "OpenRAC";
+            std::filesystem::path data = home / "Library" / "Application Support" / "DeadRAC";
 #else
             std::filesystem::path data =
                 std::getenv("XDG_DATA_HOME")
@@ -749,7 +749,7 @@ int main(int argc, char** argv) {
     host::Window window;
 
     // A 960 by 720 window (4:3); the program ends if SDL cannot make it.
-    if (window_wanted && !window.open("OpenRAC", 960, 720)) {
+    if (window_wanted && !window.open("DeadRAC", 960, 720)) {
         return 1;
     }
 #else

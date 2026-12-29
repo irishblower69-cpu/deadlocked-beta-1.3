@@ -1,4 +1,4 @@
-/* OpenRAC's addition (games/rac1/ntsc-decomp-patches): three menu routines of the executable that the
+/* DeadRAC's addition (games/rac1/ntsc-decomp-patches): three menu routines of the executable that the
  * splat config has only as text gaps (text_gap_0021d168_before_fun_0021d1f8,
  * text_gap_0021e7c8_before_fun_0021e890, text_gap_00221800_after_fun_002217f8), so they had no C. The
  * executable's menu pages name them: the help history list, the Quit game page and the ship's planet

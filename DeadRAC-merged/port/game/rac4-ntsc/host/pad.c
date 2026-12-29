@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "mp_probe.h"
 #include "deadrac/coop.h"
 #include "deadrac/game_host.h"
 #include "deadrac/game_lib.h"
@@ -92,6 +93,9 @@ int func_0013BA20(int port, int slot, int data) { /* scePadRead */
     out[1] = pads[port].analog ? (pads[port].pressure ? 0x79 : 0x73) : 0x41;
     if (!deadrac_coop_pad(port, out + 2)) {
         deadrac_lib_scePad2Read(port, (gaddr)data + 2u);
+    }
+    if (port == 0) {
+        rac4_mp_probe_pad(out); /* an online test's own buttons */
     }
     if (!pads[port].analog) {
         memset(out + 4, 0, 16);

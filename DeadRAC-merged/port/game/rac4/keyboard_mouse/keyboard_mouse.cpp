@@ -120,6 +120,9 @@ constexpr std::uint32_t kStateScanTo = 0x00231000u;
 //     added to the heading. The stick's y turns its pitch (moby +0xF4, kept in vars +0x174 too)
 //     at up to 0.012 a tick, within 0.6981 (40 degrees) up or down, and the pitch stays where it
 //     is left (measured), so the mouse turns that itself as well (owner: "up/down still slow").
+//     Only vars +0x174 is the aim: each tick the game makes the moby's pitch from it plus the
+//     ship's lean as it speeds up or brakes (vars +0x2C4, up to 0.55). Taking the aim from the
+//     moby added that lean again at every motion, and the ship whipped to its ends.
 //   - The hoverbike (Catacrom, Hoverbike Madness): the stick's x turns the heading at a set
 //     0.0267 a tick (measured); a heading written there stays, and the camera swings after it.
 //     Its stick's y moves neither the bike nor its camera.
@@ -127,7 +130,7 @@ struct HeadingKind {
     std::int16_t cls;
     const char* name;
     float pitch_limit;           // 0: the stick's y is not a pitch
-    std::uint32_t pitch_copy;  // the pitch's copy in the variables block (0 for none)
+    std::uint32_t pitch_aim;     // the pitch steered, in the variables block (0 for none)
 };
 constexpr std::int16_t kHovershipClass = 8366;
 constexpr std::int16_t kPumaClass = 8292;  // Sarathos, Maraxus and multiplayer
@@ -135,7 +138,6 @@ constexpr std::array<HeadingKind, 2> kHeadingKinds = {{
     {kHovershipClass, "the hovership", 0.6981f, 0x174u},
     {8276, "the hoverbike", 0.0f, 0u},
 }};
-constexpr std::uint32_t kMobyPitch = 0xF4u;  // the moby's rotation about y, before its heading
 
 // 2. Vehicles and turrets with a camera of the follow camera's own kind in their variables block
 // (func_L00_005C2100 turns it by the stick, as it does the follow camera): the Landstalker (Shaar,
@@ -189,6 +191,31 @@ static_assert(kbm::kActionCount + static_cast<int>(kPadKeys.size()) <= 64);
 
 std::array<kbm::Binds, kPadKeys.size()> s_pad_binds{};
 
+// The keys in a vehicle or at a turret (openrac-mod.json, section "Vehicles"; rac4 only): each stands
+// for an action of play while Ratchet rides. A setting left empty keeps the action's own keys; a key
+// given here does only this while he rides, whatever it does on foot.
+struct VehicleKey {
+    const char* key;  // the setting's key in openrac-mod.json
+    Action action;    // the action it stands for
+};
+
+constexpr std::array<VehicleKey, 10> kVehicleKeys = {{
+    {"vehicle_forward", Action::MoveForward},
+    {"vehicle_back", Action::MoveBack},
+    {"vehicle_left", Action::MoveLeft},
+    {"vehicle_right", Action::MoveRight},
+    {"vehicle_fire", Action::Fire},
+    {"vehicle_second", Action::Wrench},
+    {"vehicle_up", Action::R2},
+    {"vehicle_down", Action::Crouch},
+    {"vehicle_jump", Action::Jump},
+    {"vehicle_enter", Action::QuickSelect},
+}};
+
+kbm::Bindings s_vehicle_binds;                                    // every action's keys while riding
+std::array<kbm::Binds, kPadKeys.size()> s_vehicle_pad_binds{};    // the D-pad's
+bool s_riding = false;                                            // Ratchet rides, this tick
+
 // Deadlocked defaults layered on top of the shared manifest defaults when the user has not
 // rebound QuickSelect: Q (and Right click) are Triangle - Quick Select and the game's "use"
 // (teleporters) - and Q no longer resets the camera; Aim (L1) stays unbound, since L1 was the
@@ -240,10 +267,50 @@ void read_pad_binds(deadrac::Mod& mod) {
     }
 }
 
+// The keys while riding: those on foot, with the ones set for vehicles in their place.
+void read_vehicle_binds(deadrac::Mod& mod) {
+    s_vehicle_binds = s_set.binds;
+    s_vehicle_pad_binds = s_pad_binds;
+    std::array<kbm::Binds, kVehicleKeys.size()> own{};
+    for (std::size_t i = 0; i < kVehicleKeys.size(); ++i) {
+        // A text that is not a valid bind list is as an empty one.
+        if (!kbm::parse_binds(kbm::text_setting(mod, kVehicleKeys[i].key), own[i])) {
+            own[i] = {};
+        }
+    }
+    // A key set for vehicles leaves whatever it does on foot.
+    const auto drop = [&](kbm::Binds& from) {
+        for (int& code : from) {
+            for (const kbm::Binds& o : own) {
+                if (code != 0 && std::find(o.begin(), o.end(), code) != o.end()) {
+                    code = 0;
+                }
+            }
+        }
+    };
+    for (kbm::Binds& b : s_vehicle_binds.binds) {
+        drop(b);
+    }
+    for (kbm::Binds& b : s_vehicle_pad_binds) {
+        drop(b);
+    }
+    for (std::size_t i = 0; i < kVehicleKeys.size(); ++i) {
+        if (own[i] != kbm::Binds{}) {
+            s_vehicle_binds.binds[static_cast<std::size_t>(kVehicleKeys[i].action)] = own[i];
+        }
+    }
+}
+
+// The keys that count this tick.
+const kbm::Bindings& binds_now() {
+    return s_riding ? s_vehicle_binds : s_set.binds;
+}
+
 void read_settings(deadrac::Mod& mod) {
     s_set = kbm::read_settings(mod, kTicksPerSecond);
     apply_rac4_defaults(s_set);
     read_pad_binds(mod);
+    read_vehicle_binds(mod);
     mod.info(std::string("direct mouse camera ") + (s_set.direct_look ? "on" : "off"));
 }
 
@@ -318,11 +385,11 @@ std::uint16_t rac4_buttons_for(Context where, kbm::ActionSet held, const deadrac
     set(on(Action::Wrench), on(Action::Wrench) && wrench_is_l1() ? kbm::kL1 : kbm::kSquare);
     set(on(Action::Crouch) || on(Action::Strafe), kbm::kL2);
     set(on(Action::R2), kbm::kR2);
-    set(any_key_active(s_set.binds.of(Action::MenuCircle), in), kbm::kCircle);  // E = interact
+    set(any_key_active(binds_now().of(Action::MenuCircle), in), kbm::kCircle);  // E = interact
     // A level's own boxes and pause menu read as Play too: their keys confirm and go back there, or a
     // box like "Progress is saving" would answer only to Space.
-    set(any_key_active(s_set.binds.of(Action::MenuConfirm), in), kbm::kCross);
-    set(any_key_active(s_set.binds.of(Action::MenuBack), in), kbm::kTriangle);
+    set(any_key_active(binds_now().of(Action::MenuConfirm), in), kbm::kCross);
+    set(any_key_active(binds_now().of(Action::MenuBack), in), kbm::kTriangle);
     set(on(Action::Map), kbm::kSelect);
     set(on(Action::Pause), kbm::kStart);
     // The D-pad: the bots' commands.
@@ -511,16 +578,19 @@ const char* ridden_turn_why(
             return nullptr;
         }
         // The pitch the same way, the mouse's down as the stick's down (the pitch rises).
-        const float pitch = m.read<float>(moby + kMobyPitch);
+        // The aim alone is read and written: the game adds the ship's lean to it itself.
         const std::uint32_t vars = m.read<std::uint32_t>(moby + kMobyVars);
-        if (!std::isfinite(pitch) || std::fabs(pitch) > k.pitch_limit + 0.01f || vars < 0x00100000u
-            || vars + k.pitch_copy + 4u > kRamBytes) {
+        if (vars < 0x00100000u || vars + k.pitch_aim + 4u > kRamBytes) {
+            return nullptr;
+        }
+        const float pitch = m.read<float>(vars + k.pitch_aim);
+        if (!std::isfinite(pitch) || std::fabs(pitch) > k.pitch_limit + 0.01f) {
             return nullptr;
         }
         if (d_pitch != 0.0f) {
-            const float next = std::clamp(pitch + d_pitch, -k.pitch_limit, k.pitch_limit);
-            m.write<float>(moby + kMobyPitch, next);
-            m.write<float>(vars + k.pitch_copy, next);
+            m.write<float>(
+                vars + k.pitch_aim, std::clamp(pitch + d_pitch, -k.pitch_limit, k.pitch_limit)
+            );
         }
         taken = 3;
         return nullptr;
@@ -670,9 +740,10 @@ void step(const deadrac_input* in, const kbm::PadState& pad) {
         t.play = true;
     }
 
-    kbm::ActionSet raw_held = kbm::actions_held(s_set.binds, t);
+    s_riding = where == Context::Play && riding();
+    kbm::ActionSet raw_held = kbm::actions_held(binds_now(), t);
     for (std::size_t i = 0; i < kPadKeys.size(); ++i) {
-        if (pad_key_active(s_pad_binds[i], t)) {
+        if (pad_key_active(s_riding ? s_vehicle_pad_binds[i] : s_pad_binds[i], t)) {
             raw_held |= pad_bit(i);
         }
     }
@@ -802,7 +873,7 @@ void load(deadrac::Mod& mod) {
         throw deadrac::Error("this is Deadlocked's keyboard and mouse");
     }
     if (!mod.has_input()) {
-        throw deadrac::Error("needs OpenRAC with mod interface 1.3 (the keyboard and mouse)");
+        throw deadrac::Error("needs DeadRAC with mod interface 1.3 (the keyboard and mouse)");
     }
     s_mod = &mod;
     read_settings(mod);

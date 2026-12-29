@@ -854,7 +854,7 @@ void use_level(int number) {
         }
     }
 
-    // The edited level's skins (OpenRAC Editor's deadrac/tools/skins.py), beside its placements: a broken file leaves
+    // The edited level's skins (DeadRAC Editor's deadrac/tools/skins.py), beside its placements: a broken file leaves
     // every moby drawn as its class.
     if (!sources.edited.empty()) {
         const std::filesystem::path skins = sources.edited.parent_path() / "skins.json";

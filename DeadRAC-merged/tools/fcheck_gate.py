@@ -21,7 +21,7 @@ ignored build/fcheck/rac2-ntsc/; the compiler runs through $RAC2_LINUX; the chec
 $OPENRAC_SOURCE_RAC2_NTSC, else its submodule, games/rac2/decomp.
 
 `run` reads the backfill table and drives rac1-decomp's tools/fcheck.py (test-only: it runs the retail
-code in the interpreter build of OpenRAC, deadrac-fcheck, and compares what
+code in the interpreter build of DeadRAC, deadrac-fcheck, and compares what
 our C leaves in memory and returns). For each row it copies the C into
 rac1-decomp's build-sn/fcheck/gate/ (fcheck wants the file under its own
 tree and the table's copy is the one that ships), captures call states for
@@ -31,7 +31,7 @@ captured and checked in the levels as well ("Levels" below, and
 tools/fcheck_level_build.py). Nothing in rac1-decomp is edited besides its
 git-ignored build-sn/.
 
-Verdicts, written to OpenRAC-owned files keyed by function name (the backfill
+Verdicts, written to DeadRAC-owned files keyed by function name (the backfill
 tables themselves, synced from rac1-decomp or read by hostgen, are never
 touched): port/game/rac1-pal/checks/fcheck.tsv for functional.tsv and
 port/game/rac1-ntsc/hand/fcheck.tsv for hand.tsv. Columns:
@@ -51,7 +51,7 @@ port/game/rac1-ntsc/hand/fcheck.tsv for hand.tsv. Columns:
           the verdict as stale (report lists those)
   note    free text: differing lines, the reason for unchecked
 
-Environment: OPENRAC_ROOT is the OpenRAC checkout that has build/interpreter/
+Environment: OPENRAC_ROOT is the DeadRAC checkout that has build/interpreter/
 deadrac-fcheck and deadrac-boot built (cmake -S tools/interpreter -B build/interpreter) (default: the checkout holding this script);
 OPENRAC_DECOMP is rac1-decomp's checkout, when set; else the gate finds it as every
 tool finds a sister checkout (deadrac_common.games.source_checkout): in
@@ -97,7 +97,7 @@ NO_US_ORACLE = "no US oracle (fcheck has no interpreter build for the NTSC-U dis
 # --- The tables -------------------------------------------------------------------
 #
 # The backfill tables (functional.tsv, hand.tsv) are read, never written: the
-# first is synced from rac1-decomp. The verdicts live in OpenRAC-owned files
+# first is synced from rac1-decomp. The verdicts live in DeadRAC-owned files
 # beside them, keyed by function name.
 
 class Backfill:

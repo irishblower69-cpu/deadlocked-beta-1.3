@@ -20,7 +20,7 @@ class FetchSdk(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        # A small OpenRAC: sdk/ and one file beside it, three releases (1.3.0 an annotated tag).
+        # A small DeadRAC: sdk/ and one file beside it, three releases (1.3.0 an annotated tag).
         self.origin = self.tmp / "origin"
         (self.origin / "sdk" / "cmake").mkdir(parents=True)
         (self.origin / "README.md").write_text("not the SDK\n")

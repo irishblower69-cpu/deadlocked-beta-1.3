@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U port of OpenRAC's PAL menu initializer from b28c1ff4. */
+/* NTSC-U port of DeadRAC's PAL menu initializer from b28c1ff4. */
 
 typedef struct Item {
     s32 type;

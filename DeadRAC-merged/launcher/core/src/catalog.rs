@@ -152,7 +152,7 @@ struct RawGame {
     #[serde(default)]
     titles: BTreeMap<String, String>,
     /// In the manifest's order (serde_json's preserve_order), so a game's
-    /// first version stays first: rac1's PAL, the project OpenRAC began with.
+    /// first version stays first: rac1's PAL, the project DeadRAC began with.
     #[serde(default)]
     versions: serde_json::Map<String, serde_json::Value>,
 }
@@ -208,7 +208,7 @@ pub fn load(root: &Path) -> Result<Catalog, String> {
 }
 
 /// The catalogue from the checkout at `root`, with the launcher's own copy of the figures
-/// from the OpenRAC site in `cache` (the file the launcher keeps them in, so that it can show
+/// from the DeadRAC site in `cache` (the file the launcher keeps them in, so that it can show
 /// them without a network; none when it keeps no copy).
 pub fn load_with(root: &Path, cache: Option<&Path>) -> Result<Catalog, String> {
     let games_dir = root.join("games");
@@ -258,7 +258,7 @@ fn read_rows(path: &Path) -> BTreeMap<String, RawSummaryRow> {
         .collect()
 }
 
-/// The checkout's own figures, with the OpenRAC site's in their place wherever the site has a
+/// The checkout's own figures, with the DeadRAC site's in their place wherever the site has a
 /// version: the site is what every project's CI last reported, so it is the current figure.
 fn read_summary(root: &Path, cache: Option<&Path>) -> BTreeMap<String, RawSummaryRow> {
     let mut rows = read_rows(&root.join("progress").join("summary.json"));
@@ -315,7 +315,7 @@ fn game(raw: RawGame, summary: &BTreeMap<String, RawSummaryRow>) -> Result<Game,
     Ok(Game { id: raw.id, title: raw.title, short, year: raw.year, titles: raw.titles, videos, versions })
 }
 
-/// openrac.dev/progress.json: the progress the OpenRAC site shows, which it reads from each
+/// openrac.dev/progress.json: the progress the DeadRAC site shows, which it reads from each
 /// project's own report (progress/report.json on its progress branch).
 #[derive(Deserialize)]
 struct SiteFeed {
@@ -345,7 +345,7 @@ struct SiteCount {
     total: u64,
 }
 
-/// Where the OpenRAC site publishes every project's progress.
+/// Where the DeadRAC site publishes every project's progress.
 pub const OPENRAC_PROGRESS: &str = "https://openrac.dev/progress.json";
 
 /// "owner/repo" from a repository's address (https://git.openrac.dev/OpenRAC/rac1-decomp).

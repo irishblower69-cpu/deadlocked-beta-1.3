@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 the OpenRAC contributors
 //
-// OpenRAC cutscene player: the sums of a cutscene's timeline, apart from the port so they can be
-// tested alone (tests/timeline_test.cpp). Everything here reads a parsed .cutscene (OpenRAC
+// DeadRAC cutscene player: the sums of a cutscene's timeline, apart from the port so they can be
+// tested alone (tests/timeline_test.cpp). Everything here reads a parsed .cutscene (DeadRAC
 // Editor's docs/CUTSCENE_FORMAT.md) and a tick, and gives a place, a turn, a picture or a line of
 // text.
 #pragma once

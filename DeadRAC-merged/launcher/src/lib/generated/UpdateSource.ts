@@ -3,7 +3,7 @@
 /**
  * Where a launcher looks for its updates, read from its manifest's address (tauri.conf.json's
  * `plugins.updater.endpoints`, set by the build to the repository that built it: a fork's
- * launcher reads the fork's releases). Releases are on OpenRAC's Forgejo ([`FORGE`]); launchers
+ * launcher reads the fork's releases). Releases are on DeadRAC's Forgejo ([`FORGE`]); launchers
  * built before the move read GitHub's. Shown on the Settings page; a fork's launcher can pick
  * another branch for its development builds there ([`UpdateSource::chosen`]).
  */

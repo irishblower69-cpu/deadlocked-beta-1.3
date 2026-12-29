@@ -133,7 +133,7 @@ struct CrashState {
     char folder[1024] = {};         // where reports go, as the system names it
     char folder_shown[1024] = {};   // the same with the home folder as ~
     char program[128] = "deadrac";  // the program's name, the default until configure()
-    char version[160] = {};         // "OpenRAC 0.7.0, commit f3df7852"
+    char version[160] = {};         // "DeadRAC 0.7.0, commit f3df7852"
     char session[64] = {};          // the session's id, the time it started
     long offset = 0;                // the local time's offset from UTC, in seconds
     // Where the program is loaded (to turn backtrace addresses into its own).
@@ -830,7 +830,7 @@ void write_file_report(int file, const char* reason, Kind kind, long long now) {
     const int fds[1] = {file};
     Out out(fds, 1);
 
-    out.str("==== OpenRAC crash report ====\n");
+    out.str("==== DeadRAC crash report ====\n");
     write_head(out, reason, kind, now);
     write_backtrace(out);
     write_breadcrumbs(out);
@@ -1009,7 +1009,7 @@ void configure(
     copy(
         g_crash.version,
         sizeof(g_crash.version),
-        std::string("OpenRAC ") + build_info::version() + ", commit " + build_info::commit()
+        std::string("DeadRAC ") + build_info::version() + ", commit " + build_info::commit()
     );
     copy(g_crash.session, sizeof(g_crash.session), session);
     g_crash.offset = local_offset();
@@ -1134,7 +1134,7 @@ void write_report(int fd, const char* reason, Kind kind, long long now) {
     const int fds[1] = {fd};
     Out out(fds, 1);
 
-    out.str("==== OpenRAC crash report ====\n");
+    out.str("==== DeadRAC crash report ====\n");
     write_head(out, reason, kind, now);
     // Take the backtrace here, as report() does before it writes.
     capture();

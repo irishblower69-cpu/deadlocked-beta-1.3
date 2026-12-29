@@ -288,7 +288,7 @@ to the defaults removes their lines.
   Going Commando, Up Your Arsenal and Deadlocked rumble, and the port plays it through
   `deadrac_game_set_motors` and `platform::Input::play_rumble` (`pad_rumble`,
   `pad_rumble_style`). A mod can add its own (`set_motors`).
-- **Steam Input** hides a DualSense behind an emulated Xbox pad. Turn it off for OpenRAC to get the
+- **Steam Input** hides a DualSense behind an emulated Xbox pad. Turn it off for DeadRAC to get the
   pad's own features.
 - **Steam Controller** works without Steam: SDL's HIDAPI driver reads it
   (`SDL_JOYSTICK_HIDAPI_STEAM=1` on desktop, `=0` turns it off; off on Android).

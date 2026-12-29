@@ -1,6 +1,6 @@
 # Live splitting a run
 
-Splitting a run on OpenRAC works today. This is how to set it up, and how to
+Splitting a run on DeadRAC works today. This is how to set it up, and how to
 extend it when the default (one split a planet) is not enough.
 
 ## 1. What exists
@@ -12,7 +12,7 @@ The `live-splits` mod, in [OpenRAC/openrac-mods](https://github.com/OpenRAC/open
 > does not have to touch the timer.
 
 It is a **native mod** (a shared library the game loads at start, built
-against OpenRAC's mod SDK). It works on both the PAL and NTSC-U discs.
+against DeadRAC's mod SDK). It works on both the PAL and NTSC-U discs.
 
 What it does, from its own source:
 
@@ -29,7 +29,7 @@ What it does, from its own source:
 
 ### 2.1 Install the mod
 
-In the OpenRAC launcher's **Mods** tab: **Add from a link**, and paste
+In the DeadRAC launcher's **Mods** tab: **Add from a link**, and paste
 `https://github.com/OpenRAC/openrac-mods`. The launcher lists the mods, checks
 the download against the release's `SHA256SUMS`, and installs the build for
 your platform. Switch `live-splits` on, choose its settings, and play.

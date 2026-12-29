@@ -754,8 +754,8 @@ class IsoTests(TempDir):
 
     def test_refuses_what_it_cannot_trust(self):
         cases = {
-            "space.iso": ({"A B.BIN": b"x"}, "a file name OpenRAC will not write: 'A B.BIN'"),
-            "dots.iso": ({"..": {}}, "a file name OpenRAC will not write: '..'"),
+            "space.iso": ({"A B.BIN": b"x"}, "a file name DeadRAC will not write: 'A B.BIN'"),
+            "dots.iso": ({"..": {}}, "a file name DeadRAC will not write: '..'"),
             "deep.iso": (self.nested(iso9660.MAX_DEPTH + 1), "directories nested too deep"),
         }
         for name, (tree, detail) in cases.items():

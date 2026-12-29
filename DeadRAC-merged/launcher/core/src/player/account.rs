@@ -166,7 +166,7 @@ impl Player {
         } else if let Ok(text) = std::fs::read_to_string(&pending) {
             if let Some((target, record)) = text.split_once('\n') {
                 if target == self.hub
-                    && record.starts_with(&format!("deadrac-id-v1:{}:{}:claim:", device.root, current.version + 1))
+                    && record.starts_with(&format!("openrac-id-v1:{}:{}:claim:", device.root, current.version + 1))
                 {
                     match hub.ask(&format!("apply:{record}"), "") {
                         Ok(reply) => current = status(&reply, device)?,
@@ -319,7 +319,7 @@ impl Player {
             "pair" if self.view.state == "guest" || self.view.state == "revoked" => {
                 let device = Device::new(String::new())?;
                 let body = format!("{}:{}", device.id(), now());
-                let sig = signed(&device.key, &format!("deadrac-pair-v1:{body}"));
+                let sig = signed(&device.key, &format!("openrac-pair-v1:{body}"));
                 let code = hub.ask(&format!("pair:{body}:{sig}"), "")?;
                 if code != device.pair_code() {
                     return Err("The device code didn't match.".into());
@@ -363,7 +363,7 @@ impl Player {
                         }
                         let key = hub.ask(&format!("find:{code}"), "")?;
                         key_bytes(&key)?;
-                        if !digest(&format!("deadrac-pair-v1:{key}")).starts_with(&code) {
+                        if !digest(&format!("openrac-pair-v1:{key}")).starts_with(&code) {
                             return Err("The device code didn't match.".into());
                         }
                         key
@@ -436,7 +436,7 @@ mod tests {
 
     fn game_request(server: &ed25519_dalek::SigningKey) -> String {
         let body = format!(
-            "deadrac-challenge-v1:GAME:{}:{}:{}",
+            "openrac-challenge-v1:GAME:{}:{}:{}",
             public(server),
             hex::encode(super::super::random::<32>().unwrap()),
             now()

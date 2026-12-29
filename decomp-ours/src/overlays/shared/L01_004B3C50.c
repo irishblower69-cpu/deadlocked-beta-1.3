@@ -1,7 +1,7 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
 
-/* NTSC-U port of merged PAL 004B5780 at OpenRAC 3181de05. */
+/* NTSC-U port of merged PAL 004B5780 at DeadRAC 3181de05. */
 
 /* Set the flag when one of the six entries is 2. */
 int func_L01_004B3C50(u8 *a1)

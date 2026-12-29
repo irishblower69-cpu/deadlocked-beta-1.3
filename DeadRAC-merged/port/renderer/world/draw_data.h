@@ -10,7 +10,7 @@
 // What the world renderers draw a level from: the render-ready form of a
 // level's terrain, ties, shrubs, mobys, sky, water and effect textures, built
 // once when the level loads and uploaded by each renderer's load(). These are
-// the inputs ReRAC's renderers feed their shaders, in OpenRAC's own types and
+// the inputs ReRAC's renderers feed their shaders, in DeadRAC's own types and
 // without anything of Bevy. They depend on nothing in port/assets: the asset
 // readers are bridged to them elsewhere.
 //

@@ -30,7 +30,7 @@ Thumbs.db
 *.rej
 *.orig
 
-# The copy of OpenRAC an installer carries (tools/bundle_standalone.py), built, not kept.
+# The copy of DeadRAC an installer carries (tools/bundle_standalone.py), built, not kept.
 /launcher/src-tauri/resources/deadrac/*
 !/launcher/src-tauri/resources/deadrac/README.txt
 

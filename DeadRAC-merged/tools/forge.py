@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 the OpenRAC contributors
 """
-Git, tags and pull requests on OpenRAC's Forgejo, for CI (.crow/). The launcher's releases are
+Git, tags and pull requests on DeadRAC's Forgejo, for CI (.crow/). The launcher's releases are
 in tools/forge_release.py.
 
   forge.py git ARG...

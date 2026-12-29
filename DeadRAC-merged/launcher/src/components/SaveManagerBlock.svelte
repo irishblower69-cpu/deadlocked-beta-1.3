@@ -172,7 +172,7 @@
 
   /** Import: the file first, then the dialog reads it and shows what is in it. */
   async function startImport() {
-    const source = await pickSavesFile("Choose an OpenRAC saves file").catch((e: unknown) => {
+    const source = await pickSavesFile("Choose an DeadRAC saves file").catch((e: unknown) => {
       toast(`Could not open the file: ${String(e)}`, "error");
 
       return null;
@@ -181,7 +181,7 @@
     if (source) transfer = { mode: "import", source };
   }
 
-  /** Import from PCSX2: its memory card's saves of this game onto OpenRAC's card, after a backup. */
+  /** Import from PCSX2: its memory card's saves of this game onto DeadRAC's card, after a backup. */
   async function importPcsx2() {
     const dir = await api.pcsx2MemcardsDir().catch(() => null);
     const source = await pickMemoryCard("Choose a PCSX2 memory card", dir).catch((e: unknown) => {
@@ -192,7 +192,7 @@
 
     if (!source) return;
     const yes = await ask(
-      "Copy this game's saves from the PCSX2 memory card? The saves on OpenRAC's card are backed up first, then replaced.",
+      "Copy this game's saves from the PCSX2 memory card? The saves on DeadRAC's card are backed up first, then replaced.",
       "Import saves",
     );
 
@@ -209,12 +209,12 @@
     }
   }
 
-  /** Import's menu: an OpenRAC saves file, or a PCSX2 memory card (on Android a card file only). */
+  /** Import's menu: an DeadRAC saves file, or a PCSX2 memory card (on Android a card file only). */
   const importItems = $derived<MenuItem[]>([
     ...(supports(app.info, "saveTransfer")
       ? [
           {
-            label: "An OpenRAC saves file (.zip)…",
+            label: "An DeadRAC saves file (.zip)…",
             icon: "download" as const,
             run: () => void startImport(),
           },

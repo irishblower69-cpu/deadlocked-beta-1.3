@@ -119,7 +119,7 @@ UYA_TIE = TieHeader(packet_count=0x0c, texture_count=0x0f, ad_gifs=0x1c, normals
 @dataclass(frozen=True)
 class Format:
     """One game's level formats, as far as the shared readers need them."""
-    game: str                 # OpenRAC's id: rac1, rac2, rac3, rac4
+    game: str                 # DeadRAC's id: rac1, rac2, rac3, rac4
     title: str
     # The gameplay file's header words that point at the tie, shrub and moby instance tables.
     # Deadlocked keeps its ties and shrubs in a second file (its art instances: level.Level.art),
@@ -264,7 +264,7 @@ def known(game, version) -> bool:
 
 
 def title(game: str) -> str:
-    """A game's title, or its id if OpenRAC does not know it."""
+    """A game's title, or its id if DeadRAC does not know it."""
     return FORMATS[game].title if game in FORMATS else str(game)
 
 

@@ -7,7 +7,7 @@
 #   bash tools/docker/run.sh bash tools/build.sh
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-# Inside OpenRAC (games/rac4/decomp, a submodule), mount OpenRAC's whole
+# Inside DeadRAC (games/rac4/decomp, a submodule), mount DeadRAC's whole
 # checkout, its top being the nearest parent with games/rac4/game.json, so
 # its shared baserom/ and toolchains are visible in the container at the same
 # paths. Elsewhere, only this repository.

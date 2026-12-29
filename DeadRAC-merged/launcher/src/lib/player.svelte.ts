@@ -122,7 +122,7 @@ export async function setUp(
 }
 
 /**
- * The player names the folder their PlayStation 2 games are in; every game OpenRAC knows in it
+ * The player names the folder their PlayStation 2 games are in; every game DeadRAC knows in it
  * that can be played and is not set up yet is set up, one after the other. Resolves to how many
  * games the folder holds (0: none found), or null when no folder was chosen.
  */
@@ -241,10 +241,10 @@ export function rebuildSteps(v: VersionView): ActionView[] | null {
 }
 
 /**
- * What the "an update is ready" notice runs for a game built by an older OpenRAC: the build from
+ * What the "an update is ready" notice runs for a game built by an older DeadRAC: the build from
  * scratch (port-rebuild), or with the Incremental builds setting (developers) the incremental one
  * (port-build), unless the build folder is unusable (VersionView.portCleanReason: no stamp from
- * OpenRAC's build, another OpenRAC version), when it is still from scratch and says why. Null when
+ * DeadRAC's build, another DeadRAC version), when it is still from scratch and says why. Null when
  * neither can run.
  */
 export function updateStep(
@@ -343,7 +343,7 @@ export function playerState(game: GameView, v: VersionView): PlayerState {
           ? "Not playable yet. You can run Setup now, so it is ready later."
           : found
             ? `${found.inFolder ? "Found in your games folder" : "Your disc image"}: ${fileName(found.path)}`
-            : "Choose the image (.iso or .chd) of your own disc. OpenRAC never downloads a game.",
+            : "Choose the image (.iso or .chd) of your own disc. DeadRAC never downloads a game.",
       primary: !planned,
       status: planned ? "Not playable yet" : "No setup yet",
       tone: planned ? "info" : "warn",
@@ -514,7 +514,7 @@ export function playerState(game: GameView, v: VersionView): PlayerState {
       kind: "build",
       label: "Build and play",
       icon: "build",
-      hint: "Makes the game for this computer from OpenRAC's code and your disc, reads its levels from your disc, then starts it. A few minutes, the first time only.",
+      hint: "Makes the game for this computer from DeadRAC's code and your disc, reads its levels from your disc, then starts it. A few minutes, the first time only.",
       primary: true,
       status: "Needs building",
       tone: "warn",
@@ -596,7 +596,7 @@ const freshVersion = (v: VersionView) =>
 const noVisibility = new Set<string>();
 
 /**
- * Levels read before OpenRAC kept the game's record of what each spot can see get it added
+ * Levels read before DeadRAC kept the game's record of what each spot can see get it added
  * (port-levels-visibility: a few seconds, once), so the game draws only what can be seen. Playing
  * does not need it: when it fails the game draws everything in view, as before.
  */
@@ -689,7 +689,7 @@ async function prepareLevels(v: VersionView): Promise<boolean> {
   const reread = action(fresh(), "port-levels");
 
   if (!reread?.runnable) return false;
-  // Levels read by an older version of OpenRAC fail the check too (a newer game reads a newer format).
+  // Levels read by an older version of DeadRAC fail the check too (a newer game reads a newer format).
   toast(
     "Your levels need reading again (an older version read them, or some are incomplete). Reading them from your disc…",
   );

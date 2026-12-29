@@ -1,4 +1,4 @@
-/* US clamped slot getter; layout from OpenRAC PAL L00_00703BE8.c at 3181de05. */
+/* US clamped slot getter; layout from DeadRAC PAL L00_00703BE8.c at 3181de05. */
 #include "common.h"
 
 s32 func_L00_006FFE50(u8 *a0, s32 a1)

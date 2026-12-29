@@ -962,7 +962,7 @@ void Recorder::put_worst_frames(std::string& out) const {
 std::string Recorder::report(const Context& context) const {
     std::string out;
 
-    put(out, "# OpenRAC diagnostics recording\n\n");
+    put(out, "# DeadRAC diagnostics recording\n\n");
 
     // The title line is left out when the caller gave none.
     if (!context.title.empty()) {

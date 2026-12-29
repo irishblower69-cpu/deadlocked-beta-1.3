@@ -26,7 +26,7 @@ pub(super) struct Source {
 pub(super) fn official() -> Source {
     let key = STANDARD.decode(crate::index::INDEX_PUBLIC_KEY).unwrap();
     Source {
-        name: "OpenRAC".into(),
+        name: "DeadRAC".into(),
         key: std::str::from_utf8(&key).unwrap().lines().nth(1).unwrap().into(),
         url: "https://git.openrac.dev/OpenRAC/servers/raw/branch/main/servers.json".into(),
         mirror: "https://raw.githubusercontent.com/OpenRAC/servers/main/servers.json".into(),

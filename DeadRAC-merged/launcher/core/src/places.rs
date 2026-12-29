@@ -5,7 +5,7 @@
 //! junction on Windows (no administrator needed). Everything that reads the game goes through the
 //! link, so nothing else needs to know.
 //!
-//! A place is a folder: on a desktop `<drive>/OpenRAC` (the install folder itself for the drive it
+//! A place is a folder: on a desktop `<drive>/DeadRAC` (the install folder itself for the drive it
 //! is on), on Android `<the app's folder on the SD card>/games` (Context.getExternalFilesDirs, no
 //! permission needed). Saves and mod data are not in a game's folder and do not move with it.
 
@@ -118,7 +118,7 @@ fn free_bytes_at(_: &Path) -> Option<u64> {
     None
 }
 
-/// The places on this computer: the install folder first, then `<drive>/OpenRAC` on every other
+/// The places on this computer: the install folder first, then `<drive>/DeadRAC` on every other
 /// drive a player can write to (Windows: fixed and removable drives; Linux: `/media`,
 /// `/run/media`, `/mnt`; macOS: `/Volumes`), then `chosen`: folders the player picked before, or
 /// that hold a game now, shown by their path.
@@ -191,7 +191,7 @@ fn drive_places(install: &Path) -> Vec<InstallPlace> {
         if same_drive(&drive.root, install) {
             continue;
         }
-        let path = drive.root.join("OpenRAC");
+        let path = drive.root.join("DeadRAC");
         places.push(InstallPlace {
             free: free_bytes(&drive.root),
             fat32: is_fat32(&drive.root),
@@ -480,10 +480,10 @@ fn write_error(dir: &Path, e: &std::io::Error) -> String {
     match e.kind() {
         std::io::ErrorKind::ReadOnlyFilesystem => format!("{} is read only: choose another folder", dir.display()),
         std::io::ErrorKind::PermissionDenied => {
-            format!("OpenRAC may not write to {}: choose another folder", dir.display())
+            format!("DeadRAC may not write to {}: choose another folder", dir.display())
         }
         std::io::ErrorKind::StorageFull => format!("the drive of {} is full", dir.display()),
-        _ => format!("OpenRAC cannot write to {}: {e}", dir.display()),
+        _ => format!("DeadRAC cannot write to {}: {e}", dir.display()),
     }
 }
 
@@ -581,7 +581,7 @@ fn check_place(install: &Path, place: &Path) -> Result<(), String> {
         return Err(format!("{} is not a full path", place.display()));
     }
     if !same_dir(place, install) && resolved(place).starts_with(resolved(&install.join("active"))) {
-        return Err(format!("{} is inside OpenRAC's own games folder: choose another folder", place.display()));
+        return Err(format!("{} is inside DeadRAC's own games folder: choose another folder", place.display()));
     }
     check_system(place)
 }
@@ -671,7 +671,7 @@ fn make_link(_: &Path, _: &Path) -> Result<(), String> {
 fn link_error(link: &Path, e: &std::io::Error) -> String {
     let folder = link.parent().and_then(Path::parent).unwrap_or(link);
     format!(
-        "the drive of OpenRAC's install folder ({}) cannot hold links ({e}). It needs NTFS, ext4, APFS or similar, not FAT or exFAT",
+        "the drive of DeadRAC's install folder ({}) cannot hold links ({e}). It needs NTFS, ext4, APFS or similar, not FAT or exFAT",
         folder.display()
     )
 }
@@ -800,7 +800,7 @@ fn move_into(
         }
         let total = size_of(from);
         check_room(parent, total)?;
-        // Where the copy goes, for recover to clear it away if OpenRAC stops while copying.
+        // Where the copy goes, for recover to clear it away if DeadRAC stops while copying.
         if let Some(text) = temp.to_str() {
             let _ = std::fs::write(note, text);
         }
@@ -970,7 +970,7 @@ fn copy_error(src: &Path, dest: &Path, e: &std::io::Error) -> String {
         std::io::ErrorKind::FileTooLarge => too_big_for_fat32(src),
         std::io::ErrorKind::StorageFull => format!("the drive is full: {} did not fit", src.display()),
         std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::ReadOnlyFilesystem => {
-            format!("OpenRAC may not write to {}", dest.display())
+            format!("DeadRAC may not write to {}", dest.display())
         }
         _ => format!("cannot copy {} to {}: {e}", src.display(), dest.display()),
     }
@@ -1096,7 +1096,7 @@ mod tests {
 
     #[test]
     fn windows_refuses_network_and_too_long_places() {
-        assert!(windows_path_problem(r"D:\Games\OpenRAC").is_none());
+        assert!(windows_path_problem(r"D:\Games\DeadRAC").is_none());
         assert!(windows_path_problem(r"\\?\D:\Games").is_none());
         assert!(windows_path_problem(r"\\nas\share\games").is_some());
         assert!(windows_path_problem(r"\\?\UNC\nas\share").is_some());

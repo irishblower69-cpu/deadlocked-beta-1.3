@@ -14,7 +14,7 @@ port loads on top of the extracted levels, without reading the disc again.
   overrides.py zip ID OUT.zip --into OVERRIDES   a pack as a .zip to share
   overrides.py preview MODS --projects PROJECTS [--undo]
                                                  show a stacked mods folder's (or a pack's) textures
-                                                 in OpenRAC Editor's level projects, at their own size
+                                                 in DeadRAC Editor's level projects, at their own size
 
 A pack is a folder, or a .zip of one, with openrac-mod.json at its root (or
 in the zip's one top folder) and files laid out as the extracted levels are:
@@ -120,8 +120,8 @@ IMAGE = re.compile(r"((?:\.\./)?textures/)([A-Za-z0-9_.-]+)\.png")  # a port GLB
 AUDIO = re.compile(r"^audio/")
 # The games whose ports play a pack's audio/<key>.wav in place of the disc's stream (sound_engine.cpp).
 AUDIO_GAMES = ("rac1", "rac2", "rac3", "rac4")
-PACKED = "packed.json"  # the level packer's note of the disc it packed (OpenRAC Editor's tools/pack.py)
-# The packed levels' format this OpenRAC plays (packed.json's "format"; extractor_api.json's
+PACKED = "packed.json"  # the level packer's note of the disc it packed (DeadRAC Editor's tools/pack.py)
+# The packed levels' format this DeadRAC plays (packed.json's "format"; extractor_api.json's
 # packed_format, which the editor's packer writes).
 PACKED_FORMAT = json.loads((Path(__file__).with_name("extractor_api.json")).read_text(encoding="utf-8"))["packed_format"]
 PEOPLE = re.compile(r"^(?:[^/]+\.(?:txt|md)|(?:README|LICENSE|CREDITS)[^/]*)$", re.IGNORECASE)
@@ -209,13 +209,13 @@ def read_manifest(data: bytes, where: str) -> dict:
     if not isinstance(manifest, dict):
         raise PackError(f"{where}: {MANIFEST} is not a JSON object")
     if manifest.get("format") not in (PACK_FORMAT, MAP_PACK_FORMAT, DESTINATION_PACK_FORMAT, AUDIO_RECIPE_PACK_FORMAT):
-        raise PackError(f"{where}: pack format {manifest.get('format')!r}; this OpenRAC reads data packs "
+        raise PackError(f"{where}: pack format {manifest.get('format')!r}; this DeadRAC reads data packs "
                         f"{PACK_FORMAT}, map packs {MAP_PACK_FORMAT}, destination packs {DESTINATION_PACK_FORMAT} "
                         f"and audio recipes {AUDIO_RECIPE_PACK_FORMAT}")
     version = manifest.get("disc_version") if manifest.get("format") == AUDIO_RECIPE_PACK_FORMAT else manifest.get(
         "version", "pal" if manifest.get("game") == GAME else None)
     if not games.known(manifest.get("game"), version):
-        raise PackError(f"{where} is not a pack for a game OpenRAC reads ({manifest.get('game')}/"
+        raise PackError(f"{where} is not a pack for a game DeadRAC reads ({manifest.get('game')}/"
                         f"{version})")
     name = manifest.get("name")
     if not isinstance(name, str) or not name.strip() or len(name) > 120:
@@ -415,7 +415,7 @@ def load_state(folder: Path) -> dict:
     except (OSError, json.JSONDecodeError) as exc:
         raise PackError(f"{path} cannot be read ({exc})") from None
     if state.get("format") != 1 or not isinstance(state.get("packs"), list):
-        raise PackError(f"{path} is not an overrides list this OpenRAC reads")
+        raise PackError(f"{path} is not an overrides list this DeadRAC reads")
     # Packs whose folder went away drop out; folders not listed are not used.
     state["packs"] = [p for p in state["packs"] if isinstance(p, dict) and isinstance(p.get("id"), str)
                       and (Path(folder) / "packs" / p["id"] / MANIFEST).is_file()]
@@ -696,7 +696,7 @@ class Target:
         import assets
         self.index = assets.LevelsIndex(Path(levels))
         if not self.index.manifests:
-            raise PackError(f"{levels} holds no levels this OpenRAC reads: get the levels ready first")
+            raise PackError(f"{levels} holds no levels this DeadRAC reads: get the levels ready first")
         self.levels = self.index.levels
         self.version = self.index.version
         self.game = self.index.game or GAME
@@ -1074,8 +1074,8 @@ def stack(folder: Path | None, out: Path, packed: Path | None = None, levels: Pa
     if packed is not None and Path(packed).is_dir():
         note = read_json(Path(packed) / PACKED) if (Path(packed) / PACKED).is_file() else {}
         if note.get("format", 1) > PACKED_FORMAT:
-            raise PackError(f"{packed} was packed by a newer OpenRAC Editor (format {note['format']}); "
-                            "update OpenRAC to play it")
+            raise PackError(f"{packed} was packed by a newer DeadRAC Editor (format {note['format']}); "
+                            "update DeadRAC to play it")
         layers.append(("your packed levels", "packed", Path(packed),
                        {"game": note.get("game", GAME), "version": note.get("version", "pal")}))
     if folder is not None and Path(folder).is_dir():
@@ -1176,7 +1176,7 @@ ORIGINALS = ".originals"  # beside a project's textures: the extractor's own, wh
 
 
 def project_textures(projects: Path, level: str) -> Path | None:
-    """A level's textures folder in OpenRAC Editor's level projects: one project per level
+    """A level's textures folder in DeadRAC Editor's level projects: one project per level
     (projects/level_NN/levels/level_NN) or one for every level (projects/levels/level_NN)."""
     for folder in (projects / level / "levels" / level / "textures", projects / "levels" / level / "textures"):
         if folder.is_dir():
@@ -1226,7 +1226,7 @@ def main(argv: list[str] | None = None) -> int:
     shown = commands.add_parser("preview", help="show a stacked mods folder's (or a pack's) textures in the "
                                                 "editor's level projects; --undo puts the extractor's back")
     shown.add_argument("mods", type=Path, nargs="?")
-    shown.add_argument("--projects", type=Path, required=True, help="OpenRAC Editor's level projects (a folder of "
+    shown.add_argument("--projects", type=Path, required=True, help="DeadRAC Editor's level projects (a folder of "
                                                                      "per-level projects, or one project)")
     shown.add_argument("--undo", action="store_true")
     for name in ("add", "list", "enable", "disable", "move", "remove", "stack", "zip"):
@@ -1261,7 +1261,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f"Showing {counts['shown']} texture(s) of {args.mods} in {args.projects.resolve()}"
                       + (f"; {counts['left_out']} replace no level texture (a model's own) and are left out"
-                         if counts["left_out"] else "") + ". OpenRAC Editor reimports them when its window has focus.")
+                         if counts["left_out"] else "") + ". DeadRAC Editor reimports them when its window has focus.")
             print(f"deadrac-output: {args.projects.resolve()}")
             return 0
         if args.command == "check":

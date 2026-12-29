@@ -130,7 +130,7 @@ Q_TO_GLTF = (-HALF, 0.0, 0.0, HALF)  # the same turn as a quaternion: -90 degree
 JOINT = re.compile(r"^joint_(\d{3})(?:_post)?$")
 MAX_SIDE = 8192
 README = """\
-Ratchet & Clank assets, exported by OpenRAC for modding.
+Ratchet & Clank assets, exported by DeadRAC for modding.
 
 Never share these files: they are your disc's data. Share the overrides
 pack you make from them only with people who own the game (the pack is
@@ -336,7 +336,7 @@ def to_gltf_axes(document: gltf_read.Document, scale: float, colours: float = 1.
     doc["accessors"], doc["bufferViews"] = accessors, views
     buffer.extend(bytes(-len(buffer) % 4))
     doc["buffers"] = [{"byteLength": len(buffer)}]
-    doc["asset"] = {"version": "2.0", "generator": "OpenRAC asset export"}
+    doc["asset"] = {"version": "2.0", "generator": "DeadRAC asset export"}
     return doc, bytes(buffer)
 
 
@@ -1176,7 +1176,7 @@ def texture_names(textures: dict, index: LevelsIndex, level: int, target: int, e
 
 
 def port_glb(meshes, textures: dict, names: dict, original_doc: gltf_read.Document, stem: str) -> bytes:
-    """The replacement model as the port reads a class GLB (port.py, and moby_glb in OpenRAC Editor's deadrac/tools/godot.py): game axes,
+    """The replacement model as the port reads a class GLB (port.py, and moby_glb in DeadRAC Editor's deadrac/tools/godot.py): game axes,
     model units, one node per mesh, skinned to joint nodes joint_NNN in the game's numbering with
     the original's inverse bind matrices; materials name ../textures/<name>.png."""
     gltf = Gltf()
@@ -1477,12 +1477,12 @@ def import_edits(edited: Path, levels: Path, report: Report) -> Pack:
     """Everything changed in an export folder, as the files of a pack."""
     summary_path = edited / "export.json"
     if not summary_path.is_file():
-        raise AssetError(f"{edited} is not an export of OpenRAC's (it has no export.json): choose the folder "
+        raise AssetError(f"{edited} is not an export of DeadRAC's (it has no export.json): choose the folder "
                          "the export made")
     summary = read_json(summary_path)
     game = summary.get("game", GAME)
     if not games.known(game, summary.get("version", "pal")):
-        raise AssetError(f"{edited} is not an export of levels this OpenRAC reads ({game} {summary.get('version')})")
+        raise AssetError(f"{edited} is not an export of levels this DeadRAC reads ({game} {summary.get('version')})")
     if summary.get("format") != ASSET_FORMAT:
         raise AssetError(f"{edited} was exported in format {summary.get('format')}; this tool reads {ASSET_FORMAT}")
     index = LevelsIndex(levels)

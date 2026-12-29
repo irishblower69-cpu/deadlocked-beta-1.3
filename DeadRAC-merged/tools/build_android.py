@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds OpenRAC for Android: the launcher's APK with the games in it
+Builds DeadRAC for Android: the launcher's APK with the games in it
 (docs/port/ANDROID.md).
 
   python3 tools/build_android.py [GAME ...] [--release] [--keep-symbols] [--no-apk]
@@ -28,7 +28,7 @@ downloaded at a fixed version and checked against its SHA-256). The steps:
   3. those libraries, the NDK's C++ runtime and Python's, in the launcher's
      Android project (src-tauri/gen/android/app/src/main/jniLibs), and SDL's
      Java beside the game's activity (app/src/main/sdl-java)
-  4. the copy of OpenRAC the launcher carries (tools/bundle_standalone.py
+  4. the copy of DeadRAC the launcher carries (tools/bundle_standalone.py
      --android) as the APK's assets/deadrac.zip
   5. the APK: `yarn tauri android build` (a debug build, signed with the
      debug key so that it installs as it is; --release for an unsigned

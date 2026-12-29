@@ -1,4 +1,4 @@
-# Everything OpenRAC's builds need, at fixed versions, from conda-forge: `pixi install --locked`
+# Everything DeadRAC's builds need, at fixed versions, from conda-forge: `pixi install --locked`
 # puts it in one folder, the same on every machine (pixi.lock pins each package). Deleting the
 # folder removes it all. CI uses it on every agent: local, Docker and Podman (.crow/README.md).
 #
