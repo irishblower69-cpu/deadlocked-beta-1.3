@@ -131,8 +131,7 @@ New on December 27, 2026 (press ~ for the menu):
 - Health pickups lay on the ground and did not heal.
 - Vsync did nothing on a 60 Hz screen.
 
-Most were checked in automatic test runs. No person has played this build through. Still open: online co-op between two PCs is not tested, and
-left clicks are sometimes missed over Parsec.
+Most were checked in automatic test runs. campaign and co-op have been played up to the final fight with shellshock the rest has been tested by tas tools with logging tools attached . Still open: online co-op between two PCs is yet fully tested,
 
 ## You need
 
