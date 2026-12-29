@@ -382,34 +382,15 @@ public:
         }
     }
 
-    // Places lit by lamps the bake has no light from came out black: the control level's halls (15), the
-    // ground of Catacrom's valley (2) and Torval's works (10). Measured with the picture's mean brightness
-    // against the game's own light.
-    [[nodiscard]] float light_floor(int level) const override {
-        // The multiplayer maps' halls, measured in matches (game-tests/tools/match_brightness.py):
-        // Battledome Tower, Valix Lighthouse, the Mining Facility and Ghost Station, alone (41 on)
-        // and in split screen (61 on).
-        if (level > 40) {
-            switch (level % 20) {
-            case 1:
-            case 7:
-            case 8:
-            case 14:
-                return 0.9f;
-            default:
-                break;
-            }
-        }
+    // Places lit by lamps the bake has no light from came out black, floor and all: Sarathos' tunnel, the
+    // halls of the control level (15) and of the multiplayer maps, and rooms on most other levels. So a
+    // surface keeps nearly all the light the game itself gives it. Measured on every level with
+    // game-tests/tools/dark_floor.py: with a quarter of it, up to a third of the picture went black.
+    [[nodiscard]] float light_floor(int /*level*/) const override { return 0.9f; }
 
-        switch (level % 20) {
-        case 2:
-        case 10:
-        case 15:
-            return 0.9f;
-        default:
-            return 0.25f;
-        }
-    }
+    // The strength above also brightened what the sun already lights: rocks and floors glowed.
+    // Measured with game-tests/tools/bright_spots.py.
+    [[nodiscard]] float light_ceiling(int /*level*/) const override { return 1.0f; }
 
     host::GameState read_state(std::span<const std::uint8_t> ram, int /*level*/) const override {
         return read_game_state(ram, addresses(), class_tables());

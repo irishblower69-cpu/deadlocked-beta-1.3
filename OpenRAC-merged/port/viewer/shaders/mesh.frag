@@ -464,6 +464,8 @@ vec3 surface_emission(vec4 texel) {
 }
 
 uniform float probe_light_floor;
+// Most of the game's own light a surface may reach by bounced light; zero is no limit.
+uniform float probe_light_ceiling;
 uniform int probe_look_count;
 uniform vec4 probe_look[24]; // Twelve boxes: minimum/feather and maximum/diffuse gain.
 
@@ -804,6 +806,7 @@ vec3 probe_surface(vec4 texel, vec3 original) {
     bool fallback = original_lighting;
     bool original_metal = original_lighting && metal_pass != 0;
     vec3 diffuse = fallback_diffuse;
+    vec3 bounced = vec3(0.); // The bounced light's part of `diffuse`.
     vec3 rim = vec3(0.);
 #ifndef OPENRAC_GAME_LIGHT
     if (!fallback) {
@@ -870,6 +873,7 @@ vec3 probe_surface(vec4 texel, vec3 original) {
         }
 #endif
         diffuse = albedo * illumination * material_diffuse_scale;
+        bounced = albedo * (indirect / 3.14159265359) * hero_cue * material_diffuse_scale;
     }
 
     vec3 surface = diffuse;
@@ -923,6 +927,17 @@ vec3 probe_surface(vec4 texel, vec3 original) {
 #endif
     if (!fallback && probe_mode == 1) {
         lit = apply_probe_look(lit, emitted);
+        // Where the bounced light piles up on a surface the sun or a lamp already lights, the surface
+        // glowed: over the ceiling most of the bounced light goes, and only that.
+        if (probe_light_ceiling > 0.0) {
+            const vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+            float own = dot(max(probe_linear(original) - emitted, vec3(0.0)) * hero_cue, weights);
+            float over = dot(max(lit - emitted, vec3(0.0)), weights) - own * probe_light_ceiling - 0.004;
+            float part = dot(max(bounced, vec3(0.0)), weights);
+            if (over > 0.0 && part > 0.0) {
+                lit = max(lit - bounced * min(over * 0.85 / part, 0.9), emitted);
+            }
+        }
         // Where the bake missed a room's lamps the place went black: a surface keeps at least this share
         // of the light the game itself gives it. A shadow still darkens that share.
         if (probe_light_floor > 0.0) {

@@ -107,7 +107,8 @@ constexpr Old kOld[] = {
     {kTouch, "Texture upscaling", Id::TextureUpscaling},
     {kTouch, "Effects detail", Id::EffectsDetail},
     {kTouch, "Early Lit cache quality", Id::EarlyLightingQuality},
-    {kTouch, "Upscaling", Id::Upscaling},
+    {kTouch, "FSR upscaling", Id::FsrUpscaling},
+    {kTouch, "Upscaling quality", Id::Upscaling},
     {kTouch, "Sharpening", Id::Sharpening},
     {kTouch, "Motion blur", Id::MotionBlur},
     {kTouch, "Motion blur quality", Id::MotionBlurQuality},
@@ -322,11 +323,11 @@ void test_each_entry_keeps_its_screens() {
 
     CHECK(per_where[1] == 13);
     CHECK(per_where[2] == 5);
-    CHECK(per_where[3] == 79);
+    CHECK(per_where[3] == 80);
     CHECK(per_where[5] == 1);
     CHECK(per_where[7] == 13);
     CHECK(per_where[0] == 0 && per_where[4] == 0 && per_where[6] == 0);
-    CHECK(h == 0xA1E84F8Fu);
+    CHECK(h == 0xC35F7E42u);
 }
 
 // Checks that `name` is lower case letters, digits and _ only.

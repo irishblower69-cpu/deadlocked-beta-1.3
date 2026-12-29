@@ -182,6 +182,7 @@ public:
     bool enabled = true;                                      // False to turn probe lighting off.
     float gi_multiplier = 1.0f;                               // Scale on the probe light.
     float light_floor = 0;  // Least share of the game's own light a surface keeps.
+    float light_ceiling = 0;  // Share of it that bounced light may reach; zero is no limit.
     bool reflections = true;                                  // False to leave the captures out.
     float normal_bias = 0.5f;               // Offsets along the normal and towards the eye.
     float view_bias = 0.5f;                 // See `normal_bias`.

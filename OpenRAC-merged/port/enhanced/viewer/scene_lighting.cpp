@@ -623,10 +623,13 @@ void SceneLighting::set_coverage_view(std::optional<bool> shown) {
     m_probes.coverage_override = shown;
 }
 
-void SceneLighting::set_lighting(bool enabled, float multiplier, float light_floor) {
+void SceneLighting::set_lighting(
+    bool enabled, float multiplier, float light_floor, float light_ceiling
+) {
     m_probes.enabled = enabled;
     m_probes.gi_multiplier = multiplier;
     m_probes.light_floor = light_floor;
+    m_probes.light_ceiling = light_ceiling;
 }
 
 void SceneLighting::set_sunlight_direction(std::optional<renderer::Vec3> direction) {

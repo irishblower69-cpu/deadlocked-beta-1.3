@@ -116,6 +116,9 @@ constexpr Entry kEntries[] = {
     {Id::EnhancedGraphics, Tab::Enhanced, "Enhanced graphics", kSwitch, kAG, "Enable enhanced mode",
      "Bounced light, modern shadows and ambient occlusion over the original lighting. Off shows "
      "the game as the console drew it."},
+    {Id::FsrUpscaling, Tab::Enhanced, "Enhanced graphics", kSwitch, kA, "FSR upscaling",
+     "AMD FSR 3.1: draws fewer pixels and builds a sharp, smooth-edged picture from several frames. "
+     "Off draws every pixel. Its quality is under Advanced."},
     {Id::EnhancedSound, Tab::Enhanced, "Enhanced graphics", kSwitch, kAG, "Enhanced sound",
      "Deeper bass, clearer highs and a wider stage from the game's own sounds and music. Off plays "
      "them as the console did."},
@@ -150,7 +153,7 @@ constexpr Entry kEntries[] = {
      "Controls water geometry, foliage and blended lighting, and far shadow updates."},
     {Id::EarlyLightingQuality, Tab::Enhanced, "Advanced", kChoice, kA, "Early Lit cache quality",
      "Normal stores one lighting sample per 4x4 pixels. High stores one per 2x2 pixels."},
-    {Id::Upscaling, Tab::Enhanced, "Advanced", kChoice, kA, "Upscaling",
+    {Id::Upscaling, Tab::Enhanced, "Advanced", kChoice, kA, "Upscaling quality",
      "Draws fewer pixels and builds the full picture from several frames. The named upscaler is "
      "the one this device uses."},
     {Id::Sharpening, Tab::Enhanced, "Advanced", kChoice, kA, "Sharpening",
@@ -400,6 +403,7 @@ constexpr std::array<const char*, kIds> kOptionNames = {
     "gpu_breadcrumbs",
     "enhanced_status",
     "enhanced_graphics",
+    "fsr_upscaling",
     "enhanced_sound",
     "enhanced_classic",
     "enhanced_balanced",

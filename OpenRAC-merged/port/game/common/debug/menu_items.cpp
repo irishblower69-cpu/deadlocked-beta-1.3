@@ -500,13 +500,17 @@ std::optional<Item> enhanced_detail_item(Id id, std::uint8_t /*where*/) {
             it.can_raise = !high;
             return it;
         }
+        case Id::FsrUpscaling:
+            it.shown = enhanced_on() && enhanced::Fsr3::available();
+            it.on = set.temporal_quality != renderer::TemporalQuality::Off;
+            return it;
         case Id::Upscaling: {
             it.shown = enhanced_on() && enhanced::Fsr3::available();
             const std::string_view upscaler = it.shown ? enhanced::Fsr3::active_upscaler() : "none";
 
             // An upscaler that runs names itself in the label.
             if (upscaler != "none") {
-                it.label = std::format("Upscaling ({})", upscaler);
+                it.label = std::format("Upscaling quality ({})", upscaler);
             }
 
             constexpr int kModes = static_cast<int>(renderer::TemporalQuality::Count);
@@ -921,6 +925,7 @@ ItemPart item_part(Id id) {
         case Id::TextureUpscaling:
         case Id::EffectsDetail:
         case Id::EarlyLightingQuality:
+        case Id::FsrUpscaling:
         case Id::Upscaling:
             return &enhanced_detail_item;
         case Id::Sharpening:
@@ -1341,6 +1346,15 @@ std::optional<bool> enhanced_detail_act(Id id, int by) {
             changed();
             return false;
         }
+        case Id::FsrUpscaling: {
+            // Turned on again, it takes the quality it had; Quality the first time.
+            static renderer::TemporalQuality last = renderer::TemporalQuality::Quality;
+            const bool on = set.temporal_quality != renderer::TemporalQuality::Off;
+            last = on ? set.temporal_quality : last;
+            set.temporal_quality = on ? renderer::TemporalQuality::Off : last;
+            changed();
+            return false;
+        }
         case Id::Upscaling: {
             constexpr int kModes = static_cast<int>(renderer::TemporalQuality::Count);
             set.temporal_quality = static_cast<renderer::TemporalQuality>(
@@ -1676,6 +1690,7 @@ ActPart act_part(Id id) {
         case Id::EffectsDetail:
         case Id::EarlyLightingQuality:
         case Id::TextureUpscaling:
+        case Id::FsrUpscaling:
         case Id::Upscaling:
         case Id::Sharpening:
             return &enhanced_detail_act;

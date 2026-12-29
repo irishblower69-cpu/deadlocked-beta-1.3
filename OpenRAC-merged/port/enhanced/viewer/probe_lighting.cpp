@@ -145,6 +145,7 @@ void ProbeLighting::bind_controls(
 
     glUniform1f(shader.uniform("probe_gi_multiplier"), gi_multiplier);
     glUniform1f(shader.uniform("probe_light_floor"), light_floor);
+    glUniform1f(shader.uniform("probe_light_ceiling"), light_ceiling);
     const bool terrain = layer == scene::Layer::Terrain;
     const bool relight_terrain = terrain && active() && m_grid.game_version.starts_with("rac2-");
 

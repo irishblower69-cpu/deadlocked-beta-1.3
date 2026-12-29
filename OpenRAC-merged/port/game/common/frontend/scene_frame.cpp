@@ -344,7 +344,8 @@ void set_scene_options(
     owner.scene.set_probe_lighting(
         enhanced && graphics.bounced_light && !graphics.sweep_probe_lighting_off,
         graphics.probe_gi_multiplier * owner.profile->bounced_light_gain(level),
-        owner.profile->light_floor(level)
+        owner.profile->light_floor(level),
+        owner.profile->light_ceiling(level)
     );
     owner.scene.set_sweep_translucent(
         graphics.sweep_translucent_off,

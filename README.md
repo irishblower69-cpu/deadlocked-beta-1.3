@@ -65,7 +65,15 @@ New on December 27, 2026 (press ~ for the menu):
 - The frame counter can sit at the bottom middle (Graphics tab), clear of the game's display.
 - `mods/HOW-TO-ADD-TEXTURE-PACKS.txt` explains how to add a texture pack.
 
-## All fixes, December 24 to 28, 2026
+## All fixes, December 24 to 29, 2026
+
+**December 29**
+
+- The shots of vehicles and gun turrets could not be seen: Landstalker, hovership, hoverbike, Puma and the turrets on Torval.
+- Floors and walls went black in places with ENHANCED GRAPHICS on, such as the tunnel of "Alien Soil" on Sarathos and rooms on
+  most other levels.
+- Bounced light made places too bright that the sun or a lamp already lights.
+- New: "FSR upscaling" on/off in the Enhanced tab. "Upscaling quality" is under Advanced.
 
 **December 28**
 

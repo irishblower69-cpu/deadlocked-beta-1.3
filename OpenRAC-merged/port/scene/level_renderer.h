@@ -356,10 +356,12 @@ public:
     }
 
     // Turns the probe lighting on or off and sets its strength.
-    void set_probe_lighting(bool enabled, float multiplier, float light_floor = 0) {
+    void set_probe_lighting(
+        bool enabled, float multiplier, float light_floor = 0, float light_ceiling = 0
+    ) {
         // Without registered lighting there is no probe lighting to switch.
         if (m_lighting) {
-            m_lighting->set_lighting(enabled, multiplier, light_floor);
+            m_lighting->set_lighting(enabled, multiplier, light_floor, light_ceiling);
         }
     }
 

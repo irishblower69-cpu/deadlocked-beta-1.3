@@ -195,6 +195,9 @@ public:
     // lamps the bake does not have.
     [[nodiscard]] virtual float light_floor(int /*level*/) const { return 0; }
 
+    // Share of the game's own light over which a surface loses its bounced light; zero is no limit.
+    [[nodiscard]] virtual float light_ceiling(int /*level*/) const { return 0; }
+
     // Cloud shadows are opt-in per level.
     [[nodiscard]] virtual renderer::CloudShadowSettings cloud_shadow_defaults(int /*level*/) const {
         return {};

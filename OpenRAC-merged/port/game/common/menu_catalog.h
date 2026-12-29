@@ -90,6 +90,7 @@ enum class Id : std::uint8_t {
     // Enhanced
     EnhancedStatus,
     EnhancedGraphics,
+    FsrUpscaling,
     EnhancedSound,
     EnhancedClassic,
     EnhancedBalanced,

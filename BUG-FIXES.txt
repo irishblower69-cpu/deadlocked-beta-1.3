@@ -1,8 +1,29 @@
 RATCHET: DEADLOCKED PC BUILD - BUG FIXES
-December 25 (evening) to December 28, 2026
+December 25 (evening) to December 29, 2026
 
 Each entry says what was wrong, then why. "Tested" means automatic tests ran it.
 Nobody has yet played a level from start to end in this build.
+
+
+DECEMBER 29
+
+Picture
+ 1. The shots of vehicles and gun turrets could not be seen. They did fire.
+    Cause: the game hands whole vectors from one function to another in eight registers; the PC version passed on only
+    the first four whole. The functions that draw these shots take the direction in the fifth.
+    Fixed: all eight are passed on.
+    Checked in play: Landstalker, hovership, hoverbike, Puma and the turret of "Turret Trouble". Not every enemy turret.
+ 2. Floors and walls went black in places with ENHANCED GRAPHICS on.
+    Cause: the prepared lighting has no light from the lamps there.
+    Fixed: on every level a surface keeps nearly all the light the original game gives it, not a quarter.
+    Tested: 8 places on each level against the original picture. Sarathos had 3.5% of the picture gone black, now 0.2%;
+    Kronos 22.8%, now 1.1%.
+ 3. Bounced light made places too bright that the sun or a lamp already lights. It is held back there now.
+
+Menu
+ 4. New: "FSR upscaling" on/off in the Enhanced tab. "Upscaling quality" is under Advanced.
+
+Not fixed yet: an effect on the DreadZone control level is not drawn.
 
 
 DECEMBER 28
