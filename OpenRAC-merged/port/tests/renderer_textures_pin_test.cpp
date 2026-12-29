@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdlib>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -174,6 +175,22 @@ std::string without_root(std::string kept, const std::string& root) {
     return kept;
 }
 
+// Returns `path` as the log writes it: a home folder it starts with is "~". Windows keeps its
+// temporary folder there.
+std::string shortened(const std::string& path) {
+    // The two names the home folder goes by.
+    for (const char* name : {"USERPROFILE", "HOME"}) {
+        const char* home = std::getenv(name);
+
+        // The folder lies in this home.
+        if (home != nullptr && home[0] != '\0' && path.starts_with(home)) {
+            return "~" + path.substr(std::strlen(home));
+        }
+    }
+
+    return {};
+}
+
 // Returns the log's recent lines that contain one of `keys`, from where the key starts, each
 // occurrence of `root` replaced by "<tmp>"; the lines counted before `skip` are left out.
 std::string log_lines(
@@ -196,7 +213,9 @@ std::string log_lines(
 
                 // A line with the key is kept from it on.
                 if (at != std::string_view::npos) {
-                    f.lines.push_back(without_root(std::string(line.substr(at)), f.root));
+                    f.lines.push_back(without_root(
+                        without_root(std::string(line.substr(at)), f.root), shortened(f.root)
+                    ));
                     break;
                 }
             }
@@ -671,11 +690,16 @@ void test_retirement() {
         pool.end_frame();
     }
 
-    text += std::format("after {} a {}\n", pool.size(), pool.resolve(a, {}));
+    // One call after the other: compilers differ in the order they work out a call's arguments.
+    const std::size_t kept = pool.size();
+
+    text += std::format("after {} a {}\n", kept, pool.resolve(a, {}));
     const TextureHandle again = pool.distance_field(ha);
 
     text += std::format("field {} made {} size {}\n", again, pool.fields_made(), pool.size());
-    text += std::format("b {} size {}\n", pool.resolve(b, {}), pool.size());
+    const TextureHandle back = pool.resolve(b, {});
+
+    text += std::format("b {} size {}\n", back, pool.size());
     pin("retirement",
         text,
         "start 4 handles 2 3 4\n"
@@ -1211,17 +1235,16 @@ std::string indexed_lines(const Pcsx2Pack& p, TexturePool& pool) {
     std::string text;
     Rgba8Image image = convert(p.indexed, gs::kPsmt8, 32, 16, p.palette, {}, AlphaScale::Gs);
 
-    text += std::format(
-        "replace_indexed8 {} {}\n",
-        pcsx2_pack::replace_indexed8(image, p.indexed, p.palette, AlphaScale::Gs),
-        image_text(image)
-    );
+    // One call after the other: compilers differ in the order they work out a call's arguments.
+    const bool replaced = pcsx2_pack::replace_indexed8(image, p.indexed, p.palette, AlphaScale::Gs);
+
+    text += std::format("replace_indexed8 {} {}\n", replaced, image_text(image));
     image = convert(p.indexed, gs::kPsmt8, 32, 16, p.palette, {}, AlphaScale::Gs);
-    text += std::format(
-        "replace_indexed8 high {} full {}\n",
-        pcsx2_pack::replace_indexed8(image, p.indexed, p.palette, AlphaScale::Gs, true),
-        pcsx2_pack::replace_indexed8(image, p.indexed, p.palette)
-    );
+    const bool high =
+        pcsx2_pack::replace_indexed8(image, p.indexed, p.palette, AlphaScale::Gs, true);
+    const bool full = pcsx2_pack::replace_indexed8(image, p.indexed, p.palette);
+
+    text += std::format("replace_indexed8 high {} full {}\n", high, full);
     text += std::format("full {}\n", image_text(image));
     const auto held = pcsx2_pack::find_indexed8(
         32, 16, p.indexed, p.palette, AlphaScale::Gs, pcsx2_pack::Hold::UntilReleased
@@ -1845,12 +1868,16 @@ void test_frames_and_watches() {
         }
     }
 
+    // One call after the other: compilers differ in the order they work out a call's arguments.
+    const bool again = live.see(7, 5000, 80).live;
+    const bool after = live.see(7, 5001, 90).live;
+
     text += std::format(
         "live at {} undump {} again {} after pause {}\n",
         became,
         undumped,
-        live.see(7, 5000, 80).live,
-        live.see(7, 5001, 90).live
+        again,
+        after
     );
     pin("frames and watches",
         text,

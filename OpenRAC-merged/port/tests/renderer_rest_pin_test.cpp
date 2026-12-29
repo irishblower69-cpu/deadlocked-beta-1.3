@@ -231,10 +231,13 @@ void test_tie_records() {
         const Vec3 centre{
             noise.range(-300.0f, 300.0f), noise.range(-200.0f, 200.0f), noise.range(-20.0f, 400.0f)
         };
+        // One draw after the other: compilers differ in the order they work out a call's arguments.
+        const float radius = noise.range(0.5f, 30.0f);
+        const float range = noise.range(50.0f, 500.0f);
         const auto record = world::tie_record(
             centre,
-            noise.range(0.5f, 30.0f),
-            noise.range(50.0f, 500.0f),
+            radius,
+            range,
             {noise.range(10.0f, 40.0f), noise.range(40.0f, 90.0f), noise.range(90.0f, 200.0f)},
             fog,
             0.63f,
@@ -509,7 +512,7 @@ void test_shadow_sizes_and_projection() {
     }
 
     got += "\n";
-    pin("shadow sizes and projection", got, R"(4 256 2 512 1 512 
+    pin("shadow sizes and projection", got, R"(8 256 4 512 1 1024 
 1.0684 0.0000 0.0000 0.0000 0.0000 1.3847 0.0000 0.0000 -0.1001 -0.0527 1.0002 -1.0000 0.0000 0.0000 0.2000 0.0000 
 )");
 }

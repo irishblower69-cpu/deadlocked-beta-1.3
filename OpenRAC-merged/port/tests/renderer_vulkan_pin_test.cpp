@@ -48,6 +48,9 @@ constexpr GLenum kGlPackAlignment = 0x0D05;
 constexpr GLenum kGlNearest = 0x2600;
 constexpr GLenum kGlColourBit = 0x4000;
 
+// 128 of 255: 0.5 lies between two bytes, and cards differ in which of them they store.
+constexpr float kHalf = 128.0f / 255.0f;
+
 // Returns the FNV-1a hash of `bytes`.
 std::uint64_t fnv(std::span<const std::uint8_t> bytes) {
     std::uint64_t hash = kFnvOffset;
@@ -799,7 +802,7 @@ void test_clears() {
     std::string text;
     const Target t(GL_RGBA8, 8, 8, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
 
-    glClearColor(0.25f, 0.5f, 0.75f, 1.0f);
+    glClearColor(0.25f, kHalf, 0.75f, 1.0f);
     glClear(kGlColourBit);
     text += std::format("whole {}\n", picture(8));
     glEnable(GL_SCISSOR_TEST);
@@ -809,7 +812,7 @@ void test_clears() {
     text += std::format("scissor {}\n", picture(8));
     glScissor(-4, 6, 6, 9);
     glColorMask(GL_FALSE, GL_TRUE, GL_FALSE, GL_TRUE);
-    glClearColor(0.0f, 1.0f, 1.0f, 0.5f);
+    glClearColor(0.0f, 1.0f, 1.0f, kHalf);
     glClear(kGlColourBit);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     glDisable(GL_SCISSOR_TEST);
@@ -875,7 +878,7 @@ std::string resolve_lines(const Target& target) {
     glGenFramebuffers(1, &framebuffer);
     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, renderbuffer);
-    glClearColor(0.5f, 0.25f, 1.0f, 1.0f);
+    glClearColor(kHalf, 0.25f, 1.0f, 1.0f);
     glClear(kGlColourBit);
     std::vector<std::uint8_t> pixels(64, 0xAB);
 
