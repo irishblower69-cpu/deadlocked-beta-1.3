@@ -9,7 +9,7 @@ An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U), made with 
 | Startup, and the main menu with its arena background | Not tested yet: playing a level through, multiplayer, sound and movies |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
 
-On December 28, 2026 a test player ran all 12 campaign levels and their co-op copies for 5 minutes each, moving, aiming and firing,
+On December 28, 2026 a test player ran all 12 campaign levels and their co-op copies for 5 minutes each, with a texture pack and without, moving, aiming and firing,
 without a crash. No level has been played from start to end by a person in this build.
 Saving, loading and the keyboard menus worked in Beta 1.2 and were not tested again in this build.
 

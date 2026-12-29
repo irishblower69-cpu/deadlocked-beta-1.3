@@ -21,10 +21,10 @@ Picture
 Freezes
  5. The game stood still for up to 5 seconds, seen on levels 5, 10 and 15.
     Cause: the graphics card made drawing programs in the middle of play.
-    Fixed: the ones we know of are listed in the build and made ready while the level loads.
+    Fixed: the ones we know of (130) are listed in the build and made ready while the level loads.
  6. A stop of about 0.14 seconds every few seconds on Shaar.
     Cause: the enemies' routes were worked out again, and the PC version looked up one address millions of times for it.
-    Tested: 45 stops in a 5 minute run before, none in 3 minutes after.
+    Tested: 45 stops in a 5 minute run before, none in 5 minutes after.
  7. A short stop when the weapon vendor opened, with a texture pack.
     Cause: every letter carried the whole sheet of letters. Now 11 MB are sent for it, not 231 MB.
 
