@@ -1,10 +1,10 @@
-# Deadlocked Beta 1.31
+# Deadlocked Beta 1.40
 
 An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U), made with [OpenRAC](https://github.com/OpenRAC/OpenRAC).
 
-**This repository is the source of Beta 1.31. You build it on your own PC with the program and levels of your own disc.**
+**This repository is the source of Beta 1.40. You build it on your own PC with the program and levels of your own disc.**
 
-| Works in Beta 1.31 | Does not yet |
+| Works in Beta 1.40 | Does not yet |
 |---|---|
 | Startup, and the main menu with its arena background | Not tested yet: playing a level through, multiplayer, sound and movies |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
