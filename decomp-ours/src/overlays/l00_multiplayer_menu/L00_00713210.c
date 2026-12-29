@@ -1,5 +1,5 @@
 /* cflags: @ee29 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l00_multiplayer_menu/L00_00717030.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l00_multiplayer_menu/L00_00717030.c, with the US names. */
 #include "common.h"
 s32 func_L00_00713210(const u8 *object,s32 index)
 {

@@ -1,5 +1,5 @@
 /* cflags: @divpad */
-/* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
+/* Decompiled by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 
 void func_0014F278(f32 *table, s16 offset, s16 start, f32 *work, f32 rate)

@@ -134,7 +134,7 @@ static __inline__ void bcopy(void *src, void *dst, u32 n) {
 
 /* Connect to host on port, trying resolved IPv4 addresses in order. Return
  * zero with a live socket or a negative DNAS error. (First ported by hdglifezach,
- * openrac-deadlocked 2c4b3138.) */
+ * deadrac-deadlocked 2c4b3138.) */
 s32 func_L00_004F45B0(char *host, u16 port) {
     DnasSocketAddress address;
     DnasHostEntry *entry;

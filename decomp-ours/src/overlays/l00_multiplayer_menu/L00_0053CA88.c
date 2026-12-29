@@ -1,5 +1,5 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_00500C78 (src/levels/39_multiplayer_menu/L39_00500A90.c at fbb91ce4), with this game's names and offsets. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_00500C78 (src/levels/39_multiplayer_menu/L39_00500A90.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 
 extern s32 func_L00_0053CA88(void *, s32, s32);

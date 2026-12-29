@@ -3,7 +3,7 @@ Mods for Deadlocked
 
 Model, level texture and sound packs (OpenRAC packs: a folder or .zip with an openrac-mod.json)
   Drop the pack on "Add a mod.cmd". It is checked, copied to mods\packs and used from the next start.
-  To take one out:  python OpenRAC-merged\extractor\overrides.py remove ID --into mods\packs
+  To take one out:  python DeadRAC-merged\extractor\overrides.py remove ID --into mods\packs
   then run "Add a mod.cmd" once with nothing dropped on it. It lists each mod's ID.
 
 Texture packs, step by step: HOW-TO-ADD-TEXTURE-PACKS.txt, in this folder.
@@ -26,13 +26,18 @@ Code mods (.dll)
   Switch each one on and off while you play: press ~ and open the Mods tab. New mods start switched off.
   The game remembers the switches in mods\on-off.txt.
   Ours, made from mods_src by "Build code mods.cmd": infinite health, infinite ammo, moon jump, unbreakable
-  vehicles, bolts x10, dread points x10, weapon XP x10, easiest difficulty. The example mod only writes to the log.
+  vehicles, bolts x10, dread points x10, weapon XP x10, easiest difficulty, camera distance. The example mod only writes to the log.
   A code mod is a program: it can do anything on your PC that you can. Use only ones you trust.
   A mod that crashes in its own code is turned off and the game goes on. The game's log says which mods loaded.
   To make one: copy mods_src\example_mod.c, change it, and run "Build code mods.cmd".
-  What a mod can use is in OpenRAC-merged\sdk\include\rac4\mod_api.h.
+  What a mod can use is in DeadRAC-merged\sdk\include\rac4\mod_api.h.
   A mod can run code each tick, when a level loads and while Ratchet is in a level, read and write the
   game's memory, and call the game's functions by name. It cannot replace a game function yet.
+
+Camera distance (camera_distance.dll)
+  Press ~, open the Mods tab and turn on "Camera distance". The slider under it goes from 50 to 300 percent;
+  100 is the game's own distance. In solo and on a split screen; in online co-op the game keeps its own.
+  The game remembers the slider in mods\values.txt.
 
 Play scanner (play_scanner.dll)
   Press ~, open the Mods tab and turn on "Play scanner". Turn it off when you like: each time on is one scan.

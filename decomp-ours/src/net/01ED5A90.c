@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-/* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
+/* Decompiled by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 
 typedef void (*Cb)(s32, s32);

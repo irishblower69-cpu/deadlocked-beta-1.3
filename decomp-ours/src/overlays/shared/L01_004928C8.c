@@ -1,5 +1,5 @@
 /* cflags: */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L01_0048B1C0.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L01_0048B1C0.c, with the US names. */
 #include "common.h"
 
 typedef int PackedVector __attribute__((mode(TI)));

@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G8 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/game/0040BA40.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/game/0040BA40.c, with the US names. */
 #include "common.h"
 
 typedef struct {

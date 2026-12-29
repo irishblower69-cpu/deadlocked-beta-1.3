@@ -12,7 +12,7 @@ set(RAC4_MODS_DIR "${CMAKE_CURRENT_LIST_DIR}/../mods" CACHE PATH "Where the .dll
 
 function(add_rac4_mod name)
   add_library(${name} MODULE ${ARGN})
-  target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../OpenRAC-merged/sdk/include")
+  target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../DeadRAC-merged/sdk/include")
   target_compile_definitions(${name} PRIVATE _CRT_SECURE_NO_WARNINGS)
   # The generator expression keeps some generators from adding a folder per configuration.
   set_target_properties(${name} PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY "$<1:${RAC4_MODS_DIR}>")

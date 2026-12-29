@@ -1,10 +1,10 @@
-# Deadlocked Beta 1.40
+# Deadlocked Beta 1.41
 
 An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U), made with [OpenRAC](https://github.com/OpenRAC/OpenRAC).
 
-**This repository is the source of Beta 1.40. You build it on your own PC with the program and levels of your own disc.**
+**This repository is the source of Beta 1.41. You build it on your own PC with the program and levels of your own disc.**
 
-| Works in Beta 1.40 | Does not yet |
+| Works in Beta 1.41 | Does not yet |
 |---|---|
 | Startup, and the main menu with its arena background | Not tested yet: playing a level through, multiplayer, sound and movies |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
@@ -67,13 +67,35 @@ New on December 27, 2026 (press ~ for the menu):
 
 ## All fixes, December 24 to 29, 2026
 
-**December 29**
+**December 29 (Beta 1.41)**
 
 - The shots of vehicles and gun turrets could not be seen: Landstalker, hovership, hoverbike, Puma and the turrets on Torval.
 - Floors and walls went black in places with ENHANCED GRAPHICS on, such as the tunnel of "Alien Soil" on Sarathos and rooms on
   most other levels.
 - Bounced light made places too bright that the sun or a lamp already lights.
 - New: "FSR upscaling" on/off in the Enhanced tab. "Upscaling quality" is under Advanced.
+- Co-op: the station crashed at the start of a mission after the last fight with Shellshock.
+- Co-op: characters were missing from cutscenes, among them Ace Hardlight and Al. If you set up your disc with an older copy, run
+  `Set up my disc.cmd` again to get them.
+- Co-op: the two views are as wide as the window now, without the pictures at the sides.
+- Co-op: each controller stays with its player. The one who closed the menu last became player 1 before.
+- New: "Controllers" in the ~ menu picks which controller plays player 1 and which player 2.
+- New: a camera distance mod with a slider, in the Mods tab. It is off until you turn it on.
+- Several campaigns and co-op games can be loaded from PCSX2 memory cards, each into its own slot.
+- The ship was cut off at the sides of the screen while it flew to another planet.
+- Co-op: the Cable Launcher and grind rails work. The rail could not be ridden on most levels.
+- Online co-op stands still far less on a bad connection: 6 short stops in a minute of a test with delays and lost packets,
+  408 before.
+- `Build.cmd` makes the code mods too, not only the game.
+- Memory cards: a card that PCSX2 keeps as a folder looked empty and could not be picked. It can now, and the cards of the
+  PCSX2 on your PC are listed. `~` menu, Storage tab.
+- New: "Convert all Deadlocked saves to this game" takes only the Deadlocked saves off a PCSX2 card, each into its own slot.
+  "Convert my saves back for PCSX2" writes your saves as a new memory card. Your saves are backed up first.
+- The files of the engine are named DeadRAC here instead of OpenRAC.
+- New, in its own repository: [Deadlocked Mod Studio](https://github.com/irishblower69-cpu/deadlocked-mod-studio), an app to
+  take out and change characters, weapons and textures.
+- The scanner's report counted an open ~ menu as a freeze of up to 29 seconds.
+- Fewer stops on the first visit to a place: 257 picture set-ups are prepared before play, not 101.
 
 **December 28**
 
@@ -148,9 +170,9 @@ No disc files are included.
 ## Build and play
 
 1. Get the source into a folder with a short path, such as `C:\deadlocked`:
-   `git clone https://github.com/irishblower69-cpu/deadlocked-beta-1.3 C:\deadlocked`
+   `git clone https://github.com/irishblower69-cpu/deadlocked-beta-1.40 C:\deadlocked`
 2. Drop your `.iso` on `Set up my disc.cmd` and wait for "Done".
-3. Run `Build everything.cmd` (game, mods and lighting) or `Build.cmd` (only the game) and wait for "Done". It downloads the open-source libraries it needs. The first build is long: 27 minutes on
+3. Run `Build everything.cmd` (game, mods and lighting) or `Build.cmd` (game and mods, no lighting) and wait for "Done". It downloads the open-source libraries it needs. The first build is long: 27 minutes on
    our PC (16 threads), after about 5 minutes for the disc.
 4. Run `Play Deadlocked.cmd`.
 
@@ -164,7 +186,7 @@ then failed with messages such as `operand of type 'void'` or `too few arguments
 
 If the build stops, its last lines say why. A missing tool is named there; after a fix, run `Build.cmd` again and it carries on.
 
-The folders `data`, `decomp-ours\baserom`, `OpenRAC-merged\assets` and `OpenRAC-merged\port\build` hold game data from your disc once
+The folders `data`, `decomp-ours\baserom`, `DeadRAC-merged\assets` and `DeadRAC-merged\port\build` hold game data from your disc once
 you have done this. Do not share or upload them.
 
 ## Play co-op online
@@ -197,9 +219,9 @@ through its firewall.
 | Folder or file | What it is |
 |---|---|
 | `Set up my disc.cmd`, `setup_disc.py` | take what the build and the game need from your disc image |
-| `Build.cmd`, `Play Deadlocked.cmd` | build the game; play it |
+| `Build.cmd`, `Play Deadlocked.cmd` | build the game and the code mods; play it |
 | `Build everything.cmd`, `build-all.sh` | build the game, the code mods and the lighting in one go |
-| `OpenRAC-merged/` | the engine: OpenRAC with our changes merged in |
+| `DeadRAC-merged/` | the engine: OpenRAC with our changes merged in |
 | `decomp-ours/` | our decompiled C, prepared for the engine (`config`, `include`, `src`, `tools`) |
 | `mods/`, `mods_src/`, `Build code mods.cmd`, `Add a mod.cmd` | code mods with their source, and your own mods |
 | `scan-report.py`, `Scan report.cmd` | the play scanner's report |

@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G8 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L01_00492018.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L01_00492018.c, with the US names. */
 #include "pal/object_data.h"
 
 extern PalObject *D_L01_00221BE8;

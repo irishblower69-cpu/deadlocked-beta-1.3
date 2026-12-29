@@ -1,4 +1,4 @@
-/* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
+/* Decompiled by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 
 struct D3AAED8 {

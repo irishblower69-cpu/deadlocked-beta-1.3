@@ -3,7 +3,7 @@ disc's instructions (skip-ours.txt): functions the engine has hand-checked setti
 usage: prepare-ours.py [--write]"""
 import json, re, sys, shutil
 from pathlib import Path
-R=Path(__file__).resolve().parent; ENG=R/'OpenRAC-merged'; OLD=ENG/'games/rac4/decomp'; NEW=R/'decomp-new'; OUT=R/'decomp-ours'
+R=Path(__file__).resolve().parent; ENG=R/'DeadRAC-merged'; OLD=ENG/'games/rac4/decomp'; NEW=R/'decomp-new'; OUT=R/'decomp-ours'
 def rows(p): return {l.split('\t')[0]:l.rstrip('\n').split('\t') for l in open(p,encoding='utf8') if l.strip() and not l.startswith('#')}
 def places(r): return [(p.rsplit(':',1)[0], int(p.rsplit(':',1)[1],16)) for p in r[6].split(',')]
 old,new=rows(OLD/'config/us/functions.tsv'),rows(NEW/'config/us/functions.tsv')

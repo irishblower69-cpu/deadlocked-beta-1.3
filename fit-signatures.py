@@ -1,7 +1,7 @@
 """Bring hostgen.json's "asm" checks in line with the last build log: drop exceptions no longer needed, add SIGS below."""
 import json,re
 from pathlib import Path
-R=Path(__file__).resolve().parent; g=R/'OpenRAC-merged/port/game/rac4-ntsc/hostgen.json'; raw=g.read_text('utf8'); log=(R/'logs/build-ours.log').read_text('utf8',errors='replace')
+R=Path(__file__).resolve().parent; g=R/'DeadRAC-merged/port/game/rac4-ntsc/hostgen.json'; raw=g.read_text('utf8'); log=(R/'logs/build-ours.log').read_text('utf8',errors='replace')
 SIGS=json.loads((R/'signatures-ours.json').read_text('utf8')); before=json.loads(raw)
 stale=set(re.findall(r'"signature_allow" allows (func_\w+), whose',log))
 i=raw.index('"signature_allow"'); head,tail=raw[:i],raw[i:]

@@ -2,10 +2,10 @@
 # The game, the mods and the lighting in one go ("Build everything.cmd" runs this). Only what changed is made again.
 # A code mod or lighting that fails does not take the built game away. log: logs/build-all.log, and each step's own log beside it.
 H="$(cd "$(dirname "$0")" && pwd)"; cd "$H" || exit 1; mkdir -p logs; A="$H/logs/build-all.log"; : > "$A"
-B="$H/OpenRAC-merged/port/build/release"; LV="$H/OpenRAC-merged/assets/port/rac4/ntsc"
+B="$H/DeadRAC-merged/port/build/release"; LV="$H/DeadRAC-merged/assets/port/rac4/ntsc"
 say() { echo "$@" | tee -a "$A"; }
 clock() { printf '%d:%02d' $(($1/60)) $(($1%60)); }
-if tasklist 2>/dev/null | grep -qiE "^openrac-(rac4|enhanced)"; then
+if tasklist 2>/dev/null | grep -qiE "^deadrac-(rac4|enhanced)"; then
   say "The game (or its lighting tool) is running. Close it, then run this again. Nothing was changed."; exit 2; fi
 
 # run NAME LOG PATTERN COMMAND...: runs a step; shows the time and the newest progress mark in its log.

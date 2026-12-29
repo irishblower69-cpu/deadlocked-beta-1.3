@@ -1,5 +1,5 @@
 /* cflags: -Wuninitialized -mno-split-addresses */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l41_battledome_tower/L41_004469F8.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l41_battledome_tower/L41_004469F8.c, with the US names. */
 #include "common.h"
 #include "pal/l41_descriptor_state.h"
 

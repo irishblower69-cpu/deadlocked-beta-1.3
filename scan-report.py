@@ -67,7 +67,7 @@ def read_scan(path):
 
 def read_log(scan, given):
     """The game's log that names this scan, and its warnings and errors, each with its second in the scan (None: before it)."""
-    logs = [Path(given)] if given else sorted((HERE / 'data').glob('openrac-rac4-ntsc*.log'), key=lambda p: -p.stat().st_mtime)
+    logs = [Path(given)] if given else sorted((HERE / 'data').glob('deadrac-rac4-ntsc*.log'), key=lambda p: -p.stat().st_mtime)
     for p in logs:
         lines = p.read_text(encoding='utf8', errors='replace').splitlines()
         at = next((n for n, l in enumerate(lines) if 'scan started: ' + scan.name in l), None)
@@ -232,6 +232,11 @@ def report(scan, page, log):
     pauses = [(clock(p['t']), f"{p['ms']} ms", e(LEVELS.get(p['level'], str(p['level']))) + (' (loading)' if loading(p['t'] + p['ms'] / 1000) else ''), e(pause_cause(p, names, known, game)))
               for p in sorted(head['pauses'], key=lambda p: -p['ms'])]
     faults = [(e(kind), clock(t), str(n), e(x)) for kind, t, n, x in picture_faults(found)]
+    # While the ~ menu is open the game waits and pictures of the menu go on: the drawing thread is busy
+    # presenting them, and the wait lasts a second or more. That is no freeze.
+    menu = lambda c, ms: int(ms.split()[0]) >= 1000 and 'RenderWorker::ready_until' in c and 'vkgl::present' in c and 'loading' not in c
+    paused = [p for p in pauses if '(loading)' not in p[2] and menu(p[3], p[1])]
+    pauses = [p for p in pauses if p not in paused]
     crashes = [p for p in (HERE / 'data/crashes').glob('crash-*.txt') if scan.stat().st_ctime <= p.stat().st_mtime <= scan.stat().st_mtime + 120]
     leads = sorted((r for r in rows if unsure(r) and r['why']), key=lambda r: (-r['z'], -r['seen'])); hint = sorted((r for r in rows if unsure(r) and not r['why']), key=lambda r: -r['seen'])
     sure = sorted((r for r in rows if not unsure(r)), key=lambda r: -r['self'])
@@ -247,6 +252,7 @@ td,th{{text-align:left;vertical-align:top;padding:.35rem .7rem;border-bottom:1px
 <h2>Errors and warnings</h2>{'' if logfile else '<p>The log of this game was not found.</p>'}{table(['kind', 'at', 'times', 'what the log says'], errors)}
 {'<p class=n>Crash reports: ' + ', '.join(e(str(p)) for p in crashes) + '</p>' if crashes else '<p>No crash.</p>'}
 <h2>Freezes</h2><p>The picture stood still for 120 ms or more, the longest first, and what the two busy threads were in, the innermost first.</p>{table(['at', 'how long', 'where', 'in'], pauses[:60])}
+{f'<p>Not counted: the game waited {len(paused)} times while its own menu (~) was open, ' + ', '.join(f'{a} for {int(ms.split()[0]) / 1000:.0f} s' for a, ms, _, _ in sorted(paused, key=lambda p: [int(x) if x.isdigit() else 0 for x in p[0].split(':')])) + '.</p>' if paused else ''}
 <h2>Picture faults</h2><p>What the game itself noticed: frames that took too long to draw, pictures that were not there and parts left out.</p>{table(['what', 'at', 'times', 'what the log says'], faults[:80])}
 <h2>Slow moments</h2><p>Frames that took 50 ms or more, level loads left out.</p>{table(['at', 'slowest frame', 'where'], slow[:60])}
 <h2>Leads for names</h2><p>Functions whose label is a guess, and which ran mostly while one thing was going on. A lead, not proof: check the code before changing a label.</p>

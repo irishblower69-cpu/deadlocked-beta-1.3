@@ -5,7 +5,7 @@
 
 Your image is only read. Needs Python 3.11 or newer. It writes, beside this file:
   data/                                    the disc's files, for playing
-  OpenRAC-merged/assets/port/rac4/ntsc/    the levels, for playing
+  DeadRAC-merged/assets/port/rac4/ntsc/    the levels, for playing
   decomp-ours/baserom/                     the game's programs, for building
 These hold game data: never share or upload them (.gitignore leaves them out).
 """
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ENGINE = HERE / "OpenRAC-merged"
+ENGINE = HERE / "DeadRAC-merged"
 DECOMP = HERE / "decomp-ours"
 
 

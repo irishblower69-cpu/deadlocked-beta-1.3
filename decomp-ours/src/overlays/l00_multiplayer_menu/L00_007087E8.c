@@ -1,4 +1,4 @@
-/* Kotor: from Dot's near miss E:\Scratch\dot_6lane_save_tests\refill1\007087E8\base.c. D_002209F0 as an array (gcc splits its address, lui hoisted to fp); D_002209E8 weak-defined here so ps2eeas keeps the $gp load. */
+/* Kotor: from Dot's near miss base.c. D_002209F0 as an array (gcc splits its address, lui hoisted to fp); D_002209E8 weak-defined here so ps2eeas keeps the $gp load. */
 #include "common.h"
 
 extern s32 func_L00_00708468(void *, s32);

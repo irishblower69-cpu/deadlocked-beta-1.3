@@ -1,5 +1,5 @@
 /* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division -mvu0-use-vf0-vf2 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L01_00469210 (src/levels/shared/L01_00465878.c at fbb91ce4), with this game's names and offsets. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L01_00469210 (src/levels/shared/L01_00465878.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 
 #include "vu0.h"

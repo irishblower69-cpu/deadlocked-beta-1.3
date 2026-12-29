@@ -2,7 +2,7 @@
 import re,sys
 from pathlib import Path
 R=Path(__file__).resolve().parent
-G=R/('OpenRAC-merged/port/build/release/games/rac4-ntsc/gen')
+G=R/('DeadRAC-merged/port/build/release/games/rac4-ntsc/gen')
 units=set(l.strip() for l in (G/'units.txt').read_text().splitlines())
 P={}
 for l in (G/'game_protos.h').read_text().splitlines():
@@ -28,7 +28,7 @@ for sub in('overlays','game','core','net','frontbin','loader'):
     for p in (G/sub).rglob('*.c'):
         if p.relative_to(G).as_posix() not in units: continue   # left over from an earlier build
         t=p.read_text('utf8','replace')
-        q={'openrac_ti','openrac_uti','__int128'}
+        q={'deadrac_ti','deadrac_uti','__int128'}
         for _ in range(3):
             for m in re.finditer(r'typedef ([\w ]+?) (\w+);',t):
                 if m[1].split()[-1] in q or m[1] in q: q.add(m[2])
@@ -52,9 +52,9 @@ addr={}
 for u in sorted(units):
     p=G/u
     if not p.is_file(): continue
-    for m in re.finditer(r'\((?:u128|vu0_q|openrac_u?ti|__int128)\)\(+(?:\((?:u128|vu0_q|openrac_u?ti|__int128)\))?\(*GFN\((\w[\w ]*?) \(\*\)\([^)]*\), *(?:openrac_call_in_copy\([^)]*?0x([0-9A-F]+)u\))?',p.read_text('utf8','replace')):
+    for m in re.finditer(r'\((?:u128|vu0_q|deadrac_u?ti|__int128)\)\(+(?:\((?:u128|vu0_q|deadrac_u?ti|__int128)\))?\(*GFN\((\w[\w ]*?) \(\*\)\([^)]*\), *(?:deadrac_call_in_copy\([^)]*?0x([0-9A-F]+)u\))?',p.read_text('utf8','replace')):
         if '128' not in m[1]: addr.setdefault(u,set()).add(f'the function at 0x{m[2] or "?"} returns')
-S=R/'decomp-ours/src'; quad={l.split('\t')[0]:l.split('\t')[1] for l in open(R/'OpenRAC-merged/port/game/rac4-ntsc/tables/quad_functions.tsv').read().splitlines() if l and l[0]!='#'}
+S=R/'decomp-ours/src'; quad={l.split('\t')[0]:l.split('\t')[1] for l in open(R/'DeadRAC-merged/port/game/rac4-ntsc/tables/quad_functions.tsv').read().splitlines() if l and l[0]!='#'}
 real=[]
 for k,v in sorted(bad.items()):
     k=k.replace('\\','/'); src=S/k

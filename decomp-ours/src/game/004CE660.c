@@ -1,5 +1,5 @@
 #include "common.h"
-/* Kotor: from the permuter draft E:\Scratch\permuter_inbox\func_004CE660_34B.c; the list fields (+0x2C, +0x50) read through a local s32 *list = m->fF90 in their own blocks. Also covers frontbin pair func_FB_004CD350. */
+/* Kotor: from the permuter draft func_004CE660_34B.c; the list fields (+0x2C, +0x50) read through a local s32 *list = m->fF90 in their own blocks. Also covers frontbin pair func_FB_004CD350. */
 
 typedef struct {
     s32 f0;

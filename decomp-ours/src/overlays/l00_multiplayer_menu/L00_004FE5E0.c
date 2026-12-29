@@ -1,5 +1,5 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004C27E0 (src/levels/39_multiplayer_menu/L39_004C2588.c at fbb91ce4), with this game's names and offsets. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004C27E0 (src/levels/39_multiplayer_menu/L39_004C2588.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 
 /* ssl3_ctrl (OpenSSL 0.9.x s3_lib.c), as DNAS trimmed it */

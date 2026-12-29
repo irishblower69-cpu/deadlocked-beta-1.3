@@ -1,6 +1,6 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
-/* Kotor: from Dot's near miss E:\Scratch\dot_worker_save_lead\func_L00_0050D430.c, shaped like src/overlays/l00_multiplayer_menu/L00_0050CCF8.c. */
+/* Kotor: from Dot's near miss func_L00_0050D430.c, shaped like src/overlays/l00_multiplayer_menu/L00_0050CCF8.c. */
 
 extern u8 D_004A1E98[];
 extern u8 D_004A1F88[];

@@ -1,5 +1,5 @@
 /* cflags: @ee296 -Os -G0 -falign-jumps=1 -mno-split-addresses */
-/* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
+/* Decompiled by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 
 extern char D_0019C3A8[];

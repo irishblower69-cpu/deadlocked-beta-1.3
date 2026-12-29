@@ -19,7 +19,7 @@ if not defined NO_PAUSE pause
 if defined FAILED exit /b 1
 exit /b 0
 :one
-"%CLANG%" -shared -O2 -Wall -Wno-unused-function -D_CRT_SECURE_NO_WARNINGS -I "%HERE%OpenRAC-merged\sdk\include" "%~1" -o "%HERE%mods\%~2.dll"
+"%CLANG%" -shared -O2 -Wall -Wno-unused-function -D_CRT_SECURE_NO_WARNINGS -I "%HERE%DeadRAC-merged\sdk\include" "%~1" -o "%HERE%mods\%~2.dll"
 if errorlevel 1 (
   echo %~2 was not made: the lines above say why. If the game is running, close it first.
   set FAILED=1

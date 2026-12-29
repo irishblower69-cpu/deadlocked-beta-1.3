@@ -1,4 +1,4 @@
-/* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
+/* Decompiled by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 
 void func_00147D88(f32 *a, s32 n, s32 *idx, f32 *val) {

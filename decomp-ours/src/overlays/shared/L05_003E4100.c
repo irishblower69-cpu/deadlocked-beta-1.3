@@ -1,5 +1,5 @@
 /* cflags: -O2 -G0 -Wuninitialized */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l05_dark_cathedral/L05_003E47B8.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l05_dark_cathedral/L05_003E47B8.c, with the US names. */
 #include "common.h"
 
 #include "pal/l05_00363038.h"

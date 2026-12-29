@@ -1,5 +1,5 @@
 /* cflags: -G0 -fno-strict-aliasing */
-/* Source: E:/Scratch/dot_worker_save_layout_dec17/round6/func_L00_007497C0_g0.c */
+/* Source: func_L00_007497C0_g0.c */
 /* NOTE: Decompilation of func_L00_007497C0 (centers and shows/hides up to 6 rows of a popup menu dialog based on item count). */
 #include "common.h"
 

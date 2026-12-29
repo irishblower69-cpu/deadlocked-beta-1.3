@@ -1,0 +1,309 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Native API contracts only; no disc, SDK files, window or IOP. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "deadrac/game_host.h"
+#include "deadrac/game_lib.h"
+#include "deadrac/guest.h"
+#include "deadrac/sound_engine.h"
+
+int func_0013B1D0(int);
+int func_0013B460(void);
+int func_0013B628(int, int, int);
+int func_0013B810(int, int);
+int func_0013BA20(int, int, int);
+int func_0013BA98(int, int);
+int func_0013BBD0(int, int);
+int func_0013BC30(int, int, int, int);
+int func_0013BD50(int, int, int, int);
+int func_0013BE88(int, int, int, int);
+int func_0013BF40(int, int, int);
+int func_0013C008(int, int, int);
+int func_0013C210(int, int);
+int func_00158A30(int, int, int);
+int func_00158C60(int, int, int, int, long long);
+int func_00157F98(void);
+
+static uint8_t memory[128];
+uint8_t* deadrac_guest_base = memory;
+static uint16_t sample_buttons = 0xFFFF;
+static const uint8_t sample_sticks[4] = {17, 34, 51, 68};
+static int sample_connected = 1;
+static int sound_starts, sound_commands;
+static uint32_t last_sound_command, last_sound_size;
+static const void* last_sound_data;
+static int callback_calls, callback_last_reply;
+static long long callback_last_userdata;
+static int motor_port = -1, motor_small = -1, motor_large = -1;
+
+static void check(int ok, int line) {
+    if (!ok) {
+        fprintf(stderr, "RAC4 native I/O contract failed at line %d\n", line);
+        exit(1);
+    }
+}
+#define CHECK(value) check((value), __LINE__)
+
+/* No online co-op here (deadrac/coop.h): each pad is this PC's own. */
+int deadrac_coop_on(void) {
+    return 0;
+}
+
+int deadrac_coop_local_port(void) {
+    return 0;
+}
+
+int deadrac_coop_pad(int port, uint8_t out[18]) {
+    (void)port;
+    (void)out;
+    return 0;
+}
+
+int deadrac_game_pad(int port, uint16_t* buttons, uint8_t analog[4]) {
+    *buttons = sample_buttons;
+    memcpy(analog, sample_sticks, sizeof sample_sticks);
+    return port == 0 && sample_connected;
+}
+
+void deadrac_game_set_motors(int port, int small, int large) {
+    motor_port = port;
+    motor_small = small;
+    motor_large = large;
+}
+
+void deadrac_game_pad_after_mods(int port, uint8_t* report, int size) {
+    (void)port;
+    (void)report;
+    (void)size;
+}
+
+int deadrac_lib_snd_StartSoundSystem(void) {
+    sound_starts++;
+    return 0;
+}
+
+int deadrac_lib_snd_FlushSoundCommands(void) {
+    return 0;
+}
+
+static void test_sound_callback(int reply, long long userdata) {
+    callback_calls++;
+    callback_last_reply = reply;
+    callback_last_userdata = userdata;
+}
+
+deadrac_host_fn deadrac_guest_function(gaddr address) {
+    CHECK(address == 0x200u);
+    return (deadrac_host_fn)test_sound_callback;
+}
+
+uint32_t deadrac_sound_command(uint32_t command, const void* data, uint32_t size) {
+    CHECK(command == OPENRAC_SND_SET_MASTER_VOLUME || command == OPENRAC_SND_PLAY_VOL_PAN_PMPB
+          || command == OPENRAC_SND_STOP_ALL_SOUNDS || command == OPENRAC_SND_SET_SOUND_PARAMS
+          || command == OPENRAC_SND_SET_REVERB_EX);
+    last_sound_command = command;
+    last_sound_data = data;
+    last_sound_size = size;
+    sound_commands++;
+    return (command == OPENRAC_SND_PLAY_VOL_PAN_PMPB || command == OPENRAC_SND_SET_SOUND_PARAMS)
+               ? 0x12345678u
+               : 0u;
+}
+
+uint32_t deadrac_sound_load_bank(const void* data, size_t size) {
+    (void)data;
+    (void)size;
+    return 0;
+}
+
+/* The disc, the environment and the streams sound.c reaches: absent, silent and never playing. */
+int deadrac_disc_read(uint64_t offset, void* dst, uint64_t size) {
+    (void)offset;
+    (void)dst;
+    (void)size;
+    return 0;
+}
+
+const char* deadrac_env_string(const char* name) {
+    (void)name;
+    return NULL;
+}
+
+void deadrac_lib_snd_AutoReverb(int core, int depth, int delta, int channels) {
+    (void)core;
+    (void)depth;
+    (void)delta;
+    (void)channels;
+}
+
+void deadrac_lib_snd_ContinueAllSoundsInGroup(int groups) {
+    (void)groups;
+}
+
+void deadrac_lib_snd_PauseAllSoundsInGroup(int groups) {
+    (void)groups;
+}
+
+void deadrac_lib_snd_StopAllSoundsInGroup(int groups) {
+    (void)groups;
+}
+
+uint32_t deadrac_sound_load_bank_from_disc(uint32_t sector, uint32_t offset) {
+    (void)sector;
+    (void)offset;
+    return 0;
+}
+
+int deadrac_sound_playing(uint32_t sound) {
+    (void)sound;
+    return 0;
+}
+
+void deadrac_sound_stop(uint32_t sound) {
+    (void)sound;
+}
+
+void deadrac_sound_unload_bank(uint32_t bank) {
+    (void)bank;
+}
+
+int deadrac_stream_buffered(uint32_t stream) {
+    (void)stream;
+    return 0;
+}
+
+int deadrac_stream_live(uint32_t stream) {
+    (void)stream;
+    return 0;
+}
+
+void deadrac_stream_pause(uint32_t stream, int paused) {
+    (void)stream;
+    (void)paused;
+}
+
+uint32_t deadrac_stream_play_stereo(
+    uint32_t sector, uint32_t left_sector, int32_t volume, int32_t group, uint32_t queue_on, uint32_t flags
+) {
+    (void)sector;
+    (void)left_sector;
+    (void)volume;
+    (void)group;
+    (void)queue_on;
+    (void)flags;
+    return 0;
+}
+
+int32_t deadrac_stream_remaining_ms(uint32_t stream) {
+    (void)stream;
+    return 0;
+}
+
+void deadrac_stream_stop(uint32_t stream) {
+    (void)stream;
+}
+
+int main(void) {
+    uint8_t* packet = memory + 16;
+    CHECK(func_0013B1D0(0) == 1);
+    CHECK(func_0013BA98(0, 0) == 99);
+    CHECK(func_0013B628(-1, 0, 0) == 0);
+    CHECK(func_0013B628(0, 1, 0) == 0);
+    CHECK(func_0013B628(0, 0, 0) == 1);
+    CHECK(func_0013BA98(0, 0) == 6);
+    CHECK(func_0013BA98(0, 1) == 99);
+    CHECK(func_0013BD50(0, 0, 4, -1) == 2);
+    CHECK(func_0013BD50(0, 0, 4, 0) == 4);
+    CHECK(func_0013BD50(0, 0, 4, 1) == 7);
+    memset(memory, 0xA5, sizeof memory);
+    CHECK(func_0013BA20(0, 0, 16) == 32);
+    CHECK(packet[0] == 0 && packet[1] == 0x41);
+    CHECK(packet[2] == 0xFF && packet[3] == 0xFF);
+    CHECK(memory[15] == 0xA5 && memory[48] == 0xA5);
+    CHECK(func_0013BE88(0, 0, 1, 3) == 1);
+    CHECK(func_0013BBD0(0, 0) == 0);
+    CHECK(func_0013BA20(0, 0, 16) == 32 && packet[1] == 0x73);
+    CHECK(memcmp(packet + 4, sample_sticks, 4) == 0);
+    for (int i = 8; i < 32; i++) {
+        CHECK(packet[i] == 0);
+    }
+    CHECK(func_0013C210(0, 0) == 1);
+    /* Protocol pressure order: right, left, up, down, triangle, circle,
+     * cross, square, L1, R1, L2, R2. Each pad bit is active low. */
+    static const int pressure_bits[12] = {5, 7, 4, 6, 12, 13, 14, 15, 10, 11, 8, 9};
+    for (int bit = 0; bit < 16; bit++) {
+        sample_buttons = (uint16_t)(0xFFFFu ^ (1u << bit));
+        CHECK(func_0013BA20(0, 0, 16) == 32 && packet[1] == 0x79);
+        CHECK(packet[2] == (uint8_t)sample_buttons);
+        CHECK(packet[3] == (uint8_t)(sample_buttons >> 8));
+        for (int i = 0; i < 12; i++) {
+            CHECK(packet[8 + i] == (pressure_bits[i] == bit ? 0xFF : 0));
+        }
+        CHECK(memory[15] == 0xA5 && memory[48] == 0xA5);
+    }
+    /* The motors: two, aligned by the game, sent through the window. */
+    CHECK(func_0013BC30(0, 0, -1, 0) == 2);
+    CHECK(func_0013BC30(0, 0, 2, 0) == 0);
+    static const uint8_t align[6] = {0, 1, 0xFF, 0xFF, 0xFF, 0xFF};
+    memcpy(memory, align, sizeof align);
+    CHECK(func_0013C008(0, 0, 0) == 0); /* no table */
+    memcpy(memory + 8, align, sizeof align);
+    CHECK(func_0013C008(0, 0, 8) == 1);
+    static const uint8_t act[6] = {1, 200, 0, 0, 0, 0};
+    memcpy(memory + 8, act, sizeof act);
+    CHECK(func_0013BF40(0, 0, 8) == 1);
+    CHECK(motor_port == 0 && motor_small == 1 && motor_large == 200);
+    memset(memory + 8, 0, 6);
+    CHECK(func_0013BF40(0, 0, 8) == 1);
+    CHECK(motor_small == 0 && motor_large == 0);
+    sample_connected = 0;
+    memset(packet, 0xA5, 32);
+    CHECK(func_0013BA98(0, 0) == 0 && func_0013BBD0(0, 0) == 1);
+    CHECK(func_0013BA20(0, 0, 16) == 0 && packet[0] == 0xA5);
+    CHECK(func_0013B810(0, 0) == 1 && func_0013BA98(0, 0) == 99);
+    CHECK(func_0013B460() == 1);
+
+    CHECK(func_00158A30(0, 8, 16) == 0 && sound_starts == 1);
+    CHECK(func_00158A30(OPENRAC_SND_PLAY_VOL_PAN_PMPB, 8, 16) == 0x12345678);
+    CHECK(last_sound_data == memory + 16 && last_sound_size == 8);
+    CHECK(func_00158C60(OPENRAC_SND_SET_SOUND_PARAMS, 8, 16, 0x200, 0x1122334455667788LL) == 1);
+    CHECK(sound_commands == 2 && callback_calls == 0);
+    CHECK(func_00157F98() == 0 && callback_calls == 1 && callback_last_reply == 0x12345678);
+    CHECK(callback_last_userdata == 0x1122334455667788LL);
+    CHECK(func_00158C60(OPENRAC_SND_SET_MASTER_VOLUME, 8, 16, 0, 0) == 1 && sound_commands == 3);
+    CHECK(last_sound_command == OPENRAC_SND_SET_MASTER_VOLUME);
+    CHECK(func_00158C60(OPENRAC_SND_STOP_ALL_SOUNDS, 0, 0, 0, 0) == 1 && sound_commands == 4);
+    CHECK(last_sound_command == OPENRAC_SND_STOP_ALL_SOUNDS && last_sound_data == NULL && last_sound_size == 0);
+    CHECK(func_00158C60(OPENRAC_SND_SET_REVERB_EX, 20, 16, 0, 0) == 1 && sound_commands == 5);
+    CHECK(last_sound_command == OPENRAC_SND_SET_REVERB_EX);
+    CHECK(func_00158C60(0xB, 4, 16, 0, 0) == 1);
+    CHECK(func_00158C60(0x4E, 12, 16, 0, 0) == 1);
+    CHECK(func_00158C60(0x60, 28, 16, 0, 0) == 1);
+    CHECK(func_00158C60(0x64, 4, 16, 0, 0) == 1);
+    CHECK(sound_commands == 5);
+    {
+        uint32_t astrm[7] = {0xBFE87362u, 5u, 0u, 0u, 0u, 0u, 0u};
+        memcpy(memory + 32, astrm, sizeof astrm);
+        CHECK(func_00158A30(0x4C, 28, 32) == 0);
+        astrm[1] = 0xBu;
+        memcpy(memory + 32, astrm, sizeof astrm);
+        CHECK(func_00158A30(0x4C, 28, 32) == 0);
+        astrm[1] = 7u;
+        memcpy(memory + 32, astrm, sizeof astrm);
+        CHECK(func_00158C60(0x4C, 28, 32, 0, 0) == 1);
+        astrm[1] = 9u;
+        memcpy(memory + 32, astrm, sizeof astrm);
+        CHECK(func_00158C60(0x4C, 28, 32, 0x200, 99LL) == 1);
+        CHECK(func_00157F98() == 0 && callback_calls == 2 && callback_last_reply == 0 && callback_last_userdata == 99LL);
+        astrm[0] = 0x12345678u;
+        memcpy(memory + 32, astrm, sizeof astrm);
+        CHECK(func_00158C60(0x4C, 28, 32, 0, 0) == 0);
+    }
+    CHECK(func_00158A30(0x7F, 0, 0) == 0);
+    CHECK(func_00158A30(0, -1, 16) == 0 && sound_starts == 1);
+    CHECK(func_00158A30(OPENRAC_SND_PLAY_VOL_PAN_PMPB, 8, 0) == 0 && sound_commands == 5);
+    puts("RAC4 native input packets and synchronous sound contracts passed");
+    return 0;
+}

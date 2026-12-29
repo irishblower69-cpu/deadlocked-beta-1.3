@@ -1,11 +1,11 @@
-RATCHET: DEADLOCKED PC BUILD - BUG FIXES
+RATCHET: DEADLOCKED PC BUILD - BETA 1.41 - BUG FIXES
 December 25 (evening) to December 29, 2026
 
 Each entry says what was wrong, then why. "Tested" means automatic tests ran it.
 Nobody has yet played a level from start to end in this build.
 
 
-DECEMBER 29
+DECEMBER 29 (BETA 1.41)
 
 Picture
  1. The shots of vehicles and gun turrets could not be seen. They did fire.
@@ -23,7 +23,45 @@ Picture
 Menu
  4. New: "FSR upscaling" on/off in the Enhanced tab. "Upscaling quality" is under Advanced.
 
-Not fixed yet: an effect on the DreadZone control level is not drawn.
+Cutscenes
+ 5. The ship was cut off at the sides of the screen while it flew to another planet.
+    Cause: it was taken for a model in a menu, which is drawn in a 4:3 frame.
+    Tested: ten flights in solo and one in co-op, to and from most planets.
+ 6. Characters were missing from co-op cutscenes, among them Ace Hardlight and Al.
+    Cause: a co-op level plays the solo level's scenes, but their characters were not taken from the disc for it.
+    If you set up your disc with an older copy, run "Set up my disc.cmd" again.
+
+Co-op on one PC
+ 7. The station crashed at the start of a mission after the last fight with Shellshock.
+ 8. The Cable Launcher and grind rails: the rail could not be ridden on most levels.
+    Cause: the list of rails was read from the address it has on one level only.
+    Tested: a cable fired and ridden on two co-op levels, and one ridden in solo.
+ 9. The two views are as wide as the window, without the pictures at the sides.
+10. Each controller stays with its player. The one who closed the menu last became player 1 before.
+    New: "Controllers" in the Co-op tab of the ~ menu picks which controller plays player 1 and which player 2.
+11. The damage of enemies was compared with the original game's numbers for each difficulty: it is the same, nothing was changed.
+
+Online co-op
+12. The games stood still whenever a packet came late. They now adapt to the connection.
+    Tested on one PC with a line made bad on purpose (60 ms delay, up to 40 ms more, 5% lost), 4000 frames: the two games
+    stood still 6 times together, 408 before, and stayed the same. Not tested between two PCs.
+
+Memory cards (~ menu, Storage tab)
+13. A card that PCSX2 keeps as a folder looked empty and could not be picked.
+    Why: the window showed only files ending in .ps2, .psu or .bin, and the files of such a card have no ending.
+    Now a folder can be picked, and the cards of the PCSX2 on this PC are listed.
+14. New: "Convert all Deadlocked saves to this game". It takes only the Deadlocked saves (American version) off the card and
+    puts each in its own slot. Your saves are copied to saves-backup first.
+15. New: "Convert my saves back for PCSX2". It writes a new memory card, Deadlocked.ps2, and Deadlocked.psu.
+    Tested with four real cards: every file came back the same, both ways. The new card was checked against
+    the layout of real cards, but not yet started in PCSX2.
+
+Mods
+16. New: a camera distance mod with a slider from 50 to 300, in the Mods tab. For solo and split screen; online the camera
+    stays the game's own. Walls still pull the camera in.
+
+Correction: this list said that an effect on the DreadZone control level is not drawn. That was wrong: it is only
+so when a test starts the game straight in that level. In real play nothing is missing.
 
 
 DECEMBER 28
@@ -42,7 +80,7 @@ Picture
 Freezes
  5. The game stood still for up to 5 seconds, seen on levels 5, 10 and 15.
     Cause: the graphics card made drawing programs in the middle of play.
-    Fixed: the ones we know of (130) are listed in the build and made ready while the level loads.
+    Fixed: the ones we know of (257) are listed in the build and made ready while the level loads.
  6. A stop of about 0.14 seconds every few seconds on Shaar.
     Cause: the enemies' routes were worked out again, and the PC version looked up one address millions of times for it.
     Tested: 45 stops in a 5 minute run before, none in 5 minutes after.

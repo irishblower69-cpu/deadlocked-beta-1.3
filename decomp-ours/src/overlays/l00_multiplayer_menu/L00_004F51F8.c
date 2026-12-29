@@ -1,5 +1,5 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004B93F8 (src/levels/39_multiplayer_menu/L39_004B9160.c at fbb91ce4), with this game's names and offsets. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004B93F8 (src/levels/39_multiplayer_menu/L39_004B9160.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 
 typedef struct S_004B93F8 {

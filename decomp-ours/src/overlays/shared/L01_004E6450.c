@@ -1,5 +1,5 @@
 /* cflags: -O2 -G8 -Wuninitialized */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l01_dreadzone_station/L01_004E8418.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l01_dreadzone_station/L01_004E8418.c, with the US names. */
 #include "common.h"
 extern u8 D_003ABA40[];
 extern u8 D_003AB970[];

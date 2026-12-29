@@ -1,5 +1,5 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-/* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
+/* Decompiled by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 
 typedef struct { s32 a; s32 _4; s32 b; char _pC[0xC]; } Slot;

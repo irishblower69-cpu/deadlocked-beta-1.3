@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """in-build-env.py PROGRAM [ARGUMENTS] : runs a program in Visual Studio's build environment, as the first build does
-(OpenRAC-merged/tools/build_port.py). Without it Clang has to find Visual Studio by itself, and on some PCs it cannot:
+(DeadRAC-merged/tools/build_port.py). Without it Clang has to find Visual Studio by itself, and on some PCs it cannot:
 "fatal error: 'math.h' file not found". Its exit code is the program's, or 9 when the build tools are not there."""
 import contextlib
 import io
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "OpenRAC-merged" / "tools"))
+sys.path.insert(0, str(HERE / "DeadRAC-merged" / "tools"))
 sys.dont_write_bytecode = True
 import build_port  # noqa: E402
 

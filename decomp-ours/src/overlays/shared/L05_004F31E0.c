@@ -1,5 +1,5 @@
 /* cflags: */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l05_dark_cathedral/L05_004F4EB0.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l05_dark_cathedral/L05_004F4EB0.c, with the US names. */
 #include "common.h"
 
 typedef struct {

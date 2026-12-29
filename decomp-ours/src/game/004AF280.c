@@ -1,5 +1,5 @@
 #include "common.h"
-/* Kotor: from the permuter draft E:\Scratch\permuter_inbox\func_004AF280_6B.c; the float parameters of func_00497AE0 come before its third int parameter, which sets retail's argument load order. */
+/* Kotor: from the permuter draft func_004AF280_6B.c; the float parameters of func_00497AE0 come before its third int parameter, which sets retail's argument load order. */
 
 typedef struct S4AF280_A {
     u8 pad0[0x58];

@@ -58,7 +58,7 @@ Make your own pictures
 Take a pack out
 ---------------
 A and B: close the game and move the pictures out of the folder.
-C: python OpenRAC-merged\extractor\overrides.py remove ID --into mods\packs
+C: python DeadRAC-merged\extractor\overrides.py remove ID --into mods\packs
    then run "Add a mod.cmd" once with nothing dropped on it. It lists each mod's ID.
 
 

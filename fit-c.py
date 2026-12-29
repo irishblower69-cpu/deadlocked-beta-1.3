@@ -2,8 +2,8 @@
 gen/report.json: adds the files to hostgen.json's skip. usage: fit-c.py header|skip"""
 import json, re, sys
 from pathlib import Path
-R = Path(__file__).resolve().parent; SRC = R/'decomp-ours'; G = R/'OpenRAC-merged/port/game/rac4-ntsc/hostgen.json'
-GEN = R/'OpenRAC-merged/port/build/release/games/rac4-ntsc/gen'
+R = Path(__file__).resolve().parent; SRC = R/'decomp-ours'; G = R/'DeadRAC-merged/port/game/rac4-ntsc/hostgen.json'
+GEN = R/'DeadRAC-merged/port/build/release/games/rac4-ntsc/gen'
 if sys.argv[1] == 'header':
     p = SRC/'include/vu0.h'; t = p.read_text('utf8')
     # Clang has no "h" (HI) register class: "l" (LO) says the same here, a place for the state of ACC or Q
@@ -17,10 +17,10 @@ if sys.argv[1] == 'header':
     t = t.replace('    __asm__("vsuby.w %0, %1, %2y" : ' + c, '    ones = vu0_clear();\n    __asm__("vsuby.w %0, %1, %2y" : "+j"(axis) : "j"(ones)')
     assert t.count(a) == 1; p.write_text(t.replace(a, b), 'utf8', newline='\n'); print(n, '"h" operands'); sys.exit()
 r = json.loads((GEN/'report.json').read_text('utf8')); defs = json.loads((R/'logs/defs.json').read_text())
-old = R/'OpenRAC-merged/games/rac4/decomp/src'; raw = G.read_text('utf8'); skip = set(json.loads(raw)['skip']); why = {}
+old = R/'DeadRAC-merged/games/rac4/decomp/src'; raw = G.read_text('utf8'); skip = set(json.loads(raw)['skip']); why = {}
 def leave(name, reason):
     for f in defs.get(name, []):
-        if f not in skip and not (R/'OpenRAC-merged/games/rac4/decomp'/f).exists(): why.setdefault(f, reason)
+        if f not in skip and not (R/'DeadRAC-merged/games/rac4/decomp'/f).exists(): why.setdefault(f, reason)
 for n in r['arguments_filled_with_zero']: leave(n, 'passes too few arguments')
 for n, cs in r['results_zeroed'].items():
     for c in cs: leave(c, 'returns nothing, a result is used')

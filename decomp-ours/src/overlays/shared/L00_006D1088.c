@@ -1,5 +1,5 @@
 /* cflags: -mno-split-addresses */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L00_006D4A90.c, with the US names. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L00_006D4A90.c, with the US names. */
 #include "common.h"
 
 extern s32 D_0021DDB4[];

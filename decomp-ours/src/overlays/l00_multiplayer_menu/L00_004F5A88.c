@@ -1,5 +1,5 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004B9C88 (src/levels/39_multiplayer_menu/L39_004B9C88.c at fbb91ce4), with this game's names and offsets. */
+/* Ported by hdglifezach/deadrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004B9C88 (src/levels/39_multiplayer_menu/L39_004B9C88.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 
 /* pointer p for the clear loops and D == state -> 2 diff; func_L00_004F7168 called as void (its definition never returns a value) -> MATCH (@ee296 file line). */
