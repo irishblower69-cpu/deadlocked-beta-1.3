@@ -753,7 +753,7 @@ static const char* sanction_name(int kind) {
         case OPENRAC_STAFF_BAN_NETWORK:
             return "Network banned";
         case OPENRAC_STAFF_RENAME:
-            return "Change your name in the launcher";
+            return "Change your name";
         case OPENRAC_STAFF_TEAM:
             return "Team changed";
         case OPENRAC_STAFF_BAN_ADDRESS:

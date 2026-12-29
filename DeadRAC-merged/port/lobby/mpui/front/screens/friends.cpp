@@ -233,7 +233,7 @@ void draw_friends(Front& front, Area body) {
     spec.key = [&people](int n) {
         return people[static_cast<std::size_t>(n)]->key;
     };
-    spec.empty = state.social == 0 && tab < 2 ? say("Sign in with the launcher to have friends")
+    spec.empty = state.social == 0 && tab < 2 ? say("Friends need a player account")
                                               : say(kEmpty[tab]);
     const ListResult result = ui.list(rows, spec, [&](const ListRow& row) {
         draw_row(front, row, *people[static_cast<std::size_t>(row.index)]);
@@ -245,19 +245,24 @@ void draw_friends(Front& front, Area body) {
     if (result.chosen >= 0) {
         front.show_person(*selected);
     }
-    if (ui.take(PRESS_SQUARE) && state.social != 0) {
-        deadrac_front_command then{};
-        then.kind = OPENRAC_FRONT_DO_ADD_FRIEND;
-        front.ask(
-            say("ADD FRIEND"),
-            say("The name of the player. They get a request and answer it when they like."),
-            then
-        );
+    if (ui.take(PRESS_SQUARE)) {
+        if (state.social == 0) {
+            ui.sound(SOUND_SELECT);
+            front.send(OPENRAC_FRONT_DO_WEBSITE);
+        } else {
+            deadrac_front_command then{};
+            then.kind = OPENRAC_FRONT_DO_ADD_FRIEND;
+            front.ask(
+                say("ADD FRIEND"),
+                say("The name of the player. They get a request and answer it when they like."),
+                then
+            );
+        }
     }
 
     ui.hints(
         {{PRESS_ACCEPT, say("SELECT"), selected != nullptr},
-         {PRESS_SQUARE, say("ADD BY NAME"), state.social != 0},
+         {PRESS_SQUARE, state.social != 0 ? say("ADD BY NAME") : say("WEBSITE")},
          {PRESS_BACK, say("BACK")}}
     );
 }

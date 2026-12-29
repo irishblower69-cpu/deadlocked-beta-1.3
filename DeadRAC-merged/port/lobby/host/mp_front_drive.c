@@ -24,6 +24,7 @@
 #include "deadrac/net_frame.h"
 #include "deadrac/net_wire.h"
 #include "deadrac/social.h"
+#include "deadrac/website.h"
 #include "rac4_game.h"
 #include "rac4_version.h"
 
@@ -1106,17 +1107,22 @@ static int server_command(const deadrac_front_command* command) {
                 tell("SERVERS", "This is not the address of a server.");
             }
             return 1;
+        case OPENRAC_FRONT_DO_WEBSITE:
+            if (!deadrac_website_open()) {
+                tell("WEBSITE", "Could not open your browser.");
+            }
+            return 1;
         case OPENRAC_FRONT_DO_REMOVE_SERVER:
             rac4_front_remove_server(command->key);
             return 1;
         case OPENRAC_FRONT_DO_FAVOURITE: {
             const deadrac_social_profile* profile = deadrac_social_read();
+            const int account = profile != NULL && profile->key[0] != 0;
 
-            /* Stars belong to the launcher's account. */
-            if (profile == NULL || profile->key[0] == 0) {
-                tell("FAVOURITES", "Sign in with the launcher to save favourites.");
-            } else if (!(command->value ? deadrac_social_favourite(address)
-                                        : deadrac_social_unfavourite(address))) {
+            /* Stars belong to the player's account; without one this PC keeps them. */
+            if (!(!account        ? rac4_front_star(address, command->value != 0)
+                  : command->value ? deadrac_social_favourite(address)
+                                   : deadrac_social_unfavourite(address))) {
                 tell("FAVOURITES", "Could not save your favourites. Try again.");
             }
 

@@ -80,4 +80,8 @@ bool show_folder(const std::filesystem::path& path) {
 #endif
 }
 
+bool show_page(const char* url) {
+    return SDL_OpenURL(url);
+}
+
 }  // namespace deadrac::platform

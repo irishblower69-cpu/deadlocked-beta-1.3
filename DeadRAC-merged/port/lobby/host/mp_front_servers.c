@@ -11,6 +11,7 @@
 #include "lib/mp_known.h"
 #include "lib/mp_status.h"
 #include "mp_front_live.h"
+#include "deadrac/data_file.h"
 #include "deadrac/mp_hub.h"
 #include "deadrac/net_frame.h"
 #include "deadrac/net_wire.h"
@@ -22,6 +23,9 @@
 /* How old the numbers of the server the player is on get, while a page shows them. */
 #define HERE_MS 15000
 #define SERVERS 64
+/* The stars of a player without an account: an address on each line. */
+#define STARS_FILE "rac4-favourites.txt"
+#define STARS 32
 /* The flags of an answer. */
 #define STATUS_VOICE 1
 #define STATUS_RANKED 2
@@ -43,6 +47,75 @@ static struct {
     mp_status_job* job;
     int64_t asked;
 } servers;
+
+static struct {
+    char row[STARS][262];
+    int count;
+    int loaded;
+} stars;
+
+static void load_stars(void) {
+    char text[STARS * 262 + 1];
+
+    if (stars.loaded) {
+        return;
+    }
+
+    stars.loaded = 1;
+
+    if (deadrac_data_file_read(STARS_FILE, text, sizeof text) < 0) {
+        return;
+    }
+
+    for (const char* line = text; *line != 0 && stars.count < STARS;) {
+        const size_t length = strcspn(line, "\r\n");
+
+        if (length > 0 && length < sizeof stars.row[0]) {
+            memcpy(stars.row[stars.count], line, length);
+            stars.row[stars.count++][length] = 0;
+        }
+
+        line += length;
+        line += strspn(line, "\r\n");
+    }
+}
+
+static int find_star(const char* address) {
+    load_stars();
+
+    for (int n = 0; n < stars.count; n++) {
+        if (strcmp(stars.row[n], address) == 0) {
+            return n;
+        }
+    }
+
+    return -1;
+}
+
+int rac4_front_star(const char* address, int on) {
+    char text[STARS * 262 + 1];
+    const int at = find_star(address);
+    size_t used = 0;
+
+    if (address[0] == 0 || (on && at < 0 && stars.count == STARS)) {
+        return 0;
+    }
+
+    if (on && at < 0) {
+        snprintf(stars.row[stars.count++], sizeof stars.row[0], "%s", address);
+    } else if (!on && at >= 0) {
+        stars.count--;
+        memmove(stars.row[at], stars.row[at + 1], (size_t)(stars.count - at) * sizeof stars.row[0]);
+    }
+
+    text[0] = 0;
+
+    for (int n = 0; n < stars.count; n++) {
+        used += (size_t)snprintf(text + used, sizeof text - used, "%s\n", stars.row[n]);
+    }
+
+    return deadrac_data_file_write(STARS_FILE, text);
+}
 
 int rac4_front_split(const char* text, char host[254]) {
     char line[262], port[16] = DEFAULT_PORT;
@@ -318,7 +391,10 @@ void rac4_front_fill_servers(deadrac_front_state* state, const char* here) {
         out->flags |= s->flags & STATUS_RANKED ? OPENRAC_FRONT_SERVER_RANKED : 0;
         out->flags |= s->flags & STATUS_LOCKED ? OPENRAC_FRONT_SERVER_LOCKED : 0;
 
-        if (profile != NULL) {
+        /* A player without an account has the stars of this PC. */
+        if (profile == NULL || profile->key[0] == 0) {
+            out->flags |= find_star(address) >= 0 ? OPENRAC_FRONT_SERVER_FAVOURITE : 0;
+        } else {
             out->flags |= is_listed(profile->favourites, profile->favourite_count, address)
                               ? OPENRAC_FRONT_SERVER_FAVOURITE
                               : 0;
@@ -391,6 +467,14 @@ int rac4_front_add_server(const char* text, char out[262]) {
 void rac4_front_remove_server(uint64_t key) {
     for (int n = 0; n < servers.count; n++) {
         if (key_of(&servers.row[n]) == key) {
+            char address[262];
+
+            write_address(address, &servers.row[n]);
+
+            if (find_star(address) >= 0) {
+                rac4_front_star(address, 0);
+            }
+
             mp_known_remove(servers.row[n].host, servers.row[n].port);
             list();
             return;

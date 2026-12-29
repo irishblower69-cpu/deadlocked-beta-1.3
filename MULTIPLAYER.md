@@ -11,15 +11,53 @@ You need your own copy of *Ratchet: Deadlocked* (North America, SCUS-97465).
 1. Build the game: follow "Build and play" in the [README](README.md). It takes about 30 minutes, once.
    If you already have an older build, get the new files and run `Build everything.cmd` again. Everyone in a match needs the
    same version.
-2. Start `Play Deadlocked.cmd` and choose **MULTIPLAYER**, then the online play.
-3. Choose the lobby. There is no public one that is always on yet, so ask whoever runs yours for its address. Choose
-   **Add a server...** and type it in: a name or number with a port, such as `example.playit.gg:12345`. The game remembers it.
-4. Choose a name. The first time, read the lobby's rules and accept them.
-5. Then:
-   - **FIND GAME** shows the open games. Pick one to join.
-   - **CREATE GAME** makes your own: map, mode, number of players, and a password if it is only for friends.
-   - A friend's game can be joined with its **code**, which the host sees in the game's room.
-6. In the room, pick a team and a skin, then press **READY**. When everyone is ready the host presses **START GAME**.
+2. Get the lobby's address from whoever runs it. It looks like `example.playit.gg:12345`: a name or number, a colon, and a port.
+3. Connect to it: see the next section.
+
+## How to connect to the server
+
+**The first time**
+
+1. Start `Play Deadlocked.cmd`.
+2. In the main menu choose **MULTIPLAYER**, then **ONLINE PLAY**. The list of servers opens.
+3. Go down to **Add a server...** and press Enter.
+4. Type the address with its port, then choose **OK**. The game connects right away and keeps the server in your list.
+5. The server's rules open. Read them and choose **ACCEPT**.
+6. You are connected when the server's name stands at the top left, with a green dot, and the lobby's menu is on the left.
+
+**After that**
+
+Choose **MULTIPLAYER**, **ONLINE PLAY**, pick the server in the list and press Enter.
+
+**Into a match**
+
+- **QUICK MATCH** puts you into an open game, or starts one when there is none.
+- **FIND GAME** shows the open games. Pick one to join.
+- **CREATE GAME** makes your own: map, mode, number of players, and a password if it is only for friends.
+- A friend's game can be joined with its **code**, which the host sees in the game's room.
+
+In the room, pick a team and a skin, then press **READY**. When everyone is ready the host presses **START GAME**.
+
+**Keys in the list of servers**
+
+| Key | Does |
+|---|---|
+| Enter | connect, or go back to the lobby's menu if you are on that server already |
+| F | give the server a star, or take it off (kept on your PC) |
+| G | remove a server you added; on others, read the rules |
+| R | look again which servers are there |
+| Q, E | the tabs: all, favourites, recent, friends |
+| Esc | back |
+
+With a controller, the bottom of the screen shows the buttons.
+
+**What the list tells you**
+
+- A number under PING: the server is there. Smaller is better.
+- **away**: it does not answer. It is off, or the address is wrong. Without the port at the end, the game tries 7770.
+- "Guest Player" is you. This version has no player accounts, and no way to choose a name yet.
+
+**The DeadRAC USA server** has no public address yet. It will be written here once it has one.
 
 Windows may ask about the network on the first start. Allowing private networks is enough. Nothing has to be opened in your router.
 

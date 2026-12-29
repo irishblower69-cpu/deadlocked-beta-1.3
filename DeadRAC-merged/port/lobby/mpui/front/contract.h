@@ -625,6 +625,7 @@ enum deadrac_front_command_kind {
     OPENRAC_FRONT_DO_COOP_STEP, /* id: an option of coop.options, in the room too; value: -1, 1 */
     OPENRAC_FRONT_DO_COOP_HOST, /* open the game chosen; the room follows */
     OPENRAC_FRONT_DO_COOP_MISSION, /* id: a mission; the host's */
+    OPENRAC_FRONT_DO_WEBSITE,      /* open the project's page in the player's browser */
     OPENRAC_FRONT_DO_SERVER        /* name: the server's own action; value; text: what was typed */
 };
 

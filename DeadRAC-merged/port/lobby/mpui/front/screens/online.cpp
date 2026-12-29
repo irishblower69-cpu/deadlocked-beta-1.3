@@ -324,7 +324,7 @@ void draw_online_news(Front& front, const Item& strip, Area line) {
         if (strip.chosen) {
             front.confirm(say("MESSAGE OF THE DAY"), state.motd, {});
             front.memory().prompt_note =
-                say("No server needs your recovery words. Type them only in the launcher.");
+                say("No server needs your recovery words. Never type them here.");
         }
 
         return;
@@ -404,7 +404,7 @@ void draw_friends_online(Front& front, const Area& rows, float pitch, TextStyle 
     spec.key = [&state](int n) {
         return state.friends[n].key;
     };
-    spec.empty = state.social == 0         ? say("Sign in with the launcher")
+    spec.empty = state.social == 0         ? say("Friends need a player account")
                  : state.friend_count == 0 ? say("Add friends from the lobby or after a game")
                                            : say("No friend is online now");
     const ListResult result = ui.list(rows, spec, [&](const ListRow& row) {

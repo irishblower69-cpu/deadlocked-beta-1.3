@@ -42,7 +42,7 @@ void draw_record(Front& front, Area body, int page) {
         paint.text(
             box,
             has(front.state().me, OPENRAC_FRONT_GUEST)
-                ? say("Sign in with the launcher to keep a record")
+                ? say("A record needs a player account")
                 : say("Play a game and your record starts here"),
             kBodyText,
             theme::kMuted,
@@ -271,7 +271,14 @@ void draw_stats(Front& front, Area body) {
         draw_record(front, body, memory.stat_tab);
     }
 
-    ui.hints({{PRESS_BACK, say("BACK")}});
+    const bool guest = has(state.me, OPENRAC_FRONT_GUEST);
+
+    if (guest && ui.take(PRESS_SQUARE)) {
+        ui.sound(SOUND_SELECT);
+        front.send(OPENRAC_FRONT_DO_WEBSITE);
+    }
+
+    ui.hints({{PRESS_SQUARE, say("WEBSITE"), guest}, {PRESS_BACK, say("BACK")}});
 }
 
 void draw_settings(Front& front, Area body) {

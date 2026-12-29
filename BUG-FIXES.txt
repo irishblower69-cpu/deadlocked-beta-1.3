@@ -23,6 +23,17 @@ Tested with copies of the game on one PC, not yet between different PCs.
  7. A player whose connection dropped was refused when the game asked for the place back.
     Cause: the lobby wanted a "player card", which this game never sends. It checks the player's login instead.
     Tested: one cut of 12 seconds; the match went on and ended with the same scores on both games.
+ 8. A star for a favourite server could not be saved: "Sign in with the launcher". This build has no launcher.
+    Fixed: without an account the stars are kept on your PC. Removing a server takes its star away too.
+    Tested: starred, started the game again, still there; and taken off again.
+ 9. Friends, clans and stats asked for the launcher too. They say now that they need a player account,
+    and the WEBSITE button (F, or Square) opens this project's page in your browser.
+10. Opening FRIENDS ended the connection to the server, and the LOBBY page had no rooms, players or chat.
+    Cause: the game never sent its player card, which the server wants first. The file that does it was missing.
+    Fixed: lobby/host/mp_chat.c. Tested with two games in one lobby. Voice and chat during a match are not in yet.
+11. The game could close by itself on ONLINE PLAY, about once in six starts of a test.
+    Cause: two threads used the encryption library at the same moment, and it is not made for that.
+    Fixed: port/game/common/net/transport.c lets one in at a time.
 
 
 DECEMBER 29 (BETA 1.41)

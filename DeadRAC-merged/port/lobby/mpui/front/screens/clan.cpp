@@ -44,7 +44,7 @@ void draw_without(Front& front, Area body) {
         : state.social != 0
             ? say("A clan is a group with a name of its own, a message for its members and its own "
                   "row in the ranking. Start one, or wait for a clan's leader to invite you.")
-            : say("Sign in with the launcher to start or join a clan."),
+            : say("Clans need a player account. This version has none yet."),
         kBodyText,
         theme::kGold,
         18.0f,
@@ -86,7 +86,17 @@ void draw_clan(Front& front, Area body) {
 
     if (state.clan_name[0] == 0) {
         draw_without(front, body);
-        ui.hints({{PRESS_ACCEPT, say("SELECT"), state.social != 0}, {PRESS_BACK, say("BACK")}});
+
+        if (state.social == 0 && ui.take(PRESS_SQUARE)) {
+            ui.sound(SOUND_SELECT);
+            front.send(OPENRAC_FRONT_DO_WEBSITE);
+        }
+
+        ui.hints(
+            {{PRESS_ACCEPT, say("SELECT"), state.social != 0},
+             {PRESS_SQUARE, say("WEBSITE"), state.social == 0},
+             {PRESS_BACK, say("BACK")}}
+        );
         return;
     }
 

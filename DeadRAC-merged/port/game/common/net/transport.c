@@ -90,6 +90,50 @@ struct deadrac_transport {
     size_t pending_size;                          /* Prefix still owned by the caller. */
 };
 
+/* mbedTLS is built without threads, and PSA keeps its keys and its generator in one place for the
+ * whole program. The game and the workers that ask servers for their status come here together, so
+ * one at a time goes in. The same thread may enter again. No call waits for the network inside. */
+#ifdef _WIN32
+static INIT_ONCE crypto_once = INIT_ONCE_STATIC_INIT;
+static CRITICAL_SECTION crypto_lock;
+
+static BOOL CALLBACK make_lock(INIT_ONCE* once, void* argument, void** context) {
+    (void)once, (void)argument, (void)context;
+    InitializeCriticalSection(&crypto_lock);
+    return TRUE;
+}
+
+static void enter_crypto(void) {
+    InitOnceExecuteOnce(&crypto_once, make_lock, NULL, NULL);
+    EnterCriticalSection(&crypto_lock);
+}
+
+static void leave_crypto(void) {
+    LeaveCriticalSection(&crypto_lock);
+}
+#else
+static pthread_once_t crypto_once = PTHREAD_ONCE_INIT;
+static pthread_mutex_t crypto_lock;
+
+static void make_lock(void) {
+    pthread_mutexattr_t kind;
+
+    pthread_mutexattr_init(&kind);
+    pthread_mutexattr_settype(&kind, PTHREAD_MUTEX_RECURSIVE);
+    pthread_mutex_init(&crypto_lock, &kind);
+    pthread_mutexattr_destroy(&kind);
+}
+
+static void enter_crypto(void) {
+    pthread_once(&crypto_once, make_lock);
+    pthread_mutex_lock(&crypto_lock);
+}
+
+static void leave_crypto(void) {
+    pthread_mutex_unlock(&crypto_lock);
+}
+#endif
+
 /* Wall clock changes must not extend a handshake. */
 static int64_t now_ms(void) {
 #ifdef _WIN32
@@ -248,7 +292,12 @@ static int hash_hex(const uint8_t* data, size_t size, char out[HASH_SIZE]) {
 }
 
 int deadrac_transport_hash(const void* data, size_t size, char out[65]) {
-    return hash_hex(data, size, out);
+    enter_crypto();
+
+    const int hashed = hash_hex(data, size, out);
+
+    leave_crypto();
+    return hashed;
 }
 
 /* Checks the self-signature as well as the issuer, before allowing a private host's first pin. */
@@ -301,7 +350,9 @@ static int random_bytes(void* unused, unsigned char* data, size_t size) {
 void deadrac_transport_forget(deadrac_ticket** ticket) {
     /* The server may never have issued a ticket. */
     if (*ticket) {
+        enter_crypto();
         mbedtls_ssl_session_free(&(*ticket)->session);
+        leave_crypto();
         free(*ticket);
         *ticket = NULL;
     }
@@ -500,8 +551,14 @@ deadrac_transport* deadrac_transport_connect(
     if (stream) {
         stream->fd = dial(host, port, timeout_ms);
 
+        enter_crypto();
+
+        const int up = connected(stream);
+
+        leave_crypto();
+
         /* A failed connect leaves the ticket for another attempt. */
-        if (!connected(stream)) {
+        if (!up) {
             deadrac_transport_close(stream);
             return NULL;
         }
@@ -647,7 +704,7 @@ static int handshake(deadrac_transport* stream) {
     return stream->ready;
 }
 
-int deadrac_transport_read(deadrac_transport* stream, uint8_t* data, size_t size) {
+static int read_locked(deadrac_transport* stream, uint8_t* data, size_t size) {
     const int ready = handshake(stream);
 
     /* No game data is readable before the peer is authenticated. */
@@ -673,7 +730,16 @@ int deadrac_transport_read(deadrac_transport* stream, uint8_t* data, size_t size
     return n > 0 ? n : 0;
 }
 
-int deadrac_transport_write(deadrac_transport* stream, const uint8_t* data, size_t size) {
+int deadrac_transport_read(deadrac_transport* stream, uint8_t* data, size_t size) {
+    enter_crypto();
+
+    const int n = read_locked(stream, data, size);
+
+    leave_crypto();
+    return n;
+}
+
+static int write_locked(deadrac_transport* stream, const uint8_t* data, size_t size) {
     const int ready = handshake(stream);
 
     /* No queued hello or login may leave during negotiation. */
@@ -710,6 +776,15 @@ int deadrac_transport_write(deadrac_transport* stream, const uint8_t* data, size
 
     stream->pending_size = 0;
     return n > 0 ? n : 0;
+}
+
+int deadrac_transport_write(deadrac_transport* stream, const uint8_t* data, size_t size) {
+    enter_crypto();
+
+    const int n = write_locked(stream, data, size);
+
+    leave_crypto();
+    return n;
 }
 
 const char* deadrac_transport_error(const deadrac_transport* stream) {
@@ -775,6 +850,8 @@ void deadrac_transport_close(deadrac_transport* stream) {
         return;
     }
 
+    enter_crypto();
+
     /* A failed dial never had a socket. */
     if (stream->fd != INVALID_FD) {
         /* Closing must not block the game on a peer's response. */
@@ -789,6 +866,7 @@ void deadrac_transport_close(deadrac_transport* stream) {
     mbedtls_ssl_config_free(&stream->config);
     mbedtls_x509_crt_free(&stream->roots);
     mbedtls_platform_zeroize(stream->pending, sizeof stream->pending);
+    leave_crypto();
     free(stream);
 #ifdef _WIN32
     WSACleanup();

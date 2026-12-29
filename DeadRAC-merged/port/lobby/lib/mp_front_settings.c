@@ -409,7 +409,7 @@ static const char* disabled(int id, const preferences* current) {
     }
 
     if (id == INVISIBLE && current->locked) {
-        return "Unlock your account in the launcher first.";
+        return "Unlock your player account first.";
     }
 
     if (!v[CHAT_ON]

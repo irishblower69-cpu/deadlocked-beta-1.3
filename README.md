@@ -90,6 +90,11 @@ New on December 27, 2026 (press ~ for the menu):
 - The 3D character in the lobby was cut off at its right side on a wide screen.
 - A player whose connection dropped could not get back into the match. The game asks for the place back by itself now.
 - Two players on one screen: a brown wall could fill the second player's half on Sarathos.
+- The game could close by itself when ONLINE PLAY was chosen.
+- Opening FRIENDS in the lobby threw you off the server.
+- The LOBBY page was empty. It shows the chat rooms and who is there now, and quick chat works.
+- Favourite servers asked you to sign in with a launcher that does not exist here. The star is saved on your PC now.
+- Friends, clans and stats say that they need a player account, which this version does not have yet. A WEBSITE button there opens this page in your browser.
 
 **December 29 (Beta 1.41)**
 
@@ -228,8 +233,10 @@ Juggernaut. Everyone plays on their own PC and meets in a lobby.
 **New here?**
 
 1. Build the game (see "Build and play"). Everyone in a match needs the same version of it.
-2. Start `Play Deadlocked.cmd`, choose **MULTIPLAYER**, then the online play.
-3. Choose the lobby, or **Add a server...** and type the address its owner gave you.
+2. Start `Play Deadlocked.cmd`, choose **MULTIPLAYER**, then **ONLINE PLAY**.
+3. Choose **Add a server...**, type the address its owner gave you, such as `example.playit.gg:12345`, and accept the rules. Next time it
+   is in the list: pick it and press Enter. More in
+   [How to connect to the server](MULTIPLAYER.md#how-to-connect-to-the-server).
 4. **FIND GAME** to join a match, or **CREATE GAME** to make one.
 5. In the room, press **READY**. The host presses **START GAME**.
 

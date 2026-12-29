@@ -13,6 +13,9 @@ namespace deadrac::platform {
 // Opens the folder `path` is, or holds when it is a file. False when nothing could open it.
 bool show_folder(const std::filesystem::path& path);
 
+// Opens the web page `url` in the player's browser. False when nothing could open it.
+bool show_page(const char* url);
+
 // What the desktop is given to open `folder` (UTF-8, absolute, '/' between names): on Windows the
 // path itself, which Explorer opens whatever letters it has; elsewhere a file:// URL with every
 // byte but letters, digits, '/' and "-._~" written as %XX, which the desktops all read.

@@ -56,6 +56,9 @@ void rac4_front_first_server(char out[262]);
 /* Adds one by address. Returns 0 for a bad address or a full list. */
 int rac4_front_add_server(const char* text, char out[262]);
 void rac4_front_remove_server(uint64_t key);
+/* Gives a server its star on this PC or takes it, for a player without an account. Returns 0 when it
+ * could not be saved or the list of stars is full. */
+int rac4_front_star(const char* address, int on);
 /* Splits an address of the list. Returns the port, 0 for a bad one. */
 int rac4_front_split(const char* text, char host[254]);
 

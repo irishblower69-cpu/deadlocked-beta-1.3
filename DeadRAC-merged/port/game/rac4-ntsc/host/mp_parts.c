@@ -53,15 +53,6 @@ int deadrac_rac4_equip(int32_t item) {
     return 1;
 }
 
-void rac4_talk_open(void) {
-}
-
-void rac4_talk_tick(void) {
-}
-
-void rac4_talk_close(void) {
-}
-
 int rac4_watched(int local) {
     for (int slot = 0, found = 0; rac4_in_level() && slot < mp_wide_slots(); slot++) {
         const gaddr hero = mp_wide_hero(slot);
