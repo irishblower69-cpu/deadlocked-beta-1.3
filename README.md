@@ -109,6 +109,10 @@ New on December 27, 2026 (press ~ for the menu):
   take out and change characters, weapons and textures.
 - The scanner's report counted an open ~ menu as a freeze of up to 29 seconds.
 - Fewer stops on the first visit to a place: 257 picture set-ups are prepared before play, not 101.
+- The landing deck on the Valix Belt disappeared in places while you walked on it.
+- Co-op: red, blue and grey lines ran across the split screen. They were the frames of the two maps, and are back in place.
+- Flying with the mouse threw the ship's aim all the way up or down. It is steady now.
+- New: the keys for vehicles can be changed: `~` menu, Controls tab, "Keyboard and mouse", "Vehicles".
 
 **December 28**
 

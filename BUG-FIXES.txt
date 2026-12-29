@@ -80,6 +80,21 @@ Mods
 16. New: a camera distance mod with a slider from 50 to 300, in the Mods tab. For solo and split screen; online the camera
     stays the game's own. Walls still pull the camera in.
 
+Floors, split screen and flying
+17. The landing deck on the Valix Belt disappeared in places while you walked on it.
+    Cause: large floors and walls with a corner behind the camera were left out. That was made for the camera that stands
+    still while you arrive on Sarathos, but it also happened in play.
+    Fixed: only cameras that are not behind a player leave them out, decided for each player in split screen.
+    Tested: all the way round on the deck, the arrival on Sarathos, and 6 other levels against the earlier picture.
+18. Two players on one screen: red, blue and grey lines ran across the picture.
+    Cause: they were the frames of the two maps. The game moves them for its own narrow widescreen views; the views are as
+    wide as the window here, so the frames were pushed off the screen and came back in at the other side.
+    Fixed: each frame is around its map again. Tested: on the Valix Belt and Sarathos.
+19. Flying with the mouse threw the ship's aim all the way up or down.
+    Fixed: small moves of the mouse make small moves of the aim. Tested: in "Space Ace" and "Night Flight".
+20. New: the keys for vehicles can be changed. ~ menu, Controls tab, "Keyboard and mouse", "Vehicles".
+    Tested: new keys work, the old ones stop, and the choice is saved.
+
 Correction: this list said that an effect on the DreadZone control level is not drawn. That was wrong: it is only
 so when a test starts the game straight in that level. In real play nothing is missing.
 
