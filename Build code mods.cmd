@@ -1,6 +1,13 @@
 @echo off
 rem Makes each .c file in mods_src into a code mod: mods\NAME.dll. Needs LLVM (clang), as the game's build does.
 setlocal
+rem Once more, in Visual Studio's build environment.
+if defined IN_BUILD_ENV goto make
+python "%~dp0in-build-env.py" "%~f0"
+set R=%ERRORLEVEL%
+if "%R%"=="9" if not defined NO_PAUSE pause
+exit /b %R%
+:make
 set "HERE=%~dp0"
 set "CLANG=clang"
 where clang >nul 2>nul || set "CLANG=%ProgramFiles%\LLVM\bin\clang.exe"

@@ -42,6 +42,11 @@ Building
     Fixed: every build script looks first, stops at once and says what is missing.
     Tested: a build without the files gives the same errors; the new check stops it.
 
+    A second "Build everything" failed with "'math.h' file not found" on some PCs.
+    Cause: only the first build used Visual Studio's own set-up; later ones left Clang to find Visual Studio by itself.
+    Fixed: every build step uses it now, the mods and the lighting too.
+    Tested: the message, with a Clang that cannot find Visual Studio; then the game, a mod and the lighting tool built with the fix.
+
 
 DECEMBER 27
 
