@@ -1,11 +1,11 @@
-RATCHET: DEADLOCKED PC BUILD - BETA 1.42 - BUG FIXES
+RATCHET: DEADLOCKED PC BUILD - BETA 1.41 - BUG FIXES
 December 25 (evening) to December 29, 2026
 
 Each entry says what was wrong, then why. "Tested" means automatic tests ran it.
 The campaign and co-op have been played up to the last fight with Shellshock.
 
 
-DECEMBER 29 (BETA 1.42: ONLINE MULTIPLAYER)
+DECEMBER 29 (ONLINE MULTIPLAYER)
 
 New: online matches for up to 8 players. How to join is in MULTIPLAYER.md.
 Tested with copies of the game on one PC, not yet between different PCs.
