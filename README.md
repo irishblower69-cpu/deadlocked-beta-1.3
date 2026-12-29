@@ -143,7 +143,7 @@ No disc files are included.
 1. Get the source into a folder with a short path, such as `C:\deadlocked`:
    `git clone https://github.com/irishblower69-cpu/deadlocked-beta-1.3 C:\deadlocked`
 2. Drop your `.iso` on `Set up my disc.cmd` and wait for "Done".
-3. Run `Build.cmd` and wait for "Done". It downloads the open-source libraries it needs. The first build is long: 27 minutes on
+3. Run `Build everything.cmd` (game, mods and lighting) or `Build.cmd` (only the game) and wait for "Done". It downloads the open-source libraries it needs. The first build is long: 27 minutes on
    our PC (16 threads), after about 5 minutes for the disc.
 4. Run `Play Deadlocked.cmd`.
 
@@ -151,6 +151,9 @@ After that, `Build everything.cmd` builds the game, the code mods and the lighti
 when nothing did. Close the game first. Your saves are backed up and kept.
 
 Warnings that `games/rac1`, `rac2` or `rac3` "could not be checked out" are normal: the other games are not part of this repository.
+
+The build needs the files from step 2. Without them it stops at once and says so. (Older copies went on for 25 minutes and
+then failed with messages such as `operand of type 'void'` or `too few arguments to function call`.)
 
 If the build stops, its last lines say why. A missing tool is named there; after a fix, run `Build.cmd` again and it carries on.
 

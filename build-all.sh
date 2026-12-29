@@ -9,6 +9,8 @@ if tasklist 2>/dev/null | grep -qiE "^openrac-(rac4|enhanced)"; then
   say "The game (or its lighting tool) is running. Close it, then run this again. Nothing was changed."; exit 2; fi
 
 # run NAME LOG PATTERN COMMAND...: runs a step; shows the time and the newest progress mark in its log.
+bash disc-check.sh | tee -a "$A"; [ ${PIPESTATUS[0]} = 0 ] || exit 3
+
 run() {
   local name="$1" log="$2" pattern="$3" next=15 s=$SECONDS out="$H/logs/build-all-step.txt" p r; shift 3
   say "== $name"; touch "$H/logs/.step"; "$@" > "$out" 2>&1 & p=$!

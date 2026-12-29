@@ -3,6 +3,7 @@
 # Ninja still checks every file, and converts and configures again by itself when their inputs changed.
 # If it fails for any reason but an error in the code, build-ours.sh runs instead. log: logs/build-quick.log
 H="$(cd "$(dirname "$0")" && pwd)"; L="$H/logs/build-quick.log"; B="$H/OpenRAC-merged/port/build/release"
+bash "$H/disc-check.sh" || exit 3
 [ -f "$B/.ninja_log" ] || exec bash "$H/build-ours.sh"
 export PYTHONIOENCODING=utf8 OPENRAC_CI_DEPENDENCY_SOURCES=1
 # The compiler must be found by name: the converter runs "clang".

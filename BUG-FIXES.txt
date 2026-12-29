@@ -36,6 +36,12 @@ Sound
 Tools
  9. New: the log names an effect that the game started and the PC version did not draw, and how often.
 
+Building
+    "Build everything" failed after 25 minutes with "operand of type 'void'" or "too few arguments to function call".
+    Cause: the files that "Set up my disc" makes were missing, and only "Build" looked for them.
+    Fixed: every build script looks first, stops at once and says what is missing.
+    Tested: a build without the files gives the same errors; the new check stops it.
+
 
 DECEMBER 27
 
