@@ -524,12 +524,12 @@ gaddr openrac_relocate_level_code(int from, gaddr address);
  * folded into it), and reads the same instructions at `self`. Without a place, or one that does
  * not form it, it is OPENRAC_LCODE's. */
 extern OPENRAC_GUEST_GLOBAL gaddr openrac_guest_last_entry;
-/* The upper halves of $a0-$a3 for a call through a code address made by C written from assembly
+/* The upper halves of $a0-$a3 and $t0-$t3 for a call through a code address made by C written from assembly
  * (hostgen's asmc.py): the EE's registers are 128 bits, and a function such as Up Your Arsenal's
  * func_L01_003AB448 takes two vectors by value in $a1 and $a2. The caller sets them and the
  * pending flag just before openrac_guest_call_regs; a callee written from assembly reads them at
  * its entry when the flag is set, then clears it. */
-extern OPENRAC_GUEST_GLOBAL uint64_t openrac_guest_hi_args[4];
+extern OPENRAC_GUEST_GLOBAL uint64_t openrac_guest_hi_args[8];
 extern OPENRAC_GUEST_GLOBAL int openrac_guest_hi_pending;
 /* The whole 128-bit $v0 a function of hostgen.json's asm.quad_functions returned (low, high): its
  * C result is the low word only, so its direct callers take the rest from here. */
@@ -540,10 +540,10 @@ extern OPENRAC_GUEST_GLOBAL uint64_t openrac_guest_quad_result[2];
  * (func_L01_004ED858) take a vector from a class callback reached so (func_L06_004C7220). */
 extern OPENRAC_GUEST_GLOBAL openrac_host_fn openrac_guest_quad_from;
 extern OPENRAC_GUEST_GLOBAL int openrac_guest_quad_returned;
-/* The whole low halves of $a0-$a3 for a direct call of one of those functions, whose C parameters
+/* The whole low halves of $a0-$a3 and $t0-$t3 for a direct call of one of those functions, whose C parameters
  * are `int`; the callee takes them at its entry when the flag is set, then clears it. A call through
  * a code address sets them too, except in hostgen.json's asm.indirect_quad_skip. */
-extern OPENRAC_GUEST_GLOBAL uint64_t openrac_guest_quad_args[4];
+extern OPENRAC_GUEST_GLOBAL uint64_t openrac_guest_quad_args[8];
 extern OPENRAC_GUEST_GLOBAL int openrac_guest_quad_pending;
 /* The host function the last call through a code address went to. */
 extern OPENRAC_GUEST_GLOBAL openrac_host_fn openrac_guest_last_fn;

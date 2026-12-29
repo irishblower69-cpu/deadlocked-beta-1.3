@@ -47,8 +47,8 @@ int func_L00_00697F48__game(int handle);
 /* What a call hands over beside its named arguments: whole 128-bit registers and the third one, the
  * axes the element is drawn along. A call in between clears it. */
 typedef struct {
-    uint64_t low[4];
-    uint64_t high[4];
+    uint64_t low[8];
+    uint64_t high[8];
     int low_set;
     int high_set;
 } Registers;
@@ -56,7 +56,7 @@ typedef struct {
 static Registers registers_now(void) {
     Registers r;
 
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 8; ++i) {
         r.low[i] = openrac_guest_quad_args[i];
         r.high[i] = openrac_guest_hi_args[i];
     }
@@ -66,7 +66,7 @@ static Registers registers_now(void) {
 }
 
 static void registers_again(const Registers* r) {
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 8; ++i) {
         openrac_guest_quad_args[i] = r->low[i];
         openrac_guest_hi_args[i] = r->high[i];
     }

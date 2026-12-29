@@ -245,6 +245,8 @@ class Translator:
     wide_call_results = False
     # asm.quad_functions in hostgen.json: functions that take 128-bit vectors in $a0-$a3 and return
     # one in $v0 (Deadlocked's quaternion nlerp func_004FE228 and its level copy func_L00_00695770).
+    # All eight argument registers go over whole: Deadlocked's vehicle and turret shots hand their
+    # direction on in $t0 (func_L01_00429930, func_L01_00429CB8), and cut to its x they drew nothing.
     # A direct call hands on the arguments' upper halves (openrac_guest_hi_args) and the callee
     # leaves its whole $v0 in openrac_guest_quad_result, which the caller takes back: cut to
     # `int`, the camera's rotation lost two lanes and turned NaN when gameplay began.
@@ -1743,8 +1745,8 @@ class Translator:
             callee = f"(({fn_type}){callee})"
         if sym in self.quad_functions:
             # A 128-bit argument and result (asm.quad_functions): the halves the call itself drops.
-            his = " ".join(f"openrac_guest_hi_args[{k}] = {self.H(r)};" for k, r in enumerate(ARG_REGS[:4]))
-            los = " ".join(f"openrac_guest_quad_args[{k}] = {self.R(r)};" for k, r in enumerate(ARG_REGS[:4]))
+            his = " ".join(f"openrac_guest_hi_args[{k}] = {self.H(r)};" for k, r in enumerate(ARG_REGS))
+            los = " ".join(f"openrac_guest_quad_args[{k}] = {self.R(r)};" for k, r in enumerate(ARG_REGS))
             return ([f"{his} openrac_guest_hi_pending = 1;", f"{los} openrac_guest_quad_pending = 1;"]
                     + self._invoke(f"{callee}({', '.join(args)})", ret)
                     + ["openrac_guest_hi_pending = 0; openrac_guest_quad_pending = 0;",
@@ -1887,7 +1889,7 @@ class Translator:
             # itself uses $v0's upper half and asm.indirect_quad_return lists it (_assemble resolves this).
             thunked.append("/*QUADRET*/")
         if self.wide_register_calls:
-            his = " ".join(f"openrac_guest_hi_args[{k}] = {self.H(r)};" for k, r in enumerate(ARG_REGS[:4]))
+            his = " ".join(f"openrac_guest_hi_args[{k}] = {self.H(r)};" for k, r in enumerate(ARG_REGS))
             before = f"{his} openrac_guest_hi_pending = 1;"
             after = "openrac_guest_hi_pending = 0;"
             if self.quad_functions:
@@ -2834,7 +2836,7 @@ class Translator:
             # with other arguments; handed this call's registers, it stopped the camera following
             # Ratchet after Load Game or a warp (found by switching each function's hand-overs).
             held = held and f.symbol not in self.indirect_quad_skip
-            los = " ".join(f"openrac_guest_quad_args[{k}] = {self.R(r)};" for k, r in enumerate(ARG_REGS[:4]))
+            los = " ".join(f"openrac_guest_quad_args[{k}] = {self.R(r)};" for k, r in enumerate(ARG_REGS))
             body = [line.replace("/*QUADLO*/", f"{los} openrac_guest_quad_pending = 1;" if held else "")
                     .replace("/*QUADLO_END*/", "openrac_guest_quad_pending = 0;" if held else "") for line in body]
         if any("/*QUADRET*/" in line for line in body):
@@ -2894,7 +2896,7 @@ class Translator:
         if self.wide_register_calls:
             # The upper halves a call through a code address handed on (indirect), when this
             # function reads them before it writes them.
-            taken = [f"h{r} = openrac_guest_hi_args[{k}];" for k, r in enumerate(ARG_REGS[:4]) if r in highs]
+            taken = [f"h{r} = openrac_guest_hi_args[{k}];" for k, r in enumerate(ARG_REGS) if r in highs]
             if taken:
                 setup.append(f"    if (openrac_guest_hi_pending) {{ {' '.join(taken)} }}")
             setup.append("    openrac_guest_hi_pending = 0;")
@@ -2938,7 +2940,7 @@ class Translator:
         if f.symbol in self.quad_functions:
             # asm.quad_functions: a direct caller's whole 64-bit low halves of $a0-$a3, which the
             # `int` parameters above sign-extended from their low words (a quaternion's y lane).
-            taken = [f"r{r} = openrac_guest_quad_args[{k}];" for k, r in enumerate(ARG_REGS[:4]) if r in gprs]
+            taken = [f"r{r} = openrac_guest_quad_args[{k}];" for k, r in enumerate(ARG_REGS) if r in gprs]
             if taken:
                 setup.append(f"    if (openrac_guest_quad_pending) {{ {' '.join(taken)} }}")
             setup.append("    openrac_guest_quad_pending = 0;")
