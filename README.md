@@ -6,15 +6,15 @@ An early, unofficial Windows build of *Ratchet: Deadlocked* (NTSC-U).
 
 | Works in Beta 1.41 | Does not yet |
 |---|---|
-| Startup, and the main menu with its arena background | Not tested yet: playing a level through, sound and movies |
+| Startup, and the main menu with its arena background | Not fully tested yet: the last fight with Shellshock and what follows, sound and movies |
 | Online matches for up to 8 players, all 5 modes ([guide](MULTIPLAYER.md)) | Online matches between different PCs are not tested yet |
 | All 12 campaign levels load and draw, with characters, at about 60 frames a second | The prompts on screen show controller buttons, also on a keyboard |
 
 On December 28, 2026 a test player ran all 12 campaign levels and their co-op copies for 5 minutes each, with a texture pack and without, moving, aiming and firing,
-without a crash. No level has been played from start to end by a person in this build.
-Saving, loading and the keyboard menus worked in Beta 1.2 and were not tested again in this build.
+without a crash. On December 29 all 12 campaign levels ran again with the online multiplayer in the build, about 50 seconds each, without a crash or an error.
+People have played the campaign and co-op up to the last fight with Shellshock.
 
-**How to use it:** [build and play](#build-and-play) · [online matches for 8 players](#multiplayer-guide) ·
+**How to use it:** [all fixes](#all-fixes-december-24-to-29-2026) · [build and play](#build-and-play) · [online matches for 8 players](#multiplayer-guide) ·
 [online co-op](#play-co-op-online) · [take out, change and pack models, pictures and sounds](#the-asset-extractor-and-mod-packer)
 
 **New: online multiplayer (December 29, 2026)**
@@ -80,6 +80,17 @@ New on December 27, 2026 (press ~ for the menu):
 
 ## All fixes, December 24 to 29, 2026
 
+**December 29 (online multiplayer, the newest)**
+
+- New: online matches for up to 8 players with a lobby. See the [Multiplayer Guide](#multiplayer-guide).
+- The other players stood still in a match, and shots did not hurt them.
+- Everybody was put in the same team.
+- "No network adaptor detected" kept you out of the online menu.
+- Some lobby pages came up black: FIND GAME, CREATE GAME and FRIENDS.
+- The 3D character in the lobby was cut off at its right side on a wide screen.
+- A player whose connection dropped could not get back into the match. The game asks for the place back by itself now.
+- Two players on one screen: a brown wall could fill the second player's half on Sarathos.
+
 **December 29 (Beta 1.41)**
 
 - The shots of vehicles and gun turrets could not be seen: Landstalker, hovership, hoverbike, Puma and the turrets on Torval.
@@ -124,6 +135,9 @@ New on December 27, 2026 (press ~ for the menu):
 - A stop of 0.14 seconds every few seconds on Shaar.
 - A short stop when the weapon vendor opened, with a texture pack.
 - Guns fell silent in big fights: up to 256 sounds play at once now, not 48.
+- Building: "Build everything" stopped after 25 minutes when the files from the disc were missing. It looks for them first now, and
+  says what is missing.
+- Building: a second "Build everything" failed with "'math.h' file not found" on some PCs.
 
 **December 27**
 
@@ -170,7 +184,7 @@ New on December 27, 2026 (press ~ for the menu):
 - Health pickups lay on the ground and did not heal.
 - Vsync did nothing on a 60 Hz screen.
 
-Most were checked in automatic test runs. campaign and co-op have been played up to the final fight with shellshock the rest has been tested by tas tools with logging tools attached . Still open: online co-op between two PCs is yet fully tested,
+Most were checked in automatic test runs. campaign and co-op have been played up to the final fight with shellshock the rest has been tested by tas tools with logging tools attached . Still open: online co-op and online matches between two PCs are not fully tested yet.
 
 ## You need
 
