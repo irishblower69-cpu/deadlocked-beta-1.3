@@ -12,6 +12,7 @@
 #include "mpui/words.h"
 #include "deadrac/game_host.h"
 #include "deadrac/mp_front_settings.h"
+#include "deadrac/player_name.h"
 #include "deadrac/social.h"
 
 #define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
@@ -57,10 +58,12 @@ enum setting_id {
     LIST_FIRST,
     HOST_HEADING = LIST_FIRST + MP_FILTER_COUNT,
     HOST_FIRST,
-    SETTING_COUNT = HOST_FIRST + MP_FILTER_COUNT
+    NAME = HOST_FIRST + MP_FILTER_COUNT,
+    SETTING_COUNT
 };
 
 enum setting_page {
+    PLAYER,
     VOICE,
     CHAT,
     PRIVACY,
@@ -68,7 +71,8 @@ enum setting_page {
     CONNECTION
 };
 
-static const char* const pages[] = {"VOICE", "CHAT", "PRIVACY", "DISPLAY", "CONNECTION"};
+static const char* const pages[] =
+    {"PLAYER", "VOICE", "CHAT", "PRIVACY", "DISPLAY", "CONNECTION"};
 
 /* Limits and defaults follow debug/voice.cpp, debug/chat.cpp and mp_chat_hud.c. */
 typedef struct {
@@ -292,6 +296,7 @@ typedef struct {
     int selectable[2];
     char devices[2][128];
     char phrases[MESSAGES][PHRASE_BYTES + 1];
+    char name[OPENRAC_PLAYER_NAME_MOST + 1];
 } preferences;
 
 _Static_assert(COUNT(options) == PHRASE_HEADING, "Keep preference ids in the table order");
@@ -364,6 +369,7 @@ static void read_preferences(preferences* current) {
         }
     }
 
+    snprintf(current->name, sizeof current->name, "%s", deadrac_player_name());
     read_wheel(current);
     for (int host = 0; host <= 1; ++host) {
         const int first = host ? HOST_FIRST : LIST_FIRST;
@@ -582,6 +588,23 @@ static void update_rows(void) {
 
     describe_filters(&current, 0);
     describe_filters(&current, 1);
+
+    /* A list without all the filters leaves rows over: they stand on no page. */
+    for (int i = LIST_FIRST; i < NAME; ++i) {
+        if (!rows[i].label[0]) {
+            rows[i].page = -1;
+        }
+    }
+
+    deadrac_front_option* name = describe(
+        NAME,
+        PLAYER,
+        OPENRAC_FRONT_OPTION_TEXT,
+        "NAME:",
+        "Other players see it after \"Guest\". Up to 10 plain letters, numbers and signs."
+    );
+    name->most = OPENRAC_PLAYER_NAME_MOST;
+    display_value(name, current.name);
 }
 
 void deadrac_front_fill_settings(deadrac_front_state* state) {
@@ -691,7 +714,11 @@ int deadrac_front_settings_command(const deadrac_front_command* command) {
         return 1;
     }
 
-    if (text) {
+    if (id == NAME) {
+        if (memchr(command->text, 0, sizeof command->text)) {
+            return deadrac_player_name_set(command->text) ? 1 : -1;
+        }
+    } else if (text) {
         edit_phrase(id, command);
     } else if (row->kind == OPENRAC_FRONT_OPTION_CHOICE && command->value) {
         step_choice(id, command->value > 0 ? 1 : -1);

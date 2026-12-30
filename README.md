@@ -90,6 +90,7 @@ New on December 27, 2026 (press ~ for the menu):
 - The 3D character in the lobby was cut off at its right side on a wide screen.
 - A player whose connection dropped could not get back into the match. The game asks for the place back by itself now.
 - Two players on one screen: a brown wall could fill the second player's half on Sarathos.
+- New: choose your name. In the lobby: SETTINGS, PLAYER, NAME.
 - The game could close by itself when ONLINE PLAY was chosen.
 - Opening FRIENDS in the lobby threw you off the server.
 - The LOBBY page was empty. It shows the chat rooms and who is there now, and quick chat works.

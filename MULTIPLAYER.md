@@ -29,6 +29,15 @@ You need your own copy of *Ratchet: Deadlocked* (North America, SCUS-97465).
 
 Choose **MULTIPLAYER**, **ONLINE PLAY**, pick the server in the list and press Enter.
 
+**Choose your name**
+
+1. In the lobby's menu choose **SETTINGS**. The first tab, **PLAYER**, has the row **NAME**.
+2. Press Enter on it, type up to 10 plain letters, numbers and signs, and choose **OK**.
+
+The game connects again so that the others see it. They see "Guest" before it, because this version has no player accounts: nothing
+stops two players from using the same name. The name is kept on your PC. In a game's room, a new name counts from the next time you
+connect.
+
 **Into a match**
 
 - **QUICK MATCH** puts you into an open game, or starts one when there is none.
@@ -55,7 +64,7 @@ With a controller, the bottom of the screen shows the buttons.
 
 - A number under PING: the server is there. Smaller is better.
 - **away**: it does not answer. It is off, or the address is wrong. Without the port at the end, the game tries 7770.
-- "Guest Player" is you. This version has no player accounts, and no way to choose a name yet.
+- "Guest Player" is you, until you choose a name.
 
 **The DeadRAC USA server** has no public address yet. It will be written here once it has one.
 

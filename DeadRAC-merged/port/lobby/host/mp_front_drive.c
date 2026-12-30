@@ -23,6 +23,7 @@
 #include "deadrac/mp_server.h"
 #include "deadrac/net_frame.h"
 #include "deadrac/net_wire.h"
+#include "deadrac/player_name.h"
 #include "deadrac/social.h"
 #include "deadrac/website.h"
 #include "rac4_game.h"
@@ -131,7 +132,11 @@ static void change(int seat, int team, int skin, int ready);
 const char* rac4_front_player_name(void) {
     const deadrac_social_profile* profile = deadrac_social_read();
 
-    return profile != NULL && profile->name[0] != 0 ? profile->name : "Player";
+    if (profile != NULL && profile->name[0] != 0) {
+        return profile->name;
+    }
+
+    return deadrac_player_name()[0] != 0 ? deadrac_player_name() : "Player";
 }
 
 /* The client asks whether the player took the rules a server names. Those not yet taken are shown. */
@@ -1229,6 +1234,28 @@ static void answer_notice(int accept, const char* text) {
     }
 }
 
+/* The settings. A server takes a name at the login only, so a new one logs in again. */
+static int settings_command(const deadrac_front_command* command) {
+    const struct mp_client* c = rac4_mp_client();
+    char before[OPENRAC_PLAYER_NAME_MOST + 1];
+
+    snprintf(before, sizeof before, "%s", deadrac_player_name());
+
+    const int taken = deadrac_front_settings_command(command);
+
+    if (taken < 0) {
+        tell("NAME", "Use up to 10 plain letters, numbers and signs.");
+    } else if (strcmp(before, deadrac_player_name()) != 0 && rac4_front_connected()) {
+        if (c != NULL && c->room.in) {
+            rac4_front_say_note("NAME", "Others see the new name when you connect again.");
+        } else {
+            connect_to(g_drive.address);
+        }
+    }
+
+    return taken != 0;
+}
+
 /* Apply a command from the last picture of the menu. */
 void rac4_front_command(const deadrac_front_command* command) {
     if (command->kind == OPENRAC_FRONT_DO_ADMIN) {
@@ -1239,7 +1266,7 @@ void rac4_front_command(const deadrac_front_command* command) {
 
     if (server_command(command) || rac4_front_coop_command(command) || room_command(command)
         || rac4_front_person_command(command) || answer_player(command) || people_command(command)
-        || deadrac_front_settings_command(command)) {
+        || settings_command(command)) {
         return;
     }
 

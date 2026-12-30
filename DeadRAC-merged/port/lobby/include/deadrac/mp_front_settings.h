@@ -14,7 +14,8 @@ extern "C" {
 /* Publishes the online settings shared with the in-game Multiplayer tab. */
 void deadrac_front_fill_settings(deadrac_front_state* state);
 
-/* Applies a setting. Returns 1 for its commands, a disabled row's included. */
+/* Applies a setting. Returns 1 for its commands, a disabled row's included, and -1 for a name that
+ * servers do not take. */
 int deadrac_front_settings_command(const deadrac_front_command* command);
 
 #ifdef __cplusplus
