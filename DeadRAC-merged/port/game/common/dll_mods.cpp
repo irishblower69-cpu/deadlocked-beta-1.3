@@ -557,6 +557,12 @@ std::string load(const std::filesystem::path&, const Game&) {
 std::vector<Switch> switches() {
     return {};
 }
+// No remembered switches here: the program's own switch keeps its default.
+void add_switch(const std::string&, const std::string&, bool on, void (*changed)(bool on)) {
+    if (changed != nullptr) {
+        changed(on);
+    }
+}
 void set_on(std::size_t, bool) {}
 void set_value(std::size_t, int) {}
 void unload() {}
